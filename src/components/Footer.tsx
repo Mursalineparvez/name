@@ -1,0 +1,215 @@
+import { ArrowRight, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import {
+  BDJSO_MEDIA,
+  OFFICIAL_RESOURCES,
+  type PageRoute,
+} from '../data/bdjsoData';
+
+interface FooterProps {
+  onNavigate: (route: PageRoute) => void;
+  onOpenRegister: () => void;
+}
+
+export function Footer({ onNavigate, onOpenRegister }: FooterProps) {
+  return (
+    <footer className="relative overflow-hidden border-t border-border bg-background pt-16 pb-10">
+      <div className="bg-grid pointer-events-none absolute inset-0 opacity-45" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-[42rem] -translate-x-1/2 rounded-full bg-primary/15 blur-[130px]"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* GUCC Top Floating Glass CTA Box */}
+        <div className="glass glow-border mb-16 flex flex-col items-start justify-between gap-6 rounded-[2rem] p-7 sm:p-10 lg:flex-row lg:items-center">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.25em] text-primary">
+              12th BdJSO 2026 · Free Nationwide Entry
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Ready to represent{' '}
+              <span className="text-gradient">Bangladesh?</span>
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+              Join 11,000+ students across 64 districts in Physics, Chemistry,
+              and Biology—from Online Preliminary rounds to the 23rd IJSO in
+              Sofia, Bulgaria.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={onOpenRegister}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
+            >
+              <span>Join BdJSO Free</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('quiz-arena')}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+            >
+              <span>Practice Quiz Arena</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 4-Column Editorial Grid */}
+        <div className="grid grid-cols-1 gap-10 border-b border-border pb-12 sm:grid-cols-2 lg:grid-cols-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-4">
+            <button
+              type="button"
+              onClick={() => onNavigate('home')}
+              className="flex cursor-pointer items-center gap-3 text-left"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 p-1 ring-1 ring-border">
+                <img
+                  src={BDJSO_MEDIA.logo}
+                  alt="BdJSO Logo"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div>
+                <div className="font-display text-base font-bold text-foreground">
+                  BdJSO
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
+                  Bangladesh Junior Science Olympiad
+                </div>
+              </div>
+            </button>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Jointly organized by Society for the Popularization of Science,
+              Bangladesh (SPSB) and Bangladesh Freedom Foundation (BFF) since
+              2015.
+            </p>
+          </div>
+
+          {/* Official Resources PDFs */}
+          <div className="lg:col-span-3">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-foreground">
+              Official Resources
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
+              <li>
+                <a
+                  href={OFFICIAL_RESOURCES.registrationUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-primary"
+                >
+                  <span>Online Registration Portal</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={OFFICIAL_RESOURCES.rulesPdf}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-primary"
+                >
+                  <span>Statutes &amp; Regulations (PDF)</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={OFFICIAL_RESOURCES.oldQuestionsPdf}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-primary"
+                >
+                  <span>Categorized Old Questions (PDF)</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={OFFICIAL_RESOURCES.bookListPdf}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-primary"
+                >
+                  <span>Recommended Reading List (PDF)</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Quick Routes */}
+          <div className="lg:col-span-2">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-foreground">
+              Quick Links
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
+              {(
+                [
+                  { route: 'home', label: 'Home' },
+                  { route: 'events', label: 'Events & Results' },
+                  { route: 'preparation', label: 'Preparation Hub' },
+                  { route: 'quiz-arena', label: 'Quiz Arena' },
+                  { route: 'executives', label: 'Executives Panel' },
+                  { route: 'contact', label: 'Contact Desk' },
+                ] as const
+              ).map((item) => (
+                <li key={item.route}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(item.route)}
+                    className="cursor-pointer transition-colors hover:text-primary"
+                  >
+                    {item.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Real BdJSO Contact Info */}
+          <div className="lg:col-span-3">
+            <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-foreground">
+              Secretariat Contact
+            </h3>
+            <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span>
+                  Level 12, Green City Center, 758 Satmasjid Road, Dhaka-1209
+                </span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 shrink-0 text-primary" />
+                <a href="tel:+8801730716522" className="hover:text-primary">
+                  +880 1730-716522
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Mail className="h-4 w-4 shrink-0 text-primary" />
+                <a href="mailto:info@bdjso.org" className="hover:text-primary">
+                  info@bdjso.org
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Copyright Bar */}
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 text-xs text-muted-foreground sm:flex-row">
+          <p>
+            © {new Date().getFullYear()} Bangladesh Junior Science Olympiad
+            (BdJSO) · SPSB &amp; BFF. All rights reserved.
+          </p>
+          <p className="font-mono text-[11px] text-primary">
+            Physics · Chemistry · Biology · Road to 23rd IJSO Sofia
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

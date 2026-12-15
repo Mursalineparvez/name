@@ -1,0 +1,291 @@
+import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { BlogSection } from './components/BlogSection';
+import {
+  CommunityAndCommittee,
+  FaqSection,
+  LeadershipAndMentorsSection,
+  MomentsGallerySection,
+} from './components/CommunityAndCommittee';
+import { ContactSection } from './components/ContactSection';
+import { EventsSection } from './components/EventsSection';
+import { Footer } from './components/Footer';
+import {
+  SectionStop,
+  SectionThread,
+  SelectionStage,
+} from './components/GuccStage';
+import { HeroSection } from './components/HeroSection';
+import { Navbar } from './components/Navbar';
+import { OlympiadPathway } from './components/OlympiadPathway';
+import { PastPapersSection } from './components/PastPapersSection';
+import { QuizArena } from './components/QuizArena';
+import {
+  RegistrationModal,
+  type RegistrationRecord,
+} from './components/RegistrationModal';
+import {
+  IjsoPageSection,
+  ResultPageSection,
+} from './components/ResultsAndIjsoSections';
+import { SearchPaletteModal } from './components/SearchPaletteModal';
+import { SponsorsSection } from './components/SponsorsSection';
+import type { PageRoute } from './data/bdjsoData';
+
+const REG_STORAGE_KEY = 'bdjso_registration_2026_v1';
+const THEME_STORAGE_KEY = 'bdjso-theme';
+
+const VALID_ROUTES: PageRoute[] = [
+  'home',
+  'events',
+  'preparation',
+  'quiz-arena',
+  'blog',
+  'executives',
+  'result',
+  'ijso',
+  'sponsors',
+  'contact',
+];
+
+function readRouteFromHash(): PageRoute {
+  const hash = window.location.hash.replace('#', '') as PageRoute;
+  return VALID_ROUTES.includes(hash) ? hash : 'home';
+}
+
+export default function App() {
+  const [activeRoute, setActiveRoute] = useState<PageRoute>(() =>
+    readRouteFromHash(),
+  );
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) !== 'light';
+    } catch {
+      return true;
+    }
+  });
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [registerOpen, setRegisterOpen] = useState(false);
+  const [registrationRecord, setRegistrationRecord] =
+    useState<RegistrationRecord | null>(() => {
+      try {
+        const raw = localStorage.getItem(REG_STORAGE_KEY);
+        return raw ? (JSON.parse(raw) as RegistrationRecord) : null;
+      } catch {
+        return null;
+      }
+    });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isDark]);
+
+  useEffect(() => {
+    function handleHashChange() {
+      setActiveRoute(readRouteFromHash());
+    }
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  function navigateTo(route: PageRoute, sectionId?: string) {
+    setActiveRoute(route);
+    setActiveSection(sectionId ?? null);
+    window.location.hash = route;
+
+    if (sectionId) {
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 120);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function handleSaveRecord(record: RegistrationRecord | null) {
+    setRegistrationRecord(record);
+    try {
+      if (record) {
+        localStorage.setItem(REG_STORAGE_KEY, JSON.stringify(record));
+      } else {
+        localStorage.removeItem(REG_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+        <Navbar
+          activeRoute={activeRoute}
+          activeSection={activeSection}
+          onNavigate={navigateTo}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((prev) => !prev)}
+        />
+
+        <SelectionStage id="main-content">
+          {activeRoute !== 'home' && (
+            <div className="border-b border-border bg-muted/40">
+              <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('home')}
+                  className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to Home</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  className="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Quick Search (Ctrl+K)
+                </button>
+              </div>
+            </div>
+          )}
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeRoute}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {activeRoute === 'home' && (
+                <>
+                  <HeroSection
+                    onOpenRegister={() => setRegisterOpen(true)}
+                    onOpenSearch={() => setSearchOpen(true)}
+                    onNavigate={navigateTo}
+                    hasRegistration={registrationRecord !== null}
+                  />
+                  <SectionThread>
+                    <SectionStop>
+                      <OlympiadPathway onNavigate={navigateTo} />
+                    </SectionStop>
+                    <SectionStop>
+                      <LeadershipAndMentorsSection onNavigate={navigateTo} />
+                    </SectionStop>
+                    <SectionStop>
+                      <SponsorsSection compact onNavigate={navigateTo} />
+                    </SectionStop>
+                    <SectionStop>
+                      <EventsSection
+                        compact
+                        onNavigate={navigateTo}
+                        onOpenRegister={() => setRegisterOpen(true)}
+                      />
+                    </SectionStop>
+                    <SectionStop>
+                      <BlogSection compact onNavigate={navigateTo} />
+                    </SectionStop>
+                    <SectionStop>
+                      <FaqSection onNavigate={navigateTo} />
+                    </SectionStop>
+                    <SectionStop>
+                      <MomentsGallerySection />
+                    </SectionStop>
+                  </SectionThread>
+                </>
+              )}
+
+              {activeRoute === 'events' && (
+                <EventsSection
+                  onNavigate={navigateTo}
+                  onOpenRegister={() => setRegisterOpen(true)}
+                />
+              )}
+
+              {activeRoute === 'preparation' && (
+                <>
+                  <PastPapersSection />
+                  <QuizArena />
+                </>
+              )}
+
+              {activeRoute === 'quiz-arena' && <QuizArena />}
+
+              {activeRoute === 'blog' && <BlogSection />}
+
+              {activeRoute === 'executives' && (
+                <CommunityAndCommittee
+                  showProofAndNotices={false}
+                  onOpenRegister={() => setRegisterOpen(true)}
+                  onNavigate={navigateTo}
+                />
+              )}
+
+              {activeRoute === 'result' && (
+                <ResultPageSection onNavigate={navigateTo} />
+              )}
+
+              {activeRoute === 'ijso' && (
+                <IjsoPageSection
+                  onOpenRegister={() => setRegisterOpen(true)}
+                  onNavigate={navigateTo}
+                />
+              )}
+
+              {activeRoute === 'sponsors' && (
+                <SponsorsSection onNavigate={navigateTo} />
+              )}
+
+              {activeRoute === 'contact' && <ContactSection />}
+            </motion.div>
+          </AnimatePresence>
+        </SelectionStage>
+
+        <Footer
+          onNavigate={navigateTo}
+          onOpenRegister={() => setRegisterOpen(true)}
+        />
+
+        <SearchPaletteModal
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          onNavigate={navigateTo}
+          onOpenRegister={() => setRegisterOpen(true)}
+        />
+
+        <RegistrationModal
+          open={registerOpen}
+          onClose={() => setRegisterOpen(false)}
+          existingRecord={registrationRecord}
+          onSaveRecord={handleSaveRecord}
+        />
+      </div>
+    </MotionConfig>
+  );
+}

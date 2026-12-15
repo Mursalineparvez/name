@@ -1,0 +1,76 @@
+import { ArrowRight } from 'lucide-react';
+import { PARTNER_LOGOS, type PageRoute } from '../data/bdjsoData';
+import { GuccImage, SelectItem, WriteText } from './GuccStage';
+import { SectionEyebrow } from './MotionPrimitives';
+
+export function SponsorsSection({
+  compact = false,
+  onNavigate,
+}: {
+  compact?: boolean;
+  onNavigate?: (route: PageRoute) => void;
+}) {
+  return (
+    <section
+      id="partners"
+      className="relative border-b border-border bg-background py-20 lg:py-28"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <SectionEyebrow number="05" label="Partners" />
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+              Organizers &amp;{' '}
+              <span className="text-gradient">collaborators</span>
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="max-w-md text-sm text-muted-foreground">
+              <WriteText
+                text="Jointly organized by SPSB and BFF with nationwide academic, book, outreach, and broadcast partners."
+                msPerChar={18}
+              />
+            </p>
+            {compact && onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('contact')}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                <span>Become a Partner</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {PARTNER_LOGOS.map((partner) => (
+            <SelectItem key={partner.id}>
+              <div className="group lift flex h-full flex-col items-center justify-between rounded-2xl border border-border bg-card p-4 text-center">
+                <div className="flex h-20 w-full items-center justify-center rounded-xl bg-white/95 p-3 ring-1 ring-black/5">
+                  <GuccImage
+                    src={partner.logoUrl}
+                    alt={partner.name}
+                    showShimmer={false}
+                    wrapperClassName="flex h-14 w-full items-center justify-center"
+                    className="max-h-14 max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <div className="mt-3">
+                  <div className="text-xs font-bold text-foreground">
+                    {partner.name}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-primary">
+                    {partner.role}
+                  </div>
+                </div>
+              </div>
+            </SelectItem>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,6 @@
+{
+  "name": "BdJSO — Bangladesh Junior Science Olympiad",
+  "description": "Official portal for the Bangladesh Junior Science Olympiad (BdJSO): competition rounds, interactive science Quiz Arena, past papers archive, and IJSO team selection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,435 @@
+import { useState } from 'react';
+import { Calendar, Compass, Eye, Sparkles } from 'lucide-react';
+import {
+  BDJSO_MEDIA,
+  ROAD_TO_BDJSO_STEPS,
+  type PageRoute,
+} from '../data/bdjsoData';
+import { GuccImage, SelectItem, WriteText } from './GuccStage';
+import {
+  FadeInUp,
+  OdometerValue,
+  SectionEyebrow,
+  WordRotateHeading,
+} from './MotionPrimitives';
+
+type AboutTabId = 'mission' | 'vision' | 'excellence';
+
+const ABOUT_TABS: {
+  id: AboutTabId;
+  label: string;
+  icon: typeof Compass;
+  heading: string;
+  body: string;
+  highlights: string[];
+}[] = [
+  {
+    id: 'mission',
+    label: 'Our mission',
+    icon: Compass,
+    heading: 'Discovering curiosity beyond textbook memorization',
+    body: 'Launched in 2015 by SPSB and Bangladesh Freedom Foundation (BFF), BdJSO cultivates scientific inquiry among students aged under 16 across Bangla Medium, English Version, English Medium, and madrasah institutions—with 100% free registration.',
+    highlights: [
+      'Free Nationwide Participation across all 64 districts',
+      'Equal opportunity in Bangla & English question formats',
+      'Focus on "Why?" and "How?" scientific reasoning',
+    ],
+  },
+  {
+    id: 'vision',
+    label: 'Our vision',
+    icon: Eye,
+    heading: 'Putting young Bangladeshi scientists on the world podium',
+    body: 'Through Regional Rounds, the National Olympiad at IUBAT, National Science Camp, and intensive wet-lab Selection Camps, BdJSO builds a collaborative community of young researchers representing Bangladesh at the annual IJSO.',
+    highlights: [
+      '45 international IJSO medals won since 2015 (15 Silver, 30 Bronze)',
+      'Full 6-member medal sweeps in 2016, 2018, 2021, 2023 & 2025',
+      'Alumni mentorship network connecting past medalists to newcomers',
+    ],
+  },
+  {
+    id: 'excellence',
+    label: 'Excellence',
+    icon: Sparkles,
+    heading: 'Holistic theoretical & experimental assessment',
+    body: 'Unlike single-test competitions, the BdJSO National & Selection Camps continuously evaluate students on analytical physics, organic and physical chemistry, cellular biology, laboratory accuracy, and collaborative teamwork.',
+    highlights: [
+      'Hands-on optics, titration, and microscopy lab training',
+      'Holistic multi-day continuous camp evaluation',
+      'Preparation for 23rd IJSO 2026 in Sofia, Bulgaria (Dec 2–9)',
+    ],
+  },
+];
+
+export function OlympiadPathway({
+  onNavigate,
+}: {
+  onNavigate?: (route: PageRoute) => void;
+}) {
+  const [activeAboutTab, setActiveAboutTab] = useState<AboutTabId>('mission');
+  const [selectedStepIdx, setSelectedStepIdx] = useState(0);
+
+  const currentTab =
+    ABOUT_TABS.find((t) => t.id === activeAboutTab) ?? ABOUT_TABS[0];
+  const currentStep = ROAD_TO_BDJSO_STEPS[selectedStepIdx] ?? ROAD_TO_BDJSO_STEPS[0];
+
+  return (
+    <>
+      {/* SECTION 01: ABOUT US (GUCC Split + Glass Glow Tabs + Road to BdJSO) */}
+      <section
+        id="about"
+        className="relative overflow-hidden border-b border-border bg-background py-20 lg:py-28"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-12 lg:grid-cols-12">
+            {/* Left Editorial Column */}
+            <div className="lg:col-span-6">
+              <SectionEyebrow number="01" label="About us" />
+
+              <WordRotateHeading
+                words={['Question.', 'Experiment.', 'Lead.', 'Together.']}
+                gradientFromIndex={2}
+                className="mt-5 text-foreground"
+              />
+
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+                <WriteText
+                  text="The Bangladesh Junior Science Olympiad (BdJSO) is the national scientific competition selecting Bangladesh’s six-member squad for the International Junior Science Olympiad (IJSO)."
+                  msPerChar={18}
+                />
+              </p>
+
+              {/* Interactive Pill Tabs + Glass Glow-Border Content Panel */}
+              <div className="mt-8">
+                <div
+                  role="tablist"
+                  aria-label="About BdJSO pillars"
+                  className="inline-flex flex-wrap gap-1.5 rounded-full border border-border bg-card p-1.5"
+                >
+                  {ABOUT_TABS.map((tab) => {
+                    const Icon = tab.icon;
+                    const active = tab.id === activeAboutTab;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setActiveAboutTab(tab.id)}
+                        className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all ${
+                          active
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        <span>{tab.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="glass glow-border mt-5 rounded-3xl p-6 sm:p-7">
+                  <h3 className="font-display text-xl font-bold text-foreground">
+                    {currentTab.heading}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    {currentTab.body}
+                  </p>
+                  <ul className="mt-5 space-y-2.5 border-t border-border/70 pt-4">
+                    {currentTab.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-start gap-2.5 text-xs font-medium text-foreground"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Real BdJSO Photo (GuccImage reveal + SelectItem) + 8-Step Road to BdJSO */}
+            <FadeInUp className="lg:col-span-6">
+              <SelectItem>
+                <div className="glass glow-border overflow-hidden rounded-[2rem] p-3">
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-[1.5rem]">
+                    <GuccImage
+                      src={BDJSO_MEDIA.aboutPhoto}
+                      fallbackSrc={BDJSO_MEDIA.fallbackHall}
+                      alt="Young science students participating in BdJSO Olympiad"
+                      wrapperClassName="h-full w-full"
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-secondary">
+                          Established 2015 · SPSB &amp; BFF
+                        </span>
+                        <p className="font-display text-base font-bold">
+                          8-Stage Road to IJSO 2026 Sofia
+                        </p>
+                      </div>
+                      {onNavigate && (
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('preparation')}
+                          className="cursor-pointer rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-primary"
+                        >
+                          Syllabus
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Interactive 8-Step Road to BdJSO */}
+                  <div className="mt-4 p-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {ROAD_TO_BDJSO_STEPS.map((st, idx) => {
+                        const active = idx === selectedStepIdx;
+                        return (
+                          <button
+                            key={st.step}
+                            type="button"
+                            onClick={() => setSelectedStepIdx(idx)}
+                            className={`cursor-pointer rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
+                              active
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                            }`}
+                          >
+                            {st.step}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="mt-4 rounded-2xl border border-border bg-card/90 p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                          Step {currentStep.step} of 08
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                          <Calendar className="h-3.5 w-3.5 text-secondary" />
+                          {currentStep.date}
+                        </span>
+                      </div>
+                      <h4 className="mt-2 font-display text-lg font-bold text-foreground">
+                        {currentStep.title}
+                      </h4>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                        {currentStep.description}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </SelectItem>
+            </FadeInUp>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 02: BDJSO IN NUMBERS (GUCC Asymmetric 4-col Bento + Odometer + Corner Brackets + SelectItem) */}
+      <section
+        id="impact"
+        className="relative overflow-hidden border-b border-border bg-muted/35 py-20 lg:py-28"
+      >
+        <div className="bg-grid pointer-events-none absolute inset-0 opacity-45" />
+
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <SectionEyebrow number="02" label="Impact" />
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+                BdJSO in <span className="text-gradient">numbers</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              <WriteText
+                text="Verified milestones from the 12th Bangladesh Junior Science Olympiad 2026 season and eleven years at the International JSO."
+                msPerChar={18}
+              />
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+            {/* Primary 2x2 Spotlight Tile with Corner Brackets + Scan Sweep */}
+            <div className="md:col-span-2 lg:row-span-2">
+              <SelectItem>
+                <div className="glass glow-border lift relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-7 sm:p-9">
+                  <div
+                    aria-hidden="true"
+                    className="animate-scan pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-primary/10 to-transparent"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-4 top-4 h-3 w-3 border-l-2 border-t-2 border-primary"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-4 top-4 h-3 w-3 border-r-2 border-t-2 border-primary"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-4 left-4 h-3 w-3 border-b-2 border-l-2 border-secondary"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-b-2 border-r-2 border-secondary"
+                  />
+
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+                      BDJSO-01 · 2026
+                    </span>
+                    <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-[11px] font-medium text-primary">
+                      Free &amp; Nationwide
+                    </span>
+                  </div>
+
+                  <div className="my-8">
+                    <OdometerValue
+                      value="11,000+"
+                      className="text-5xl font-extrabold tracking-tight text-foreground sm:text-7xl"
+                    />
+                    <p className="mt-3 font-display text-xl font-bold text-primary">
+                      Registered Participants
+                    </p>
+                    <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                      Students across Bangla Medium, English Version, English
+                      Medium, and madrasahs nationwide joined the 12th BdJSO
+                      2026 scientific journey.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-6 border-t border-border/70 pt-5 text-xs">
+                    <div>
+                      <span className="font-mono text-muted-foreground">
+                        DISTRICT REACH
+                      </span>
+                      <div className="mt-0.5 font-display text-base font-bold text-foreground">
+                        64 Districts
+                      </div>
+                    </div>
+                    <div>
+                      <span className="font-mono text-muted-foreground">
+                        23rd IJSO HOST
+                      </span>
+                      <div className="mt-0.5 font-display text-base font-bold text-foreground">
+                        Sofia, Bulgaria
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </SelectItem>
+            </div>
+
+            {/* Metric 2 */}
+            <SelectItem>
+              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    Global Record
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-secondary" />
+                </div>
+                <div className="my-4">
+                  <OdometerValue
+                    value="45"
+                    className="text-4xl font-extrabold text-primary sm:text-5xl"
+                  />
+                  <h3 className="mt-2 font-display text-base font-bold text-foreground">
+                    IJSO Medals Won
+                  </h3>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  15 Silver &amp; 30 Bronze medals won since Bangladesh’s 2015
+                  debut.
+                </p>
+              </div>
+            </SelectItem>
+
+            {/* Metric 3 */}
+            <SelectItem>
+              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    IUBAT National
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-primary" />
+                </div>
+                <div className="my-4">
+                  <OdometerValue
+                    value="59"
+                    className="text-4xl font-extrabold text-foreground sm:text-5xl"
+                  />
+                  <h3 className="mt-2 font-display text-base font-bold text-foreground">
+                    National Winners
+                  </h3>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Honored from ~400 finalists competing at IUBAT Campus, Uttara,
+                  Dhaka.
+                </p>
+              </div>
+            </SelectItem>
+
+            {/* Metric 4 */}
+            <SelectItem>
+              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    Sofia Delegation
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-secondary" />
+                </div>
+                <div className="my-4">
+                  <OdometerValue
+                    value="6"
+                    className="text-4xl font-extrabold text-secondary sm:text-5xl"
+                  />
+                  <h3 className="mt-2 font-display text-base font-bold text-foreground">
+                    Team Bangladesh
+                  </h3>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Selected after residential National &amp; Team Selection Camps.
+                </p>
+              </div>
+            </SelectItem>
+
+            {/* Metric 5 */}
+            <SelectItem>
+              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    Continuity
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-primary" />
+                </div>
+                <div className="my-4">
+                  <OdometerValue
+                    value="11+"
+                    className="text-4xl font-extrabold text-foreground sm:text-5xl"
+                  />
+                  <h3 className="mt-2 font-display text-base font-bold text-foreground">
+                    Years of BdJSO
+                  </h3>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Sustained annual growth from 2015 South Korea to 2026 Bulgaria.
+                </p>
+              </div>
+            </SelectItem>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
