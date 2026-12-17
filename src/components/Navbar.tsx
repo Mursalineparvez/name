@@ -42,6 +42,7 @@ export function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
     function onScroll() {
@@ -86,14 +87,20 @@ export function Navbar({
           aria-label="BdJSO Home"
           className="group flex shrink-0 cursor-pointer items-center gap-2.5 focus:outline-none"
         >
-          <div className="flex h-9 items-center rounded-xl bg-white/95 px-2 py-1 shadow-xs ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-[1.03] dark:ring-white/15">
+          <div
+            className={`flex h-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-[1.03] dark:ring-white/20 ${
+              logoError ? 'w-10 p-1' : 'w-[120px] px-1 sm:w-[130px]'
+            }`}
+          >
             <img
-              src="/assets/aistudio/image_98a688a8.png"
+              src={logoError ? BDJSO_MEDIA.logo : '/assets/aistudio/image_b5f22f89.png'}
               alt="12th Bangladesh Junior Science Olympiad (BdJSO)"
-              onError={(e) => {
-                e.currentTarget.src = BDJSO_MEDIA.logo;
-              }}
-              className="h-7 w-auto object-contain"
+              onError={() => setLogoError(true)}
+              className={
+                logoError
+                  ? 'h-full w-full object-contain'
+                  : 'h-[66px] w-auto max-w-none shrink-0 object-contain'
+              }
             />
           </div>
         </button>
