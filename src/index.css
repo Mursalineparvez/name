@@ -294,6 +294,15 @@
   }
 }
 
+@keyframes marquee-move {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 .animate-kenburns {
   animation: kenburns 14s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -316,6 +325,14 @@
 
 .animate-shimmer {
   animation: shimmer-sweep 1.5s infinite linear;
+}
+
+.animate-marquee {
+  animation: marquee-move 180s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 .shooting-star {

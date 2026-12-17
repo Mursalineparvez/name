@@ -3,7 +3,6 @@ import { ArrowRight, Search, X } from 'lucide-react';
 import {
   BDJSO_FAQS,
   BLOG_ARTICLES,
-  COMMITTEE_MEMBERS,
   EVENTS_LIST,
   PAST_PAPERS,
   QUIZ_QUESTIONS,
@@ -11,6 +10,10 @@ import {
   ROAD_TO_BDJSO_STEPS,
   type PageRoute,
 } from '../data/bdjsoData';
+import {
+  EXEC_GROUP_LABELS,
+  EXECUTIVE_PEOPLE,
+} from '../data/executivesData';
 
 interface SearchPaletteModalProps {
   open: boolean;
@@ -187,13 +190,20 @@ export function SearchPaletteModal({
       route: 'quiz-arena',
     }));
 
-    const committeeItems: SearchResult[] = COMMITTEE_MEMBERS.map((m) => ({
-      id: m.id,
-      group: 'Executive',
-      title: m.name,
-      subtitle: `${m.role} · ${m.affiliation}`,
-      route: 'executives',
-    }));
+    const committeeItems: SearchResult[] = EXECUTIVE_PEOPLE.map((m) => {
+      const latest = m.history[0];
+      const roleLabel = latest
+        ? `${latest.role} (${EXEC_GROUP_LABELS[latest.group]} · ${latest.year})`
+        : 'Executive';
+      const detail = [m.institution, m.department, m.location].filter(Boolean).join(' · ');
+      return {
+        id: m.id,
+        group: 'Executive',
+        title: m.name,
+        subtitle: detail ? `${roleLabel} · ${detail}` : roleLabel,
+        route: 'executives',
+      };
+    });
 
     return [
       ...pages,

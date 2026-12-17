@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -6,26 +6,45 @@ import {
   ChevronDown,
   ChevronRight,
   Code2,
+  Compass,
   Crown,
+  ExternalLink,
   FileText,
   GraduationCap,
+  Heart,
   Mail,
+  MapPin,
+  Phone,
+  Search,
   ShieldCheck,
+  Star,
   UserCheck,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
   BDJSO_FAQS,
-  BDJSO_MEDIA,
-  COMMITTEE_MEMBERS,
-  GALLERY_PHOTOS,
   IJSO_YEAR_HISTORY,
   LEADERSHIP_SPOTLIGHT,
   MENTORS_TABS,
-  type CommitteeMember,
+  GALLERY_PHOTOS,
   type PageRoute,
 } from '../data/bdjsoData';
+import {
+  CORE_TEAM_ORDER,
+  EXEC_COVER_PHOTOS,
+  EXEC_GROUP_LABELS,
+  EXEC_GROUP_ORDER,
+  EXEC_YEARS,
+  EXECUTIVE_PEOPLE,
+  GOLDEN_MEMORY_PHOTOS,
+  VOLUNTEER_ORDER,
+  getLocalAvatarSvg,
+  type ExecutiveGroup,
+  type ExecutiveHistoryEntry,
+  type ExecutivePerson,
+} from '../data/executivesData';
 import {
   GuccImage,
   SelectItem,
@@ -33,37 +52,30 @@ import {
 } from './GuccStage';
 import { FadeInUp, SectionEyebrow } from './MotionPrimitives';
 
-const EXEC_YEARS = [
-  '2026',
-  '2025',
-  '2024',
-  '2023',
-  '2022',
-  '2021',
-  '2020',
-  '2019',
-  '2018',
-  '2016',
-];
-
-function isMemberActiveInYear(yearRange: string, targetYear: string): boolean {
-  const parts = yearRange.split(/[–-]/).map((s) => Number.parseInt(s.trim(), 10));
-  const target = Number.parseInt(targetYear, 10);
-  if (parts.length === 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
-    return target >= parts[0] && target <= parts[1];
-  }
-  return yearRange.includes(targetYear);
-}
-
 function getExecutiveRoleIcon(role: string) {
   const lower = role.toLowerCase();
   if (lower.includes('president')) {
     return <Crown className="h-5 w-5 shrink-0 text-primary" />;
   }
+  if (lower.includes('coordinator')) {
+    return <Compass className="h-5 w-5 shrink-0 text-primary" />;
+  }
+  if (lower.includes('team leader') || lower.includes('core team')) {
+    return <Star className="h-5 w-5 shrink-0 text-primary" />;
+  }
+  if (lower.includes('volunteer')) {
+    return <Heart className="h-5 w-5 shrink-0 text-primary" />;
+  }
+  if (lower.includes('moderator')) {
+    return <GraduationCap className="h-5 w-5 shrink-0 text-primary" />;
+  }
   if (lower.includes('general secretary') || lower.includes('secretary')) {
     return <FileText className="h-5 w-5 shrink-0 text-primary" />;
   }
-  if (lower.includes('advisor') || lower.includes('coordinator')) {
+  if (lower.includes('treasurer')) {
+    return <Wallet className="h-5 w-5 shrink-0 text-primary" />;
+  }
+  if (lower.includes('advisor')) {
     return <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />;
   }
   if (lower.includes('technical') || lower.includes('portal')) {
@@ -72,19 +84,36 @@ function getExecutiveRoleIcon(role: string) {
   if (lower.includes('organizing') || lower.includes('event')) {
     return <Calendar className="h-5 w-5 shrink-0 text-primary" />;
   }
-  if (lower.includes('volunteer')) {
-    return <UserCheck className="h-5 w-5 shrink-0 text-primary" />;
-  }
-  return <Users className="h-5 w-5 shrink-0 text-primary" />;
+  return <UserCheck className="h-5 w-5 shrink-0 text-primary" />;
 }
 
-function getExecutiveAccentPhoto(id: string): string | null {
-  if (id === 'lead-farseem') return BDJSO_MEDIA.ijsoTeamPhoto;
-  if (id === 'coord-munir-hasan') return BDJSO_MEDIA.aboutPhoto;
-  if (id === 'lead-mahmud-mim') return BDJSO_MEDIA.campPhoto;
-  if (id === 'lead-rezaul') return BDJSO_MEDIA.schoolOlympiadPhoto;
-  if (id === 'lead-mursaline') return BDJSO_MEDIA.teamGroupPhoto;
-  return null;
+function getGroupSectionIcon(group: ExecutiveGroup) {
+  if (group === 'coordinators') {
+    return <Compass className="h-6 w-6 text-primary" />;
+  }
+  if (group === 'core_team') {
+    return <Star className="h-6 w-6 text-primary" />;
+  }
+  return <Heart className="h-6 w-6 text-primary" />;
+}
+
+function getTimelineGroupStyles(group: ExecutiveGroup) {
+  if (group === 'coordinators') {
+    return {
+      dot: 'border-primary bg-primary',
+      accentText: 'text-primary',
+    };
+  }
+  if (group === 'core_team') {
+    return {
+      dot: 'border-amber-500 bg-amber-500',
+      accentText: 'text-amber-600 dark:text-amber-400',
+    };
+  }
+  return {
+    dot: 'border-violet-500 bg-violet-500',
+    accentText: 'text-violet-600 dark:text-violet-400',
+  };
 }
 
 export function LeadershipAndMentorsSection({
@@ -482,7 +511,7 @@ export function MomentsGallerySection() {
   );
 }
 
-/* GUCC 100% IDENTICAL EXECUTIVES PAGE: PageHero + Year Selector Pills + Wing Tabs + SelectItem Cursor-Revealed Executive Cards */
+/* GUCC EXECUTIVES PAGE: PageHero + Rotating Cover + Year Tabs + Wing Filter + Search + SelectItem Cards + Profile Modal + Golden Memory */
 export function CommunityAndCommittee({
   showProofAndNotices = false,
   onOpenRegister,
@@ -492,94 +521,175 @@ export function CommunityAndCommittee({
   onOpenRegister?: () => void;
   onNavigate?: (route: PageRoute) => void;
 }) {
-  const [selectedYear, setSelectedYear] = useState('2026');
-  const [wingTab, setWingTab] = useState<'all' | 'coordinators' | 'core_team' | 'volunteers'>('all');
-  const [selectedMember, setSelectedMember] = useState<CommitteeMember | null>(null);
+  const [selectedYear, setSelectedYear] = useState<number>(EXEC_YEARS[0]);
+  const [wingTab, setWingTab] = useState<'all' | ExecutiveGroup>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedMember, setSelectedMember] = useState<{
+    person: ExecutivePerson;
+    entry: ExecutiveHistoryEntry;
+  } | null>(null);
   const [showMedalTable, setShowMedalTable] = useState(false);
+  const [coverIdx, setCoverIdx] = useState(0);
+  const [memoryLightboxSrc, setMemoryLightboxSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (showProofAndNotices) return;
+    const timer = window.setInterval(() => {
+      setCoverIdx((prev) => (prev + 1) % EXEC_COVER_PHOTOS.length);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [showProofAndNotices]);
+
+  useEffect(() => {
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        if (memoryLightboxSrc) {
+          setMemoryLightboxSrc(null);
+        } else if (selectedMember) {
+          setSelectedMember(null);
+        }
+      }
+    }
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [memoryLightboxSrc, selectedMember]);
+
+  const sections = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const groupsToShow =
+      wingTab === 'all' ? EXEC_GROUP_ORDER : ([wingTab] as ExecutiveGroup[]);
+
+    return groupsToShow
+      .map((group) => {
+        const items = EXECUTIVE_PEOPLE.map((person) => {
+          const entry = person.history.find(
+            (h) => h.year === selectedYear && h.group === group,
+          );
+          return entry ? { person, entry } : null;
+        }).filter((x): x is { person: ExecutivePerson; entry: ExecutiveHistoryEntry } => {
+          if (!x) return false;
+          if (!q) return true;
+          const haystack = [
+            x.person.name,
+            x.entry.role,
+            x.person.institution,
+            x.person.department,
+            x.person.location,
+            EXEC_GROUP_LABELS[x.entry.group],
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(q);
+        });
+
+        const orderMap =
+          group === 'core_team'
+            ? CORE_TEAM_ORDER
+            : group === 'volunteers'
+              ? VOLUNTEER_ORDER
+              : null;
+        if (orderMap && orderMap[selectedYear]) {
+          const order = orderMap[selectedYear];
+          items.sort((a, b) => {
+            const ia = order.indexOf(a.person.id);
+            const ib = order.indexOf(b.person.id);
+            return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+          });
+        }
+
+        return { group, label: EXEC_GROUP_LABELS[group], items };
+      })
+      .filter((sec) => sec.items.length > 0);
+  }, [searchQuery, selectedYear, wingTab]);
+
+  const totalMembersInView = useMemo(
+    () => sections.reduce((sum, sec) => sum + sec.items.length, 0),
+    [sections],
+  );
 
   if (showProofAndNotices && onNavigate) {
     return <LeadershipAndMentorsSection onNavigate={onNavigate} />;
   }
 
-  const membersForYear = COMMITTEE_MEMBERS.filter((m) =>
-    isMemberActiveInYear(m.year, selectedYear),
-  );
+  function renderExecutiveCard(
+    person: ExecutivePerson,
+    entry: ExecutiveHistoryEntry,
+    idx: number,
+  ) {
+    const localFallback = getLocalAvatarSvg(person.name, person.avatarSeed);
+    const displaySrc = person.photo || localFallback;
+    const emailHref = person.email
+      ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(person.email)}`
+      : 'mailto:info@bdjso.org';
 
-  const filteredByWing = membersForYear.filter((m) =>
-    wingTab === 'all' ? true : m.panel === wingTab,
-  );
-
-  const advisorsList = filteredByWing.filter((m) => m.panel === 'coordinators');
-  const studentExecutivesList = filteredByWing.filter((m) => m.panel !== 'coordinators');
-
-  function renderExecutiveCard(member: CommitteeMember, idx: number) {
-    const portraitPhoto = getExecutiveAccentPhoto(member.id);
     return (
       <SelectItem
-        key={`${selectedYear}-${wingTab}-${member.id}`}
-        immediate={idx < 3}
+        key={`${selectedYear}-${wingTab}-${person.id}-${entry.group}`}
+        immediate={idx < 3 && !searchQuery.trim()}
       >
-        <div className="relative group h-full">
+        <div className="group relative h-full">
           <div
             role="button"
             tabIndex={0}
-            onClick={() => setSelectedMember(member)}
+            aria-haspopup="dialog"
+            onClick={() => setSelectedMember({ person, entry })}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                setSelectedMember(member);
+                setSelectedMember({ person, entry });
               }
             }}
-            className="bg-card text-card-foreground flex flex-col gap-6 rounded-xl border border-border py-6 shadow-sm overflow-hidden min-h-[7.5rem] h-full relative cursor-pointer transition-all duration-300 hover:border-primary/45 hover:shadow-xl"
+            className="relative flex h-full min-h-[8rem] cursor-pointer flex-col justify-center overflow-hidden rounded-xl border border-border bg-card py-5 text-card-foreground shadow-sm transition-all duration-300 hover:border-primary/45 hover:shadow-xl"
           >
-            {/* Right-aligned subtle portrait / monogram silhouette matching GUCC */}
+            {/* Right-aligned circular portrait matching GUCC with Google Drive photo + local SVG fallback */}
             <div className="relative flex flex-1 items-center">
-              <div className="pointer-events-none absolute -right-5 -top-4 h-36 w-36 opacity-90 transition-transform duration-300 group-hover:translate-y-1 group-hover:scale-105">
-                {portraitPhoto ? (
-                  <div className="relative h-full w-full overflow-hidden rounded-full border border-border/40 bg-muted/30">
-                    <GuccImage
-                      src={portraitPhoto}
-                      fallbackSrc={BDJSO_MEDIA.fallbackLab}
-                      alt={`${member.name} — ${member.role}`}
-                      wrapperClassName="h-full w-full"
-                      className="h-full w-full object-cover opacity-85"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-r from-card via-card/35 to-transparent" />
-                  </div>
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-primary/15 via-muted/40 to-secondary/15 ring-1 ring-border/40">
-                    <span className="font-display text-3xl font-extrabold tracking-tight text-primary/45">
-                      {member.initials}
-                    </span>
-                  </div>
-                )}
+              <div className="pointer-events-none absolute -right-4 -top-3 h-32 w-32 opacity-90 transition-transform duration-300 group-hover:translate-y-1 group-hover:scale-105 sm:h-36 sm:w-36">
+                <div className="relative h-full w-full overflow-hidden rounded-full border border-border/40 bg-muted/30">
+                  <GuccImage
+                    src={displaySrc}
+                    fallbackSrc={localFallback}
+                    alt={`${person.name} — ${entry.role}`}
+                    loading="lazy"
+                    wrapperClassName="h-full w-full"
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-card via-card/30 to-transparent" />
+                </div>
               </div>
 
               {/* Left Text Block */}
-              <div className="relative z-10 max-w-[calc(100%-86px)] px-6 pr-3">
-                <div className="flex items-center gap-2 text-lg font-semibold leading-snug text-foreground">
-                  {getExecutiveRoleIcon(member.role)}
+              <div className="relative z-10 max-w-[calc(100%-92px)] px-5 pr-2 sm:max-w-[calc(100%-104px)] sm:px-6 sm:pr-3">
+                <div className="flex items-center gap-2 text-base font-semibold leading-snug text-foreground sm:text-lg">
+                  {getExecutiveRoleIcon(entry.role)}
                   <span className="line-clamp-2 overflow-hidden text-ellipsis transition-colors group-hover:text-primary">
-                    {member.name}
+                    {person.name}
                   </span>
                 </div>
-                <div
-                  title={member.role}
+                <p
+                  title={entry.role}
                   className="mt-1 line-clamp-2 overflow-hidden text-ellipsis text-sm text-muted-foreground"
                 >
-                  {member.role}
-                </div>
+                  {entry.role}
+                </p>
+                {person.institution && (
+                  <p className="mt-1 truncate text-xs text-muted-foreground/75">
+                    {person.institution}
+                  </p>
+                )}
               </div>
             </div>
           </div>
 
-          {/* GUCC Exact Floating Hover Action Pill */}
-          <div className="absolute -bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border/60 bg-card/95 px-3 py-1.5 opacity-0 shadow-lg backdrop-blur-sm transition-all duration-300 group-hover:scale-105 group-hover:opacity-100 focus-within:opacity-100">
+          {/* GUCC Floating Hover Action Pill */}
+          <div className="absolute -bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border/60 bg-card/95 px-3 py-1.5 opacity-0 shadow-lg backdrop-blur-sm transition-all duration-300 focus-within:opacity-100 group-hover:scale-105 group-hover:opacity-100">
             <a
-              href="mailto:info@bdjso.org"
+              href={emailHref}
+              target={person.email ? '_blank' : undefined}
+              rel={person.email ? 'noopener noreferrer' : undefined}
               onClick={(e) => e.stopPropagation()}
-              title={`Email ${member.name}`}
-              aria-label={`Email ${member.name}`}
+              title={person.email ? `Email ${person.email}` : `Contact Secretariat about ${person.name}`}
+              aria-label={`Email ${person.name}`}
               className="rounded-full p-1.5 text-muted-foreground transition-all hover:scale-110 hover:bg-accent hover:text-primary"
             >
               <Mail className="h-3.5 w-3.5" />
@@ -588,7 +698,7 @@ export function CommunityAndCommittee({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                setSelectedMember(member);
+                setSelectedMember({ person, entry });
               }}
               className="cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
             >
@@ -600,10 +710,12 @@ export function CommunityAndCommittee({
     );
   }
 
+  let runningCardIndex = 0;
+
   return (
     <div className="bg-background pb-20">
       {/* GUCC PageHero Section */}
-      <section className="relative overflow-hidden border-b border-border bg-background pt-10 pb-14 lg:pt-14 lg:pb-16">
+      <section className="relative overflow-hidden border-b border-border bg-background pt-10 pb-12 lg:pt-14 lg:pb-14">
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />
         <div
           aria-hidden="true"
@@ -636,37 +748,78 @@ export function CommunityAndCommittee({
                 <span>Executives</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </li>
-              <li className="font-medium text-secondary">{selectedYear}</li>
+              <li className="font-medium text-secondary tabular-nums">
+                {selectedYear}
+              </li>
             </ol>
           </nav>
 
-          {/* Animated Eyebrow + Display H1 + WriteText Description */}
-          <p className="animate-rise inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.25em] text-secondary">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground/10 text-secondary ring-1 ring-foreground/15">
-              <Users className="h-3.5 w-3.5" />
-            </span>
-            <span>Committee {selectedYear}</span>
-          </p>
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              {/* Animated Eyebrow + Display H1 + WriteText Description */}
+              <p className="animate-rise inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.25em] text-secondary">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground/10 text-secondary ring-1 ring-foreground/15">
+                  <Users className="h-3.5 w-3.5" />
+                </span>
+                <span>Our People · {selectedYear}</span>
+              </p>
 
-          <h1 className="animate-rise mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance [animation-delay:0.1s] sm:text-5xl lg:text-6xl">
-            BdJSO Executives{' '}
-            <span className="text-gradient">{selectedYear}</span>
-          </h1>
+              <h1 className="animate-rise mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance [animation-delay:0.1s] sm:text-5xl lg:text-6xl">
+                The Executive Team{' '}
+                <span className="text-gradient tabular-nums">{selectedYear}</span>
+              </h1>
 
-          <p className="animate-rise mt-5 max-w-2xl text-base leading-relaxed text-foreground/75 [animation-delay:0.2s] md:text-lg">
-            <WriteText
-              key={`desc-${selectedYear}`}
-              text={`The ${selectedYear} executive committee of the Bangladesh Junior Science Olympiad — SPSB coordinators, academic mentors, and volunteer leads across Bangladesh.`}
-              immediate
-            />
-          </p>
+              <p className="animate-rise mt-5 max-w-2xl text-base leading-relaxed text-foreground/75 [animation-delay:0.2s] md:text-lg">
+                <WriteText
+                  key={`desc-${selectedYear}`}
+                  text="Secretariat, Organizing Secretary, and the Volunteers & Mentors who make it happen."
+                  immediate
+                />
+              </p>
+            </div>
 
-          {/* GUCC Glass Year Selector Pill Bar */}
+            {/* Rotating Official Cover Banner Frame */}
+            <div className="lg:col-span-5">
+              <div className="glass glow-border relative overflow-hidden rounded-2xl p-2 shadow-xl">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-muted">
+                  <GuccImage
+                    src={EXEC_COVER_PHOTOS[coverIdx]}
+                    alt={`Team BdJSO & SPSB Group Photo ${coverIdx + 1}`}
+                    wrapperClassName="h-full w-full"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-white">
+                    <span className="text-xs font-medium text-white/90">
+                      Team SPSB &amp; BdJSO
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {EXEC_COVER_PHOTOS.map((url, idx) => (
+                        <button
+                          key={url}
+                          type="button"
+                          onClick={() => setCoverIdx(idx)}
+                          aria-label={`Show cover photo ${idx + 1}`}
+                          className={`h-1.5 cursor-pointer rounded-full transition-all ${
+                            idx === coverIdx
+                              ? 'w-5 bg-white'
+                              : 'w-1.5 bg-white/45 hover:bg-white/75'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* GUCC Glass Year Selector Pill Bar (2026 down to 2015) */}
           <div className="animate-rise mt-8 flex flex-wrap items-center justify-between gap-4 [animation-delay:0.3s]">
             <div className="glass max-w-full overflow-x-auto rounded-full p-1.5 [scrollbar-width:none]">
               <div
                 role="tablist"
-                aria-label="Select committee year"
+                aria-label="Select executive year"
                 className="inline-flex min-w-max items-center gap-1 rounded-full bg-transparent p-0"
               >
                 {EXEC_YEARS.map((yr) => {
@@ -678,14 +831,13 @@ export function CommunityAndCommittee({
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedYear(yr)}
-                      className={`inline-flex h-9 cursor-pointer items-center justify-center rounded-full px-4 font-mono text-sm whitespace-nowrap transition-all ${
+                      className={`inline-flex h-9 cursor-pointer items-center justify-center rounded-full px-3.5 font-mono text-sm whitespace-nowrap tabular-nums transition-all sm:px-4 ${
                         active
                           ? 'bg-gradient-to-r from-brand-400 to-aurora-400 font-semibold text-slate-950 shadow-[0_0_20px_-4px] shadow-brand-400/70'
                           : 'text-foreground/70 hover:text-foreground'
                       }`}
                     >
-                      <span className="hidden md:inline">{yr}</span>
-                      <span className="md:hidden">{yr.slice(-2)}</span>
+                      {yr}
                     </button>
                   );
                 })}
@@ -708,20 +860,20 @@ export function CommunityAndCommittee({
 
       {/* Main Executive Sections Container */}
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-12 lg:px-8">
-        {/* Centered Wing Sub-Tabs Matching GUCC 'GUCC / CSS' Tabs */}
-        <div className="mb-10 flex justify-center">
+        {/* Wing Sub-Tabs + Search Filter */}
+        <div className="mb-10 flex flex-col items-center justify-between gap-4 lg:flex-row">
           <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
             <div
               role="tablist"
-              aria-label="Filter committee wings"
+              aria-label="Filter executive groups"
               className="inline-flex h-10 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground"
             >
               {(
                 [
-                  { id: 'all', label: 'All Wings' },
-                  { id: 'coordinators', label: 'SPSB & Advisory' },
-                  { id: 'core_team', label: 'Core Team' },
-                  { id: 'volunteers', label: 'Volunteer Corps' },
+                  { id: 'all', label: 'All Groups' },
+                  { id: 'coordinators', label: EXEC_GROUP_LABELS.coordinators },
+                  { id: 'core_team', label: EXEC_GROUP_LABELS.core_team },
+                  { id: 'volunteers', label: EXEC_GROUP_LABELS.volunteers },
                 ] as const
               ).map((tab) => {
                 const active = wingTab === tab.id;
@@ -744,45 +896,107 @@ export function CommunityAndCommittee({
               })}
             </div>
           </div>
+
+          <div className="flex w-full items-center gap-3 sm:w-auto">
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={`Filter ${selectedYear} roster...`}
+                aria-label={`Search ${selectedYear} executive members`}
+                className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+            <span className="hidden shrink-0 font-mono text-xs text-muted-foreground tabular-nums sm:inline">
+              {totalMembersInView} shown
+            </span>
+          </div>
         </div>
 
-        {filteredByWing.length === 0 ? (
-          <p className="py-16 text-center text-muted-foreground">
-            No committee members listed under this filter for {selectedYear}.
-          </p>
+        {sections.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-card py-16 text-center text-muted-foreground">
+            <p>
+              No matching records found for {selectedYear}
+              {searchQuery.trim() ? ` matching “${searchQuery.trim()}”` : ''}.
+            </p>
+            {searchQuery.trim() && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="mt-4 cursor-pointer rounded-full border border-border px-4 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40"
+              >
+                Clear search filter
+              </button>
+            )}
+          </div>
         ) : (
-          <>
-            {/* Section 1: Coordinators & Advisors (Matches GUCC Faculty Advisors Section) */}
-            {advisorsList.length > 0 && (
-              <section className="mb-14">
-                <h2 className="mb-6 flex items-center gap-2 font-display text-2xl font-bold text-foreground">
-                  <GraduationCap className="h-6 w-6 text-primary" />
-                  <span>Coordinators &amp; Advisors</span>
+          sections.map((sec) => (
+            <section key={`${selectedYear}-${sec.group}`} className="mb-14">
+              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
+                <h2 className="flex items-center gap-2.5 font-display text-2xl font-bold text-foreground">
+                  {getGroupSectionIcon(sec.group)}
+                  <span>{sec.label}</span>
                 </h2>
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  {advisorsList.map((member, idx) =>
-                    renderExecutiveCard(member, idx),
-                  )}
-                </div>
-              </section>
-            )}
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {selectedYear} · {sec.items.length} member
+                  {sec.items.length === 1 ? '' : 's'}
+                </span>
+              </div>
 
-            {/* Section 2: Core Team & Volunteers (Matches GUCC Student Executives Section) */}
-            {studentExecutivesList.length > 0 && (
-              <section className="mb-14">
-                <h2 className="mb-6 flex items-center gap-2 font-display text-2xl font-bold text-foreground">
-                  <Users className="h-6 w-6 text-primary" />
-                  <span>Core Team &amp; Volunteers</span>
-                </h2>
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                  {studentExecutivesList.map((member, idx) =>
-                    renderExecutiveCard(member, advisorsList.length + idx),
-                  )}
-                </div>
-              </section>
-            )}
-          </>
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {sec.items.map(({ person, entry }) => {
+                  const currentIdx = runningCardIndex++;
+                  return renderExecutiveCard(person, entry, currentIdx);
+                })}
+              </div>
+            </section>
+          ))
         )}
+
+        {/* Our Golden Memory — Seamless Marquee Gallery */}
+        <section className="mt-14 overflow-hidden rounded-3xl border border-border bg-card/60 py-8">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2 px-6 sm:px-8">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
+                Archive Reel
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-foreground">
+                Our Golden Memory
+              </h2>
+            </div>
+            <span className="font-mono text-xs text-muted-foreground tabular-nums">
+              {GOLDEN_MEMORY_PHOTOS.length} moments · Click any photo to expand
+            </span>
+          </div>
+
+          <div
+            className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] [-webkit-mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]"
+          >
+            <div className="animate-marquee flex w-max items-center gap-3">
+              {[...GOLDEN_MEMORY_PHOTOS, ...GOLDEN_MEMORY_PHOTOS].map(
+                (src, idx) => (
+                  <button
+                    key={`${src}-${idx}`}
+                    type="button"
+                    onClick={() => setMemoryLightboxSrc(src)}
+                    className="group relative h-44 w-64 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-border bg-muted sm:h-52 sm:w-80"
+                    aria-label="Open Golden Memory photo preview"
+                  >
+                    <GuccImage
+                      src={src}
+                      alt="BdJSO & SPSB Golden Memory"
+                      loading="lazy"
+                      wrapperClassName="h-full w-full"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
+        </section>
 
         {/* Collapsible 2015–2025 IJSO Medal Roll */}
         <div className="mt-10 rounded-2xl border border-border bg-card p-6 sm:p-8">
@@ -830,16 +1044,16 @@ export function CommunityAndCommittee({
                 <tbody className="divide-y divide-border/60">
                   {IJSO_YEAR_HISTORY.map((row) => (
                     <tr key={row.year} className="hover:bg-muted/40">
-                      <td className="py-3 pr-4 font-mono font-bold text-primary">
+                      <td className="py-3 pr-4 font-mono font-bold text-primary tabular-nums">
                         {row.year}
                       </td>
                       <td className="py-3 pr-4 font-medium text-foreground">
                         {row.host}
                       </td>
-                      <td className="py-3 pr-4 font-mono font-semibold text-foreground">
+                      <td className="py-3 pr-4 font-mono font-semibold text-foreground tabular-nums">
                         {row.silver}
                       </td>
-                      <td className="py-3 pr-4 font-mono font-semibold text-secondary">
+                      <td className="py-3 pr-4 font-mono font-semibold text-secondary tabular-nums">
                         {row.bronze}
                       </td>
                       <td className="py-3 text-xs text-muted-foreground">
@@ -854,78 +1068,222 @@ export function CommunityAndCommittee({
         </div>
       </div>
 
-      {/* Executive Profile Modal */}
-      {selectedMember && (
+      {/* Executive Profile Modal with Complete Details & Multi-Year History */}
+      {selectedMember && (() => {
+        const { person, entry } = selectedMember;
+        const localFallback = getLocalAvatarSvg(person.name, person.avatarSeed);
+        const modalSrc = person.photo || localFallback;
+        const instText = [person.institution, person.department]
+          .filter(Boolean)
+          .join(' — ');
+        const gmailHref = person.email
+          ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(person.email)}`
+          : null;
+
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exec-modal-name"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            onClick={() => setSelectedMember(null)}
+          >
+            <div
+              className="glass glow-border max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-6 sm:p-8"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
+                <div className="flex items-center gap-4">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-border bg-muted">
+                    <GuccImage
+                      src={modalSrc}
+                      fallbackSrc={localFallback}
+                      alt={person.name}
+                      wrapperClassName="h-full w-full"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <div>
+                    <h3
+                      id="exec-modal-name"
+                      className="font-display text-xl font-bold text-foreground"
+                    >
+                      {person.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs font-semibold text-primary">
+                      {entry.role} · {EXEC_GROUP_LABELS[entry.group]} ({entry.year})
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedMember(null)}
+                  aria-label="Close executive profile"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Member Profile Info Cards */}
+              {(instText || person.maskedPhone || person.email || person.location) && (
+                <dl className="mt-5 space-y-2.5 text-sm">
+                  {instText && (
+                    <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5">
+                      <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <div className="min-w-0">
+                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                          {person.isOrganization ? 'Organization' : 'Institution'}
+                        </dt>
+                        <dd className="break-words font-medium text-foreground">
+                          {instText}
+                        </dd>
+                      </div>
+                    </div>
+                  )}
+
+                  {person.maskedPhone && (
+                    <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5">
+                      <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                      <div className="min-w-0">
+                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                          Phone
+                        </dt>
+                        <dd className="font-mono font-medium text-foreground tabular-nums">
+                          {person.maskedPhone}
+                        </dd>
+                      </div>
+                    </div>
+                  )}
+
+                  {person.email && gmailHref && (
+                    <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5">
+                      <Mail className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" />
+                      <div className="min-w-0">
+                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                          Email
+                        </dt>
+                        <dd className="break-all">
+                          <a
+                            href={gmailHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-foreground underline decoration-primary/50 underline-offset-2 hover:text-primary"
+                          >
+                            <span>{person.email}</span>
+                            <ExternalLink className="h-3 w-3 shrink-0" />
+                          </a>
+                        </dd>
+                      </div>
+                    </div>
+                  )}
+
+                  {person.location && (
+                    <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+                      <div className="min-w-0">
+                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                          Location
+                        </dt>
+                        <dd className="break-words font-medium text-foreground">
+                          {person.location}
+                        </dd>
+                      </div>
+                    </div>
+                  )}
+                </dl>
+              )}
+
+              {/* Full Multi-Year History Timeline */}
+              <div className="mt-6 border-t border-border pt-5">
+                <h4 className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground tabular-nums">
+                  Full history — {person.history.length} year
+                  {person.history.length === 1 ? '' : 's'}
+                </h4>
+
+                <div className="relative space-y-3.5 pl-6 before:absolute before:bottom-1 before:left-2 before:top-1 before:w-0.5 before:bg-border">
+                  {person.history.map((h) => {
+                    const styles = getTimelineGroupStyles(h.group);
+                    const isCurrent = h.year === entry.year && h.group === entry.group;
+                    return (
+                      <div
+                        key={`${h.year}-${h.group}-${h.role}`}
+                        className="relative"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -left-[21px] top-1.5 h-3 w-3 rounded-full border-2 ring-4 ring-card ${
+                            isCurrent
+                              ? styles.dot
+                              : 'border-primary/60 bg-card'
+                          }`}
+                        />
+                        <div className="flex flex-wrap items-baseline gap-x-2 text-xs">
+                          <span
+                            className={`font-mono font-bold tabular-nums ${styles.accentText}`}
+                          >
+                            {h.year}
+                          </span>
+                          <span aria-hidden="true" className="text-muted-foreground">
+                            ·
+                          </span>
+                          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                            {EXEC_GROUP_LABELS[h.group]}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-display text-sm font-semibold text-foreground">
+                          {h.role}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-6 flex justify-end border-t border-border pt-4">
+                <a
+                  href={gmailHref ?? 'mailto:info@bdjso.org'}
+                  target={gmailHref ? '_blank' : undefined}
+                  rel={gmailHref ? 'noopener noreferrer' : undefined}
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>{person.email ? `Email ${person.name.split(' ')[0]}` : 'Contact Secretariat Desk'}</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Golden Memory Lightbox Modal */}
+      {memoryLightboxSrc && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onClick={() => setSelectedMember(null)}
+          aria-label="Golden Memory Photo Preview"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+          onClick={() => setMemoryLightboxSrc(null)}
         >
           <div
-            className="glass glow-border w-full max-w-md rounded-3xl bg-card p-6 sm:p-8"
+            className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/15 bg-card p-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/15 font-display text-lg font-bold text-primary">
-                  {selectedMember.initials}
-                </div>
-                <div>
-                  <h3 className="font-display text-lg font-bold text-foreground">
-                    {selectedMember.name}
-                  </h3>
-                  <p className="text-xs font-medium text-primary">
-                    {selectedMember.role}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedMember(null)}
-                aria-label="Close executive profile"
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-5 space-y-3 text-sm">
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Affiliation
-                </span>
-                <p className="font-medium text-foreground">
-                  {selectedMember.affiliation}
-                </p>
-              </div>
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Responsibility &amp; Focus
-                </span>
-                <p className="font-medium text-foreground">
-                  {selectedMember.discipline}
-                </p>
-              </div>
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Active Tenure
-                </span>
-                <p className="font-mono font-semibold text-secondary">
-                  {selectedMember.year}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex justify-end border-t border-border pt-4">
-              <a
-                href="mailto:info@bdjso.org"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                <span>Contact Secretariat Desk</span>
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMemoryLightboxSrc(null)}
+              aria-label="Close photo preview"
+              className="absolute right-5 top-5 z-10 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-black/70 text-white hover:bg-primary"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <GuccImage
+              src={memoryLightboxSrc}
+              alt="BdJSO & SPSB Golden Memory"
+              wrapperClassName="rounded-2xl bg-black"
+              className="max-h-[78vh] w-full object-contain"
+            />
           </div>
         </div>
       )}
