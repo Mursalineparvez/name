@@ -1,12 +1,29 @@
-import { useState } from 'react';
-import { ArrowRight, Calendar, MapPin } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import {
+  ArrowRight,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  Megaphone,
+  Search,
+  X,
+} from 'lucide-react';
+import {
+  BDJSO_MEDIA,
   EVENTS_LIST,
   type EventItem,
   type PageRoute,
 } from '../data/bdjsoData';
+import {
+  ALL_BDJSO_EVENTS,
+  type BdjsoArchiveEvent,
+} from '../data/eventsArchiveData';
+import { ANNOUNCEMENT_FEED_ITEMS } from '../data/siteArchivesData';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import { SectionEyebrow } from './MotionPrimitives';
+
+const ARCHIVE_PAGE_SIZE = 12;
 
 export function EventsSection({
   compact = false,
@@ -19,10 +36,54 @@ export function EventsSection({
 }) {
   const [filter, setFilter] = useState<'All' | 'Upcoming' | 'Completed'>('All');
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [annTab, setAnnTab] = useState<
+    'all' | 'upcoming' | 'results' | 'archive'
+  >('all');
+
+  const [archiveSearch, setArchiveSearch] = useState('');
+  const [archiveYear, setArchiveYear] = useState<'All' | '2026' | '2025'>('All');
+  const [archiveCategory, setArchiveCategory] = useState<string>('All');
+  const [archivePage, setArchivePage] = useState(1);
+  const [activeReport, setActiveReport] = useState<BdjsoArchiveEvent | null>(
+    null,
+  );
 
   const visibleEvents = EVENTS_LIST.filter((evt) =>
     filter === 'All' ? true : evt.status === filter,
   ).slice(0, compact ? 3 : EVENTS_LIST.length);
+
+  const filteredAnnouncements = useMemo(
+    () =>
+      ANNOUNCEMENT_FEED_ITEMS.filter((item) =>
+        annTab === 'all' ? true : item.category === annTab,
+      ),
+    [annTab],
+  );
+
+  const filteredArchiveEvents = useMemo(() => {
+    const q = archiveSearch.trim().toLowerCase();
+    return ALL_BDJSO_EVENTS.filter((ev) => {
+      const matchYear = archiveYear === 'All' || ev.year === archiveYear;
+      const matchCategory =
+        archiveCategory === 'All' || ev.category === archiveCategory;
+      const matchQuery =
+        !q ||
+        ev.title.toLowerCase().includes(q) ||
+        ev.location.toLowerCase().includes(q) ||
+        ev.summary.toLowerCase().includes(q);
+      return matchYear && matchCategory && matchQuery;
+    });
+  }, [archiveSearch, archiveYear, archiveCategory]);
+
+  const archiveTotalPages = Math.max(
+    1,
+    Math.ceil(filteredArchiveEvents.length / ARCHIVE_PAGE_SIZE),
+  );
+  const safeArchivePage = Math.min(archivePage, archiveTotalPages);
+  const archiveSlice = filteredArchiveEvents.slice(
+    (safeArchivePage - 1) * ARCHIVE_PAGE_SIZE,
+    safeArchivePage * ARCHIVE_PAGE_SIZE,
+  );
 
   return (
     <section
@@ -38,7 +99,7 @@ export function EventsSection({
             </h2>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground">
               <WriteText
-                text="Official 12th BdJSO 2026 announcements, Dhaka National Round schedules, and 23rd IJSO Sofia updates."
+                text="Official 12th BdJSO 2026 announcements, 64-district activation workshops, Dhaka National Round schedules, and 23rd IJSO Sofia updates."
                 msPerChar={18}
               />
             </p>
@@ -67,13 +128,14 @@ export function EventsSection({
                 onClick={() => onNavigate('events')}
                 className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
               >
-                <span>All 2026 Announcements</span>
+                <span>All {ALL_BDJSO_EVENTS.length} Events &amp; Notices</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
         </div>
 
+        {/* Featured 2026 Highlights Cards */}
         <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visibleEvents.map((evt, idx) => (
             <SelectItem key={`${filter}-${evt.id}`} immediate={!compact && idx < 3}>
@@ -163,7 +225,329 @@ export function EventsSection({
             </SelectItem>
           ))}
         </div>
+
+        {/* Official BdJSO Announcements Noticeboard */}
+        <div className="mt-12 rounded-3xl border border-border bg-card p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 lg:flex-row lg:items-end">
+            <div>
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                <Megaphone className="h-4 w-4" />
+                <span>Official Noticeboard (বিজ্ঞপ্তি ও ঘোষণা)</span>
+              </div>
+              <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+                Announcements &amp; Selection Circulars
+              </h3>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'all', label: 'All Posts' },
+                  { id: 'upcoming', label: 'Upcoming' },
+                  { id: 'results', label: 'Results' },
+                  { id: 'archive', label: 'Archive' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setAnnTab(tab.id)}
+                  className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    annTab === tab.id
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {filteredAnnouncements.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-col justify-between rounded-2xl border border-border bg-muted/25 p-5"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-primary/12 px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                      {item.tag}
+                    </span>
+                    <span className="font-mono text-[11px] text-muted-foreground">
+                      {item.date}
+                    </span>
+                  </div>
+                  <h4 className="mt-3 font-display text-base font-bold text-foreground">
+                    {item.title}
+                  </h4>
+                  <p className="mt-1 font-mono text-[11px] text-secondary">
+                    {item.location}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    {item.summary}
+                  </p>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-border/60 pt-3">
+                  {item.ctaType === 'results' && onNavigate && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('result')}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                    >
+                      <span>View Results Table</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  )}
+                  {item.ctaType === 'register' && (
+                    <button
+                      type="button"
+                      onClick={onOpenRegister}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                    >
+                      <span>Register Free</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  )}
+                  {item.ctaType === 'events' && onNavigate && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('events')}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40"
+                    >
+                      <span>Open Event Archive</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Full 90-Event Nationwide 2025–2026 Archive on dedicated /events view */}
+        {!compact && (
+          <div
+            id="events-archive"
+            className="mt-12 rounded-3xl border border-border bg-card p-6 sm:p-8"
+          >
+            <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-end">
+              <div>
+                <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                  Complete Offline Dispatch ({ALL_BDJSO_EVENTS.length} Reports)
+                </div>
+                <h3 className="mt-1 font-display text-2xl font-bold text-foreground sm:text-3xl">
+                  64-District Event &amp; Outreach Archive (2025–2026)
+                </h3>
+                <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
+                  Every School Olympiad, Activation Workshop, Regional/E-Olympiad,
+                  National Round, and IJSO update preserved with full Bangla &amp;
+                  English reports.
+                </p>
+              </div>
+
+              <div className="relative w-full lg:w-72">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  value={archiveSearch}
+                  onChange={(e) => {
+                    setArchiveSearch(e.target.value);
+                    setArchivePage(1);
+                  }}
+                  placeholder="Search district, Savar, Bhola, IUBAT..."
+                  className="h-9 w-full rounded-full border border-input bg-background pl-8 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {(['All', '2026', '2025'] as const).map((yr) => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => {
+                    setArchiveYear(yr);
+                    setArchivePage(1);
+                  }}
+                  className={`cursor-pointer rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                    archiveYear === yr
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {yr === 'All' ? 'All Years' : yr}
+                </button>
+              ))}
+
+              <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
+
+              {(
+                [
+                  'All',
+                  'IJSO',
+                  'National & Camp',
+                  'School Olympiad',
+                  'Regional & Online',
+                  'Preparation Workshop',
+                ] as const
+              ).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setArchiveCategory(cat);
+                    setArchivePage(1);
+                  }}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                    archiveCategory === cat
+                      ? 'border-secondary bg-secondary/15 text-secondary'
+                      : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+
+              <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+                {filteredArchiveEvents.length} events
+              </span>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {archiveSlice.map((ev) => (
+                <button
+                  key={ev.id}
+                  type="button"
+                  onClick={() => setActiveReport(ev)}
+                  className="group lift flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-muted/25 text-left transition-colors hover:border-primary/45"
+                >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden">
+                    <GuccImage
+                      src={ev.imageUrl}
+                      fallbackSrc={BDJSO_MEDIA.nationalRoundPhoto}
+                      alt={ev.title}
+                      wrapperClassName="h-full w-full"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-0.5 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
+                      {ev.category}
+                    </span>
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-4">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-primary">
+                        <span>{ev.date}</span>
+                        <span className="truncate text-muted-foreground">
+                          {ev.location}
+                        </span>
+                      </div>
+                      <h4 className="mt-1.5 line-clamp-2 font-display text-sm font-bold leading-snug text-foreground">
+                        {ev.title}
+                      </h4>
+                      <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
+                        {ev.summary}
+                      </p>
+                    </div>
+                    <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary group-hover:underline">
+                      Read Full Report <ArrowRight className="h-3 w-3" />
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {filteredArchiveEvents.length > ARCHIVE_PAGE_SIZE && (
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <span className="font-mono text-xs text-muted-foreground">
+                  Showing {(safeArchivePage - 1) * ARCHIVE_PAGE_SIZE + 1}–
+                  {Math.min(
+                    safeArchivePage * ARCHIVE_PAGE_SIZE,
+                    filteredArchiveEvents.length,
+                  )}{' '}
+                  of {filteredArchiveEvents.length}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safeArchivePage <= 1}
+                    onClick={() => setArchivePage((p) => Math.max(1, p - 1))}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground disabled:opacity-40"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                  </button>
+                  <span className="font-mono text-xs font-semibold text-foreground">
+                    Page {safeArchivePage} / {archiveTotalPages}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safeArchivePage >= archiveTotalPages}
+                    onClick={() =>
+                      setArchivePage((p) => Math.min(archiveTotalPages, p + 1))
+                    }
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground disabled:opacity-40"
+                  >
+                    Next <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
+
+      {/* Full Archive Event Report Modal */}
+      {activeReport && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setActiveReport(null)}
+        >
+          <article
+            className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-card p-6 sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                  {activeReport.category} · {activeReport.date} ·{' '}
+                  {activeReport.location}
+                </span>
+                <h3 className="mt-1 font-display text-xl font-bold text-foreground">
+                  {activeReport.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveReport(null)}
+                aria-label="Close report"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-5 aspect-video overflow-hidden rounded-2xl border border-border">
+              <GuccImage
+                src={activeReport.imageUrl}
+                fallbackSrc={BDJSO_MEDIA.nationalRoundPhoto}
+                alt={activeReport.title}
+                wrapperClassName="h-full w-full"
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="mt-5 space-y-3 text-sm leading-relaxed text-muted-foreground">
+              {activeReport.paragraphs.map((p, idx) => (
+                <p key={idx}>{p}</p>
+              ))}
+            </div>
+          </article>
+        </div>
+      )}
     </section>
   );
 }

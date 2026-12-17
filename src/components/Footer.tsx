@@ -96,15 +96,14 @@ export function Footer({ onNavigate, onOpenRegister }: FooterProps) {
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
               <li>
-                <a
-                  href={OFFICIAL_RESOURCES.registrationUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 hover:text-primary"
+                <button
+                  type="button"
+                  onClick={onOpenRegister}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-left hover:text-primary"
                 >
-                  <span>Online Registration Portal</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                  <span>Online Student Registration</span>
+                  <ArrowRight className="h-3 w-3" />
+                </button>
               </li>
               <li>
                 <a
@@ -147,14 +146,17 @@ export function Footer({ onNavigate, onOpenRegister }: FooterProps) {
             <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-foreground">
               Quick Links
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
               {(
                 [
                   { route: 'home', label: 'Home' },
-                  { route: 'events', label: 'Events & Results' },
-                  { route: 'preparation', label: 'Preparation Hub' },
-                  { route: 'quiz-arena', label: 'Quiz Arena' },
+                  { route: 'events', label: 'Announcements & Events (90)' },
+                  { route: 'result', label: 'Results (2025 & 2026)' },
+                  { route: 'preparation', label: 'Prep, Rules & Books' },
+                  { route: 'ijso', label: 'IJSO Sofia & Sochi' },
+                  { route: 'blog', label: 'Blog & Stories' },
                   { route: 'executives', label: 'Executives Panel' },
+                  { route: 'quiz-arena', label: 'Quiz Arena' },
                   { route: 'contact', label: 'Contact Desk' },
                 ] as const
               ).map((item) => (
@@ -162,7 +164,7 @@ export function Footer({ onNavigate, onOpenRegister }: FooterProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate(item.route)}
-                    className="cursor-pointer transition-colors hover:text-primary"
+                    className="cursor-pointer text-left transition-colors hover:text-primary"
                   >
                     {item.label}
                   </button>

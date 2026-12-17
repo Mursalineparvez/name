@@ -5,6 +5,7 @@ import {
   ROAD_TO_BDJSO_STEPS,
   type PageRoute,
 } from '../data/bdjsoData';
+import { ABOUT_LEGACY_TIMELINE } from '../data/siteArchivesData';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import {
   FadeInUp,
@@ -231,6 +232,89 @@ export function OlympiadPathway({
                 </div>
               </SelectItem>
             </FadeInUp>
+          </div>
+
+          {/* BdJSO Official Legacy Timeline (2015–2026) from bdjso.org/about */}
+          <div className="mt-14 border-t border-border/80 pt-10">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                  Our Legacy · 2015–2026
+                </span>
+                <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+                  A Decade of Global Science Recognition
+                </h3>
+              </div>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('ijso')}
+                  className="cursor-pointer rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  Explore 45 IJSO Medals →
+                </button>
+              )}
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {ABOUT_LEGACY_TIMELINE.map((milestone) => (
+                <div
+                  key={milestone.year}
+                  className="lift rounded-2xl border border-border bg-card/85 p-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full bg-primary/12 px-3 py-1 font-mono text-xs font-bold text-primary tabular-nums">
+                      {milestone.year}
+                    </span>
+                    <span className="text-xs font-semibold text-secondary">
+                      {milestone.title}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                    {milestone.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {/* Gateway to Global Science Excellence & Grassroots Outreach (from bdjso.org/about/) */}
+            <div className="glass glow-border mt-8 grid gap-6 rounded-3xl p-6 sm:p-8 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                  Gateway to Global Science Excellence
+                </span>
+                <h4 className="mt-2 font-display text-xl font-bold text-foreground sm:text-2xl">
+                  From Local Classrooms to the Global Stage
+                </h4>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                  In addition to national competitions, BdJSO conducts science
+                  workshops, school olympiads, teacher training programs, and
+                  science club outreach across all 64 districts in partnership
+                  with SPSB, Bangladesh Freedom Foundation (BFF), universities,
+                  and local science clubs.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:col-span-5">
+                <div className="rounded-2xl border border-border bg-card/85 p-4">
+                  <div className="font-mono text-[11px] font-bold uppercase text-primary">
+                    Joint Organizers
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    Society for the Popularization of Science, Bangladesh (SPSB)
+                    &amp; Bangladesh Freedom Foundation (BFF).
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-border bg-card/85 p-4">
+                  <div className="font-mono text-[11px] font-bold uppercase text-secondary">
+                    Outreach &amp; Teachers
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    Empowering rural schools, madrasahs, science teachers, and
+                    youth science clubs through conceptual hands-on sessions.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

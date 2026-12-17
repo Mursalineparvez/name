@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  Atom,
   BookOpen,
+  Calculator,
   Download,
   ExternalLink,
   FileText,
   GraduationCap,
+  Lightbulb,
+  Scale,
+  Search,
+  ShieldCheck,
   X,
 } from 'lucide-react';
 import {
@@ -13,30 +19,81 @@ import {
   OFFICIAL_RESOURCES,
   PAST_PAPERS,
   PREP_JOURNEY_STEPS,
-  RECOMMENDED_BOOKS,
   type OlympiadCategory,
   type PastPaperItem,
 } from '../data/bdjsoData';
+import {
+  BANGLA_PREP_GUIDE,
+  COMPLETE_BOOKLIST_DATA,
+  EXAM_PROTOCOL_CARDS,
+  OFFICIAL_STATUTES_SECTIONS,
+  OLD_QUESTION_LINKS,
+  SYLLABUS_TOPICS,
+} from '../data/siteArchivesData';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import { SectionEyebrow } from './MotionPrimitives';
 
 export function PastPapersSection() {
   const [activeCategory, setActiveCategory] =
     useState<OlympiadCategory>('Junior');
-  const [activeSubject, setActiveSubject] = useState(
-    RECOMMENDED_BOOKS[0].subject,
-  );
+  const [prepLang, setPrepLang] = useState<'en' | 'bn'>('en');
+  const [bookTabId, setBookTabId] = useState<
+    'primary' | 'junior' | 'secondary' | 'solutions'
+  >('junior');
   const [selectedPaper, setSelectedPaper] = useState<PastPaperItem | null>(
     null,
   );
   const [revealedSolutions, setRevealedSolutions] = useState<
     Record<string, boolean>
   >({});
+  const [rulesModalOpen, setRulesModalOpen] = useState(false);
+
+  const [archiveSearch, setArchiveSearch] = useState('');
+  const [archiveYearFilter, setArchiveYearFilter] = useState<string>('All');
+  const [archiveRoundFilter, setArchiveRoundFilter] = useState<
+    'All' | 'Regional & Online' | 'National' | 'School Olympiad'
+  >('All');
+  const [archiveFilter, setArchiveFilter] = useState<
+    'All' | 'English' | 'Bangla' | 'Dhaka' | 'Chittagong' | 'Khulna' | 'Online'
+  >('All');
+  const [showAllLinks, setShowAllLinks] = useState(false);
 
   const guide = CATEGORY_GUIDES[activeCategory];
-  const bookGroup =
-    RECOMMENDED_BOOKS.find((b) => b.subject === activeSubject) ??
-    RECOMMENDED_BOOKS[0];
+  const activeBookTab =
+    COMPLETE_BOOKLIST_DATA.find((t) => t.id === bookTabId) ??
+    COMPLETE_BOOKLIST_DATA[0];
+
+  const availableYears = useMemo(
+    () =>
+      ['All', ...Array.from(new Set(OLD_QUESTION_LINKS.map((l) => l.year)))],
+    [],
+  );
+
+  const filteredLinks = useMemo(() => {
+    const q = archiveSearch.trim().toLowerCase();
+    return OLD_QUESTION_LINKS.filter((item) => {
+      const lower = item.label.toLowerCase();
+      const matchYear =
+        archiveYearFilter === 'All' || item.year === archiveYearFilter;
+      const matchRound =
+        archiveRoundFilter === 'All' || item.round === archiveRoundFilter;
+      const matchTag =
+        archiveFilter === 'All' ||
+        (archiveFilter === 'Bangla'
+          ? lower.includes('bangla') || /[\u0980-\u09FF]/.test(item.label)
+          : lower.includes(archiveFilter.toLowerCase()));
+      const matchText =
+        !q ||
+        lower.includes(q) ||
+        item.year.includes(q) ||
+        item.round.toLowerCase().includes(q);
+      return matchYear && matchRound && matchTag && matchText;
+    });
+  }, [archiveYearFilter, archiveRoundFilter, archiveFilter, archiveSearch]);
+
+  const displayedLinks = showAllLinks
+    ? filteredLinks
+    : filteredLinks.slice(0, 18);
 
   return (
     <section
@@ -46,14 +103,14 @@ export function PastPapersSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
-            <SectionEyebrow number="PREP" label="Study & Archives" />
+            <SectionEyebrow number="PREP" label="Study, Rules & Archives" />
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
               Preparation Hub &amp;{' '}
               <span className="text-gradient">Question Banks</span>
             </h2>
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
               <WriteText
-                text="Four-stage BdJSO preparation methodology, category syllabi, recommended reference textbooks, and official downloadable past question archives."
+                text="Bilingual 4-stage preparation roadmap (কী পড়বে, কীভাবে পড়বে), Mathematics & Science syllabus, complete booklist, exam statutes, and 111 past question papers."
                 immediate
                 msPerChar={16}
               />
@@ -61,6 +118,14 @@ export function PastPapersSection() {
           </div>
 
           <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => setRulesModalOpen(true)}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+            >
+              <Scale className="h-3.5 w-3.5" />
+              <span>Read Rules &amp; Statutes</span>
+            </button>
             <a
               href={OFFICIAL_RESOURCES.rulesPdf}
               target="_blank"
@@ -68,7 +133,7 @@ export function PastPapersSection() {
               className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
             >
               <Download className="h-3.5 w-3.5 text-primary" />
-              <span>Statutes &amp; Rules PDF</span>
+              <span>Statutes PDF</span>
             </a>
             <a
               href={OFFICIAL_RESOURCES.oldQuestionsPdf}
@@ -76,8 +141,8 @@ export function PastPapersSection() {
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-secondary" />
-              <span>Categorized Past Questions PDF</span>
+              <Download className="h-3.5 w-3.5 text-secondary" />
+              <span>Past Questions PDF</span>
             </a>
             <a
               href={OFFICIAL_RESOURCES.bookListPdf}
@@ -86,34 +151,177 @@ export function PastPapersSection() {
               className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
               <BookOpen className="h-3.5 w-3.5" />
-              <span>Recommended Reading List PDF</span>
+              <span>Reading List PDF</span>
             </a>
           </div>
         </div>
 
-        {/* 4-Stage BdJSO Preparation Strategy */}
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PREP_JOURNEY_STEPS.map((stage, idx) => (
-            <SelectItem key={stage.step} immediate={idx < 4}>
-              <div className="lift h-full rounded-3xl border border-border bg-card p-6">
-                <span className="inline-block rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-bold text-primary">
-                  STAGE {stage.step}
-                </span>
-                <h3 className="mt-4 font-display text-lg font-bold text-foreground">
-                  {stage.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {stage.description}
-                </p>
-              </div>
-            </SelectItem>
-          ))}
+        {/* Bilingual Roadmap Toggle + Pro Tip Quote */}
+        <div className="mt-10 flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+              <Lightbulb className="h-4 w-4 text-secondary" />
+              <span>{BANGLA_PREP_GUIDE.proTipTitle}</span>
+            </div>
+            <p className="mt-2 text-sm font-medium leading-relaxed text-foreground">
+              {BANGLA_PREP_GUIDE.proTipQuote}
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Preparation Guide Language"
+            className="inline-flex shrink-0 rounded-full border border-border bg-muted/50 p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={prepLang === 'en'}
+              onClick={() => setPrepLang('en')}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                prepLang === 'en'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              English Guide
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={prepLang === 'bn'}
+              onClick={() => setPrepLang('bn')}
+              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                prepLang === 'bn'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              বাংলা গাইড (কী পড়বে)
+            </button>
+          </div>
         </div>
 
-        {/* Category Guide + Recommended Books Split */}
+        {/* 4-Stage BdJSO Preparation Strategy (EN or BN) */}
+        {prepLang === 'en' ? (
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {PREP_JOURNEY_STEPS.map((stage, idx) => (
+              <SelectItem key={stage.step} immediate={idx < 4}>
+                <div className="lift h-full rounded-3xl border border-border bg-card p-6">
+                  <span className="inline-block rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-bold text-primary">
+                    STAGE {stage.step}
+                  </span>
+                  <h3 className="mt-4 font-display text-lg font-bold text-foreground">
+                    {stage.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {stage.description}
+                  </p>
+                </div>
+              </SelectItem>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-6 space-y-4">
+            <div className="glass rounded-2xl border border-primary/25 p-5 text-sm leading-relaxed text-foreground">
+              {BANGLA_PREP_GUIDE.intro}
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {BANGLA_PREP_GUIDE.stages.map((st, idx) => (
+                <div
+                  key={st.step}
+                  className="lift h-full rounded-3xl border border-border bg-card p-6"
+                >
+                  <span className="inline-block rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-bold text-primary">
+                    ধাপ ০{idx + 1}
+                  </span>
+                  <h3 className="mt-3 font-display text-base font-bold text-foreground">
+                    {st.step}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    {st.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Official Mathematics & Science Syllabus + Exam Protocol (from bdjso.org/rules/) */}
+        <div className="mt-10 grid gap-6 lg:grid-cols-12">
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 lg:col-span-6">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+              <Calculator className="h-4 w-4" />
+              <span>Official Olympiad Syllabus Scope</span>
+            </div>
+            <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+              Mathematics &amp; Science Foundations
+            </h3>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-border bg-muted/30 p-4">
+                <div className="flex items-center gap-2 font-mono text-xs font-bold text-primary">
+                  <Calculator className="h-3.5 w-3.5" />
+                  <span>Mathematics Tools</span>
+                </div>
+                <ul className="mt-3 space-y-1.5 text-xs text-foreground">
+                  {SYLLABUS_TOPICS.mathematics.map((t) => (
+                    <li key={t} className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-border bg-muted/30 p-4">
+                <div className="flex items-center gap-2 font-mono text-xs font-bold text-secondary">
+                  <Atom className="h-3.5 w-3.5" />
+                  <span>Core Sciences</span>
+                </div>
+                <ul className="mt-3 space-y-1.5 text-xs text-foreground">
+                  {SYLLABUS_TOPICS.science.map((t) => (
+                    <li key={t} className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 lg:col-span-6">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-secondary">
+              <ShieldCheck className="h-4 w-4" />
+              <span>Official Exam Rules &amp; Protocol</span>
+            </div>
+            <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+              Format, Marking &amp; Jury Policy
+            </h3>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {EXAM_PROTOCOL_CARDS.map((card) => (
+                <div
+                  key={card.title}
+                  className="rounded-2xl border border-border bg-muted/30 p-4"
+                >
+                  <div className="font-display text-sm font-bold text-foreground">
+                    {card.title}
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    {card.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Category Guide + Complete Official Booklist Split */}
         <div className="mt-10 grid gap-8 lg:grid-cols-12">
           {/* Category Eligibility & Syllabus */}
-          <div className="glass glow-border rounded-3xl p-6 sm:p-8 lg:col-span-5">
+          <div className="glass glow-border rounded-3xl p-6 sm:p-8 lg:col-span-4">
             <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
               <GraduationCap className="h-4 w-4" />
               <span>Category Guides</span>
@@ -170,58 +378,94 @@ export function PastPapersSection() {
             </div>
           </div>
 
-          {/* Official Recommended Books by Subject */}
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          {/* Complete Official BdJSO Booklist (Primary, Junior, Secondary, Solutions) */}
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 lg:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
               <div>
                 <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                  Official BdJSO Booklist
+                  Complete Official BdJSO Booklist
                 </div>
                 <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
-                  Recommended Reference Texts
+                  NCTB, Bangla Science &amp; IJSO Reference Texts
                 </h3>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {RECOMMENDED_BOOKS.map((grp) => (
-                  <button
-                    key={grp.subject}
-                    type="button"
-                    onClick={() => setActiveSubject(grp.subject)}
-                    className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
-                      activeSubject === grp.subject
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border bg-muted/50 text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {grp.subject}
-                  </button>
-                ))}
               </div>
             </div>
 
-            <div className="mt-6 space-y-4">
-              {bookGroup.books.map((book) => (
-                <div
-                  key={book.title}
-                  className="rounded-2xl border border-border bg-muted/35 p-5"
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {COMPLETE_BOOKLIST_DATA.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setBookTabId(tab.id)}
+                  className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    bookTabId === tab.id
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/50 text-muted-foreground hover:text-foreground'
+                  }`}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h4 className="font-display text-base font-bold text-foreground">
-                      {book.title}
-                    </h4>
-                    {book.publisher && (
-                      <span className="rounded-full border border-border bg-card px-3 py-0.5 font-mono text-[10px] text-muted-foreground">
-                        {book.publisher}
-                      </span>
-                    )}
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <p className="mt-3 text-xs text-muted-foreground">
+              <strong className="text-foreground">
+                {activeBookTab.labelBn}:
+              </strong>{' '}
+              {activeBookTab.subtitle}
+            </p>
+
+            <div className="mt-5 space-y-5">
+              {activeBookTab.groups.map((grp) => (
+                <div key={grp.groupTitle}>
+                  <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-secondary">
+                    {grp.groupTitle}
+                  </h4>
+                  <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
+                    {grp.books.map((book) => (
+                      <div
+                        key={book.title}
+                        className="flex flex-col justify-between rounded-2xl border border-border bg-muted/30 p-4"
+                      >
+                        <div>
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <h5 className="font-display text-sm font-bold text-foreground">
+                              {book.title}
+                            </h5>
+                            {book.publisher && (
+                              <span className="rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                                {book.publisher}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs font-semibold text-primary">
+                            {book.author}
+                          </p>
+                          {book.chapters && (
+                            <p className="mt-2 rounded-lg bg-primary/10 px-2.5 py-1.5 font-mono text-[10px] font-semibold text-primary">
+                              {book.chapters}
+                            </p>
+                          )}
+                          {book.notes && (
+                            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                              {book.notes}
+                            </p>
+                          )}
+                        </div>
+                        {book.url && (
+                          <a
+                            href={book.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                          >
+                            <span>View Book Edition</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                  <p className="mt-1 text-xs font-semibold text-primary">
-                    {book.author}
-                  </p>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                    {book.notes}
-                  </p>
                 </div>
               ))}
             </div>
@@ -241,11 +485,11 @@ export function PastPapersSection() {
               />
               <div>
                 <h3 className="font-display text-xl font-bold text-foreground">
-                  Sample Past Papers &amp; Worked Solutions
+                  Interactive Sample Papers &amp; Worked Solutions
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Inspect solved Regional, National (IUBAT), and Selection Camp
-                  problems
+                  Practice Regional, National (IUBAT), and Camp Selection
+                  problems offline with step-by-step explanations
                 </p>
               </div>
             </div>
@@ -295,8 +539,226 @@ export function PastPapersSection() {
               </SelectItem>
             ))}
           </div>
+
+          {/* 2017–2023 Categorized Past Questions Index */}
+          <div className="mt-8 border-t border-border pt-7">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+              <div>
+                <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                  Official Question Bank ({OLD_QUESTION_LINKS.length} Papers)
+                </div>
+                <h4 className="mt-1 font-display text-lg font-bold text-foreground">
+                  Categorized Past Questions Archive (2017–2023)
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  Filter by year, round (Regional &amp; Online, National, School
+                  Olympiad), region, or language across all {OLD_QUESTION_LINKS.length} official papers.
+                </p>
+              </div>
+
+              <div className="relative w-full lg:w-72">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="text"
+                  value={archiveSearch}
+                  onChange={(e) => setArchiveSearch(e.target.value)}
+                  placeholder="Filter Dhaka, Junior, 2023, Bangla..."
+                  className="h-9 w-full rounded-full border border-input bg-background pl-8 pr-4 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Year & Round selectors */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              {availableYears.map((yr) => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => {
+                    setArchiveYearFilter(yr);
+                    setShowAllLinks(false);
+                  }}
+                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                    archiveYearFilter === yr
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {yr === 'All' ? 'All Years' : yr}
+                </button>
+              ))}
+
+              <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
+
+              {(
+                [
+                  'All',
+                  'Regional & Online',
+                  'National',
+                  'School Olympiad',
+                ] as const
+              ).map((rnd) => (
+                <button
+                  key={rnd}
+                  type="button"
+                  onClick={() => {
+                    setArchiveRoundFilter(rnd);
+                    setShowAllLinks(false);
+                  }}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                    archiveRoundFilter === rnd
+                      ? 'border-secondary bg-secondary/15 text-secondary'
+                      : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {rnd === 'All' ? 'All Rounds' : rnd}
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {(
+                [
+                  'All',
+                  'English',
+                  'Bangla',
+                  'Dhaka',
+                  'Chittagong',
+                  'Khulna',
+                  'Online',
+                ] as const
+              ).map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => {
+                    setArchiveFilter(tag);
+                    setShowAllLinks(false);
+                  }}
+                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                    archiveFilter === tag
+                      ? 'border-primary bg-primary/15 text-primary'
+                      : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {tag === 'Bangla' ? 'Bangla / বাংলা' : tag}
+                </button>
+              ))}
+              <span className="ml-auto self-center font-mono text-[11px] text-muted-foreground">
+                {filteredLinks.length} matching papers
+              </span>
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {displayedLinks.map((item, idx) => (
+                <a
+                  key={`${item.url}-${idx}`}
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/25 px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
+                >
+                  <div className="min-w-0">
+                    <span className="block font-mono text-[10px] font-semibold text-primary">
+                      {item.year} · {item.round}
+                    </span>
+                    <span className="block truncate">{item.label}</span>
+                  </div>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                </a>
+              ))}
+            </div>
+
+            {filteredLinks.length > 18 && (
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => setShowAllLinks((v) => !v)}
+                  className="cursor-pointer rounded-full border border-border bg-muted/40 px-5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  {showAllLinks
+                    ? 'Show Compact Preview'
+                    : `Show All ${filteredLinks.length} Question Papers`}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Official Rules & Statutes Modal */}
+      {rulesModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setRulesModalOpen(false)}
+        >
+          <div
+            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-card p-6 sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                  BdJSO Official Statutes &amp; Regulations
+                </span>
+                <h3 className="mt-1 font-display text-xl font-bold text-foreground">
+                  Rules, Eligibility &amp; Exam Format (নিয়মাবলি)
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRulesModalOpen(false)}
+                aria-label="Close statutes modal"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-5">
+              {OFFICIAL_STATUTES_SECTIONS.map((sec) => (
+                <div
+                  key={sec.title}
+                  className="rounded-2xl border border-border bg-muted/30 p-5"
+                >
+                  <h4 className="font-display text-base font-bold text-primary">
+                    {sec.title}
+                  </h4>
+                  <ul className="mt-3 space-y-2 text-xs leading-relaxed text-foreground">
+                    {sec.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <a
+                href={OFFICIAL_RESOURCES.rulesPdf}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download Full Statutes PDF</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setRulesModalOpen(false)}
+                className="cursor-pointer rounded-full border border-border px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {selectedPaper && (
         <div

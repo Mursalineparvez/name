@@ -10,10 +10,22 @@ import {
   ROAD_TO_BDJSO_STEPS,
   type PageRoute,
 } from '../data/bdjsoData';
+import { ALL_BDJSO_EVENTS } from '../data/eventsArchiveData';
 import {
   EXEC_GROUP_LABELS,
   EXECUTIVE_PEOPLE,
 } from '../data/executivesData';
+import {
+  NATIONAL_RESULTS_2026,
+  ONLINE_SELECTION_2026,
+  REGIONAL_RESULTS_2025,
+  SCHOOL_RESULTS_2026,
+} from '../data/resultsData';
+import {
+  BILINGUAL_FAQS,
+  COMPLETE_BOOKLIST_DATA,
+  IJSO_2026_DELEGATION,
+} from '../data/siteArchivesData';
 
 interface SearchPaletteModalProps {
   open: boolean;
@@ -77,15 +89,15 @@ export function SearchPaletteModal({
       {
         id: 'pg-events',
         group: 'Page',
-        title: 'Events — 12th BdJSO 2026 & 23rd IJSO Sofia',
-        subtitle: 'Calendar of Online Preliminary, IUBAT National Round & Camps',
+        title: 'Events — 90 District Workshops, Announcements & 23rd IJSO Sofia',
+        subtitle: 'Complete 2025–2026 School Olympiads, Activation Workshops & Nationals',
         route: 'events',
       },
       {
         id: 'pg-prep',
         group: 'Page',
-        title: 'Preparation Hub — Books, PDFs & Past Question Banks',
-        subtitle: 'Zafar Iqbal, Young & Freedman, Chang, Campbell Biology & Rules PDF',
+        title: 'Preparation Hub — Books, Syllabus, Rules & 111 Past Papers',
+        subtitle: 'Bangla Guide (কী পড়বে, কীভাবে পড়বে), Booklist, Exam Statutes & Question Bank',
         route: 'preparation',
       },
       {
@@ -98,8 +110,8 @@ export function SearchPaletteModal({
       {
         id: 'pg-blog',
         group: 'Page',
-        title: 'Blog — Stories & Study Dispatches',
-        subtitle: 'Sofia 2026 Squad, Four-Stage Study Method & Camp Labs',
+        title: 'Blog — 8 Stories & Study Dispatches',
+        subtitle: 'Sofia 2026 Squad, IUBAT Finale, Sochi Reception & Savar/Chunarughat',
         route: 'blog',
       },
       {
@@ -112,14 +124,14 @@ export function SearchPaletteModal({
       {
         id: 'pg-result',
         group: 'Page',
-        title: 'Result — 12th BdJSO 2026 National Winners & Archive',
-        subtitle: '59 National Winners, 400+ qualifiers & IJSO medal table',
+        title: 'Result — 2026 National (59), Online (469) & 2025 Regional (506)',
+        subtitle: 'Search 1,075 student records across 2025 & 2026 + IJSO medal table',
         route: 'result',
       },
       {
         id: 'pg-ijso',
         group: 'Page',
-        title: 'IJSO — 23rd IJSO 2026 Sofia & 45 Medals',
+        title: 'IJSO — 23rd IJSO 2026 Sofia, 22nd Sochi & 45 Medals',
         subtitle: '6-member Bangladesh squad & 2015–2025 international records',
         route: 'ijso',
       },
@@ -142,9 +154,17 @@ export function SearchPaletteModal({
 
     const eventItems: SearchResult[] = EVENTS_LIST.map((e) => ({
       id: e.id,
-      group: 'Event',
+      group: 'Featured Event',
       title: e.title,
       subtitle: `${e.status} · ${e.date} · ${e.location}`,
+      route: 'events',
+    }));
+
+    const archiveEventItems: SearchResult[] = ALL_BDJSO_EVENTS.map((ev) => ({
+      id: `arch-${ev.id}`,
+      group: `Event Archive · ${ev.category} (${ev.year})`,
+      title: ev.title,
+      subtitle: `${ev.date} · ${ev.location} · ${ev.summary}`,
       route: 'events',
     }));
 
@@ -156,9 +176,21 @@ export function SearchPaletteModal({
       route: 'blog',
     }));
 
-    const bookItems: SearchResult[] = RECOMMENDED_BOOKS.flatMap((grp) =>
+    const bookItems: SearchResult[] = COMPLETE_BOOKLIST_DATA.flatMap((tab) =>
+      tab.groups.flatMap((grp) =>
+        grp.books.map((bk) => ({
+          id: `bk-${tab.id}-${bk.title}`,
+          group: `Booklist · ${tab.label}`,
+          title: bk.title,
+          subtitle: `${bk.author}${bk.chapters ? ` · ${bk.chapters}` : ''}`,
+          route: 'preparation',
+        })),
+      ),
+    );
+
+    const legacyBookItems: SearchResult[] = RECOMMENDED_BOOKS.flatMap((grp) =>
       grp.books.map((bk) => ({
-        id: `bk-${bk.title}`,
+        id: `legacy-bk-${bk.title}`,
         group: `Booklist · ${grp.subject}`,
         title: bk.title,
         subtitle: `${bk.author}${bk.publisher ? ` · ${bk.publisher}` : ''}`,
@@ -174,12 +206,66 @@ export function SearchPaletteModal({
       route: 'preparation',
     }));
 
-    const faqItems: SearchResult[] = BDJSO_FAQS.map((f) => ({
-      id: f.id,
-      group: 'FAQ',
-      title: f.question,
-      subtitle: f.answer,
-      route: 'home',
+    const faqItems: SearchResult[] = (BILINGUAL_FAQS.length
+      ? BILINGUAL_FAQS.map((f) => ({
+          id: f.id,
+          group: `FAQ · ${f.categoryEn}`,
+          title: f.questionEn || f.questionBn,
+          subtitle: f.answerEn || f.answerBn,
+          route: 'home' as PageRoute,
+        }))
+      : BDJSO_FAQS.map((f) => ({
+          id: f.id,
+          group: 'FAQ',
+          title: f.question,
+          subtitle: f.answer,
+          route: 'home' as PageRoute,
+        })));
+
+    const resultWinnerItems: SearchResult[] = NATIONAL_RESULTS_2026.map((w) => ({
+      id: `nat-res-${w.username}`,
+      group: `2026 Winner · ${w.category}`,
+      title: w.name,
+      subtitle: `${w.institute} · ${w.className} · Reg #${w.username}`,
+      route: 'result' as PageRoute,
+    }));
+
+    const onlineQualifierItems: SearchResult[] = ONLINE_SELECTION_2026.map(
+      (r, idx) => ({
+        id: `onl-res-${r.username}-${idx}`,
+        group: `2026 Online · ${r.district}`,
+        title: r.name,
+        subtitle: `${r.institute} · ${r.category} · Reg #${r.username}`,
+        route: 'result' as PageRoute,
+      }),
+    );
+
+    const schoolResultItems: SearchResult[] = SCHOOL_RESULTS_2026.map(
+      (r, idx) => ({
+        id: `sch-res-${r.district}-${idx}`,
+        group: `2026 School Olympiad · ${r.district}`,
+        title: r.name,
+        subtitle: `${r.institute} · ${r.category} · Score ${r.mark}`,
+        route: 'result' as PageRoute,
+      }),
+    );
+
+    const regional2025Items: SearchResult[] = REGIONAL_RESULTS_2025.map(
+      (r, idx) => ({
+        id: `reg25-${r.userId}-${idx}`,
+        group: `2025 Regional · ${r.region}`,
+        title: r.name,
+        subtitle: `${r.institute} · ${r.category} · Reg #${r.userId}`,
+        route: 'result' as PageRoute,
+      }),
+    );
+
+    const sofiaSquadItems: SearchResult[] = IJSO_2026_DELEGATION.members.map((m) => ({
+      id: `sofia-${m.name}`,
+      group: 'IJSO 2026 Sofia Team',
+      title: m.name,
+      subtitle: m.highlight ? `${m.school} · ${m.highlight}` : m.school,
+      route: 'ijso' as PageRoute,
     }));
 
     const quizItems: SearchResult[] = QUIZ_QUESTIONS.map((q) => ({
@@ -207,14 +293,21 @@ export function SearchPaletteModal({
 
     return [
       ...pages,
+      ...sofiaSquadItems,
+      ...resultWinnerItems,
       ...roadmapItems,
       ...eventItems,
+      ...archiveEventItems,
       ...faqItems,
       ...bookItems,
+      ...legacyBookItems,
       ...blogItems,
       ...paperItems,
       ...committeeItems,
       ...quizItems,
+      ...onlineQualifierItems,
+      ...schoolResultItems,
+      ...regional2025Items,
     ];
   }, [onOpenRegister]);
 

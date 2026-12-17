@@ -16,6 +16,12 @@ export function BlogSection({
   onNavigate?: (route: PageRoute) => void;
 }) {
   const [activeArticle, setActiveArticle] = useState<BlogArticle | null>(null);
+  const [topicFilter, setTopicFilter] = useState<string>('All');
+
+  const topics = ['All', ...Array.from(new Set(BLOG_ARTICLES.map((a) => a.topic)))];
+  const visibleArticles = BLOG_ARTICLES.filter((post) =>
+    topicFilter === 'All' ? true : post.topic === topicFilter,
+  ).slice(0, compact ? 3 : BLOG_ARTICLES.length);
 
   return (
     <section
@@ -34,7 +40,7 @@ export function BlogSection({
           <div className="flex flex-wrap items-center gap-4">
             <p className="max-w-md text-sm text-muted-foreground">
               <WriteText
-                text="Study guides, National Camp behind-the-scenes dispatches, and updates on Bangladesh’s 2026 IJSO squad."
+                text="Study guides, National Camp behind-the-scenes dispatches, grassroots school olympiads, and updates on Bangladesh’s IJSO squads."
                 msPerChar={18}
               />
             </p>
@@ -44,16 +50,35 @@ export function BlogSection({
                 onClick={() => onNavigate('blog')}
                 className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
               >
-                <span>All Articles</span>
+                <span>All {BLOG_ARTICLES.length} Articles</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {BLOG_ARTICLES.map((post, idx) => (
-            <SelectItem key={post.id} immediate={!compact && idx < 3}>
+        {!compact && (
+          <div className="mt-8 flex flex-wrap gap-2">
+            {topics.map((topic) => (
+              <button
+                key={topic}
+                type="button"
+                onClick={() => setTopicFilter(topic)}
+                className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors ${
+                  topicFilter === topic
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {topic}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {visibleArticles.map((post, idx) => (
+            <SelectItem key={`${topicFilter}-${post.id}`} immediate={!compact && idx < 3}>
               <div className="group lift flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card">
                 <div className="relative aspect-video overflow-hidden">
                   <GuccImage
