@@ -754,60 +754,78 @@ export function CommunityAndCommittee({
             </ol>
           </nav>
 
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              {/* Animated Eyebrow + Display H1 + WriteText Description */}
-              <p className="animate-rise inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.25em] text-secondary">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground/10 text-secondary ring-1 ring-foreground/15">
-                  <Users className="h-3.5 w-3.5" />
-                </span>
-                <span>Our People · {selectedYear}</span>
-              </p>
+          {/* Header Title Block (Top) */}
+          <div className="max-w-4xl">
+            <p className="animate-rise inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.25em] text-secondary">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground/10 text-secondary ring-1 ring-foreground/15">
+                <Users className="h-3.5 w-3.5" />
+              </span>
+              <span>Our People · {selectedYear}</span>
+            </p>
 
-              <h1 className="animate-rise mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance [animation-delay:0.1s] sm:text-5xl lg:text-6xl">
-                The Executive Team{' '}
-                <span className="text-gradient tabular-nums">{selectedYear}</span>
-              </h1>
+            <h1 className="animate-rise mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance [animation-delay:0.1s] sm:text-5xl lg:text-6xl">
+              The Executive Team{' '}
+              <span className="text-gradient tabular-nums">{selectedYear}</span>
+            </h1>
 
-              <p className="animate-rise mt-5 max-w-2xl text-base leading-relaxed text-foreground/75 [animation-delay:0.2s] md:text-lg">
-                <WriteText
-                  key={`desc-${selectedYear}`}
-                  text="Secretariat, Organizing Secretary, and the Volunteers & Mentors who make it happen."
-                  immediate
+            <p className="animate-rise mt-4 max-w-3xl text-base leading-relaxed text-foreground/75 [animation-delay:0.2s] md:text-lg">
+              <WriteText
+                key={`desc-${selectedYear}`}
+                text="Secretariat, Organizing Secretary, and the Volunteers & Mentors who make it happen."
+                immediate
+              />
+            </p>
+          </div>
+
+          {/* Large Full-Width Rotating Official Cover Banner */}
+          <div className="animate-rise mt-8 [animation-delay:0.25s]">
+            <div className="glass glow-border relative overflow-hidden rounded-2xl p-2 shadow-2xl sm:rounded-3xl sm:p-2.5">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setMemoryLightboxSrc(EXEC_COVER_PHOTOS[coverIdx])}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setMemoryLightboxSrc(EXEC_COVER_PHOTOS[coverIdx]);
+                  }
+                }}
+                aria-label="Open full-size Team SPSB & BdJSO group photo"
+                className="group relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-xl bg-muted sm:aspect-[16/9] lg:h-[520px] lg:aspect-auto sm:rounded-2xl"
+              >
+                <GuccImage
+                  src={EXEC_COVER_PHOTOS[coverIdx]}
+                  alt={`Team BdJSO & SPSB Group Photo ${coverIdx + 1}`}
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-[1.02]"
                 />
-              </p>
-            </div>
-
-            {/* Rotating Official Cover Banner Frame */}
-            <div className="lg:col-span-5">
-              <div className="glass glow-border relative overflow-hidden rounded-2xl p-2 shadow-xl">
-                <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-muted">
-                  <GuccImage
-                    src={EXEC_COVER_PHOTOS[coverIdx]}
-                    alt={`Team BdJSO & SPSB Group Photo ${coverIdx + 1}`}
-                    wrapperClassName="h-full w-full"
-                    className="h-full w-full object-cover"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                  <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-white">
-                    <span className="text-xs font-medium text-white/90">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 text-white sm:bottom-5 sm:left-6 sm:right-6">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-sm font-semibold tracking-tight text-white sm:text-base">
                       Team SPSB &amp; BdJSO
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {EXEC_COVER_PHOTOS.map((url, idx) => (
-                        <button
-                          key={url}
-                          type="button"
-                          onClick={() => setCoverIdx(idx)}
-                          aria-label={`Show cover photo ${idx + 1}`}
-                          className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                            idx === coverIdx
-                              ? 'w-5 bg-white'
-                              : 'w-1.5 bg-white/45 hover:bg-white/75'
-                          }`}
-                        />
-                      ))}
-                    </div>
+                    <span className="hidden font-mono text-xs text-white/70 sm:inline">
+                      ({coverIdx + 1}/{EXEC_COVER_PHOTOS.length})
+                    </span>
+                  </div>
+                  <div
+                    className="flex items-center gap-1.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {EXEC_COVER_PHOTOS.map((url, idx) => (
+                      <button
+                        key={url}
+                        type="button"
+                        onClick={() => setCoverIdx(idx)}
+                        aria-label={`Show cover photo ${idx + 1}`}
+                        className={`h-2 cursor-pointer rounded-full transition-all ${
+                          idx === coverIdx
+                            ? 'w-6 bg-white'
+                            : 'w-2 bg-white/45 hover:bg-white/80'
+                        }`}
+                      />
+                    ))}
                   </div>
                 </div>
               </div>
