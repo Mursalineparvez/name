@@ -58,6 +58,7 @@ export default function App() {
   const [activeRoute, setActiveRoute] = useState<PageRoute>(() =>
     readRouteFromHash(),
   );
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return localStorage.getItem(THEME_STORAGE_KEY) !== 'light';
@@ -112,6 +113,7 @@ export default function App() {
 
   function navigateTo(route: PageRoute, sectionId?: string) {
     setActiveRoute(route);
+    setActiveSection(sectionId ?? null);
     window.location.hash = route;
 
     if (sectionId) {
@@ -143,7 +145,10 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
         <Navbar
+          activeRoute={activeRoute}
+          activeSection={activeSection}
           onNavigate={navigateTo}
+          onOpenSearch={() => setSearchOpen(true)}
           isDark={isDark}
           onToggleTheme={() => setIsDark((prev) => !prev)}
         />
