@@ -776,10 +776,10 @@ export function GuccImage({
           }
           onError?.(e);
         }}
-        className={`transition-[opacity,filter,transform] duration-700 ease-out will-change-transform ${
+        className={`transition-[opacity,transform] duration-500 ease-out will-change-transform ${
           loaded
-            ? 'opacity-100 blur-0 scale-100'
-            : 'opacity-0 blur-md scale-[1.06]'
+            ? 'opacity-100 scale-100'
+            : 'opacity-0 scale-[1.03]'
         } ${className}`}
         {...rest}
       />

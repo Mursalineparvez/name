@@ -639,26 +639,12 @@ export function CommunityAndCommittee({
                 setSelectedMember({ person, entry });
               }
             }}
-            className="relative flex h-full min-h-[8rem] cursor-pointer flex-col justify-center overflow-hidden rounded-xl border border-border bg-card py-5 text-card-foreground shadow-sm transition-all duration-300 hover:border-primary/45 hover:shadow-xl"
+            className="relative flex h-full min-h-[8.5rem] cursor-pointer flex-col justify-center overflow-hidden rounded-xl border border-border bg-card py-4 text-card-foreground shadow-sm transition-all duration-300 hover:border-primary/45 hover:shadow-xl"
           >
-            {/* Right-aligned circular portrait matching GUCC with Google Drive photo + local SVG fallback */}
-            <div className="relative flex flex-1 items-center">
-              <div className="pointer-events-none absolute -right-4 -top-3 h-32 w-32 opacity-90 transition-transform duration-300 group-hover:translate-y-1 group-hover:scale-105 sm:h-36 sm:w-36">
-                <div className="relative h-full w-full overflow-hidden rounded-full border border-border/40 bg-muted/30">
-                  <GuccImage
-                    src={displaySrc}
-                    fallbackSrc={localFallback}
-                    alt={`${person.name} — ${entry.role}`}
-                    loading="lazy"
-                    wrapperClassName="h-full w-full"
-                    className="h-full w-full object-cover object-top"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-card via-card/30 to-transparent" />
-                </div>
-              </div>
-
+            {/* Clear, crisp right-aligned portrait with zero fog/gradient overlay */}
+            <div className="relative flex flex-1 items-center justify-between gap-3 px-4 sm:gap-4 sm:px-5">
               {/* Left Text Block */}
-              <div className="relative z-10 max-w-[calc(100%-92px)] px-5 pr-2 sm:max-w-[calc(100%-104px)] sm:px-6 sm:pr-3">
+              <div className="relative z-10 min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-base font-semibold leading-snug text-foreground sm:text-lg">
                   {getExecutiveRoleIcon(entry.role)}
                   <span className="line-clamp-2 overflow-hidden text-ellipsis transition-colors group-hover:text-primary">
@@ -676,6 +662,18 @@ export function CommunityAndCommittee({
                     {person.institution}
                   </p>
                 )}
+              </div>
+
+              {/* Right Portrait Frame */}
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-muted/20 shadow-sm ring-1 ring-primary/15 transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28">
+                <GuccImage
+                  src={displaySrc}
+                  fallbackSrc={localFallback}
+                  alt={`${person.name} — ${entry.role}`}
+                  loading="lazy"
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover object-top"
+                />
               </div>
             </div>
           </div>
@@ -1082,7 +1080,7 @@ export function CommunityAndCommittee({
               {/* Modal Header */}
               <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
                 <div className="flex items-center gap-4">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-border bg-muted">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-24 sm:w-24">
                     <GuccImage
                       src={modalSrc}
                       fallbackSrc={localFallback}
