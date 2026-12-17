@@ -4,7 +4,6 @@ import {
   Award,
   Calendar,
   ChevronDown,
-  ChevronRight,
   Code2,
   Compass,
   Crown,
@@ -731,39 +730,9 @@ export function CommunityAndCommittee({
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="mb-5">
-            <ol className="flex flex-wrap items-center gap-1 font-mono text-xs uppercase tracking-[0.15em] text-foreground/60">
-              <li className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => onNavigate?.('home')}
-                  className="cursor-pointer py-1 transition-colors hover:text-foreground"
-                >
-                  Home
-                </button>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </li>
-              <li className="flex items-center gap-1">
-                <span>Executives</span>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </li>
-              <li className="font-medium text-secondary tabular-nums">
-                {selectedYear}
-              </li>
-            </ol>
-          </nav>
-
           {/* Header Title Block (Top) */}
           <div className="max-w-4xl">
-            <p className="animate-rise inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.25em] text-secondary">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground/10 text-secondary ring-1 ring-foreground/15">
-                <Users className="h-3.5 w-3.5" />
-              </span>
-              <span>Our People · {selectedYear}</span>
-            </p>
-
-            <h1 className="animate-rise mt-4 font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance [animation-delay:0.1s] sm:text-5xl lg:text-6xl">
+            <h1 className="animate-rise font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance [animation-delay:0.05s] sm:text-5xl lg:text-6xl">
               The Executive Team{' '}
               <span className="text-gradient tabular-nums">{selectedYear}</span>
             </h1>
