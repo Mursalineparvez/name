@@ -40,7 +40,6 @@ import {
   EXEC_YEARS,
   EXECUTIVE_PEOPLE,
   GOLDEN_MEMORY_PHOTOS,
-  VOLUNTEER_ORDER,
   findExecutiveBySlug,
   getExecutiveProfileHash,
   getLocalAvatarSvg,
@@ -652,7 +651,6 @@ export function CommunityAndCommittee({
   const [dynamicExecutives, setDynamicExecutives] = useState<ExecutivePerson[]>([]);
   const [teamModalOpen, setTeamModalOpen] = useState(false);
   const [teamModalTab, setTeamModalTab] = useState<TeamModalTab>('apply');
-  const [shuffleTick, setShuffleTick] = useState(0);
 
   const refreshDynamicExecutives = useCallback(async () => {
     try {
@@ -669,14 +667,6 @@ export function CommunityAndCommittee({
     if (showProofAndNotices) return;
     void refreshDynamicExecutives();
   }, [showProofAndNotices, refreshDynamicExecutives]);
-
-  useEffect(() => {
-    if (showProofAndNotices) return;
-    const timer = window.setInterval(() => {
-      setShuffleTick((prev) => prev + 1);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [showProofAndNotices]);
 
   function openExecutiveProfile(
     person: ExecutivePerson,
@@ -781,12 +771,7 @@ export function CommunityAndCommittee({
             return haystack.includes(q);
           });
 
-        const orderMap =
-          group === 'core_team'
-            ? CORE_TEAM_ORDER
-            : group === 'volunteers'
-              ? null
-              : null;
+        const orderMap = group === 'core_team' ? CORE_TEAM_ORDER : null;
         if (orderMap && orderMap[selectedYear]) {
           const order = orderMap[selectedYear];
           items.sort((a, b) => {
@@ -796,21 +781,12 @@ export function CommunityAndCommittee({
           });
         } else if (group === 'volunteers') {
           items.sort((a, b) => a.person.name.localeCompare(b.person.name));
-          if (items.length > 3) {
-            const shift = (shuffleTick * 3) % items.length;
-            const rotated = [
-              ...items.slice(shift),
-              ...items.slice(0, shift),
-            ];
-            items.length = 0;
-            items.push(...rotated);
-          }
         }
 
         return { group, label: EXEC_GROUP_LABELS[group], items };
       })
       .filter((sec) => sec.items.length > 0);
-  }, [allExecutivePeople, searchQuery, selectedYear, wingTab, shuffleTick]);
+  }, [allExecutivePeople, searchQuery, selectedYear, wingTab]);
 
   const totalMembersInView = useMemo(
     () => sections.reduce((sum, sec) => sum + sec.items.length, 0),
