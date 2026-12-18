@@ -1,9 +1,7 @@
 import {
   ArrowRight,
-  BookOpen,
   CalendarClock,
   ExternalLink,
-  Search,
   Settings2,
   UserCheck,
 } from 'lucide-react';
@@ -17,7 +15,7 @@ import { GuccImage, WriteText } from './GuccStage';
 
 interface HeroSectionProps {
   onOpenRegister: () => void;
-  onOpenSearch: () => void;
+  onOpenSearch?: () => void;
   onNavigate: (route: PageRoute) => void;
   hasRegistration: boolean;
   heroConfig?: HeroBannerConfig;
@@ -96,7 +94,6 @@ export function FallbackActionButton({
 
 export function HeroSection({
   onOpenRegister,
-  onOpenSearch,
   onNavigate,
   hasRegistration,
   heroConfig = DEFAULT_HERO_BANNER_CONFIG,
@@ -202,51 +199,6 @@ export function HeroSection({
                   msPerChar={16}
                 />
               </p>
-
-              {/* Primary Dynamic CTA (Registration ONLY when Admin enables & timer active; otherwise Fallback Link) */}
-              <div className="animate-rise mt-6 flex flex-col gap-2.5 [animation-delay:0.3s]">
-                {isRegistrationActive ? (
-                  <button
-                    type="button"
-                    onClick={onOpenRegister}
-                    className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-5 py-3 text-xs font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5"
-                  >
-                    <span>
-                      {hasRegistration
-                        ? 'View Registration Slip'
-                        : heroConfig.registrationButtonLabel}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1" />
-                  </button>
-                ) : (
-                  <FallbackActionButton
-                    label={heroConfig.fallbackButtonLabel}
-                    target={heroConfig.fallbackButtonTarget}
-                    onNavigate={onNavigate}
-                    className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-5 py-3 text-xs font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5"
-                  />
-                )}
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('preparation')}
-                    className="glass lift inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold text-foreground hover:text-primary"
-                  >
-                    <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span className="truncate">Preparation</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onOpenSearch}
-                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card/75 px-3 py-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-                  >
-                    <Search className="h-3.5 w-3.5 shrink-0" />
-                    <span>Search</span>
-                  </button>
-                </div>
-              </div>
             </div>
 
             {/* Compact 2x2 Key Numbers pinned flush to column bottom */}
