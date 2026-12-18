@@ -165,89 +165,91 @@ export function HeroSection({
 
       {/* Foreground 2-Column Content: 30% Left Short Summary + 70% Right Dynamic Banner Showcase */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(285px,30%)_minmax(0,1fr)] lg:gap-10">
+        <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(285px,30%)_minmax(0,1fr)] lg:gap-10">
           {/* COLUMN 1 (30%): Short Intro, Quick Stats & Dynamic Primary Button */}
-          <div className="min-w-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('result')}
-              className="animate-rise group mb-4 inline-flex max-w-full cursor-pointer items-center gap-2 rounded-2xl border border-primary/35 bg-primary/10 px-3 py-1.5 text-left text-[11px] font-medium text-foreground transition-colors hover:bg-primary/18"
-            >
-              <span className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
-                Result Live
-              </span>
-              <span className="truncate font-semibold">
-                12th BdJSO 2026 Winners
-              </span>
-              <ArrowRight className="h-3 w-3 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-            </button>
+          <div className="flex h-full min-w-0 flex-col justify-between">
+            <div>
+              <button
+                type="button"
+                onClick={() => onNavigate('result')}
+                className="animate-rise group mb-4 inline-flex max-w-full cursor-pointer items-center gap-2 rounded-2xl border border-primary/35 bg-primary/10 px-3 py-1.5 text-left text-[11px] font-medium text-foreground transition-colors hover:bg-primary/18"
+              >
+                <span className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+                  Result Live
+                </span>
+                <span className="truncate font-semibold">
+                  12th BdJSO 2026 Winners
+                </span>
+                <ArrowRight className="h-3 w-3 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+              </button>
 
-            <div className="animate-rise glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-secondary shadow-[0_0_10px_hsl(var(--secondary))]" />
-              <span>12th BdJSO · 23rd IJSO</span>
-            </div>
+              <div className="animate-rise glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-secondary shadow-[0_0_10px_hsl(var(--secondary))]" />
+                <span>12th BdJSO · 23rd IJSO</span>
+              </div>
 
-            <h1 className="animate-rise mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-foreground [animation-delay:0.1s] sm:text-4xl xl:text-[2.45rem]">
-              Discover. Question.{' '}
-              <span className="text-gradient block">
-                Represent Bangladesh.
-              </span>
-            </h1>
+              <h1 className="animate-rise mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-foreground [animation-delay:0.1s] sm:text-4xl xl:text-[2.45rem]">
+                Discover. Question.{' '}
+                <span className="text-gradient block">
+                  Represent Bangladesh.
+                </span>
+              </h1>
 
-            <p className="animate-rise mt-3.5 text-sm leading-relaxed text-muted-foreground [animation-delay:0.2s]">
-              <WriteText
-                text="Jointly organized by SPSB and BFF — empowering science students across all 64 districts toward IJSO."
-                immediate
-                msPerChar={16}
-              />
-            </p>
-
-            {/* Primary Dynamic CTA (Registration ONLY when Admin enables & timer active; otherwise Fallback Link) */}
-            <div className="animate-rise mt-6 flex flex-col gap-2.5 [animation-delay:0.3s]">
-              {isRegistrationActive ? (
-                <button
-                  type="button"
-                  onClick={onOpenRegister}
-                  className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-5 py-3 text-xs font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5"
-                >
-                  <span>
-                    {hasRegistration
-                      ? 'View Registration Slip'
-                      : heroConfig.registrationButtonLabel}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1" />
-                </button>
-              ) : (
-                <FallbackActionButton
-                  label={heroConfig.fallbackButtonLabel}
-                  target={heroConfig.fallbackButtonTarget}
-                  onNavigate={onNavigate}
-                  className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-5 py-3 text-xs font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5"
+              <p className="animate-rise mt-3.5 text-sm leading-relaxed text-muted-foreground [animation-delay:0.2s]">
+                <WriteText
+                  text="Jointly organized by SPSB and BFF — empowering science students across all 64 districts toward IJSO."
+                  immediate
+                  msPerChar={16}
                 />
-              )}
+              </p>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('preparation')}
-                  className="glass lift inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold text-foreground hover:text-primary"
-                >
-                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  <span className="truncate">Preparation</span>
-                </button>
+              {/* Primary Dynamic CTA (Registration ONLY when Admin enables & timer active; otherwise Fallback Link) */}
+              <div className="animate-rise mt-6 flex flex-col gap-2.5 [animation-delay:0.3s]">
+                {isRegistrationActive ? (
+                  <button
+                    type="button"
+                    onClick={onOpenRegister}
+                    className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-5 py-3 text-xs font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5"
+                  >
+                    <span>
+                      {hasRegistration
+                        ? 'View Registration Slip'
+                        : heroConfig.registrationButtonLabel}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1" />
+                  </button>
+                ) : (
+                  <FallbackActionButton
+                    label={heroConfig.fallbackButtonLabel}
+                    target={heroConfig.fallbackButtonTarget}
+                    onNavigate={onNavigate}
+                    className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-5 py-3 text-xs font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5"
+                  />
+                )}
 
-                <button
-                  type="button"
-                  onClick={onOpenSearch}
-                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card/75 px-3 py-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-                >
-                  <Search className="h-3.5 w-3.5 shrink-0" />
-                  <span>Search</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('preparation')}
+                    className="glass lift inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold text-foreground hover:text-primary"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary" />
+                    <span className="truncate">Preparation</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={onOpenSearch}
+                    className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card/75 px-3 py-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  >
+                    <Search className="h-3.5 w-3.5 shrink-0" />
+                    <span>Search</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Compact 2x2 Key Numbers */}
+            {/* Compact 2x2 Key Numbers pinned flush to column bottom */}
             <div className="animate-rise mt-6 grid grid-cols-2 gap-3 border-t border-border/80 pt-5 [animation-delay:0.4s]">
               <div>
                 <div className="font-display text-xl font-bold text-foreground sm:text-2xl">
@@ -289,17 +291,17 @@ export function HeroSection({
             initial={{ opacity: 0, scale: 0.98, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="min-w-0"
+            className="flex h-full min-w-0 flex-col"
           >
-            <div className="glass glow-border lift relative overflow-hidden rounded-[2rem] p-3 sm:p-4">
-              {/* Crisp Framed Banner Canvas showing full banner without text bleeding or cropping */}
-              <div className="relative overflow-hidden rounded-[1.4rem] border border-border/60 bg-white">
+            <div className="glass glow-border lift relative flex flex-1 flex-col justify-between overflow-hidden rounded-[2rem] p-3 sm:p-4">
+              {/* Crisp Framed Banner Canvas expanding to match column height without cropping */}
+              <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-[1.4rem] border border-border/60 bg-white">
                 {bannerHasExternalLink ? (
                   <a
                     href={heroConfig.bannerLinkUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block"
+                    className="flex h-full w-full items-center justify-center"
                   >
                     <GuccImage
                       src={heroConfig.bannerImageUrl}
@@ -308,15 +310,15 @@ export function HeroSection({
                         heroConfig.bannerTitle ||
                         'BdJSO Official Highlight Banner'
                       }
-                      wrapperClassName="w-full"
-                      className="h-auto max-h-[500px] w-full object-contain transition-transform duration-500 hover:scale-[1.01]"
+                      wrapperClassName="flex h-full w-full items-center justify-center"
+                      className="h-full max-h-[560px] w-full object-contain transition-transform duration-500 hover:scale-[1.01]"
                     />
                   </a>
                 ) : bannerRouteLink ? (
                   <button
                     type="button"
                     onClick={() => onNavigate(bannerRouteLink)}
-                    className="block w-full cursor-pointer text-left"
+                    className="flex h-full w-full cursor-pointer items-center justify-center text-left"
                   >
                     <GuccImage
                       src={heroConfig.bannerImageUrl}
@@ -325,8 +327,8 @@ export function HeroSection({
                         heroConfig.bannerTitle ||
                         'BdJSO Official Highlight Banner'
                       }
-                      wrapperClassName="w-full"
-                      className="h-auto max-h-[500px] w-full object-contain transition-transform duration-500 hover:scale-[1.01]"
+                      wrapperClassName="flex h-full w-full items-center justify-center"
+                      className="h-full max-h-[560px] w-full object-contain transition-transform duration-500 hover:scale-[1.01]"
                     />
                   </button>
                 ) : (
@@ -337,14 +339,14 @@ export function HeroSection({
                       heroConfig.bannerTitle ||
                       'BdJSO Official Highlight Banner'
                     }
-                    wrapperClassName="w-full"
-                    className="h-auto max-h-[500px] w-full object-contain"
+                    wrapperClassName="flex h-full w-full items-center justify-center"
+                    className="h-full max-h-[560px] w-full object-contain"
                   />
                 )}
               </div>
 
               {/* Banner Caption & Quick Action Bar */}
-              <div className="mt-3 flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card/85 px-4 py-3 sm:flex-row sm:items-center">
+              <div className="mt-3 flex shrink-0 flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card/85 px-4 py-3 sm:flex-row sm:items-center">
                 <div className="min-w-0">
                   {heroConfig.bannerBadge && (
                     <span className="inline-block rounded-full bg-primary/12 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
@@ -352,7 +354,7 @@ export function HeroSection({
                     </span>
                   )}
                   {heroConfig.bannerTitle && (
-                    <h2 className="mt-1 truncate font-display text-sm font-bold text-foreground sm:text-base">
+                    <h2 className="mt-1 line-clamp-2 font-display text-sm font-bold leading-snug text-foreground sm:text-base">
                       {heroConfig.bannerTitle}
                     </h2>
                   )}
@@ -364,7 +366,7 @@ export function HeroSection({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                   {isRegistrationActive ? (
                     <button
                       type="button"
