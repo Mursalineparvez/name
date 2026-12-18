@@ -160,10 +160,10 @@ export function HeroSection({
         ))}
       </div>
 
-      {/* Foreground 2-Column Content: 30% Left Short Summary + 70% Right Dynamic Banner Showcase */}
+      {/* Foreground 2-Column Content: 31% Left Short Summary + 69% Right Dynamic Banner Showcase */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(285px,30%)_minmax(0,1fr)] lg:gap-10">
-          {/* COLUMN 1 (30%): Short Intro, Quick Stats & Dynamic Primary Button */}
+        <div className="grid items-stretch gap-8 lg:grid-cols-[minmax(305px,31%)_minmax(0,1fr)] lg:gap-10">
+          {/* COLUMN 1: Short Intro & 4 Key Stats in 1 Line */}
           <div className="flex h-full min-w-0 flex-col justify-between">
             <div>
               <button
@@ -201,44 +201,44 @@ export function HeroSection({
               </p>
             </div>
 
-            {/* Compact 2x2 Key Numbers pinned flush to column bottom */}
-            <div className="animate-rise mt-6 grid grid-cols-2 gap-3 border-t border-border/80 pt-5 [animation-delay:0.4s]">
-              <div>
-                <div className="font-display text-xl font-bold text-foreground sm:text-2xl">
+            {/* All 4 Key Numbers in 1 Single Row pinned flush to column bottom */}
+            <div className="animate-rise mt-6 grid grid-cols-2 gap-2.5 border-t border-border/80 pt-4 [animation-delay:0.4s] sm:grid-cols-4">
+              <div className="min-w-0">
+                <div className="font-display text-lg font-bold leading-tight text-foreground xl:text-xl">
                   11,000+
                 </div>
-                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Participants 2026
+                <div className="truncate font-mono text-[9px] uppercase tracking-wide text-muted-foreground">
+                  Participants &apos;26
                 </div>
               </div>
-              <div>
-                <div className="font-display text-xl font-bold text-primary sm:text-2xl">
+              <div className="min-w-0">
+                <div className="font-display text-lg font-bold leading-tight text-primary xl:text-xl">
                   45
                 </div>
-                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <div className="truncate font-mono text-[9px] uppercase tracking-wide text-muted-foreground">
                   IJSO Medals
                 </div>
               </div>
-              <div>
-                <div className="font-display text-xl font-bold text-foreground sm:text-2xl">
+              <div className="min-w-0">
+                <div className="font-display text-lg font-bold leading-tight text-foreground xl:text-xl">
                   59
                 </div>
-                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <div className="truncate font-mono text-[9px] uppercase tracking-wide text-muted-foreground">
                   Nat. Winners
                 </div>
               </div>
-              <div>
-                <div className="font-display text-xl font-bold text-secondary sm:text-2xl">
+              <div className="min-w-0">
+                <div className="font-display text-lg font-bold leading-tight text-secondary xl:text-xl">
                   6
                 </div>
-                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <div className="truncate font-mono text-[9px] uppercase tracking-wide text-muted-foreground">
                   Sofia Team
                 </div>
               </div>
             </div>
           </div>
 
-          {/* COLUMN 2 (70% Area): Dedicated Dynamic Banner Post Showcase */}
+          {/* COLUMN 2 (69% Area): Dedicated Dynamic Banner Post Showcase */}
           <motion.div
             initial={{ opacity: 0, scale: 0.98, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -298,7 +298,7 @@ export function HeroSection({
               </div>
 
               {/* Banner Caption & Quick Action Bar */}
-              <div className="mt-3 flex shrink-0 flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card/85 px-4 py-3 sm:flex-row sm:items-center">
+              <div className="mt-3 flex shrink-0 flex-col justify-between gap-2.5 rounded-2xl border border-border/70 bg-card/85 px-3.5 py-2.5 xl:flex-row xl:items-center">
                 <div className="min-w-0">
                   {heroConfig.bannerBadge && (
                     <span className="inline-block rounded-full bg-primary/12 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
@@ -306,7 +306,7 @@ export function HeroSection({
                     </span>
                   )}
                   {heroConfig.bannerTitle && (
-                    <h2 className="mt-1 line-clamp-2 font-display text-sm font-bold leading-snug text-foreground sm:text-base">
+                    <h2 className="mt-1 font-display text-sm font-bold leading-snug text-foreground sm:whitespace-nowrap">
                       {heroConfig.bannerTitle}
                     </h2>
                   )}
@@ -318,12 +318,12 @@ export function HeroSection({
                   )}
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                   {isRegistrationActive ? (
                     <button
                       type="button"
                       onClick={onOpenRegister}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90"
                     >
                       <UserCheck className="h-3.5 w-3.5" />
                       <span>
@@ -337,14 +337,14 @@ export function HeroSection({
                       label={heroConfig.fallbackButtonLabel}
                       target={heroConfig.fallbackButtonTarget}
                       onNavigate={onNavigate}
-                      className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90"
+                      className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90"
                     />
                   )}
 
                   <button
                     type="button"
                     onClick={() => onNavigate('quiz-arena')}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                   >
                     <span>Quiz Arena</span>
                     <ArrowRight className="h-3 w-3 text-secondary" />
@@ -356,7 +356,7 @@ export function HeroSection({
                       onClick={onOpenBannerAdmin}
                       title="Admin: Post Banner & Control Registration Window"
                       aria-label="Manage Hero Banner and Registration Settings"
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
                     >
                       <Settings2 className="h-3.5 w-3.5" />
                       <span className="hidden xl:inline">Banner &amp; Reg</span>
