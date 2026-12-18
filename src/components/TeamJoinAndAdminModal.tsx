@@ -213,10 +213,14 @@ export function TeamJoinAndAdminModal({
 
   const filteredInstitutions = useMemo(() => {
     const q = institution.trim().toLowerCase();
-    if (!q) return allInstitutions.slice(0, 60);
+    if (!q) return allInstitutions.slice(0, 120);
+    const terms = q.split(/\s+/).filter(Boolean);
     return allInstitutions
-      .filter((inst) => inst.toLowerCase().includes(q))
-      .slice(0, 45);
+      .filter((inst) => {
+        const lower = inst.toLowerCase();
+        return terms.every((t) => lower.includes(t));
+      })
+      .slice(0, 80);
   }, [allInstitutions, institution]);
 
   const exactInstitutionExists = useMemo(() => {
