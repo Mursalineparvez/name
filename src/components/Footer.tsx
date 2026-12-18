@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, Mail, MapPin, Phone, Wallet } from 'lucide-react';
+import { ArrowRight, ExternalLink, Mail, MapPin, Phone, Settings2, Wallet } from 'lucide-react';
 import {
   BDJSO_MEDIA,
   OFFICIAL_RESOURCES,
@@ -13,6 +13,7 @@ interface FooterProps {
   isRegistrationActive?: boolean;
   fallbackLabel?: string;
   fallbackTarget?: string;
+  onOpenBannerAdmin?: () => void;
 }
 
 export function Footer({
@@ -22,6 +23,7 @@ export function Footer({
   isRegistrationActive = false,
   fallbackLabel = 'View 2026 National Results',
   fallbackTarget = 'result',
+  onOpenBannerAdmin,
 }: FooterProps) {
   return (
     <footer className="relative overflow-hidden border-t border-border bg-background pt-16 pb-10">
@@ -248,9 +250,21 @@ export function Footer({
             © {new Date().getFullYear()} Bangladesh Junior Science Olympiad
             (BdJSO) · SPSB &amp; BFF. All rights reserved.
           </p>
-          <p className="font-mono text-[11px] text-primary">
-            Physics · Chemistry · Biology · Road to 23rd IJSO Sofia
-          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p className="font-mono text-[11px] text-primary">
+              Physics · Chemistry · Biology · Road to 23rd IJSO Sofia
+            </p>
+            {onOpenBannerAdmin && (
+              <button
+                type="button"
+                onClick={onOpenBannerAdmin}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+              >
+                <Settings2 className="h-3 w-3" />
+                <span>Banner &amp; Reg Admin</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </footer>

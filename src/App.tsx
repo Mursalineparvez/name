@@ -375,6 +375,7 @@ export default function App() {
           isRegistrationActive={isRegistrationActive}
           fallbackLabel={heroConfig.fallbackButtonLabel}
           fallbackTarget={heroConfig.fallbackButtonTarget}
+          onOpenBannerAdmin={() => setBannerAdminOpen(true)}
         />
 
         <SearchPaletteModal
