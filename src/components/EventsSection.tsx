@@ -20,6 +20,7 @@ import {
   type BdjsoArchiveEvent,
 } from '../data/eventsArchiveData';
 import { ANNOUNCEMENT_FEED_ITEMS } from '../data/siteArchivesData';
+import { FallbackActionButton } from './HeroSection';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import { SectionEyebrow } from './MotionPrimitives';
 
@@ -29,10 +30,16 @@ export function EventsSection({
   compact = false,
   onNavigate,
   onOpenRegister,
+  isRegistrationActive = false,
+  fallbackLabel = 'View 2026 National Results',
+  fallbackTarget = 'result',
 }: {
   compact?: boolean;
   onNavigate?: (route: PageRoute) => void;
   onOpenRegister: () => void;
+  isRegistrationActive?: boolean;
+  fallbackLabel?: string;
+  fallbackTarget?: string;
 }) {
   const [filter, setFilter] = useState<'All' | 'Upcoming' | 'Completed'>('All');
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
@@ -200,14 +207,25 @@ export function EventsSection({
                         ? 'Hide Highlights'
                         : 'View Highlights'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={onOpenRegister}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                    >
-                      <span>Register</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
+                    {isRegistrationActive ? (
+                      <button
+                        type="button"
+                        onClick={onOpenRegister}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                      >
+                        <span>Register</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    ) : (
+                      onNavigate && (
+                        <FallbackActionButton
+                          label={fallbackLabel}
+                          target={fallbackTarget}
+                          onNavigate={onNavigate}
+                          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                        />
+                      )
+                    )}
                   </div>
 
                   {selectedEvent?.id === evt.id && (
@@ -302,14 +320,25 @@ export function EventsSection({
                     </button>
                   )}
                   {item.ctaType === 'register' && (
-                    <button
-                      type="button"
-                      onClick={onOpenRegister}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
-                    >
-                      <span>Register Free</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
+                    isRegistrationActive ? (
+                      <button
+                        type="button"
+                        onClick={onOpenRegister}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                      >
+                        <span>Register Free</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    ) : (
+                      onNavigate && (
+                        <FallbackActionButton
+                          label={fallbackLabel}
+                          target={fallbackTarget}
+                          onNavigate={onNavigate}
+                          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                        />
+                      )
+                    )
                   )}
                   {item.ctaType === 'events' && onNavigate && (
                     <button

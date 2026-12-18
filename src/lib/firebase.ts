@@ -16,6 +16,7 @@ import {
   getDocs,
   getFirestore,
   limit,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -624,4 +625,142 @@ export function approvedRecordToExecutivePerson(
       },
     ],
   };
+}
+
+export interface HeroBannerConfig {
+  bannerImageUrl: string;
+  bannerTitle: string;
+  bannerBadge: string;
+  bannerLinkUrl: string;
+  registrationOpen: boolean;
+  registrationStartsAt: string;
+  registrationEndsAt: string;
+  registrationButtonLabel: string;
+  fallbackButtonLabel: string;
+  fallbackButtonTarget: string;
+  updatedByEmail?: string;
+}
+
+export const DEFAULT_HERO_BANNER_CONFIG: HeroBannerConfig = {
+  bannerImageUrl: '/assets/bdjso/media/hero-main.jpg',
+  bannerTitle: 'আইজেএসও ২০২৬-এ অংশগ্রহণকারী বাংলাদেশ দল',
+  bannerBadge: 'Official Showcase · 23rd IJSO 2026',
+  bannerLinkUrl: 'ijso',
+  registrationOpen: false,
+  registrationStartsAt: '',
+  registrationEndsAt: '',
+  registrationButtonLabel: 'Register Free for BdJSO 2026',
+  fallbackButtonLabel: 'View 2026 National Results',
+  fallbackButtonTarget: 'result',
+};
+
+export function isRegistrationCurrentlyActive(
+  config: HeroBannerConfig,
+  nowMs: number = Date.now(),
+): boolean {
+  if (!config.registrationOpen) return false;
+  if (config.registrationStartsAt) {
+    const startMs = Date.parse(config.registrationStartsAt);
+    if (!Number.isNaN(startMs) && nowMs < startMs) return false;
+  }
+  if (config.registrationEndsAt) {
+    const endMs = Date.parse(config.registrationEndsAt);
+    if (!Number.isNaN(endMs) && nowMs > endMs) return false;
+  }
+  return true;
+}
+
+function mapHeroBannerDoc(d: Record<string, unknown>): HeroBannerConfig {
+  const rawImg = String(d.bannerImageUrl ?? '').trim();
+  return {
+    bannerImageUrl: rawImg || DEFAULT_HERO_BANNER_CONFIG.bannerImageUrl,
+    bannerTitle: String(d.bannerTitle ?? DEFAULT_HERO_BANNER_CONFIG.bannerTitle),
+    bannerBadge: String(d.bannerBadge ?? DEFAULT_HERO_BANNER_CONFIG.bannerBadge),
+    bannerLinkUrl: String(d.bannerLinkUrl ?? ''),
+    registrationOpen: Boolean(d.registrationOpen),
+    registrationStartsAt: String(d.registrationStartsAt ?? ''),
+    registrationEndsAt: String(d.registrationEndsAt ?? ''),
+    registrationButtonLabel:
+      String(d.registrationButtonLabel ?? '').trim() ||
+      DEFAULT_HERO_BANNER_CONFIG.registrationButtonLabel,
+    fallbackButtonLabel:
+      String(d.fallbackButtonLabel ?? '').trim() ||
+      DEFAULT_HERO_BANNER_CONFIG.fallbackButtonLabel,
+    fallbackButtonTarget:
+      String(d.fallbackButtonTarget ?? '').trim() ||
+      DEFAULT_HERO_BANNER_CONFIG.fallbackButtonTarget,
+    updatedByEmail: d.updatedByEmail ? String(d.updatedByEmail) : undefined,
+  };
+}
+
+export function subscribeHeroBannerConfig(
+  callback: (config: HeroBannerConfig) => void,
+): () => void {
+  const ref = doc(db, 'siteConfig', 'heroBanner');
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (snap.exists()) {
+        callback(mapHeroBannerDoc(snap.data()));
+      } else {
+        callback(DEFAULT_HERO_BANNER_CONFIG);
+      }
+    },
+    () => {
+      callback(DEFAULT_HERO_BANNER_CONFIG);
+    },
+  );
+}
+
+function sanitizeBannerImageUrl(raw: string): string {
+  const trimmed = raw.trim().slice(0, 450000);
+  if (
+    /^https:\/\/.+/i.test(trimmed) ||
+    trimmed.startsWith('/assets/') ||
+    /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)
+  ) {
+    return trimmed;
+  }
+  return '';
+}
+
+export async function saveHeroBannerConfig(
+  adminUser: User,
+  input: HeroBannerConfig,
+): Promise<void> {
+  const cleanBannerUrl = sanitizeBannerImageUrl(input.bannerImageUrl);
+  if (!cleanBannerUrl) {
+    throw new Error(
+      'Banner image must be an https:// URL, local /assets/... path, or uploaded image.',
+    );
+  }
+  const cleanRegLabel =
+    input.registrationButtonLabel.trim().slice(0, 80) ||
+    DEFAULT_HERO_BANNER_CONFIG.registrationButtonLabel;
+  const cleanFallbackLabel =
+    input.fallbackButtonLabel.trim().slice(0, 80) ||
+    DEFAULT_HERO_BANNER_CONFIG.fallbackButtonLabel;
+  const cleanFallbackTarget =
+    input.fallbackButtonTarget.trim().slice(0, 500) || 'result';
+
+  const path = 'siteConfig/heroBanner';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'heroBanner'), {
+      bannerImageUrl: cleanBannerUrl,
+      bannerTitle: input.bannerTitle.trim().slice(0, 160),
+      bannerBadge: input.bannerBadge.trim().slice(0, 80),
+      bannerLinkUrl: input.bannerLinkUrl.trim().slice(0, 500),
+      registrationOpen: Boolean(input.registrationOpen),
+      registrationStartsAt: input.registrationStartsAt.trim().slice(0, 40),
+      registrationEndsAt: input.registrationEndsAt.trim().slice(0, 40),
+      registrationButtonLabel: cleanRegLabel,
+      fallbackButtonLabel: cleanFallbackLabel,
+      fallbackButtonTarget: cleanFallbackTarget,
+      updatedByUid: adminUser.uid,
+      updatedByEmail: (adminUser.email ?? BOOTSTRAPPED_ADMIN_EMAIL).slice(0, 120),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
 }

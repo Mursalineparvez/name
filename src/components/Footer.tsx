@@ -4,14 +4,25 @@ import {
   OFFICIAL_RESOURCES,
   type PageRoute,
 } from '../data/bdjsoData';
+import { FallbackActionButton } from './HeroSection';
 
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
   onOpenRegister: () => void;
   onOpenPayment: () => void;
+  isRegistrationActive?: boolean;
+  fallbackLabel?: string;
+  fallbackTarget?: string;
 }
 
-export function Footer({ onNavigate, onOpenRegister, onOpenPayment }: FooterProps) {
+export function Footer({
+  onNavigate,
+  onOpenRegister,
+  onOpenPayment,
+  isRegistrationActive = false,
+  fallbackLabel = 'View 2026 National Results',
+  fallbackTarget = 'result',
+}: FooterProps) {
   return (
     <footer className="relative overflow-hidden border-t border-border bg-background pt-16 pb-10">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-45" />
@@ -39,14 +50,23 @@ export function Footer({ onNavigate, onOpenRegister, onOpenPayment }: FooterProp
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={onOpenRegister}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
-            >
-              <span>Join BdJSO Free</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
+            {isRegistrationActive ? (
+              <button
+                type="button"
+                onClick={onOpenRegister}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
+              >
+                <span>Join BdJSO Free</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            ) : (
+              <FallbackActionButton
+                label={fallbackLabel}
+                target={fallbackTarget}
+                onNavigate={onNavigate}
+                className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
+              />
+            )}
             <button
               type="button"
               onClick={() => onNavigate('quiz-arena')}
@@ -97,14 +117,23 @@ export function Footer({ onNavigate, onOpenRegister, onOpenPayment }: FooterProp
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted-foreground">
               <li>
-                <button
-                  type="button"
-                  onClick={onOpenRegister}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-left hover:text-primary"
-                >
-                  <span>Online Student Registration</span>
-                  <ArrowRight className="h-3 w-3" />
-                </button>
+                {isRegistrationActive ? (
+                  <button
+                    type="button"
+                    onClick={onOpenRegister}
+                    className="inline-flex cursor-pointer items-center gap-1.5 text-left hover:text-primary"
+                  >
+                    <span>Online Student Registration</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                ) : (
+                  <FallbackActionButton
+                    label={fallbackLabel}
+                    target={fallbackTarget}
+                    onNavigate={onNavigate}
+                    className="group inline-flex cursor-pointer items-center gap-1.5 text-left hover:text-primary"
+                  />
+                )}
               </li>
               <li>
                 <a

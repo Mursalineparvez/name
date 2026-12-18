@@ -304,5 +304,76 @@ service cloud.firestore {
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
+
+    // Validation Blueprint: HeroBannerConfig
+    function isValidBannerImage(val) {
+      return val is string
+        && val.size() >= 1
+        && val.size() <= 450000
+        && (
+          val.matches('^https://.*')
+          || val.matches('^/assets/.*')
+          || val.matches('^data:image/(jpeg|jpg|png|webp);base64,.*')
+        );
+    }
+
+    function isValidHeroBannerConfig(data) {
+      return data.keys().hasAll([
+        'bannerImageUrl',
+        'bannerTitle',
+        'bannerBadge',
+        'bannerLinkUrl',
+        'registrationOpen',
+        'registrationStartsAt',
+        'registrationEndsAt',
+        'registrationButtonLabel',
+        'fallbackButtonLabel',
+        'fallbackButtonTarget',
+        'updatedByUid',
+        'updatedByEmail',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'bannerImageUrl',
+        'bannerTitle',
+        'bannerBadge',
+        'bannerLinkUrl',
+        'registrationOpen',
+        'registrationStartsAt',
+        'registrationEndsAt',
+        'registrationButtonLabel',
+        'fallbackButtonLabel',
+        'fallbackButtonTarget',
+        'updatedByUid',
+        'updatedByEmail',
+        'updatedAt'
+      ])
+      && isValidBannerImage(data.bannerImageUrl)
+      && data.bannerTitle is string && data.bannerTitle.size() <= 160
+      && data.bannerBadge is string && data.bannerBadge.size() <= 80
+      && data.bannerLinkUrl is string && data.bannerLinkUrl.size() <= 500
+      && data.registrationOpen is bool
+      && data.registrationStartsAt is string && data.registrationStartsAt.size() <= 40
+      && data.registrationEndsAt is string && data.registrationEndsAt.size() <= 40
+      && data.registrationButtonLabel is string && data.registrationButtonLabel.size() >= 2 && data.registrationButtonLabel.size() <= 80
+      && data.fallbackButtonLabel is string && data.fallbackButtonLabel.size() >= 2 && data.fallbackButtonLabel.size() <= 80
+      && data.fallbackButtonTarget is string && data.fallbackButtonTarget.size() >= 1 && data.fallbackButtonTarget.size() <= 500
+      && isValidId(data.updatedByUid)
+      && data.updatedByEmail is string && data.updatedByEmail.size() >= 3 && data.updatedByEmail.size() <= 120
+      && data.updatedAt is timestamp;
+    }
+
+    // Collection: siteConfig (Public Hero Banner & Registration Window settings)
+    match /siteConfig/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if false;
+      allow create, update: if isValidId(docId)
+        && docId == 'heroBanner'
+        && isAdmin()
+        && isValidHeroBannerConfig(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
   }
 }

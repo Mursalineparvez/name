@@ -1,6 +1,18 @@
-import { ArrowRight, BookOpen, Search, UserCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarClock,
+  ExternalLink,
+  Search,
+  Settings2,
+  UserCheck,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { BDJSO_MEDIA, type PageRoute } from '../data/bdjsoData';
+import {
+  DEFAULT_HERO_BANNER_CONFIG,
+  type HeroBannerConfig,
+} from '../lib/firebase';
 import { GuccImage, WriteText } from './GuccStage';
 
 interface HeroSectionProps {
@@ -8,7 +20,24 @@ interface HeroSectionProps {
   onOpenSearch: () => void;
   onNavigate: (route: PageRoute) => void;
   hasRegistration: boolean;
+  heroConfig?: HeroBannerConfig;
+  isRegistrationActive?: boolean;
+  onOpenBannerAdmin?: () => void;
 }
+
+const VALID_PAGE_ROUTES: PageRoute[] = [
+  'home',
+  'events',
+  'preparation',
+  'quiz-arena',
+  'blog',
+  'executives',
+  'result',
+  'ijso',
+  'sponsors',
+  'payment',
+  'contact',
+];
 
 const STAR_COORDS = [
   { top: '14%', left: '18%', delay: '0s', size: 3 },
@@ -23,58 +52,95 @@ const STAR_COORDS = [
   { top: '69%', left: '37%', delay: '3.1s', size: 2 },
 ];
 
+export function FallbackActionButton({
+  label,
+  target,
+  onNavigate,
+  className,
+}: {
+  label: string;
+  target: string;
+  onNavigate: (route: PageRoute) => void;
+  className: string;
+}) {
+  const isExternal = /^https?:\/\//i.test(target);
+  if (isExternal) {
+    return (
+      <a
+        href={target}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={className}
+      >
+        <span>{label}</span>
+        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+      </a>
+    );
+  }
+
+  const route: PageRoute = VALID_PAGE_ROUTES.includes(target as PageRoute)
+    ? (target as PageRoute)
+    : 'result';
+
+  return (
+    <button
+      type="button"
+      onClick={() => onNavigate(route)}
+      className={className}
+    >
+      <span>{label}</span>
+      <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1" />
+    </button>
+  );
+}
+
 export function HeroSection({
   onOpenRegister,
   onOpenSearch,
   onNavigate,
   hasRegistration,
+  heroConfig = DEFAULT_HERO_BANNER_CONFIG,
+  isRegistrationActive = false,
+  onOpenBannerAdmin,
 }: HeroSectionProps) {
+  const regDeadlineText = heroConfig.registrationEndsAt
+    ? new Date(heroConfig.registrationEndsAt).toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
+
+  const bannerHasExternalLink = /^https?:\/\//i.test(heroConfig.bannerLinkUrl);
+  const bannerRouteLink = VALID_PAGE_ROUTES.includes(
+    heroConfig.bannerLinkUrl as PageRoute,
+  )
+    ? (heroConfig.bannerLinkUrl as PageRoute)
+    : null;
+
   return (
-    <section className="relative -mt-16 flex min-h-[100svh] items-center overflow-hidden border-b border-border bg-background pt-16">
-      {/* Background Photos with Day / Night Dual-Theme Ken Burns Crossfade */}
+    <section className="relative -mt-16 flex min-h-[88svh] items-center overflow-hidden border-b border-border bg-background pt-16">
+      {/* Subtle Clean Architectural Grid & Aurora Ambient Glow (no washed-out background banner) */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <GuccImage
-          src={BDJSO_MEDIA.heroMain}
-          fallbackSrc={BDJSO_MEDIA.fallbackLab}
-          alt="Bangladesh Junior Science Olympiad Delegation and National Participants"
-          showShimmer={false}
-          wrapperClassName="day-only absolute inset-0 h-full w-full"
-          className="animate-kenburns h-full w-full object-cover object-center opacity-45"
-        />
-        <GuccImage
-          src={BDJSO_MEDIA.heroNight}
-          fallbackSrc={BDJSO_MEDIA.fallbackHall}
-          alt="12th BdJSO National Round Auditorium Session"
-          showShimmer={false}
-          wrapperClassName="night-only absolute inset-0 h-full w-full"
-          className="animate-kenburns h-full w-full object-cover object-center opacity-40"
-        />
-
-        {/* Directional readability scrim tuned for both Day and Night modes */}
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/60" />
-
-        {/* Subtle geometric architectural grid */}
         <div className="bg-grid absolute inset-0 opacity-60" />
 
-        {/* Day Aurora Blobs */}
         <div
           aria-hidden="true"
-          className="day-only animate-aurora absolute -left-24 top-1/4 h-[30rem] w-[30rem] rounded-full bg-primary/18 blur-[120px]"
+          className="day-only animate-aurora absolute -left-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-primary/14 blur-[120px]"
         />
         <div
           aria-hidden="true"
-          className="day-only animate-aurora absolute bottom-0 right-1/4 h-[24rem] w-[24rem] rounded-full bg-secondary/20 blur-[110px]"
+          className="day-only animate-aurora absolute bottom-0 right-1/4 h-[24rem] w-[24rem] rounded-full bg-secondary/16 blur-[110px]"
         />
 
-        {/* Night Aurora & Twinkling Starfield + Shooting Star */}
         <div
           aria-hidden="true"
-          className="night-only animate-aurora absolute -left-24 top-1/4 h-[32rem] w-[32rem] rounded-full bg-primary/25 blur-[130px]"
+          className="night-only animate-aurora absolute -left-24 top-1/4 h-[30rem] w-[30rem] rounded-full bg-primary/22 blur-[130px]"
         />
         <div
           aria-hidden="true"
-          className="night-only animate-aurora absolute bottom-0 right-1/4 h-[26rem] w-[26rem] rounded-full bg-secondary/20 blur-[130px]"
+          className="night-only animate-aurora absolute bottom-0 right-1/4 h-[24rem] w-[24rem] rounded-full bg-secondary/18 blur-[130px]"
         />
         <span
           aria-hidden="true"
@@ -97,185 +163,255 @@ export function HeroSection({
         ))}
       </div>
 
-      {/* Foreground Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+      {/* Foreground 2-Column Content: 30% Left Short Summary + 70% Right Dynamic Banner Showcase */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(285px,30%)_minmax(0,1fr)] lg:gap-10">
+          {/* COLUMN 1 (30%): Short Intro, Quick Stats & Dynamic Primary Button */}
+          <div className="min-w-0">
             <button
               type="button"
               onClick={() => onNavigate('result')}
-              className="animate-rise group mb-4 inline-flex cursor-pointer flex-wrap items-center gap-2 rounded-2xl border border-primary/35 bg-primary/10 px-3.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-primary/18"
+              className="animate-rise group mb-4 inline-flex max-w-full cursor-pointer items-center gap-2 rounded-2xl border border-primary/35 bg-primary/10 px-3 py-1.5 text-left text-[11px] font-medium text-foreground transition-colors hover:bg-primary/18"
             >
-              <span className="rounded-md bg-primary px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
-                Result Published
+              <span className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
+                Result Live
               </span>
-              <span className="font-semibold">
-                12th BdJSO 2026 National Round (59 Winners) &amp; Online (469)
+              <span className="truncate font-semibold">
+                12th BdJSO 2026 Winners
               </span>
-              <span className="inline-flex items-center gap-1 font-bold text-primary group-hover:underline">
-                View Result <ArrowRight className="h-3 w-3" />
-              </span>
+              <ArrowRight className="h-3 w-3 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
             </button>
 
-            <div className="animate-rise glass inline-flex items-center gap-3 rounded-full px-4 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-primary">
-              <span className="h-2 w-2 rounded-full bg-secondary shadow-[0_0_10px_hsl(var(--secondary))]" />
-              <span>12th BdJSO 2026 · 23rd IJSO Sofia</span>
+            <div className="animate-rise glass inline-flex items-center gap-2.5 rounded-full px-3.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-secondary shadow-[0_0_10px_hsl(var(--secondary))]" />
+              <span>12th BdJSO · 23rd IJSO</span>
             </div>
 
-            <h1 className="animate-rise mt-6 font-display text-4xl font-extrabold leading-[1.04] tracking-tight text-foreground [animation-delay:0.1s] sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="animate-rise mt-4 font-display text-3xl font-extrabold leading-[1.06] tracking-tight text-foreground [animation-delay:0.1s] sm:text-4xl xl:text-[2.45rem]">
               Discover. Question.{' '}
-              <span className="text-gradient block sm:inline">
+              <span className="text-gradient block">
                 Represent Bangladesh.
               </span>
             </h1>
 
-            <p className="animate-rise mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground [animation-delay:0.2s] sm:text-lg">
+            <p className="animate-rise mt-3.5 text-sm leading-relaxed text-muted-foreground [animation-delay:0.2s]">
               <WriteText
-                text="Organized jointly by the Society for the Popularization of Science, Bangladesh (SPSB) and Bangladesh Freedom Foundation (BFF) — inspiring students across 64 districts to compete at the International Junior Science Olympiad (IJSO)."
+                text="Jointly organized by SPSB and BFF — empowering science students across all 64 districts toward IJSO."
                 immediate
                 msPerChar={16}
               />
             </p>
 
-            {/* Primary & Secondary CTAs */}
-            <div className="animate-rise mt-9 flex flex-wrap items-center gap-3.5 [animation-delay:0.3s]">
-              <button
-                type="button"
-                onClick={onOpenRegister}
-                className="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-8px_hsl(var(--primary)/0.75)]"
-              >
-                <span>
-                  {hasRegistration
-                    ? 'View Registration Slip'
-                    : 'Register Free for BdJSO 2026'}
-                </span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
+            {/* Primary Dynamic CTA (Registration ONLY when Admin enables & timer active; otherwise Fallback Link) */}
+            <div className="animate-rise mt-6 flex flex-col gap-2.5 [animation-delay:0.3s]">
+              {isRegistrationActive ? (
+                <button
+                  type="button"
+                  onClick={onOpenRegister}
+                  className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-5 py-3 text-xs font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5"
+                >
+                  <span>
+                    {hasRegistration
+                      ? 'View Registration Slip'
+                      : heroConfig.registrationButtonLabel}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-1" />
+                </button>
+              ) : (
+                <FallbackActionButton
+                  label={heroConfig.fallbackButtonLabel}
+                  target={heroConfig.fallbackButtonTarget}
+                  onNavigate={onNavigate}
+                  className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-bright to-secondary px-5 py-3 text-xs font-bold text-primary-foreground shadow-[0_14px_34px_-10px_hsl(var(--primary)/0.65)] transition-all hover:-translate-y-0.5"
+                />
+              )}
 
-              <button
-                type="button"
-                onClick={() => onNavigate('preparation')}
-                className="glass lift inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-foreground hover:text-primary"
-              >
-                <BookOpen className="h-4 w-4 text-primary" />
-                <span>Preparation Hub</span>
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('preparation')}
+                  className="glass lift inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2.5 text-xs font-semibold text-foreground hover:text-primary"
+                >
+                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="truncate">Preparation</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={onOpenSearch}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card/65 px-4 py-3.5 text-xs font-medium text-muted-foreground backdrop-blur-md transition-colors hover:border-primary/40 hover:text-foreground"
-              >
-                <Search className="h-3.5 w-3.5" />
-                <span>Quick Search</span>
-                <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px]">
-                  Ctrl K
-                </kbd>
-              </button>
+                <button
+                  type="button"
+                  onClick={onOpenSearch}
+                  className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card/75 px-3 py-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                >
+                  <Search className="h-3.5 w-3.5 shrink-0" />
+                  <span>Search</span>
+                </button>
+              </div>
             </div>
 
-            {/* Live Key Numbers Strip */}
-            <div className="animate-rise mt-11 grid grid-cols-2 gap-3 border-t border-border/80 pt-7 [animation-delay:0.4s] sm:grid-cols-4">
+            {/* Compact 2x2 Key Numbers */}
+            <div className="animate-rise mt-6 grid grid-cols-2 gap-3 border-t border-border/80 pt-5 [animation-delay:0.4s]">
               <div>
-                <div className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+                <div className="font-display text-xl font-bold text-foreground sm:text-2xl">
                   11,000+
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Participants (2026)
+                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Participants 2026
                 </div>
               </div>
               <div>
-                <div className="font-display text-2xl font-bold text-primary sm:text-3xl">
+                <div className="font-display text-xl font-bold text-primary sm:text-2xl">
                   45
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  IJSO Global Medals
+                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  IJSO Medals
                 </div>
               </div>
               <div>
-                <div className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+                <div className="font-display text-xl font-bold text-foreground sm:text-2xl">
                   59
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  National Winners
+                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Nat. Winners
                 </div>
               </div>
               <div>
-                <div className="font-display text-2xl font-bold text-secondary sm:text-3xl">
+                <div className="font-display text-xl font-bold text-secondary sm:text-2xl">
                   6
                 </div>
-                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Sofia Team Members
+                <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Sofia Team
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Live Spotlight Card echoing GUCC floating glass frame + GuccImage load animation */}
+          {/* COLUMN 2 (70% Area): Dedicated Dynamic Banner Post Showcase */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 22 }}
+            initial={{ opacity: 0, scale: 0.98, y: 18 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="hidden lg:col-span-5 lg:block"
+            transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="min-w-0"
           >
-            <div className="glass glow-border lift relative overflow-hidden rounded-[2rem] p-3">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem]">
-                <GuccImage
-                  src={BDJSO_MEDIA.ijsoTeamPhoto}
-                  fallbackSrc={BDJSO_MEDIA.fallbackMedals}
-                  alt="Bangladesh IJSO Team representing Bangladesh globally"
-                  wrapperClassName="h-full w-full"
-                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 text-white">
-                  <div>
-                    <span className="inline-block rounded-full bg-primary/90 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">
-                      Sofia, Bulgaria · Dec 2–9, 2026
-                    </span>
-                    <h2 className="mt-2 font-display text-lg font-bold leading-snug">
-                      23rd International Junior Science Olympiad
-                    </h2>
-                  </div>
-                </div>
+            <div className="glass glow-border lift relative overflow-hidden rounded-[2rem] p-3 sm:p-4">
+              {/* Crisp Framed Banner Canvas showing full banner without text bleeding or cropping */}
+              <div className="relative overflow-hidden rounded-[1.4rem] border border-border/60 bg-white">
+                {bannerHasExternalLink ? (
+                  <a
+                    href={heroConfig.bannerLinkUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
+                    <GuccImage
+                      src={heroConfig.bannerImageUrl}
+                      fallbackSrc={BDJSO_MEDIA.heroMain}
+                      alt={
+                        heroConfig.bannerTitle ||
+                        'BdJSO Official Highlight Banner'
+                      }
+                      wrapperClassName="w-full"
+                      className="h-auto max-h-[500px] w-full object-contain transition-transform duration-500 hover:scale-[1.01]"
+                    />
+                  </a>
+                ) : bannerRouteLink ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(bannerRouteLink)}
+                    className="block w-full cursor-pointer text-left"
+                  >
+                    <GuccImage
+                      src={heroConfig.bannerImageUrl}
+                      fallbackSrc={BDJSO_MEDIA.heroMain}
+                      alt={
+                        heroConfig.bannerTitle ||
+                        'BdJSO Official Highlight Banner'
+                      }
+                      wrapperClassName="w-full"
+                      className="h-auto max-h-[500px] w-full object-contain transition-transform duration-500 hover:scale-[1.01]"
+                    />
+                  </button>
+                ) : (
+                  <GuccImage
+                    src={heroConfig.bannerImageUrl}
+                    fallbackSrc={BDJSO_MEDIA.heroMain}
+                    alt={
+                      heroConfig.bannerTitle ||
+                      'BdJSO Official Highlight Banner'
+                    }
+                    wrapperClassName="w-full"
+                    className="h-auto max-h-[500px] w-full object-contain"
+                  />
+                )}
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2.5 p-1">
-                <button
-                  type="button"
-                  onClick={onOpenRegister}
-                  className="flex cursor-pointer items-center justify-between rounded-2xl border border-border bg-card/85 px-4 py-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-                >
-                  <span>{hasRegistration ? 'Registration Slip' : 'Free Registration'}</span>
-                  <UserCheck className="h-3.5 w-3.5 text-primary" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('quiz-arena')}
-                  className="flex cursor-pointer items-center justify-between rounded-2xl border border-border bg-card/85 px-4 py-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
-                >
-                  <span>Try Quiz Arena</span>
-                  <ArrowRight className="h-3.5 w-3.5 text-secondary" />
-                </button>
+              {/* Banner Caption & Quick Action Bar */}
+              <div className="mt-3 flex flex-col justify-between gap-3 rounded-2xl border border-border/70 bg-card/85 px-4 py-3 sm:flex-row sm:items-center">
+                <div className="min-w-0">
+                  {heroConfig.bannerBadge && (
+                    <span className="inline-block rounded-full bg-primary/12 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                      {heroConfig.bannerBadge}
+                    </span>
+                  )}
+                  {heroConfig.bannerTitle && (
+                    <h2 className="mt-1 truncate font-display text-sm font-bold text-foreground sm:text-base">
+                      {heroConfig.bannerTitle}
+                    </h2>
+                  )}
+                  {isRegistrationActive && regDeadlineText && (
+                    <p className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                      <CalendarClock className="h-3 w-3" />
+                      <span>Registration open until {regDeadlineText}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {isRegistrationActive ? (
+                    <button
+                      type="button"
+                      onClick={onOpenRegister}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90"
+                    >
+                      <UserCheck className="h-3.5 w-3.5" />
+                      <span>
+                        {hasRegistration
+                          ? 'Registration Slip'
+                          : 'Free Registration'}
+                      </span>
+                    </button>
+                  ) : (
+                    <FallbackActionButton
+                      label={heroConfig.fallbackButtonLabel}
+                      target={heroConfig.fallbackButtonTarget}
+                      onNavigate={onNavigate}
+                      className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:opacity-90"
+                    />
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('quiz-arena')}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                  >
+                    <span>Quiz Arena</span>
+                    <ArrowRight className="h-3 w-3 text-secondary" />
+                  </button>
+
+                  {onOpenBannerAdmin && (
+                    <button
+                      type="button"
+                      onClick={onOpenBannerAdmin}
+                      title="Admin: Post Banner & Control Registration Window"
+                      aria-label="Manage Hero Banner and Registration Settings"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                    >
+                      <Settings2 className="h-3.5 w-3.5" />
+                      <span className="hidden xl:inline">Banner &amp; Reg</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </motion.div>
-        </div>
-
-        {/* Scroll Indicator */}
-        <div className="mt-12 flex justify-center">
-          <a
-            href="#about"
-            aria-label="Scroll to About BdJSO"
-            className="flex flex-col items-center gap-2 text-muted-foreground transition-colors hover:text-primary"
-          >
-            <span className="font-mono text-[10px] uppercase tracking-[0.25em]">
-              Scroll
-            </span>
-            <span className="flex h-7 w-4 items-start justify-center rounded-full border border-border p-1">
-              <span className="h-1.5 w-1 animate-bounce rounded-full bg-primary" />
-            </span>
-          </a>
         </div>
       </div>
     </section>

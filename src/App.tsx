@@ -16,6 +16,7 @@ import {
   SectionThread,
   SelectionStage,
 } from './components/GuccStage';
+import { HeroBannerAdminModal } from './components/HeroBannerAdminModal';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { OlympiadPathway } from './components/OlympiadPathway';
@@ -37,6 +38,12 @@ import {
 import { SearchPaletteModal } from './components/SearchPaletteModal';
 import { SponsorsSection } from './components/SponsorsSection';
 import type { PageRoute } from './data/bdjsoData';
+import {
+  DEFAULT_HERO_BANNER_CONFIG,
+  isRegistrationCurrentlyActive,
+  subscribeHeroBannerConfig,
+  type HeroBannerConfig,
+} from './lib/firebase';
 
 const REG_STORAGE_KEY = 'bdjso_registration_2026_v1';
 const PAY_STORAGE_KEY = 'bdjso_payment_receipts_v1';
@@ -76,6 +83,11 @@ export default function App() {
   });
   const [searchOpen, setSearchOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
+  const [bannerAdminOpen, setBannerAdminOpen] = useState(false);
+  const [heroConfig, setHeroConfig] = useState<HeroBannerConfig>(
+    DEFAULT_HERO_BANNER_CONFIG,
+  );
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [paymentPurposeId, setPaymentPurposeId] = useState<string | undefined>(
     undefined,
@@ -99,6 +111,17 @@ export default function App() {
         return null;
       }
     });
+
+  useEffect(() => {
+    const unsub = subscribeHeroBannerConfig(setHeroConfig);
+    const clock = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => {
+      unsub();
+      window.clearInterval(clock);
+    };
+  }, []);
+
+  const isRegistrationActive = isRegistrationCurrentlyActive(heroConfig, nowMs);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -239,6 +262,9 @@ export default function App() {
                     onOpenSearch={() => setSearchOpen(true)}
                     onNavigate={navigateTo}
                     hasRegistration={registrationRecord !== null}
+                    heroConfig={heroConfig}
+                    isRegistrationActive={isRegistrationActive}
+                    onOpenBannerAdmin={() => setBannerAdminOpen(true)}
                   />
                   <SectionThread>
                     <SectionStop>
@@ -259,6 +285,9 @@ export default function App() {
                         compact
                         onNavigate={navigateTo}
                         onOpenRegister={() => setRegisterOpen(true)}
+                        isRegistrationActive={isRegistrationActive}
+                        fallbackLabel={heroConfig.fallbackButtonLabel}
+                        fallbackTarget={heroConfig.fallbackButtonTarget}
                       />
                     </SectionStop>
                     <SectionStop>
@@ -278,6 +307,9 @@ export default function App() {
                 <EventsSection
                   onNavigate={navigateTo}
                   onOpenRegister={() => setRegisterOpen(true)}
+                  isRegistrationActive={isRegistrationActive}
+                  fallbackLabel={heroConfig.fallbackButtonLabel}
+                  fallbackTarget={heroConfig.fallbackButtonTarget}
                 />
               )}
 
@@ -310,6 +342,9 @@ export default function App() {
                 <IjsoPageSection
                   onOpenRegister={() => setRegisterOpen(true)}
                   onNavigate={navigateTo}
+                  isRegistrationActive={isRegistrationActive}
+                  fallbackLabel={heroConfig.fallbackButtonLabel}
+                  fallbackTarget={heroConfig.fallbackButtonTarget}
                 />
               )}
 
@@ -337,6 +372,9 @@ export default function App() {
           onNavigate={navigateTo}
           onOpenRegister={() => setRegisterOpen(true)}
           onOpenPayment={() => openPaymentModal()}
+          isRegistrationActive={isRegistrationActive}
+          fallbackLabel={heroConfig.fallbackButtonLabel}
+          fallbackTarget={heroConfig.fallbackButtonTarget}
         />
 
         <SearchPaletteModal
@@ -345,6 +383,7 @@ export default function App() {
           onNavigate={navigateTo}
           onOpenRegister={() => setRegisterOpen(true)}
           onOpenPayment={() => openPaymentModal()}
+          isRegistrationActive={isRegistrationActive}
         />
 
         <RegistrationModal
@@ -365,6 +404,12 @@ export default function App() {
           onSaveReceipt={handleSaveReceipt}
           onClearReceipts={handleClearReceipts}
           initialPurposeId={paymentPurposeId}
+        />
+
+        <HeroBannerAdminModal
+          open={bannerAdminOpen}
+          onClose={() => setBannerAdminOpen(false)}
+          currentConfig={heroConfig}
         />
       </div>
     </MotionConfig>

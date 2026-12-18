@@ -33,6 +33,7 @@ interface SearchPaletteModalProps {
   onNavigate: (route: PageRoute) => void;
   onOpenRegister: () => void;
   onOpenPayment?: () => void;
+  isRegistrationActive?: boolean;
 }
 
 interface SearchResult {
@@ -50,6 +51,7 @@ export function SearchPaletteModal({
   onNavigate,
   onOpenRegister,
   onOpenPayment,
+  isRegistrationActive = false,
 }: SearchPaletteModalProps) {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -73,14 +75,18 @@ export function SearchPaletteModal({
 
   const indexItems = useMemo<SearchResult[]>(() => {
     const pages: SearchResult[] = [
-      {
-        id: 'pg-reg',
-        group: 'Action',
-        title: 'Join BdJSO — Free Student Registration',
-        subtitle: 'Open digital registration & IJSO eligibility verification',
-        route: 'home',
-        action: onOpenRegister,
-      },
+      ...(isRegistrationActive
+        ? [
+            {
+              id: 'pg-reg',
+              group: 'Action',
+              title: 'Join BdJSO — Free Student Registration',
+              subtitle: 'Open digital registration & IJSO eligibility verification',
+              route: 'home' as PageRoute,
+              action: onOpenRegister,
+            },
+          ]
+        : []),
       {
         id: 'pg-pay',
         group: 'Action · Payment Gateway',
@@ -326,7 +332,7 @@ export function SearchPaletteModal({
       ...schoolResultItems,
       ...regional2025Items,
     ];
-  }, [onOpenRegister, onOpenPayment]);
+  }, [onOpenRegister, onOpenPayment, isRegistrationActive]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

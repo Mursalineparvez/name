@@ -331,6 +331,104 @@
         }
       },
       "required": ["name", "addedByUid", "createdAt"]
+    },
+    "HeroBannerConfig": {
+      "title": "HeroBannerConfig",
+      "description": "Admin-managed Home Hero 70% banner display, registration schedule toggle, and fallback link button.",
+      "type": "object",
+      "properties": {
+        "bannerImageUrl": {
+          "type": "string",
+          "description": "Banner image URL, local asset path, or compressed image data URI.",
+          "minLength": 1,
+          "maxLength": 450000
+        },
+        "bannerTitle": {
+          "type": "string",
+          "description": "Optional banner caption title.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "bannerBadge": {
+          "type": "string",
+          "description": "Optional banner badge text.",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "bannerLinkUrl": {
+          "type": "string",
+          "description": "Optional destination URL or route when clicking the banner.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "registrationOpen": {
+          "type": "boolean",
+          "description": "Whether student registration is currently enabled by Admin."
+        },
+        "registrationStartsAt": {
+          "type": "string",
+          "description": "Optional ISO datetime when registration starts.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "registrationEndsAt": {
+          "type": "string",
+          "description": "Optional ISO datetime when registration expires and hides automatically.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "registrationButtonLabel": {
+          "type": "string",
+          "description": "Button label displayed when registration is active.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "fallbackButtonLabel": {
+          "type": "string",
+          "description": "Alternative CTA button label displayed when registration is closed or expired.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "fallbackButtonTarget": {
+          "type": "string",
+          "description": "Route key or https URL used when registration is closed or expired.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Admin UID who updated the banner and schedule.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin email who updated the banner and schedule.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "bannerImageUrl",
+        "bannerTitle",
+        "bannerBadge",
+        "bannerLinkUrl",
+        "registrationOpen",
+        "registrationStartsAt",
+        "registrationEndsAt",
+        "registrationButtonLabel",
+        "fallbackButtonLabel",
+        "fallbackButtonTarget",
+        "updatedByUid",
+        "updatedByEmail",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -349,6 +447,10 @@
     "/institutions/{institutionId}": {
       "schema": { "$ref": "#/entities/Institution" },
       "description": "Shared list of user-contributed Bangladesh colleges and universities."
+    },
+    "/siteConfig/{docId}": {
+      "schema": { "$ref": "#/entities/HeroBannerConfig" },
+      "description": "Public site configuration including Admin-posted Hero banner and registration window settings."
     }
   }
 }

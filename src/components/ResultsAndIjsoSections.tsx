@@ -28,6 +28,7 @@ import {
   IJSO_2025_SOCHI_RECEPTION,
   IJSO_2026_DELEGATION,
 } from '../data/siteArchivesData';
+import { FallbackActionButton } from './HeroSection';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import { OdometerValue, SectionEyebrow } from './MotionPrimitives';
 
@@ -808,9 +809,15 @@ export function ResultPageSection({
 export function IjsoPageSection({
   onOpenRegister,
   onNavigate,
+  isRegistrationActive = false,
+  fallbackLabel = 'View 2026 National Results',
+  fallbackTarget = 'result',
 }: {
   onOpenRegister: () => void;
   onNavigate: (route: PageRoute) => void;
+  isRegistrationActive?: boolean;
+  fallbackLabel?: string;
+  fallbackTarget?: string;
 }) {
   return (
     <section className="relative bg-background py-16 lg:py-24">
@@ -831,14 +838,23 @@ export function IjsoPageSection({
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={onOpenRegister}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
-              >
-                <span>Join Road to IJSO</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              {isRegistrationActive ? (
+                <button
+                  type="button"
+                  onClick={onOpenRegister}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                >
+                  <span>Join Road to IJSO</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <FallbackActionButton
+                  label={fallbackLabel}
+                  target={fallbackTarget}
+                  onNavigate={onNavigate}
+                  className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                />
+              )}
               <button
                 type="button"
                 onClick={() => onNavigate('preparation')}
