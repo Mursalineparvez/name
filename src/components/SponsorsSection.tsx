@@ -38,10 +38,10 @@ export function SponsorsSection({
               <button
                 type="button"
                 onClick={onOpenPayment}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90"
+                className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 whitespace-nowrap"
               >
                 <Wallet className="h-3.5 w-3.5" />
-                <span>Support via bKash / Bank / Card</span>
+                <span>Support via bKash · Nagad · Bank · Card</span>
               </button>
             )}
             {compact && onNavigate && (
