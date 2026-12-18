@@ -11,6 +11,7 @@ import {
   Scale,
   Search,
   ShieldCheck,
+  Wallet,
   X,
 } from 'lucide-react';
 import {
@@ -33,7 +34,11 @@ import {
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import { SectionEyebrow } from './MotionPrimitives';
 
-export function PastPapersSection() {
+export function PastPapersSection({
+  onOpenPayment,
+}: {
+  onOpenPayment?: () => void;
+}) {
   const [activeCategory, setActiveCategory] =
     useState<OlympiadCategory>('Junior');
   const [prepLang, setPrepLang] = useState<'en' | 'bn'>('en');
@@ -389,6 +394,16 @@ export function PastPapersSection() {
                   NCTB, Bangla Science &amp; IJSO Reference Texts
                 </h3>
               </div>
+              {onOpenPayment && (
+                <button
+                  type="button"
+                  onClick={onOpenPayment}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                >
+                  <Wallet className="h-3.5 w-3.5" />
+                  <span>Order Solution Books (৳650)</span>
+                </button>
+              )}
             </div>
 
             <div className="mt-4 flex flex-wrap gap-1.5">

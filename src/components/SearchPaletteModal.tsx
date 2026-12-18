@@ -32,6 +32,7 @@ interface SearchPaletteModalProps {
   onClose: () => void;
   onNavigate: (route: PageRoute) => void;
   onOpenRegister: () => void;
+  onOpenPayment?: () => void;
 }
 
 interface SearchResult {
@@ -48,6 +49,7 @@ export function SearchPaletteModal({
   onClose,
   onNavigate,
   onOpenRegister,
+  onOpenPayment,
 }: SearchPaletteModalProps) {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,6 +80,21 @@ export function SearchPaletteModal({
         subtitle: 'Open digital registration & IJSO eligibility verification',
         route: 'home',
         action: onOpenRegister,
+      },
+      {
+        id: 'pg-pay',
+        group: 'Action · Payment Gateway',
+        title: 'Payment Gateway — bKash, Rocket, Nagad, Bank Account & ATM Card',
+        subtitle: 'Order Solution Books, support National Camp & IJSO Team via MFS, Bank or Card',
+        route: 'payment',
+        action: onOpenPayment,
+      },
+      {
+        id: 'pg-pay-page',
+        group: 'Page · Payment',
+        title: 'Official Payment Portal (bKash · Nagad · Rocket · DBBL · VISA/Mastercard)',
+        subtitle: 'Full checkout page & downloadable masked payment receipts',
+        route: 'payment',
       },
       {
         id: 'pg-home',
@@ -309,7 +326,7 @@ export function SearchPaletteModal({
       ...schoolResultItems,
       ...regional2025Items,
     ];
-  }, [onOpenRegister]);
+  }, [onOpenRegister, onOpenPayment]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();

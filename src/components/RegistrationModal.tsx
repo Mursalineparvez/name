@@ -22,6 +22,7 @@ interface RegistrationModalProps {
   onClose: () => void;
   existingRecord: RegistrationRecord | null;
   onSaveRecord: (record: RegistrationRecord | null) => void;
+  onOpenPayment?: () => void;
 }
 
 function inferCategory(studentClass: string): string {
@@ -36,6 +37,7 @@ export function RegistrationModal({
   onClose,
   existingRecord,
   onSaveRecord,
+  onOpenPayment,
 }: RegistrationModalProps) {
   const [fullName, setFullName] = useState('');
   const [institution, setInstitution] = useState('');
@@ -232,13 +234,24 @@ export function RegistrationModal({
                 <span>Register Another Student</span>
               </button>
 
-              <button
-                type="button"
-                onClick={onClose}
-                className="min-h-[40px] cursor-pointer rounded-full bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground"
-              >
-                Done
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {onOpenPayment && (
+                  <button
+                    type="button"
+                    onClick={onOpenPayment}
+                    className="min-h-[40px] cursor-pointer rounded-full border border-primary/40 bg-primary/10 px-4 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
+                  >
+                    Order Solution Books
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[40px] cursor-pointer rounded-full bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground"
+                >
+                  Done
+                </button>
+              </div>
             </div>
           </div>
         ) : (

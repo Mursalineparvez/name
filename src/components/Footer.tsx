@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, ExternalLink, Mail, MapPin, Phone, Wallet } from 'lucide-react';
 import {
   BDJSO_MEDIA,
   OFFICIAL_RESOURCES,
@@ -8,9 +8,10 @@ import {
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
   onOpenRegister: () => void;
+  onOpenPayment: () => void;
 }
 
-export function Footer({ onNavigate, onOpenRegister }: FooterProps) {
+export function Footer({ onNavigate, onOpenRegister, onOpenPayment }: FooterProps) {
   return (
     <footer className="relative overflow-hidden border-t border-border bg-background pt-16 pb-10">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-45" />
@@ -138,6 +139,16 @@ export function Footer({ onNavigate, onOpenRegister }: FooterProps) {
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenPayment}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-left font-medium text-primary hover:underline"
+                >
+                  <Wallet className="h-3.5 w-3.5" />
+                  <span>Pay / Support (bKash · Card · Bank)</span>
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -157,6 +168,7 @@ export function Footer({ onNavigate, onOpenRegister }: FooterProps) {
                   { route: 'blog', label: 'Blog & Stories' },
                   { route: 'executives', label: 'Executives Panel' },
                   { route: 'quiz-arena', label: 'Quiz Arena' },
+                  { route: 'payment', label: 'Payment Gateway' },
                   { route: 'contact', label: 'Contact Desk' },
                 ] as const
               ).map((item) => (

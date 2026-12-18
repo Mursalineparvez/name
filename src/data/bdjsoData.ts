@@ -10,6 +10,7 @@ export type PageRoute =
   | 'result'
   | 'ijso'
   | 'sponsors'
+  | 'payment'
   | 'contact';
 
 export interface QuizQuestion {

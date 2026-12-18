@@ -20,6 +20,11 @@ import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
 import { OlympiadPathway } from './components/OlympiadPathway';
 import { PastPapersSection } from './components/PastPapersSection';
+import {
+  PaymentGatewayModal,
+  PaymentSection,
+  type PaymentReceiptRecord,
+} from './components/PaymentGatewaySection';
 import { QuizArena } from './components/QuizArena';
 import {
   RegistrationModal,
@@ -34,6 +39,7 @@ import { SponsorsSection } from './components/SponsorsSection';
 import type { PageRoute } from './data/bdjsoData';
 
 const REG_STORAGE_KEY = 'bdjso_registration_2026_v1';
+const PAY_STORAGE_KEY = 'bdjso_payment_receipts_v1';
 const THEME_STORAGE_KEY = 'bdjso-theme';
 
 const VALID_ROUTES: PageRoute[] = [
@@ -46,6 +52,7 @@ const VALID_ROUTES: PageRoute[] = [
   'result',
   'ijso',
   'sponsors',
+  'payment',
   'contact',
 ];
 
@@ -68,6 +75,20 @@ export default function App() {
   });
   const [searchOpen, setSearchOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [paymentPurposeId, setPaymentPurposeId] = useState<string | undefined>(
+    undefined,
+  );
+  const [paymentReceipts, setPaymentReceipts] = useState<PaymentReceiptRecord[]>(
+    () => {
+      try {
+        const raw = localStorage.getItem(PAY_STORAGE_KEY);
+        return raw ? (JSON.parse(raw) as PaymentReceiptRecord[]) : [];
+      } catch {
+        return [];
+      }
+    },
+  );
   const [registrationRecord, setRegistrationRecord] =
     useState<RegistrationRecord | null>(() => {
       try {
@@ -141,6 +162,32 @@ export default function App() {
     }
   }
 
+  function handleSaveReceipt(receipt: PaymentReceiptRecord) {
+    setPaymentReceipts((prev) => {
+      const next = [receipt, ...prev].slice(0, 20);
+      try {
+        localStorage.setItem(PAY_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
+
+  function handleClearReceipts() {
+    setPaymentReceipts([]);
+    try {
+      localStorage.removeItem(PAY_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function openPaymentModal(purposeId?: string) {
+    setPaymentPurposeId(purposeId);
+    setPaymentOpen(true);
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
@@ -200,7 +247,11 @@ export default function App() {
                       <LeadershipAndMentorsSection onNavigate={navigateTo} />
                     </SectionStop>
                     <SectionStop>
-                      <SponsorsSection compact onNavigate={navigateTo} />
+                      <SponsorsSection
+                        compact
+                        onNavigate={navigateTo}
+                        onOpenPayment={() => openPaymentModal('school-olympiad')}
+                      />
                     </SectionStop>
                     <SectionStop>
                       <EventsSection
@@ -231,7 +282,9 @@ export default function App() {
 
               {activeRoute === 'preparation' && (
                 <>
-                  <PastPapersSection />
+                  <PastPapersSection
+                    onOpenPayment={() => openPaymentModal('books-bundle')}
+                  />
                   <QuizArena />
                 </>
               )}
@@ -260,7 +313,18 @@ export default function App() {
               )}
 
               {activeRoute === 'sponsors' && (
-                <SponsorsSection onNavigate={navigateTo} />
+                <SponsorsSection
+                  onNavigate={navigateTo}
+                  onOpenPayment={() => openPaymentModal('school-olympiad')}
+                />
+              )}
+
+              {activeRoute === 'payment' && (
+                <PaymentSection
+                  receipts={paymentReceipts}
+                  onSaveReceipt={handleSaveReceipt}
+                  onClearReceipts={handleClearReceipts}
+                />
               )}
 
               {activeRoute === 'contact' && <ContactSection />}
@@ -271,6 +335,7 @@ export default function App() {
         <Footer
           onNavigate={navigateTo}
           onOpenRegister={() => setRegisterOpen(true)}
+          onOpenPayment={() => openPaymentModal()}
         />
 
         <SearchPaletteModal
@@ -278,6 +343,7 @@ export default function App() {
           onClose={() => setSearchOpen(false)}
           onNavigate={navigateTo}
           onOpenRegister={() => setRegisterOpen(true)}
+          onOpenPayment={() => openPaymentModal()}
         />
 
         <RegistrationModal
@@ -285,6 +351,19 @@ export default function App() {
           onClose={() => setRegisterOpen(false)}
           existingRecord={registrationRecord}
           onSaveRecord={handleSaveRecord}
+          onOpenPayment={() => {
+            setRegisterOpen(false);
+            openPaymentModal('books-bundle');
+          }}
+        />
+
+        <PaymentGatewayModal
+          open={paymentOpen}
+          onClose={() => setPaymentOpen(false)}
+          receipts={paymentReceipts}
+          onSaveReceipt={handleSaveReceipt}
+          onClearReceipts={handleClearReceipts}
+          initialPurposeId={paymentPurposeId}
         />
       </div>
     </MotionConfig>
