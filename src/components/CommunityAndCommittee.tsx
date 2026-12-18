@@ -125,6 +125,11 @@ export function LeadershipAndMentorsSection({
 
   const activeMentor =
     MENTORS_TABS.find((m) => m.id === activeMentorId) ?? MENTORS_TABS[0];
+  const execMatch = EXECUTIVE_PEOPLE.find((p) => p.id === activeMentor.execId);
+  const mentorPhotoSrc = execMatch?.photo || activeMentor.imageUrl;
+  const mentorFallbackSrc = execMatch
+    ? getLocalAvatarSvg(execMatch.name, execMatch.avatarSeed)
+    : activeMentor.fallbackImage;
 
   return (
     <>
@@ -287,13 +292,13 @@ export function LeadershipAndMentorsSection({
             {/* Active Mentor Spotlight Panel */}
             <SelectItem key={activeMentor.id} immediate>
               <div className="glass glow-border grid items-center gap-7 rounded-[2rem] p-6 sm:grid-cols-12 sm:p-8">
-                <div className="overflow-hidden rounded-2xl border border-border sm:col-span-5">
+                <div className="overflow-hidden rounded-2xl border border-border bg-muted/20 sm:col-span-5">
                   <GuccImage
-                    src={activeMentor.imageUrl}
-                    fallbackSrc={activeMentor.fallbackImage}
+                    src={mentorPhotoSrc}
+                    fallbackSrc={mentorFallbackSrc}
                     alt={activeMentor.name}
                     wrapperClassName="aspect-[4/3] sm:aspect-[4/5] w-full"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover object-top"
                   />
                 </div>
 

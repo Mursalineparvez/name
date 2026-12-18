@@ -340,43 +340,51 @@ export const LEADERSHIP_SPOTLIGHT = {
 export const MENTORS_TABS = [
   {
     id: 'munir',
+    execId: 'coord-munir-hasan',
     name: 'Munir Hasan',
     role: 'President, SPSB & Chief Organizer',
     affiliation: 'Society for the Popularization of Science, Bangladesh',
-    imageUrl: BDJSO_MEDIA.aboutPhoto,
+    imageUrl:
+      'https://drive.google.com/thumbnail?id=1hpsFRz85BRz2TTttxCzVxtbiQhn4I_I7&sz=w1000',
     fallbackImage: BDJSO_MEDIA.fallbackHall,
     message:
       'Over the past 12 editions, BdJSO has grown into a nationwide movement engaging tens of thousands of students from schools, colleges, and madrasahs across 64 districts—completely free of registration cost so no talent is left behind.',
   },
   {
     id: 'farseem',
+    execId: 'lead-farseem',
     name: 'Farseem Mannan Mohammady',
     role: 'General Secretary, SPSB & IJSO Country Coordinator',
     affiliation: 'Academic & International Delegation Leadership',
-    imageUrl: BDJSO_MEDIA.ijsoTeamPhoto,
+    imageUrl:
+      'https://drive.google.com/thumbnail?id=1S2A6zpfgZsz4YgytPqocO2jwJ8GE6FyU&sz=w1000',
     fallbackImage: BDJSO_MEDIA.fallbackMedals,
     message:
       'From the Online Preliminary and Dhaka National Round at IUBAT to the National Camp and Team Selection Camp, our continuous holistic evaluation ensures the six students sent to Sofia, Bulgaria represent the very best of Bangladesh.',
   },
   {
-    id: 'mahmud',
-    name: 'Mahmud Mim',
-    role: 'Coordinator & Advisor, SPSB',
-    affiliation: 'BdJSO Scientific & Academic Wing',
-    imageUrl: BDJSO_MEDIA.campPhoto,
-    fallbackImage: BDJSO_MEDIA.fallbackChem,
-    message:
-      'We evaluate students not on a single exam score alone, but across written tests, wet-laboratory experiments, problem-solving sessions, teamwork, and curiosity throughout the residential National and Team Selection Camps.',
-  },
-  {
     id: 'rezaul',
+    execId: 'lead-rezaul',
     name: 'Rezaul Islam',
     role: 'Organizing Secretary & SPSB Program Executive',
     affiliation: 'National & District Operations',
-    imageUrl: BDJSO_MEDIA.schoolOlympiadPhoto,
+    imageUrl:
+      'https://drive.google.com/thumbnail?id=1L1-eMdeJmwQoe41yvPznqJ0IfYQ4FtAS&sz=w1000',
     fallbackImage: BDJSO_MEDIA.fallbackHall,
     message:
       'Through regional school olympiads like Chunarughat and online nationwide rounds, our volunteers and mentors bring hands-on scientific problem solving to every corner of the country.',
+  },
+  {
+    id: 'mahmud',
+    execId: 'lead-mahmud-mim',
+    name: 'Mahmud Mim',
+    role: 'Coordinator & Advisor, SPSB',
+    affiliation: 'BdJSO Scientific & Academic Wing',
+    imageUrl:
+      'https://drive.google.com/thumbnail?id=1VgFnKLnKcc3zwdM3-jhAAi0EYE-qfE3Y&sz=w1000',
+    fallbackImage: BDJSO_MEDIA.fallbackChem,
+    message:
+      'We evaluate students not on a single exam score alone, but across written tests, wet-laboratory experiments, problem-solving sessions, teamwork, and curiosity throughout the residential National and Team Selection Camps.',
   },
 ];
 
@@ -874,16 +882,6 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     initials: 'FM',
   },
   {
-    id: 'lead-mahmud-mim',
-    name: 'Mahmud Mim',
-    role: 'Coordinator & Advisor, SPSB',
-    affiliation: 'Society for the Popularization of Science, Bangladesh',
-    discipline: 'Academic Coordination & Camp Strategy',
-    panel: 'coordinators',
-    year: '2015–2026',
-    initials: 'MM',
-  },
-  {
     id: 'lead-rezaul',
     name: 'Rezaul Islam',
     role: 'Organizing Secretary & SPSB Program Executive',
@@ -892,6 +890,16 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
     panel: 'core_team',
     year: '2019–2026',
     initials: 'RI',
+  },
+  {
+    id: 'lead-mahmud-mim',
+    name: 'Mahmud Mim',
+    role: 'Coordinator & Advisor, SPSB',
+    affiliation: 'Society for the Popularization of Science, Bangladesh',
+    discipline: 'Academic Coordination & Camp Strategy',
+    panel: 'coordinators',
+    year: '2015–2026',
+    initials: 'MM',
   },
   {
     id: 'lead-mursaline',
