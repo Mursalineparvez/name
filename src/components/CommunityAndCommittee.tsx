@@ -3,11 +3,9 @@ import {
   ArrowRight,
   Award,
   Calendar,
-  Check,
   ChevronDown,
   Code2,
   Compass,
-  Copy,
   Crown,
   ExternalLink,
   FileText,
@@ -637,7 +635,6 @@ export function CommunityAndCommittee({
     person: ExecutivePerson;
     entry: ExecutiveHistoryEntry;
   } | null>(null);
-  const [copiedProfileLink, setCopiedProfileLink] = useState(false);
   const [showMedalTable, setShowMedalTable] = useState(false);
   const [coverIdx, setCoverIdx] = useState(0);
   const [memoryLightboxSrc, setMemoryLightboxSrc] = useState<string | null>(null);
@@ -646,7 +643,6 @@ export function CommunityAndCommittee({
     person: ExecutivePerson,
     entry: ExecutiveHistoryEntry,
   ) {
-    setCopiedProfileLink(false);
     setSelectedMember({ person, entry });
     const nextHash = getExecutiveProfileHash(person);
     if (window.location.hash !== nextHash) {
@@ -656,7 +652,6 @@ export function CommunityAndCommittee({
 
   function closeExecutiveProfile() {
     setSelectedMember(null);
-    setCopiedProfileLink(false);
     if (window.location.hash.startsWith('#executives/')) {
       window.location.hash = '#executives';
     }
@@ -1218,11 +1213,6 @@ export function CommunityAndCommittee({
         const { person, entry } = selectedMember;
         const localFallback = getLocalAvatarSvg(person.name, person.avatarSeed);
         const modalSrc = person.photo || localFallback;
-        const profileHash = getExecutiveProfileHash(person);
-        const profileFullUrl =
-          typeof window !== 'undefined'
-            ? `${window.location.origin}${window.location.pathname}${profileHash}`
-            : profileHash;
         const instText = [person.institution, person.department]
           .filter(Boolean)
           .join(' — ');
@@ -1274,52 +1264,6 @@ export function CommunityAndCommittee({
                 >
                   <X className="h-4 w-4" />
                 </button>
-              </div>
-
-              {/* Unique Direct Profile Link Bar */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/8 px-3.5 py-2.5 text-xs">
-                <div className="flex min-w-0 items-center gap-2">
-                  <Link2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-                  <span className="truncate font-mono font-semibold text-foreground">
-                    {profileHash}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText(profileFullUrl);
-                        setCopiedProfileLink(true);
-                        setTimeout(() => setCopiedProfileLink(false), 1600);
-                      } catch {
-                        // Ignore clipboard restriction
-                      }
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-semibold text-foreground hover:border-primary/50 hover:text-primary"
-                  >
-                    {copiedProfileLink ? (
-                      <>
-                        <Check className="h-3 w-3 text-primary" />
-                        <span>Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        <span>Copy URL</span>
-                      </>
-                    )}
-                  </button>
-                  <a
-                    href={profileHash}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 font-mono text-[10px] font-semibold text-primary-foreground hover:opacity-90"
-                  >
-                    <span>Open Tab</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
               </div>
 
               {/* Member Profile Info Cards */}
