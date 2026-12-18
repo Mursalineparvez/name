@@ -796,8 +796,8 @@ export function CommunityAndCommittee({
           });
         } else if (group === 'volunteers') {
           items.sort((a, b) => a.person.name.localeCompare(b.person.name));
-          if (items.length > 1) {
-            const shift = shuffleTick % items.length;
+          if (items.length > 3) {
+            const shift = (shuffleTick * 3) % items.length;
             const rotated = [
               ...items.slice(shift),
               ...items.slice(0, shift),
