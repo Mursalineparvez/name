@@ -5499,3 +5499,33 @@ export const EXECUTIVE_PEOPLE: ExecutivePerson[] = [
     ]
   }
 ];
+
+const EXECUTIVE_SLUG_BY_ID = new Map<string, string>();
+const EXECUTIVE_BY_SLUG = new Map<string, ExecutivePerson>();
+
+{
+  const usedSlugs = new Set<string>();
+  for (const person of EXECUTIVE_PEOPLE) {
+    const base = person.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const slug = usedSlugs.has(base) ? `${base}-${person.id}` : base;
+    usedSlugs.add(slug);
+    EXECUTIVE_SLUG_BY_ID.set(person.id, slug);
+    EXECUTIVE_BY_SLUG.set(slug, person);
+  }
+}
+
+export function getExecutiveSlug(person: ExecutivePerson): string {
+  return EXECUTIVE_SLUG_BY_ID.get(person.id) ?? person.id;
+}
+
+export function getExecutiveProfileHash(person: ExecutivePerson): string {
+  return `#executives/${getExecutiveSlug(person)}`;
+}
+
+export function findExecutiveBySlug(slug: string): ExecutivePerson | undefined {
+  return EXECUTIVE_BY_SLUG.get(slug.trim().toLowerCase());
+}
+

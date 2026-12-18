@@ -57,8 +57,9 @@ const VALID_ROUTES: PageRoute[] = [
 ];
 
 function readRouteFromHash(): PageRoute {
-  const hash = window.location.hash.replace('#', '') as PageRoute;
-  return VALID_ROUTES.includes(hash) ? hash : 'home';
+  const raw = window.location.hash.replace('#', '');
+  const base = raw.split('/')[0] as PageRoute;
+  return VALID_ROUTES.includes(base) ? base : 'home';
 }
 
 export default function App() {

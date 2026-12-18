@@ -3,14 +3,17 @@ import {
   ArrowRight,
   Award,
   Calendar,
+  Check,
   ChevronDown,
   Code2,
   Compass,
+  Copy,
   Crown,
   ExternalLink,
   FileText,
   GraduationCap,
   Heart,
+  Link2,
   Mail,
   MapPin,
   Phone,
@@ -39,6 +42,8 @@ import {
   EXECUTIVE_PEOPLE,
   GOLDEN_MEMORY_PHOTOS,
   VOLUNTEER_ORDER,
+  findExecutiveBySlug,
+  getExecutiveProfileHash,
   getLocalAvatarSvg,
   type ExecutiveGroup,
   type ExecutiveHistoryEntry,
@@ -318,10 +323,19 @@ export function LeadershipAndMentorsSection({
                   </blockquote>
 
                   <div className="mt-7 flex flex-wrap gap-3">
+                    {execMatch && (
+                      <a
+                        href={getExecutiveProfileHash(execMatch)}
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:opacity-90"
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                        <span>Open {activeMentor.name.split(' ')[0]}’s Profile</span>
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => onNavigate('executives')}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:opacity-90"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                     >
                       <Users className="h-3.5 w-3.5" />
                       <span>Full Executive Directory</span>
@@ -623,9 +637,57 @@ export function CommunityAndCommittee({
     person: ExecutivePerson;
     entry: ExecutiveHistoryEntry;
   } | null>(null);
+  const [copiedProfileLink, setCopiedProfileLink] = useState(false);
   const [showMedalTable, setShowMedalTable] = useState(false);
   const [coverIdx, setCoverIdx] = useState(0);
   const [memoryLightboxSrc, setMemoryLightboxSrc] = useState<string | null>(null);
+
+  function openExecutiveProfile(
+    person: ExecutivePerson,
+    entry: ExecutiveHistoryEntry,
+  ) {
+    setCopiedProfileLink(false);
+    setSelectedMember({ person, entry });
+    const nextHash = getExecutiveProfileHash(person);
+    if (window.location.hash !== nextHash) {
+      window.location.hash = nextHash;
+    }
+  }
+
+  function closeExecutiveProfile() {
+    setSelectedMember(null);
+    setCopiedProfileLink(false);
+    if (window.location.hash.startsWith('#executives/')) {
+      window.location.hash = '#executives';
+    }
+  }
+
+  useEffect(() => {
+    if (showProofAndNotices) return;
+
+    function syncMemberFromHash() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#executives/')) {
+        const slug = decodeURIComponent(hash.slice('#executives/'.length));
+        const person = findExecutiveBySlug(slug);
+        if (person && person.history.length > 0) {
+          const matchedEntry =
+            person.history.find((h) => h.year === selectedYear) ??
+            person.history[0];
+          setSelectedMember({ person, entry: matchedEntry });
+          if (matchedEntry.year !== selectedYear) {
+            setSelectedYear(matchedEntry.year);
+          }
+          return;
+        }
+      }
+      setSelectedMember(null);
+    }
+
+    syncMemberFromHash();
+    window.addEventListener('hashchange', syncMemberFromHash);
+    return () => window.removeEventListener('hashchange', syncMemberFromHash);
+  }, [showProofAndNotices]);
 
   useEffect(() => {
     if (showProofAndNotices) return;
@@ -641,7 +703,7 @@ export function CommunityAndCommittee({
         if (memoryLightboxSrc) {
           setMemoryLightboxSrc(null);
         } else if (selectedMember) {
-          setSelectedMember(null);
+          closeExecutiveProfile();
         }
       }
     }
@@ -714,6 +776,7 @@ export function CommunityAndCommittee({
   ) {
     const localFallback = getLocalAvatarSvg(person.name, person.avatarSeed);
     const displaySrc = person.photo || localFallback;
+    const profileHash = getExecutiveProfileHash(person);
     const emailHref = person.email
       ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(person.email)}`
       : 'mailto:info@bdjso.org';
@@ -724,15 +787,13 @@ export function CommunityAndCommittee({
         immediate={idx < 3 && !searchQuery.trim()}
       >
         <div className="group relative h-full">
-          <div
-            role="button"
-            tabIndex={0}
-            aria-haspopup="dialog"
-            onClick={() => setSelectedMember({ person, entry })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+          <a
+            href={profileHash}
+            aria-label={`Open ${person.name} profile (${profileHash})`}
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
                 e.preventDefault();
-                setSelectedMember({ person, entry });
+                openExecutiveProfile(person, entry);
               }
             }}
             className="relative flex h-full min-h-[8.5rem] cursor-pointer flex-col justify-center overflow-hidden rounded-xl border border-border bg-card py-4 text-card-foreground shadow-sm transition-all duration-300 hover:border-primary/45 hover:shadow-xl"
@@ -772,7 +833,7 @@ export function CommunityAndCommittee({
                 />
               </div>
             </div>
-          </div>
+          </a>
 
           {/* GUCC Floating Hover Action Pill */}
           <div className="absolute -bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border/60 bg-card/95 px-3 py-1.5 opacity-0 shadow-lg backdrop-blur-sm transition-all duration-300 focus-within:opacity-100 group-hover:scale-105 group-hover:opacity-100">
@@ -787,16 +848,19 @@ export function CommunityAndCommittee({
             >
               <Mail className="h-3.5 w-3.5" />
             </a>
-            <button
-              type="button"
+            <a
+              href={profileHash}
               onClick={(e) => {
                 e.stopPropagation();
-                setSelectedMember({ person, entry });
+                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                  e.preventDefault();
+                  openExecutiveProfile(person, entry);
+                }
               }}
               className="cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
             >
               Profile
-            </button>
+            </a>
           </div>
         </div>
       </SelectItem>
@@ -1154,6 +1218,11 @@ export function CommunityAndCommittee({
         const { person, entry } = selectedMember;
         const localFallback = getLocalAvatarSvg(person.name, person.avatarSeed);
         const modalSrc = person.photo || localFallback;
+        const profileHash = getExecutiveProfileHash(person);
+        const profileFullUrl =
+          typeof window !== 'undefined'
+            ? `${window.location.origin}${window.location.pathname}${profileHash}`
+            : profileHash;
         const instText = [person.institution, person.department]
           .filter(Boolean)
           .join(' — ');
@@ -1167,7 +1236,7 @@ export function CommunityAndCommittee({
             aria-modal="true"
             aria-labelledby="exec-modal-name"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-            onClick={() => setSelectedMember(null)}
+            onClick={closeExecutiveProfile}
           >
             <div
               className="glass glow-border max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-6 sm:p-8"
@@ -1199,12 +1268,58 @@ export function CommunityAndCommittee({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSelectedMember(null)}
+                  onClick={closeExecutiveProfile}
                   aria-label="Close executive profile"
                   className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
+              </div>
+
+              {/* Unique Direct Profile Link Bar */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/8 px-3.5 py-2.5 text-xs">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Link2 className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="truncate font-mono font-semibold text-foreground">
+                    {profileHash}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(profileFullUrl);
+                        setCopiedProfileLink(true);
+                        setTimeout(() => setCopiedProfileLink(false), 1600);
+                      } catch {
+                        // Ignore clipboard restriction
+                      }
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-semibold text-foreground hover:border-primary/50 hover:text-primary"
+                  >
+                    {copiedProfileLink ? (
+                      <>
+                        <Check className="h-3 w-3 text-primary" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        <span>Copy URL</span>
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={profileHash}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 font-mono text-[10px] font-semibold text-primary-foreground hover:opacity-90"
+                  >
+                    <span>Open Tab</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
               </div>
 
               {/* Member Profile Info Cards */}
