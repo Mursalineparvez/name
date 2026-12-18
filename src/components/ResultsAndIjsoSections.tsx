@@ -2,13 +2,17 @@ import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
+  Calendar,
   ChevronLeft,
   ChevronRight,
   Download,
+  ExternalLink,
   FlaskConical,
   Globe,
+  MapPin,
   Mic,
   Search,
+  Sparkles,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -18,6 +22,11 @@ import {
   OFFICIAL_RESOURCES,
   type PageRoute,
 } from '../data/bdjsoData';
+import {
+  IJSO_COMPLETE_CHRONICLE,
+  SPSB_OFFICIAL_LINKS,
+  type DelegateMedal,
+} from '../data/ijsoChronicleData';
 import {
   NATIONAL_RESULTS_2026,
   ONLINE_SELECTION_2026,
@@ -931,6 +940,19 @@ export function ResultPageSection({
   );
 }
 
+function medalBadgeClasses(medal: DelegateMedal): string {
+  switch (medal) {
+    case 'Silver':
+      return 'border-slate-300 bg-slate-100 text-slate-900 dark:border-slate-500/50 dark:bg-slate-400/15 dark:text-slate-200';
+    case 'Bronze':
+      return 'border-amber-600/35 bg-amber-500/15 text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300';
+    case 'Active Squad':
+      return 'border-primary/40 bg-primary/15 text-primary';
+    default:
+      return 'border-border bg-muted/60 text-muted-foreground';
+  }
+}
+
 export function IjsoPageSection({
   onOpenRegister,
   onNavigate,
@@ -944,21 +966,59 @@ export function IjsoPageSection({
   fallbackLabel?: string;
   fallbackTarget?: string;
 }) {
+  const [selectedYear, setSelectedYear] = useState<string>('2015');
+  const [chronicleFilter, setChronicleFilter] = useState<
+    'all' | 'sweeps' | 'silver'
+  >('all');
+
+  const filteredEditions = useMemo(() => {
+    return IJSO_COMPLETE_CHRONICLE.filter((ed) => {
+      if (chronicleFilter === 'sweeps') return ed.isFullSweep;
+      if (chronicleFilter === 'silver') return ed.silver > 0;
+      return true;
+    });
+  }, [chronicleFilter]);
+
+  const activeEdition =
+    filteredEditions.find((ed) => ed.year === selectedYear) ??
+    IJSO_COMPLETE_CHRONICLE.find((ed) => ed.year === selectedYear) ??
+    IJSO_COMPLETE_CHRONICLE[0];
+
+  const activeIndexInAll = IJSO_COMPLETE_CHRONICLE.findIndex(
+    (ed) => ed.year === activeEdition.year,
+  );
+  const prevEdition =
+    activeIndexInAll > 0 ? IJSO_COMPLETE_CHRONICLE[activeIndexInAll - 1] : null;
+  const nextEdition =
+    activeIndexInAll < IJSO_COMPLETE_CHRONICLE.length - 1
+      ? IJSO_COMPLETE_CHRONICLE[activeIndexInAll + 1]
+      : null;
+
+  function jumpToEdition(year: string) {
+    setChronicleFilter('all');
+    setSelectedYear(year);
+    const el = document.getElementById('ijso-chronicle-explorer');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   return (
-    <section className="relative bg-background py-16 lg:py-24">
+    <section className="relative bg-background py-12 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+        {/* Hero */}
+        <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
-            <SectionEyebrow number="IJSO" label="23rd IJSO 2026 · Sofia" />
+            <SectionEyebrow number="IJSO" label="2015 Daegu → 2026 Sofia" />
             <h1 className="animate-rise mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
               Bangladesh at the{' '}
               <span className="text-gradient">International JSO</span>
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
               <WriteText
-                text="The International Junior Science Olympiad (IJSO) is the premier global science competition for under-16 students across Physics, Chemistry, and Biology. Bangladesh debuted in 2015 and has since secured 45 international medals ahead of the 23rd IJSO in Sofia, Bulgaria (December 2–9, 2026)."
+                text="From Bangladesh’s historic 2015 debut in South Korea (1 Bronze) to six full 6-for-6 podium sweeps and 45 international medals—explore every edition from first to last ahead of the 23rd IJSO in Sofia, Bulgaria (December 2–9, 2026)."
                 immediate
-                msPerChar={14}
+                msPerChar={12}
               />
             </p>
 
@@ -967,7 +1027,7 @@ export function IjsoPageSection({
                 <button
                   type="button"
                   onClick={onOpenRegister}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
                 >
                   <span>Join Road to IJSO</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -977,13 +1037,13 @@ export function IjsoPageSection({
                   label={fallbackLabel}
                   target={fallbackTarget}
                   onNavigate={onNavigate}
-                  className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                  className="group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
                 />
               )}
               <button
                 type="button"
                 onClick={() => onNavigate('preparation')}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-xs font-semibold text-foreground hover:border-primary/40"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-xs font-semibold text-foreground hover:border-primary/40"
               >
                 <span>Explore IJSO Booklist</span>
               </button>
@@ -1001,7 +1061,7 @@ export function IjsoPageSection({
                     wrapperClassName="h-full w-full"
                     className="h-full w-full object-cover"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 text-white">
                     <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-secondary">
                       <Globe className="h-3.5 w-3.5" />
@@ -1021,8 +1081,370 @@ export function IjsoPageSection({
           </div>
         </div>
 
+        {/* All-Time Performance Strip */}
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Total IJSO Medals
+            </div>
+            <div className="mt-1.5 font-display text-3xl font-extrabold text-primary tabular-nums sm:text-4xl">
+              45
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              15 Silver + 30 Bronze (2015–2025)
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              6-for-6 Sweeps
+            </div>
+            <div className="mt-1.5 font-display text-3xl font-extrabold text-secondary tabular-nums sm:text-4xl">
+              6×
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              2016, 2018, 2019, 2021, 2023 &amp; 2025
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Highest Silver Haul
+            </div>
+            <div className="mt-1.5 font-display text-3xl font-extrabold text-foreground tabular-nums sm:text-4xl">
+              4 Silver
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              16th IJSO 2019 · Doha, Qatar (+2 Bronze)
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Chronicle Span
+            </div>
+            <div className="mt-1.5 font-display text-3xl font-extrabold text-foreground tabular-nums sm:text-4xl">
+              12
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              12th (Daegu 2015) → 23rd (Sofia 2026)
+            </p>
+          </div>
+        </div>
+
+        {/* FIRST-TO-LAST INTERACTIVE EDITION EXPLORER (2015–2026) */}
+        <div
+          id="ijso-chronicle-explorer"
+          className="glass glow-border mt-12 scroll-mt-24 rounded-3xl p-5 sm:p-8"
+        >
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-end">
+            <div>
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                <Sparkles className="h-4 w-4" />
+                <span>Complete Archive · First to Last (2015–2026)</span>
+              </div>
+              <h2 className="mt-1.5 font-display text-2xl font-bold text-foreground sm:text-3xl">
+                Every Bangladesh IJSO Edition &amp; Medalist Roster
+              </h2>
+              <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+                Compiled from SPSBZone &amp; BdJSO dispatches: click any year from
+                our 2015 South Korea debut through 2026 Sofia to inspect hosts,
+                individual medalists, institutions, and milestones.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'all', label: 'All Editions (12)' },
+                  { id: 'sweeps', label: '6/6 Sweeps (6)' },
+                  { id: 'silver', label: 'Silver Medal Years (5)' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setChronicleFilter(tab.id)}
+                  className={`min-h-[38px] cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    chronicleFilter === tab.id
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Horizontal Scrollable Year Rail (Phone & Desktop) */}
+          <div
+            role="tablist"
+            aria-label="Select IJSO year"
+            className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-2"
+          >
+            {filteredEditions.map((ed) => {
+              const isSelected = ed.year === activeEdition.year;
+              const tallyText =
+                ed.year === '2026'
+                  ? 'Sofia'
+                  : ed.totalMedals > 0
+                    ? `${ed.silver}S · ${ed.bronze}B`
+                    : ed.year === '2020'
+                      ? 'Online'
+                      : 'Visa';
+              return (
+                <button
+                  key={ed.year}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedYear(ed.year)}
+                  className={`flex min-h-[54px] shrink-0 cursor-pointer flex-col items-start justify-center rounded-2xl border px-4 py-2 text-left transition-all ${
+                    isSelected
+                      ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                      : 'border-border bg-card/85 text-foreground hover:border-primary/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 font-mono text-xs font-bold tabular-nums">
+                    <span>{ed.year}</span>
+                    <span
+                      className={`text-[10px] font-medium ${
+                        isSelected
+                          ? 'text-primary-foreground/85'
+                          : 'text-muted-foreground'
+                      }`}
+                    >
+                      {ed.edition.split(' ')[0]}
+                    </span>
+                  </div>
+                  <div
+                    className={`mt-0.5 font-mono text-[10px] font-semibold ${
+                      isSelected
+                        ? 'text-primary-foreground/95'
+                        : 'text-primary'
+                    }`}
+                  >
+                    {tallyText}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Edition Dossier */}
+          <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            {/* Left Overview */}
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-5">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full bg-primary/12 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+                    {activeEdition.edition} · {activeEdition.year}
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold text-secondary">
+                    {activeEdition.statusTag}
+                  </span>
+                </div>
+
+                <h3 className="mt-3 font-display text-2xl font-bold text-foreground">
+                  {activeEdition.hostCity}, {activeEdition.hostCountry}
+                </h3>
+
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="h-3.5 w-3.5 text-primary" />
+                    {activeEdition.dates}
+                  </span>
+                  {activeEdition.theme && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-secondary" />
+                      Theme: {activeEdition.theme}
+                    </span>
+                  )}
+                </div>
+
+                {/* Medal Counters */}
+                <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-muted/35 p-3 text-center">
+                  <div>
+                    <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                      Silver
+                    </div>
+                    <div className="font-display text-xl font-extrabold text-foreground tabular-nums">
+                      {activeEdition.silver}
+                    </div>
+                  </div>
+                  <div className="border-x border-border/70">
+                    <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                      Bronze
+                    </div>
+                    <div className="font-display text-xl font-extrabold text-secondary tabular-nums">
+                      {activeEdition.bronze}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                      Total
+                    </div>
+                    <div className="font-display text-xl font-extrabold text-primary tabular-nums">
+                      {activeEdition.year === '2026'
+                        ? '6 Delegates'
+                        : activeEdition.totalMedals}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                  {activeEdition.summary}
+                </p>
+
+                <ul className="mt-4 space-y-2 border-t border-border/70 pt-4">
+                  {activeEdition.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2 text-xs leading-relaxed text-foreground"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-4 rounded-xl border border-border/70 bg-muted/25 p-3">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                    Delegation Leadership &amp; Organizers
+                  </div>
+                  <ul className="mt-1.5 space-y-1 text-xs text-muted-foreground">
+                    {activeEdition.teamLeaders.map((leader) => (
+                      <li key={leader}>{leader}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Prev / Next Sequential Controls */}
+              <div className="mt-5 flex items-center justify-between gap-2 border-t border-border pt-4">
+                <button
+                  type="button"
+                  disabled={!prevEdition}
+                  onClick={() => prevEdition && jumpToEdition(prevEdition.year)}
+                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>{prevEdition ? prevEdition.year : 'Start'}</span>
+                </button>
+                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                  Edition {activeIndexInAll + 1} / {IJSO_COMPLETE_CHRONICLE.length}
+                </span>
+                <button
+                  type="button"
+                  disabled={!nextEdition}
+                  onClick={() => nextEdition && jumpToEdition(nextEdition.year)}
+                  className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span>{nextEdition ? nextEdition.year : 'Latest'}</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right Medalist & Delegate Roster */}
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-7">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+                  <div>
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+                      Student Contingent &amp; Medalists
+                    </span>
+                    <h4 className="mt-0.5 font-display text-lg font-bold text-foreground">
+                      Team Bangladesh · {activeEdition.year}{' '}
+                      {activeEdition.hostCity}
+                    </h4>
+                  </div>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {activeEdition.delegates.length > 0
+                      ? `${activeEdition.delegates.length} Verified Members`
+                      : 'Archival Edition Record'}
+                  </span>
+                </div>
+
+                {activeEdition.delegates.length > 0 ? (
+                  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {activeEdition.delegates.map((person, idx) => (
+                      <div
+                        key={`${activeEdition.year}-${person.name}`}
+                        className="flex flex-col justify-between rounded-2xl border border-border bg-muted/25 p-4"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[10px] font-bold text-muted-foreground tabular-nums">
+                              0{idx + 1}
+                            </span>
+                            <span
+                              className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${medalBadgeClasses(person.medal)}`}
+                            >
+                              {person.medal === 'Silver' ||
+                              person.medal === 'Bronze'
+                                ? `${person.medal} Medal`
+                                : person.medal}
+                            </span>
+                          </div>
+                          <h5 className="mt-2 font-display text-base font-bold text-foreground">
+                            {person.name}
+                          </h5>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {person.school}
+                          </p>
+                        </div>
+                        {person.note && (
+                          <p className="mt-2.5 border-t border-border/60 pt-2 font-mono text-[10.5px] text-primary">
+                            {person.note}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-5 rounded-2xl border border-dashed border-border bg-muted/20 p-6">
+                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+                      {activeEdition.statusTag}
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      {activeEdition.year === '2018'
+                        ? 'Bangladesh’s 6-member delegation swept all 6 medals (2 Silver & 4 Bronze) against 276 participants from 44 nations in Gaborone, Botswana under SPSB and BFF coordination.'
+                        : activeEdition.year === '2020'
+                          ? 'In 2020, while the 17th IJSO was cancelled worldwide due to COVID-19, SPSB launched Bangladesh’s online BdJSO portal so thousands of school students could compete safely from home.'
+                          : 'Selected through the 10th BdJSO (15,000+ nationwide registrants), the 6-member Bangladesh delegation completed National Camp preparation in Dhaka before external Schengen visa hurdles prevented travel to Bucharest.'}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Official Verified Source Links */}
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  Official Updates &amp; Archives:
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {SPSB_OFFICIAL_LINKS.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      <span>{link.handle}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Team Bangladesh · 23rd IJSO 2026 (Sofia, Bulgaria) */}
-        <div className="mt-14 rounded-3xl border border-border bg-card p-6 sm:p-8">
+        <div className="mt-12 rounded-3xl border border-border bg-card p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-end">
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
@@ -1236,23 +1658,120 @@ export function IjsoPageSection({
           </div>
         </div>
 
-        {/* Full 2015–2025 Tally */}
-        <div className="mt-12 rounded-3xl border border-border bg-card p-6 sm:p-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-              <Award className="h-5 w-5" />
+        {/* Visual Year-by-Year Medal Chart + Interactive Cumulative Tally (2015–2025) */}
+        <div className="mt-12 rounded-3xl border border-border bg-card p-5 sm:p-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                <Award className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="font-display text-xl font-bold text-foreground">
+                  Bangladesh Cumulative IJSO Performance (2015–2025)
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Total Medals: 45 (15 Silver + 30 Bronze) · Tap any year to open
+                  its full squad dossier above
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-display text-xl font-bold text-foreground">
-                Bangladesh Cumulative IJSO Performance (2015–2025)
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Total Medals: 45 (15 Silver + 30 Bronze)
-              </p>
+
+            <div className="flex items-center gap-4 font-mono text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Silver
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-secondary" /> Bronze
+              </span>
             </div>
           </div>
 
-          <div className="mt-6 overflow-x-auto">
+          {/* Clickable Visual Medal Bars */}
+          <div className="mt-6 grid grid-cols-5 gap-2 rounded-2xl border border-border bg-muted/25 p-4 sm:grid-cols-10">
+            {IJSO_YEAR_HISTORY.map((row) => {
+              const total = row.silver + row.bronze;
+              const isSelected = activeEdition.year === row.year;
+              const silverH = (row.silver / 6) * 96;
+              const bronzeH = (row.bronze / 6) * 96;
+              return (
+                <button
+                  key={row.year}
+                  type="button"
+                  onClick={() => jumpToEdition(row.year)}
+                  className={`flex cursor-pointer flex-col items-center rounded-xl border p-2 transition-all ${
+                    isSelected
+                      ? 'border-primary bg-primary/10'
+                      : 'border-transparent hover:border-border hover:bg-card'
+                  }`}
+                >
+                  <span className="font-mono text-[10px] font-bold text-foreground tabular-nums">
+                    {total}/6
+                  </span>
+                  <svg
+                    viewBox="0 0 20 96"
+                    className="mt-1.5 h-24 w-5 overflow-hidden rounded-md bg-muted/80"
+                    role="img"
+                    aria-label={`${row.year}: ${row.silver} Silver, ${row.bronze} Bronze`}
+                  >
+                    {bronzeH > 0 && (
+                      <rect
+                        x={0}
+                        y={96 - silverH - bronzeH}
+                        width={20}
+                        height={bronzeH}
+                        className="fill-secondary"
+                      />
+                    )}
+                    {silverH > 0 && (
+                      <rect
+                        x={0}
+                        y={96 - silverH}
+                        width={20}
+                        height={silverH}
+                        className="fill-primary"
+                      />
+                    )}
+                  </svg>
+                  <span className="mt-1.5 font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
+                    {row.year}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Mobile Stacked Cards */}
+          <div className="mt-5 grid grid-cols-1 gap-2.5 md:hidden">
+            {IJSO_YEAR_HISTORY.map((row) => (
+              <button
+                key={row.year}
+                type="button"
+                onClick={() => jumpToEdition(row.year)}
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-border bg-muted/20 p-4 text-left"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-sm font-bold text-primary tabular-nums">
+                      {row.year}
+                    </span>
+                    <span className="text-sm font-semibold text-foreground">
+                      {row.host}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {row.note}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right font-mono text-xs font-bold tabular-nums">
+                  <div className="text-foreground">{row.silver}S</div>
+                  <div className="text-secondary">{row.bronze}B</div>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="mt-6 hidden overflow-x-auto md:block">
             <table className="w-full min-w-[600px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-border font-mono text-xs uppercase text-muted-foreground">
@@ -1260,26 +1779,34 @@ export function IjsoPageSection({
                   <th className="py-3 pr-4">Host Country</th>
                   <th className="py-3 pr-4">Silver</th>
                   <th className="py-3 pr-4">Bronze</th>
-                  <th className="py-3">Milestone</th>
+                  <th className="py-3 pr-4">Milestone</th>
+                  <th className="py-3 text-right">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
                 {IJSO_YEAR_HISTORY.map((row) => (
-                  <tr key={row.year} className="hover:bg-muted/40">
-                    <td className="py-3 pr-4 font-mono font-bold text-primary">
+                  <tr
+                    key={row.year}
+                    onClick={() => jumpToEdition(row.year)}
+                    className="cursor-pointer transition-colors hover:bg-muted/40"
+                  >
+                    <td className="py-3 pr-4 font-mono font-bold text-primary tabular-nums">
                       {row.year}
                     </td>
                     <td className="py-3 pr-4 font-medium text-foreground">
                       {row.host}
                     </td>
-                    <td className="py-3 pr-4 font-mono font-semibold text-foreground">
+                    <td className="py-3 pr-4 font-mono font-semibold text-foreground tabular-nums">
                       {row.silver}
                     </td>
-                    <td className="py-3 pr-4 font-mono font-semibold text-secondary">
+                    <td className="py-3 pr-4 font-mono font-semibold text-secondary tabular-nums">
                       {row.bronze}
                     </td>
-                    <td className="py-3 text-xs text-muted-foreground">
+                    <td className="py-3 pr-4 text-xs text-muted-foreground">
                       {row.note}
+                    </td>
+                    <td className="py-3 text-right font-mono text-xs font-semibold text-primary">
+                      View Squad →
                     </td>
                   </tr>
                 ))}

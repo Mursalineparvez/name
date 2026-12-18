@@ -1,10 +1,21 @@
 import { useState } from 'react';
-import { Calendar, Compass, Eye, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Calendar,
+  Compass,
+  ExternalLink,
+  Eye,
+  Sparkles,
+} from 'lucide-react';
 import {
   BDJSO_MEDIA,
   ROAD_TO_BDJSO_STEPS,
   type PageRoute,
 } from '../data/bdjsoData';
+import {
+  SPSB_ECOSYSTEM_PROGRAMS,
+  SPSB_OFFICIAL_LINKS,
+} from '../data/ijsoChronicleData';
 import { ABOUT_LEGACY_TIMELINE } from '../data/siteArchivesData';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import {
@@ -313,6 +324,98 @@ export function OlympiadPathway({
                     youth science clubs through conceptual hands-on sessions.
                   </p>
                 </div>
+              </div>
+            </div>
+
+            {/* SPSB (SPSBZone) × BdJSO Nationwide Science Ecosystem */}
+            <div className="mt-10">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                    SPSBZone × BdJSO · Founded Dec 25, 2001
+                  </span>
+                  <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+                    Flagship Science Initiatives Beyond the Olympiad
+                  </h3>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {SPSB_OFFICIAL_LINKS.slice(0, 2).map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-[11px] font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      <span>{link.handle}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {SPSB_ECOSYSTEM_PROGRAMS.map((prog) => (
+                  <SelectItem key={prog.id}>
+                    <div className="lift flex h-full flex-col justify-between rounded-2xl border border-border bg-card/90 p-5">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-primary/12 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                            {prog.tag}
+                          </span>
+                          <span className="font-mono text-[10px] text-muted-foreground">
+                            {prog.founded}
+                          </span>
+                        </div>
+                        <h4 className="mt-3 font-display text-lg font-bold text-foreground">
+                          {prog.title}
+                        </h4>
+                        <p className="font-mono text-[11px] text-secondary">
+                          {prog.titleBn}
+                        </p>
+                        <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+                          {prog.summary}
+                        </p>
+                        <ul className="mt-3 space-y-1.5 border-t border-border/60 pt-3">
+                          {prog.highlights.map((hl) => (
+                            <li
+                              key={hl}
+                              className="flex items-start gap-2 text-[11.5px] text-foreground"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                              />
+                              <span>{hl}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3">
+                        <a
+                          href={prog.sourceUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                        >
+                          <span>{prog.sourceLabel}</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                        {onNavigate && (
+                          <button
+                            type="button"
+                            onClick={() => onNavigate(prog.targetRoute)}
+                            className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
+                          >
+                            <span>{prog.ctaLabel}</span>
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </SelectItem>
+                ))}
               </div>
             </div>
           </div>

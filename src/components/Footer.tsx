@@ -240,6 +240,35 @@ export function Footer({
                   info@bdjso.org
                 </a>
               </li>
+              <li className="flex flex-wrap gap-2 pt-1">
+                <a
+                  href="https://www.facebook.com/SPSBZone"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <span>fb/SPSBZone</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://www.facebook.com/bdjso"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <span>fb/bdjso</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+                <a
+                  href="https://spsb.org"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  <span>spsb.org</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </li>
             </ul>
           </div>
         </div>

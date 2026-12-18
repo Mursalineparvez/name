@@ -754,6 +754,42 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'Evaluation is holistic and continuous: written tests, practical laboratory accuracy, problem-solving sessions, and collaborative teamwork determine Bangladesh’s international representatives.',
     ],
   },
+  {
+    id: 'blog-ijso-2015-to-2026-chronicle',
+    title: 'Daegu 2015 to Sofia 2026: Complete 11-Year Chronicle of Bangladesh at IJSO (45 Medals)',
+    author: 'SPSB & BdJSO Archive Desk',
+    authorRole: 'facebook.com/SPSBZone · facebook.com/bdjso',
+    date: 'December 2026',
+    readTime: '6 min read',
+    topic: 'IJSO Delegation',
+    imageUrl: BDJSO_MEDIA.ijso2025Team,
+    fallbackImage: BDJSO_MEDIA.ijsoTeamPhoto,
+    excerpt:
+      'From Mohammad Farhan Rawnak’s maiden 2015 Bronze in South Korea to 4 Silvers in Qatar (2019), six 6-for-6 podium sweeps, and 23rd IJSO Sofia 2026.',
+    content: [
+      'Bangladesh entered the International Junior Science Olympiad (IJSO) in December 2015 at the 12th IJSO in Daegu, South Korea. Mohammad Farhan Rawnak secured the country’s very first Bronze medal, proving Bangladeshi school students could stand alongside top global under-16 contingents.',
+      'One year later at the 13th IJSO in Bali, Indonesia (2016), all six Bangladeshi delegates won medals—3 Silver (Tahmid Mosaddek, Fardim Munir, AKM Sadman Mahmud Abir) and 3 Bronze (Ahmed Nafis Farhan, Nihal Zuhaer Parosh Miaji, Miraz Ahmed Saadi). Further milestones followed in Arnhem, Netherlands (2017: 1 Silver by Absar Khan Siam & 3 Bronze), Gaborone, Botswana (2018: 2 Silver, 4 Bronze), and Doha, Qatar (2019: a record 4 Silver & 2 Bronze led by Abhishek Majumdar, Muhtasin Al Kafi, Kazi Tasfia Zahin, and Zakia Tajnur Chowdhury).',
+      'During 2020’s global pandemic pause, SPSB built Bangladesh’s online examination engine before winning 2 Silver & 4 Bronze in Dubai’s 2021 hybrid format (with Khulna Zilla School producing three delegates), 4 Bronze in Bogotá, Colombia (2022), 3 Silver & 3 Bronze in Bangkok, Thailand (2023), and bouncing back from 2024 Romania visa hurdles with a 6-for-6 Bronze sweep in Sochi, Russia (2025)—bringing Bangladesh’s total to 45 IJSO medals ahead of Sofia 2026.',
+    ],
+  },
+  {
+    id: 'blog-spsbzone-ecosystem',
+    title: 'SPSBZone × BdJSO: শিশু-কিশোর বিজ্ঞান কংগ্রেস, ম্যাসল্যাব ও ২৩ বছরের বিজ্ঞান আন্দোলন',
+    author: 'SPSB Community Dispatch',
+    authorRole: 'Society for the Popularization of Science, Bangladesh',
+    date: 'October 2026',
+    readTime: '5 min read',
+    topic: 'Preparation Strategy',
+    imageUrl: BDJSO_MEDIA.aboutPhoto,
+    fallbackImage: BDJSO_MEDIA.campPhoto,
+    excerpt:
+      '২০০১ সালে প্রতিষ্ঠিত SPSB কীভাবে শিশু-কিশোর বিজ্ঞান কংগ্রেস, কুদরত-ই-খুদা ক্যাম্প, মেঘনাদ সাহা কর্মশালা ও ম্যাসল্যাবের মাধ্যমে বিডিজেএসও তৈরি করেছে।',
+    content: [
+      '২০০১ সালের ২৫ ডিসেম্বর দেশের প্রথিতযশা বিজ্ঞানী ও শিক্ষাবিদদের উদ্যোগে প্রতিষ্ঠিত হয় বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি (SPSB / @SPSBZone)। মুখস্থবিদ্যা পরিহার করে প্রশ্ন করা, পরীক্ষা-নিরীক্ষা ও যুক্তিবাদী বিজ্ঞানমনস্ক প্রজন্ম গড়ে তোলাই এর মূল লক্ষ্য।',
+      '২০১৩ সাল থেকে বাংলাদেশ ফ্রিডম ফাউন্ডেশন (BFF)-এর সাথে যৌথভাবে SPSB নিয়মিত আয়োজন করে আসছে দেশের অন্যতম বড় গবেষণামূলক আসর “শিশু-কিশোর বিজ্ঞান কংগ্রেস” (Children’s Science Congress), যেখানে তৃতীয় থেকে দ্বাদশ শ্রেণির শিক্ষার্থীরা বৈজ্ঞানিক পেপার, পোস্টার ও প্রজেক্ট উপস্থাপন করে। এর প্রস্তুতির অংশ হিসেবে দেশজুড়ে পরিচালিত হয় কুদরত-ই-খুদা সামার সায়েন্স ক্যাম্প এবং মেঘনাদ সাহা বিজ্ঞান কর্মশালা।',
+      'ঢাকার ধানমন্ডিতে অবস্থিত মাকসুদুল আলম বিজ্ঞানাগার (MassLab) শিক্ষার্থীদের পদার্থবিজ্ঞান, রসায়ন, জীববিজ্ঞান, রোবোটিক্স ও আইওটি হাতে-কলমে শেখার কেন্দ্র হিসেবে কাজ করছে—যেখানেই আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াডের (IJSO) ৪০% ব্যবহারিক নম্বরের চূড়ান্ত ল্যাব প্রস্তুতি সম্পন্ন হয়।',
+    ],
+  },
 ];
 
 export const CATEGORY_GUIDES: Record<
