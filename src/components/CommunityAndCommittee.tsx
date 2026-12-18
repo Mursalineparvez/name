@@ -652,6 +652,7 @@ export function CommunityAndCommittee({
   const [dynamicExecutives, setDynamicExecutives] = useState<ExecutivePerson[]>([]);
   const [teamModalOpen, setTeamModalOpen] = useState(false);
   const [teamModalTab, setTeamModalTab] = useState<TeamModalTab>('apply');
+  const [shuffleTick, setShuffleTick] = useState(0);
 
   const refreshDynamicExecutives = useCallback(async () => {
     try {
@@ -668,6 +669,14 @@ export function CommunityAndCommittee({
     if (showProofAndNotices) return;
     void refreshDynamicExecutives();
   }, [showProofAndNotices, refreshDynamicExecutives]);
+
+  useEffect(() => {
+    if (showProofAndNotices) return;
+    const timer = window.setInterval(() => {
+      setShuffleTick((prev) => prev + 1);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [showProofAndNotices]);
 
   function openExecutiveProfile(
     person: ExecutivePerson,
@@ -776,7 +785,7 @@ export function CommunityAndCommittee({
           group === 'core_team'
             ? CORE_TEAM_ORDER
             : group === 'volunteers'
-              ? VOLUNTEER_ORDER
+              ? null
               : null;
         if (orderMap && orderMap[selectedYear]) {
           const order = orderMap[selectedYear];
@@ -785,12 +794,23 @@ export function CommunityAndCommittee({
             const ib = order.indexOf(b.person.id);
             return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
           });
+        } else if (group === 'volunteers') {
+          items.sort((a, b) => a.person.name.localeCompare(b.person.name));
+          if (items.length > 1) {
+            const shift = shuffleTick % items.length;
+            const rotated = [
+              ...items.slice(shift),
+              ...items.slice(0, shift),
+            ];
+            items.length = 0;
+            items.push(...rotated);
+          }
         }
 
         return { group, label: EXEC_GROUP_LABELS[group], items };
       })
       .filter((sec) => sec.items.length > 0);
-  }, [allExecutivePeople, searchQuery, selectedYear, wingTab]);
+  }, [allExecutivePeople, searchQuery, selectedYear, wingTab, shuffleTick]);
 
   const totalMembersInView = useMemo(
     () => sections.reduce((sum, sec) => sum + sec.items.length, 0),
