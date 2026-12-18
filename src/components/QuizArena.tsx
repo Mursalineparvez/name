@@ -276,6 +276,52 @@ export function QuizArena() {
               </div>
             </div>
 
+            {/* Quick-Jump Question Map & Progress Strip */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {filteredQuestions.map((item, idx) => {
+                  const ans = stats.answeredIds[item.id];
+                  const isCur = idx === currentIndex;
+                  const right = ans !== undefined && ans === item.correctIndex;
+                  const wrong = ans !== undefined && ans !== item.correctIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setCurrentIndex(idx)}
+                      aria-label={`Jump to question ${idx + 1}`}
+                      className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-bold tabular-nums transition-colors ${
+                        isCur
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : right
+                            ? 'border-primary/40 bg-primary/15 text-primary'
+                            : wrong
+                              ? 'border-rose-500/40 bg-rose-500/15 text-rose-500'
+                              : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+                <span>Mastery</span>
+                <div className="h-2 w-24 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all duration-300"
+                    style={{
+                      width: `${Math.round((totalCorrect / Math.max(1, QUIZ_QUESTIONS.length)) * 100)}%`,
+                    }}
+                  />
+                </div>
+                <span className="font-semibold text-primary">
+                  {Math.round((totalCorrect / Math.max(1, QUIZ_QUESTIONS.length)) * 100)}%
+                </span>
+              </div>
+            </div>
+
             {isTimeExpired && (
               <div className="mt-5 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-foreground">
                 5-minute sprint completed — you solved {totalCorrect} out of{' '}

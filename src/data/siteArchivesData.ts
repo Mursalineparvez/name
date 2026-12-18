@@ -1381,3 +1381,273 @@ export const IJSO_2025_SOCHI_RECEPTION = {
     'অনুষ্ঠানে মেন্টর, স্বেচ্ছাসেবক, অভিভাবক ও সংগঠকদের প্রতি কৃতজ্ঞতা জানানো হয় এবং শিক্ষার্থীরা তাদের আন্তর্জাতিক অভিজ্ঞতা, দীর্ঘ প্রস্তুতি ও ভবিষ্যৎ গবেষণার স্বপ্ন তুলে ধরে।',
   ],
 };
+
+export interface SyllabusDisciplineModule {
+  id: 'physics' | 'chemistry' | 'biology' | 'experimental' | 'mathematics';
+  label: string;
+  labelBn: string;
+  weightLabel: string;
+  summary: string;
+  units: {
+    title: string;
+    topics: string[];
+  }[];
+  keyTextbooks: string;
+}
+
+export const IJSO_SYLLABUS_MODULES: SyllabusDisciplineModule[] = [
+  {
+    id: 'physics',
+    label: 'Physics',
+    labelBn: 'পদার্থবিজ্ঞান',
+    weightLabel: 'Core Natural Science · Theoretical & MCQ',
+    summary:
+      'Follows the official IJSO Baku syllabus and BdJSO framework—testing conceptual mechanics, optics, circuits, and thermodynamics beyond formula memorization.',
+    units: [
+      {
+        title: 'Mechanics, Motion & Gravitation',
+        topics: [
+          'Kinematics (1D & 2D motion, velocity-time & acceleration-time graphs)',
+          'Newton’s Laws, friction, circular motion & torque equilibrium',
+          'Work, kinetic/potential energy, conservation laws & momentum collisions',
+          'Archimedes’ principle, buoyancy, fluid pressure & density',
+        ],
+      },
+      {
+        title: 'Waves, Optics, Thermal & Electricity',
+        topics: [
+          'Geometric optics: Snell’s law, prisms, reflection, thin lenses & magnification',
+          'Sound waves, frequency, Doppler basics & resonance',
+          'Calorimetry, heat transfer, thermal expansion & ideal gas law (PV = nRT)',
+          'DC circuits, Ohm’s law, Kirchhoff’s loops, series/parallel power & right-hand rule',
+        ],
+      },
+    ],
+    keyTextbooks:
+      'NCTB Class 9–10 Physics · Padarthabigyaner Prothom Path (Zafar Iqbal) · University Physics (Young & Freedman)',
+  },
+  {
+    id: 'chemistry',
+    label: 'Chemistry',
+    labelBn: 'রসায়ন',
+    weightLabel: 'Core Natural Science · Theoretical & Lab',
+    summary:
+      'Connects atomic behavior and periodic trends to quantitative stoichiometry, solution equilibrium, energetics, and acid-base titrations.',
+    units: [
+      {
+        title: 'Matter, Structure & Stoichiometry',
+        topics: [
+          'Atomic models, electron configuration, isotopes & periodic table trends',
+          'Ionic, covalent, metallic & hydrogen bonding; molecular polarity',
+          'Mole concept, limiting reagents, empirical formulas & percentage yield',
+          'Gas stoichiometry at STP and molar concentration (Molarity / Normality)',
+        ],
+      },
+      {
+        title: 'Reactions, Acids/Bases & Energetics',
+        topics: [
+          'Acid-base theories, pH calculations, buffers & titration indicators',
+          'Redox reactions, oxidation states, electrochemistry & activity series',
+          'Exothermic/endothermic enthalpy ΔH, Hess’s law & reaction rate factors',
+          'Chemical equilibrium (Le Chatelier’s principle) & foundational organic functional groups',
+        ],
+      },
+    ],
+    keyTextbooks:
+      'NCTB Class 9–10 Chemistry · General Chemistry (Ebbing & Gammon) · Chemistry (Raymond Chang)',
+  },
+  {
+    id: 'biology',
+    label: 'Biology',
+    labelBn: 'জীববিজ্ঞান',
+    weightLabel: 'Core Natural Science · Conceptual & Experimental',
+    summary:
+      'Examines life from cellular organelles and metabolic pathways to organism physiology, Mendelian genetics, ecology, and biodiversity.',
+    units: [
+      {
+        title: 'Cell Biology, Genetics & Biochemistry',
+        topics: [
+          'Prokaryotic vs eukaryotic ultrastructure, membranes, osmosis & active transport',
+          'Enzyme kinetics, cellular respiration (glycolysis, Krebs, ATP) & photosynthesis',
+          'Mitosis, meiosis, DNA replication, transcription & translation basics',
+          'Mendelian genetics, pedigree analysis, blood groups & sex-linked traits',
+        ],
+      },
+      {
+        title: 'Physiology, Taxonomy & Ecology',
+        topics: [
+          'Plant vascular transport (xylem/phloem), stomatal regulation & tropisms',
+          'Human circulatory, respiratory (Bohr effect), nervous & excretory systems',
+          'Classification taxonomy, dichotomous keys & Bangladesh ecosystem adaptations',
+          'Food webs, biogeochemical cycles & foundational biotechnology tools',
+        ],
+      },
+    ],
+    keyTextbooks:
+      'NCTB Biology · Gazi Azmal & Abul Hasan · Campbell Biology (Reece et al.) · Raven Biology',
+  },
+  {
+    id: 'experimental',
+    label: 'IJSO Lab Skills',
+    labelBn: 'ব্যবহারিক ও ল্যাব',
+    weightLabel: '40% of IJSO Global Score · MassLab Camp',
+    summary:
+      'At the international IJSO, 40% of total points come from 3-member team wet-laboratory investigations—trained intensively at MassLab in Dhanmondi.',
+    units: [
+      {
+        title: 'Wet-Lab Apparatus & Measurement',
+        topics: [
+          'Burette meniscus precision, volumetric pipetting & endpoint titration repeatability',
+          'Optical bench alignment, focal length determination & vernier/micrometer zero error',
+          'Compound light microscopy, wet-mount slide preparation & biological scaling diagrams',
+        ],
+      },
+      {
+        title: 'Scientific Data & Error Analysis',
+        topics: [
+          'Significant figures, propagation of uncertainty & systematic vs random errors',
+          'Linearizing experimental curves, slope/intercept regression & unit conversion',
+          'Team role division under timed 3-hour multi-disciplinary lab constraints',
+        ],
+      },
+    ],
+    keyTextbooks:
+      'IJSO Experimental Past Tasks · Campbell Scientific Skills Exercises · MassLab Camp Protocols',
+  },
+  {
+    id: 'mathematics',
+    label: 'Math Tools',
+    labelBn: 'গাণিতিক ভিত্তি',
+    weightLabel: 'Essential Problem-Solving Toolkit',
+    summary:
+      'Mathematics is not tested separately as an Olympiad subject, but quantitative fluency in these tools unlocks nearly every Physics and Chemistry problem.',
+    units: [
+      {
+        title: 'Core Quantitative Methods',
+        topics: [
+          'Unitary Method (ঐকিক নিয়ম), ratios, proportions & percentage scaling',
+          'Linear/quadratic equations, systems of equations & algebraic manipulation',
+          'Plane geometry, similar triangles, circle theorems & vector resolution',
+        ],
+      },
+      {
+        title: 'Functions, Logs & Data Sense',
+        topics: [
+          'Trigonometric identities, sines/cosines in optics & inclined planes',
+          'Logarithms & exponentials (essential for pH, decibels & decay rates)',
+          'Cartesian graphs, gradient/area interpretation, combinatorics & probability',
+        ],
+      },
+    ],
+    keyTextbooks:
+      'NCTB Mathematics & Higher Math · Gonit Ebong Aro Gonit (Muhammad Zafar Iqbal)',
+  },
+];
+
+export interface RegionalHubInfo {
+  id: string;
+  division: string;
+  divisionBn: string;
+  centers: string;
+  reachNote: string;
+  archiveFilterTag: string;
+  pastPaperCountNote: string;
+}
+
+export const REGIONAL_HUBS: RegionalHubInfo[] = [
+  {
+    id: 'reg-dhaka',
+    division: 'Dhaka',
+    divisionBn: 'ঢাকা অঞ্চল',
+    centers: 'IUBAT Uttara (National Host) · Savar · Keraniganj · Dhaka City',
+    reachNote: 'Hosts the National Round (~400 qualifiers), National Science Camp & MassLab practical labs.',
+    archiveFilterTag: 'Dhaka',
+    pastPaperCountNote: 'Dhaka Regional & National papers (2017–2026)',
+  },
+  {
+    id: 'reg-chattogram',
+    division: 'Chattogram',
+    divisionBn: 'চট্টগ্রাম অঞ্চল',
+    centers: 'Chattogram City · Cumilla · Feni · Cox’s Bazar',
+    reachNote: 'One of BdJSO’s earliest regional hubs with strong school science club mobilization.',
+    archiveFilterTag: 'Chittagong',
+    pastPaperCountNote: 'Chattogram Primary, Junior, Secondary & Special papers',
+  },
+  {
+    id: 'reg-khulna',
+    division: 'Khulna',
+    divisionBn: 'খুলনা অঞ্চল',
+    centers: 'Khulna City · Jashore · Kushtia · Satkhira',
+    reachNote: 'Produced multiple IJSO medalists including three members of the 2021 Dubai squad.',
+    archiveFilterTag: 'Khulna',
+    pastPaperCountNote: 'Khulna Regional English & Bangla question archive',
+  },
+  {
+    id: 'reg-rajshahi',
+    division: 'Rajshahi',
+    divisionBn: 'রাজশাহী অঞ্চল',
+    centers: 'Rajshahi City · Bogura · Pabna · Naogaon',
+    reachNote: 'Active regional screening center with 2025/2026 activation workshops.',
+    archiveFilterTag: 'Rajshahi',
+    pastPaperCountNote: 'Rajshahi regional problem sets & 2025 selection records',
+  },
+  {
+    id: 'reg-sylhet',
+    division: 'Sylhet & Habiganj',
+    divisionBn: 'সিলেট ও হবিগঞ্জ',
+    centers: 'Sylhet City · Chunarughat (Habiganj) · Moulvibazar',
+    reachNote: 'Chunarughat hosted the inaugural School Olympiad of the 12th BdJSO 2026 season.',
+    archiveFilterTag: 'Sylhet',
+    pastPaperCountNote: 'Sylhet regional papers & School Olympiad qualifiers',
+  },
+  {
+    id: 'reg-mymensingh',
+    division: 'Mymensingh & Netrokona',
+    divisionBn: 'ময়মনসিংহ ও নেত্রকোনা',
+    centers: 'Mymensingh · Netrokona · Jamalpur · Sherpur',
+    reachNote: 'Features dedicated Netrokona regional sets and rural outreach sessions.',
+    archiveFilterTag: 'Netrokona',
+    pastPaperCountNote: 'Netrokona Primary–Special archive & 2025 regional lists',
+  },
+  {
+    id: 'reg-rangpur',
+    division: 'Rangpur',
+    divisionBn: 'রংপুর অঞ্চল',
+    centers: 'Rangpur City · Dinajpur · Thakurgaon · Gaibandha',
+    reachNote: 'Expanding northern district participation across schools and madrasahs.',
+    archiveFilterTag: 'Rangpur',
+    pastPaperCountNote: 'Rangpur regional selection records & online screening',
+  },
+  {
+    id: 'reg-barishal',
+    division: 'Barishal & Online',
+    divisionBn: 'বরিশাল ও ই-অলিম্পিয়াড',
+    centers: 'Barishal · Bhola · online.bdjso.org (All 64 Districts)',
+    reachNote: 'Online Preliminary / E-Olympiad ensures every coastal and remote student competes free.',
+    archiveFilterTag: 'Online',
+    pastPaperCountNote: 'Nationwide Online / E-Olympiad & Barishal papers',
+  },
+];
+
+export const OFFICIAL_PORTAL_LINKS = [
+  {
+    label: 'bdjso.org (Official Home)',
+    url: 'https://bdjso.org/',
+    note: 'Official circulars, statutes & announcements',
+  },
+  {
+    label: 'online.bdjso.org (Student Portal)',
+    url: 'https://online.bdjso.org/',
+    note: 'Free registration & 6-digit ID exam login',
+  },
+  {
+    label: 'online.bdjso.org/results (Username Lookup)',
+    url: 'https://online.bdjso.org/results',
+    note: 'Recover forgotten 6-digit username by name',
+  },
+  {
+    label: 'online.bdjso.org/forgot-password',
+    url: 'https://online.bdjso.org/forgot-password',
+    note: 'Reset student portal login password',
+  },
+];

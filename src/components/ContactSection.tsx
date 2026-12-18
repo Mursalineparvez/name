@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Mail, MapPin, Phone } from 'lucide-react';
+import { Check, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { OFFICIAL_PORTAL_LINKS } from '../data/siteArchivesData';
 import { SectionEyebrow } from './MotionPrimitives';
 
 export function ContactSection() {
@@ -47,9 +48,9 @@ export function ContactSection() {
               <span className="text-gradient">Secretariat</span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Reach out to the SPSB and BFF olympiad desk regarding student
-              registration, Regional/National centers, syllabus books, or
-              institutional sponsorships.
+              Reach out to the SPSB, BFF, and BdJSO Scientific Committee (BSC)
+              desk regarding registration, Regional/National centers, syllabus
+              books, or institutional partnerships.
             </p>
 
             <div className="glass glow-border mt-8 space-y-4 rounded-3xl p-6">
@@ -94,6 +95,26 @@ export function ContactSection() {
                   >
                     info@bdjso.org
                   </a>
+                </div>
+              </div>
+
+              <div className="border-t border-border pt-4">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Official Portals
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {OFFICIAL_PORTAL_LINKS.slice(0, 2).map((item) => (
+                    <a
+                      key={item.url}
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      <span>{item.label}</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ))}
                 </div>
               </div>
             </div>

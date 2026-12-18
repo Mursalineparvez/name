@@ -19,7 +19,10 @@ import {
   ALL_BDJSO_EVENTS,
   type BdjsoArchiveEvent,
 } from '../data/eventsArchiveData';
-import { ANNOUNCEMENT_FEED_ITEMS } from '../data/siteArchivesData';
+import {
+  ANNOUNCEMENT_FEED_ITEMS,
+  REGIONAL_HUBS,
+} from '../data/siteArchivesData';
 import { FallbackActionButton } from './HeroSection';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import { SectionEyebrow } from './MotionPrimitives';
@@ -350,6 +353,68 @@ export function EventsSection({
                       <ArrowRight className="h-3 w-3" />
                     </button>
                   )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Nationwide 8-Division Regional Network & Online Hubs */}
+        <div className="mt-10 rounded-3xl border border-border bg-card p-4 sm:mt-12 sm:p-8">
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 lg:flex-row lg:items-end">
+            <div>
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                <MapPin className="h-4 w-4" />
+                <span>64-District Regional &amp; Online Network</span>
+              </div>
+              <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+                8 Divisions &amp; Screening Centers Across Bangladesh
+              </h3>
+            </div>
+            {onNavigate && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('result')}
+                  className="min-h-[38px] cursor-pointer rounded-full border border-border bg-muted/40 px-4 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  Search Regional Results
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('preparation')}
+                  className="min-h-[38px] cursor-pointer rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                >
+                  Regional Past Papers
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {REGIONAL_HUBS.map((hub) => (
+              <div
+                key={hub.id}
+                className="flex flex-col justify-between rounded-2xl border border-border bg-muted/25 p-4"
+              >
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h4 className="font-display text-base font-bold text-foreground">
+                      {hub.division}
+                    </h4>
+                    <span className="font-mono text-[10px] font-semibold text-primary">
+                      {hub.divisionBn}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[11px] font-medium text-secondary">
+                    {hub.centers}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    {hub.reachNote}
+                  </p>
+                </div>
+                <div className="mt-3 border-t border-border/60 pt-2.5 font-mono text-[10px] text-muted-foreground">
+                  {hub.pastPaperCountNote}
                 </div>
               </div>
             ))}

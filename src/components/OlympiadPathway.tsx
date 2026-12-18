@@ -80,6 +80,18 @@ export function OlympiadPathway({
 }) {
   const [activeAboutTab, setActiveAboutTab] = useState<AboutTabId>('mission');
   const [selectedStepIdx, setSelectedStepIdx] = useState(0);
+  const [eligGrade, setEligGrade] = useState<'primary' | 'junior' | 'secondary' | 'ssc'>('junior');
+  const [eligBirth, setEligBirth] = useState<'on_or_after_2011' | 'before_2011'>('on_or_after_2011');
+  const [eligMedium, setEligMedium] = useState<'Bangla Medium' | 'English Version' | 'English Medium' | 'Madrasah'>('Bangla Medium');
+
+  const assignedCategory =
+    eligGrade === 'primary'
+      ? 'Primary Category (Class 3–5)'
+      : eligGrade === 'junior'
+        ? 'Junior Category (Class 6–8)'
+        : 'Secondary Category (Class 9–11 & SSC 2026)';
+
+  const ijsoEligible = eligBirth === 'on_or_after_2011';
 
   const currentTab =
     ABOUT_TABS.find((t) => t.id === activeAboutTab) ?? ABOUT_TABS[0];
@@ -243,6 +255,155 @@ export function OlympiadPathway({
                 </div>
               </SelectItem>
             </FadeInUp>
+          </div>
+
+          {/* Interactive Category & IJSO Eligibility Checker (from bdjso.org Statutes & FAQ) */}
+          <div className="mt-12 rounded-3xl border border-border bg-card p-5 sm:p-8">
+            <div className="grid items-center gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                  Interactive Tool · bdjso.org Statutes
+                </span>
+                <h3 className="mt-1.5 font-display text-2xl font-bold text-foreground">
+                  Check Your Category &amp; IJSO Eligibility
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  Select your current class, birth date rule, and school medium to confirm your division across all 64 districts.
+                </p>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      1. Academic Class
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { id: 'primary', label: 'Class 3–5' },
+                          { id: 'junior', label: 'Class 6–8' },
+                          { id: 'secondary', label: 'Class 9–11' },
+                          { id: 'ssc', label: 'SSC 2026' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setEligGrade(opt.id)}
+                          className={`min-h-[34px] cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                            eligGrade === opt.id
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      2. Date of Birth
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setEligBirth('on_or_after_2011')}
+                        className={`min-h-[34px] cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                          eligBirth === 'on_or_after_2011'
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        Jan 1, 2011 or later
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEligBirth('before_2011')}
+                        className={`min-h-[34px] cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                          eligBirth === 'before_2011'
+                            ? 'border-secondary bg-secondary text-secondary-foreground'
+                            : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        Before Jan 1, 2011
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      3. Institution Stream
+                    </div>
+                    <select
+                      aria-label="Select institution medium"
+                      value={eligMedium}
+                      onChange={(e) =>
+                        setEligMedium(
+                          e.target.value as
+                            | 'Bangla Medium'
+                            | 'English Version'
+                            | 'English Medium'
+                            | 'Madrasah',
+                        )
+                      }
+                      className="mt-2 h-9 w-full rounded-full border border-input bg-background px-3 text-xs font-medium text-foreground focus:border-primary focus:outline-none"
+                    >
+                      <option value="Bangla Medium">Bangla Medium</option>
+                      <option value="English Version">English Version</option>
+                      <option value="English Medium">English Medium</option>
+                      <option value="Madrasah">Madrasah</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="glass glow-border rounded-2xl p-5 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-3">
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                    Eligibility Summary · {eligMedium}
+                  </span>
+                  <span className="font-mono text-[10px] font-semibold text-secondary">
+                    Fee: ৳0 (Free)
+                  </span>
+                </div>
+
+                <div className="mt-3">
+                  <div className="font-display text-lg font-bold text-foreground">
+                    {assignedCategory}
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    {ijsoEligible
+                      ? 'Eligible for Regional/Online Round, National Round at IUBAT, National Science Camp, AND final 6-member Team Bangladesh selection for the 23rd IJSO in Sofia.'
+                      : eligGrade === 'secondary' || eligGrade === 'ssc'
+                        ? 'Eligible to compete and win awards in BdJSO Regional & National Rounds! Per international IJSO age rules (under-16), only students born on/after Jan 1, 2011 may join the 6-member Sofia squad.'
+                        : 'Eligible to compete in BdJSO Regional & National Rounds! Note: international IJSO squad spots require birth on or after Jan 1, 2011.'}
+                  </p>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  {onNavigate && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('preparation')}
+                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                      >
+                        <span>Open Study Roadmap</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('quiz-arena')}
+                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40 hover:text-primary"
+                      >
+                        <span>Try Quiz Arena</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* BdJSO Official Legacy Timeline (2015–2026) from bdjso.org/about */}

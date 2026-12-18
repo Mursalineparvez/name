@@ -3,11 +3,14 @@ import {
   Atom,
   BookOpen,
   Calculator,
+  CheckCircle2,
   Download,
   ExternalLink,
   FileText,
+  FlaskConical,
   GraduationCap,
   Lightbulb,
+  Microscope,
   Scale,
   Search,
   ShieldCheck,
@@ -27,9 +30,10 @@ import {
   BANGLA_PREP_GUIDE,
   COMPLETE_BOOKLIST_DATA,
   EXAM_PROTOCOL_CARDS,
+  IJSO_SYLLABUS_MODULES,
   OFFICIAL_STATUTES_SECTIONS,
   OLD_QUESTION_LINKS,
-  SYLLABUS_TOPICS,
+  type SyllabusDisciplineModule,
 } from '../data/siteArchivesData';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import { SectionEyebrow } from './MotionPrimitives';
@@ -42,6 +46,8 @@ export function PastPapersSection({
   const [activeCategory, setActiveCategory] =
     useState<OlympiadCategory>('Junior');
   const [prepLang, setPrepLang] = useState<'en' | 'bn'>('en');
+  const [syllabusTab, setSyllabusTab] =
+    useState<SyllabusDisciplineModule['id']>('physics');
   const [bookTabId, setBookTabId] = useState<
     'primary' | 'junior' | 'secondary' | 'solutions'
   >('junior');
@@ -67,6 +73,9 @@ export function PastPapersSection({
   const activeBookTab =
     COMPLETE_BOOKLIST_DATA.find((t) => t.id === bookTabId) ??
     COMPLETE_BOOKLIST_DATA[0];
+  const activeSyllabusModule =
+    IJSO_SYLLABUS_MODULES.find((m) => m.id === syllabusTab) ??
+    IJSO_SYLLABUS_MODULES[0];
 
   const availableYears = useMemo(
     () =>
@@ -252,73 +261,171 @@ export function PastPapersSection({
           </div>
         )}
 
-        {/* Official Mathematics & Science Syllabus + Exam Protocol (from bdjso.org/rules/) */}
+        {/* Interactive IJSO × BdJSO Official Syllabus Explorer + Exam Protocol (from bdjso.org) */}
         <div className="mt-10 grid gap-6 lg:grid-cols-12">
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 lg:col-span-6">
-            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-              <Calculator className="h-4 w-4" />
-              <span>Official Olympiad Syllabus Scope</span>
-            </div>
-            <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
-              Mathematics &amp; Science Foundations
-            </h3>
-
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-border bg-muted/30 p-4">
-                <div className="flex items-center gap-2 font-mono text-xs font-bold text-primary">
-                  <Calculator className="h-3.5 w-3.5" />
-                  <span>Mathematics Tools</span>
+          <div className="rounded-3xl border border-border bg-card p-5 sm:p-8 lg:col-span-7">
+            <div className="flex flex-col justify-between gap-3 border-b border-border pb-4 sm:flex-row sm:items-end">
+              <div>
+                <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                  <Microscope className="h-4 w-4" />
+                  <span>Official IJSO &amp; BdJSO Syllabus</span>
                 </div>
-                <ul className="mt-3 space-y-1.5 text-xs text-foreground">
-                  {SYLLABUS_TOPICS.mathematics.map((t) => (
-                    <li key={t} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                      <span>{t}</span>
-                    </li>
-                  ))}
-                </ul>
+                <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+                  Interactive Subject Topic Explorer
+                </h3>
+              </div>
+              <span className="font-mono text-[11px] text-muted-foreground">
+                Baku Framework · Updated 2026
+              </span>
+            </div>
+
+            {/* Subject Switcher Tabs */}
+            <div
+              role="tablist"
+              aria-label="IJSO Syllabus Subjects"
+              className="mt-4 flex flex-wrap gap-1.5"
+            >
+              {IJSO_SYLLABUS_MODULES.map((mod) => {
+                const active = mod.id === syllabusTab;
+                const Icon =
+                  mod.id === 'physics'
+                    ? Atom
+                    : mod.id === 'chemistry'
+                      ? FlaskConical
+                      : mod.id === 'biology'
+                        ? Microscope
+                        : mod.id === 'experimental'
+                          ? GraduationCap
+                          : Calculator;
+                return (
+                  <button
+                    key={mod.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSyllabusTab(mod.id)}
+                    className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{mod.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Module Detail */}
+            <div className="mt-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-display text-base font-bold text-foreground">
+                  {activeSyllabusModule.label} ({activeSyllabusModule.labelBn})
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-primary">
+                  {activeSyllabusModule.weightLabel}
+                </span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                {activeSyllabusModule.summary}
+              </p>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {activeSyllabusModule.units.map((unit) => (
+                  <div
+                    key={unit.title}
+                    className="rounded-2xl border border-border bg-muted/30 p-4"
+                  >
+                    <div className="font-display text-xs font-bold text-foreground">
+                      {unit.title}
+                    </div>
+                    <ul className="mt-2.5 space-y-1.5 text-xs text-muted-foreground">
+                      {unit.topics.map((topic) => (
+                        <li key={topic} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                          <span>{topic}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
 
-              <div className="rounded-2xl border border-border bg-muted/30 p-4">
-                <div className="flex items-center gap-2 font-mono text-xs font-bold text-secondary">
-                  <Atom className="h-3.5 w-3.5" />
-                  <span>Core Sciences</span>
-                </div>
-                <ul className="mt-3 space-y-1.5 text-xs text-foreground">
-                  {SYLLABUS_TOPICS.science.map((t) => (
-                    <li key={t} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
-                      <span>{t}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 text-xs">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-secondary">
+                  Mapped Texts:
+                </span>
+                <span className="text-muted-foreground">
+                  {activeSyllabusModule.keyTextbooks}
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 lg:col-span-6">
-            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-secondary">
-              <ShieldCheck className="h-4 w-4" />
-              <span>Official Exam Rules &amp; Protocol</span>
-            </div>
-            <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
-              Format, Marking &amp; Jury Policy
-            </h3>
+          <div className="flex flex-col justify-between rounded-3xl border border-border bg-card p-5 sm:p-8 lg:col-span-5">
+            <div>
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-secondary">
+                <ShieldCheck className="h-4 w-4" />
+                <span>Official Exam Rules &amp; Protocol</span>
+              </div>
+              <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+                Format, Marking &amp; Jury Policy
+              </h3>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {EXAM_PROTOCOL_CARDS.map((card) => (
-                <div
-                  key={card.title}
-                  className="rounded-2xl border border-border bg-muted/30 p-4"
-                >
-                  <div className="font-display text-sm font-bold text-foreground">
-                    {card.title}
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    {card.detail}
-                  </p>
+              {/* Visual IJSO Marks Weightage Split Bar */}
+              <div className="mt-5 rounded-2xl border border-border bg-muted/30 p-4">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-foreground">
+                    IJSO International Scoring Split
+                  </span>
+                  <span className="font-mono text-[11px] text-primary tabular-nums">
+                    100% Total
+                  </span>
                 </div>
-              ))}
+                <div className="mt-2.5 flex h-3 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    style={{ width: '30%' }}
+                    className="bg-primary"
+                    title="MCQ Round: 30%"
+                  />
+                  <div
+                    style={{ width: '30%' }}
+                    className="bg-secondary"
+                    title="Theoretical Round: 30%"
+                  />
+                  <div
+                    style={{ width: '40%' }}
+                    className="bg-emerald-400 dark:bg-emerald-500"
+                    title="Team Experimental Lab: 40%"
+                  />
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-muted-foreground tabular-nums">
+                  <span>MCQ: 30%</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Theory: 30%</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-semibold text-primary">
+                    Team Lab (MassLab): 40%
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                {EXAM_PROTOCOL_CARDS.map((card) => (
+                  <div
+                    key={card.title}
+                    className="rounded-2xl border border-border bg-muted/30 p-3.5"
+                  >
+                    <div className="font-display text-sm font-bold text-foreground">
+                      {card.title}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {card.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

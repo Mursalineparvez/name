@@ -1,4 +1,4 @@
-import { ArrowRight, Wallet } from 'lucide-react';
+import { ArrowRight, ExternalLink, Wallet } from 'lucide-react';
 import { PARTNER_LOGOS, type PageRoute } from '../data/bdjsoData';
 import { GuccImage, SelectItem, WriteText } from './GuccStage';
 import { SectionEyebrow } from './MotionPrimitives';
@@ -60,7 +60,13 @@ export function SponsorsSection({
         <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
           {PARTNER_LOGOS.map((partner) => (
             <SelectItem key={partner.id}>
-              <div className="group lift flex h-full flex-col items-center justify-between rounded-2xl border border-border bg-card p-4 text-center">
+              <a
+                href={partner.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${partner.name} official website`}
+                className="group lift flex h-full cursor-pointer flex-col items-center justify-between rounded-2xl border border-border bg-card p-4 text-center transition-colors hover:border-primary/45"
+              >
                 <div className="flex h-20 w-full items-center justify-center rounded-xl bg-white/95 p-3 ring-1 ring-black/5">
                   <GuccImage
                     src={partner.logoUrl}
@@ -70,15 +76,16 @@ export function SponsorsSection({
                     className="max-h-14 max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
-                <div className="mt-3">
-                  <div className="text-xs font-bold text-foreground">
+                <div className="mt-3 flex flex-col items-center">
+                  <div className="text-xs font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
                     {partner.name}
                   </div>
-                  <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-primary">
-                    {partner.role}
+                  <div className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-primary">
+                    <span>{partner.role}</span>
+                    <ExternalLink className="h-2.5 w-2.5 opacity-60 transition-opacity group-hover:opacity-100" />
                   </div>
                 </div>
-              </div>
+              </a>
             </SelectItem>
           ))}
         </div>

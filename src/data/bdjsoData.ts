@@ -84,6 +84,7 @@ export interface PartnerLogo {
   name: string;
   role: string;
   logoUrl: string;
+  websiteUrl: string;
 }
 
 export interface IjsoYearRecord {
@@ -156,75 +157,87 @@ export const OFFICIAL_RESOURCES = {
 export const PARTNER_LOGOS: PartnerLogo[] = [
   {
     id: 'p-spsb',
-    name: 'SPSB',
+    name: 'Society for the Popularization of Science, Bangladesh (SPSB)',
     role: 'Principal Organizer',
     logoUrl: '/assets/bdjso/partners/spsb.png',
+    websiteUrl: 'https://spsb.org',
   },
   {
     id: 'p-bff',
     name: 'Bangladesh Freedom Foundation (BFF)',
     role: 'Co-Organizer',
     logoUrl: '/assets/bdjso/partners/bff.png',
+    websiteUrl: 'https://freedomfound.org',
   },
   {
     id: 'p-ijso',
-    name: 'International JSO',
+    name: 'International Junior Science Olympiad (IJSO)',
     role: 'Global Body',
     logoUrl: '/assets/bdjso/partners/ijso.png',
+    websiteUrl: 'https://www.ijsoweb.org',
   },
   {
     id: 'p-bdosn',
-    name: 'BdOSN',
+    name: 'Bangladesh Open Source Network (BdOSN)',
     role: 'Outreach Partner',
     logoUrl: '/assets/bdjso/partners/bdosn.png',
+    websiteUrl: 'https://bdosn.org',
   },
   {
     id: 'p-rokomari',
     name: 'Rokomari',
     role: 'Book Partner',
     logoUrl: '/assets/bdjso/partners/rokomari.png',
+    websiteUrl: 'https://www.rokomari.com',
   },
   {
     id: 'p-jamuna',
     name: 'Jamuna TV',
     role: 'Broadcast Partner',
     logoUrl: '/assets/bdjso/partners/jamuna.png',
+    websiteUrl: 'https://www.jamuna.tv',
   },
   {
     id: 'p-tbs',
     name: 'The Business Standard',
     role: 'Media Partner',
     logoUrl: '/assets/bdjso/partners/tbs.png',
+    websiteUrl: 'https://www.tbsnews.net',
   },
   {
-    id: 'p-partner-1',
-    name: 'Anisul Huq Foundation',
-    role: 'Platinum Sponsor',
-    logoUrl: '/assets/bdjso/partners/partner-1.png',
-  },
-  {
-    id: 'p-partner-2',
-    name: 'IUBAT',
-    role: 'National Host Partner',
-    logoUrl: '/assets/bdjso/partners/partner-2.png',
-  },
-  {
-    id: 'p-partner-3',
-    name: 'MassLab',
+    id: 'p-maslab',
+    name: 'Maksudul Alam Science Laboratory (MASLab)',
     role: 'Practical Lab Partner',
+    logoUrl: '/assets/bdjso/partners/partner-1.png',
+    websiteUrl: 'https://spsb.org/MASLab',
+  },
+  {
+    id: 'p-bigganchinta',
+    name: 'BigganChinta (বিজ্ঞানচিন্তা)',
+    role: 'Science Magazine Partner',
+    logoUrl: '/assets/bdjso/partners/partner-2.png',
+    websiteUrl: 'https://www.bigganchinta.com',
+  },
+  {
+    id: 'p-kishoralo',
+    name: 'Kishor Alo (কিশোর আলো)',
+    role: 'Youth Magazine Partner',
     logoUrl: '/assets/bdjso/partners/partner-3.png',
+    websiteUrl: 'https://www.kishoralo.com',
   },
   {
-    id: 'p-partner-4',
-    name: 'Media Partner',
-    role: 'Press',
+    id: 'p-odommo',
+    name: 'Odommo Medhabi Program (ACI)',
+    role: 'Scholarship & Outreach Partner',
     logoUrl: '/assets/bdjso/partners/partner-4.png',
+    websiteUrl: 'https://www.aci-bd.com',
   },
   {
-    id: 'p-partner-5',
-    name: 'Community Partner',
-    role: 'Outreach',
+    id: 'p-iubat',
+    name: 'International University of Business Agriculture and Technology (IUBAT)',
+    role: 'National Host Partner',
     logoUrl: '/assets/bdjso/partners/partner-5.png',
+    websiteUrl: 'https://iubat.edu',
   },
 ];
 
@@ -1150,6 +1163,74 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'Tidal mudflats in the Sundarbans are waterlogged and hypoxic. Pneumatophores rise above the mud with lenticel pores so the root cells can obtain oxygen directly from the atmosphere for cellular respiration.',
+  },
+  {
+    id: 'chem-3',
+    discipline: 'Chemistry',
+    category: 'Secondary',
+    yearTag: 'IJSO Experimental',
+    prompt:
+      'During an acid-base titration at MassLab, a student rinses the burette with distilled water and forgets to rinse it with the 0.10 M NaOH titrant before filling. How does this affect the recorded NaOH volume needed to reach the endpoint?',
+    options: [
+      'The recorded volume is artificially smaller than true',
+      'The recorded volume is artificially larger because NaOH was diluted',
+      'There is no effect since distilled water has pH 7',
+      'The indicator fails to change color at equivalence',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Water droplets clinging inside the burette dilute the NaOH solution slightly below 0.10 M. Because the titrant is now more dilute, a larger volume must be delivered from the burette to supply the exact moles of OH- needed to neutralize the acid.',
+  },
+  {
+    id: 'phy-4',
+    discipline: 'Physics',
+    category: 'Secondary',
+    yearTag: 'BdJSO National',
+    prompt:
+      'Three identical incandescent bulbs are connected to a 12 V battery: bulbs A and B are wired in parallel, and that pair is connected in series with bulb C. Which bulb glows the brightest?',
+    options: [
+      'Bulb A and Bulb B glow brighter than Bulb C',
+      'Bulb C glows the brightest',
+      'All three bulbs glow with equal brightness',
+      'Bulb A glows brightest because it is closest to the positive terminal',
+    ],
+    correctIndex: 1,
+    explanation:
+      'All total circuit current I passes directly through bulb C, whereas the parallel branch splits that current equally between A and B (I/2 each). Since power P = I²R and all resistances R are equal, bulb C dissipates four times more power than A or B.',
+  },
+  {
+    id: 'bio-4',
+    discipline: 'Biology',
+    category: 'Secondary',
+    yearTag: 'IJSO Experimental',
+    prompt:
+      'In human capillaries of actively exercising leg muscles, local blood pH drops from 7.4 to 7.2 due to dissolved CO2 and lactic acid. According to the Bohr effect, what happens to hemoglobin’s oxygen dissociation curve?',
+    options: [
+      'It shifts left, increasing oxygen binding affinity',
+      'It shifts right, releasing more oxygen to active muscle tissue',
+      'Hemoglobin denatures permanently above 37 °C',
+      'Carbon dioxide binds to the iron atom in heme directly',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Lower pH (higher H+ concentration) and elevated CO2 stabilize the tense (T) state of hemoglobin, shifting the oxygen dissociation curve to the right. This lowers O2 affinity in metabolically active tissues so hemoglobin unloads more oxygen precisely where it is needed.',
+  },
+  {
+    id: 'chem-4',
+    discipline: 'Chemistry',
+    category: 'Primary',
+    yearTag: 'BdJSO Primary',
+    prompt:
+      'A student dissolves two teaspoons of table salt in a glass of water until no salt crystals are visible. Why can the clear solution still conduct electricity much better than pure water?',
+    options: [
+      'Salt turns into liquid metal inside water',
+      'Dissolved Na+ and Cl- ions move freely and carry electric charge',
+      'Pure water boils and releases hydrogen gas',
+      'Salt molecules block light and push electrons faster',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Pure water has very few free ions. When table salt (NaCl) dissolves, it separates into positively charged sodium ions (Na+) and negatively charged chloride ions (Cl-) that move freely to conduct electric current.',
   },
 ];
 
