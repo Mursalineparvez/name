@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocFromServer,
@@ -106,6 +107,8 @@ export interface TeamApplicationRecord {
   institution: string;
   department: string;
   location: string;
+  permanentAddress: string;
+  dateOfBirth: string;
   photoUrl: string;
   requestedGroup: ExecutiveGroup;
   requestedRole: string;
@@ -199,8 +202,9 @@ export interface SubmitTeamApplicationInput {
   institution: string;
   department: string;
   location: string;
+  permanentAddress: string;
+  dateOfBirth: string;
   photoUrl: string;
-  requestedGroup: ExecutiveGroup;
   requestedRole: string;
   year: number;
   motivation: string;
@@ -223,13 +227,21 @@ export async function submitTeamApplication(
   const cleanInst = input.institution.trim().slice(0, 160);
   const cleanDept = input.department.trim().slice(0, 100);
   const cleanLoc = input.location.trim().slice(0, 120);
+  const cleanPermAddr = input.permanentAddress.trim().slice(0, 240);
+  const cleanDob = input.dateOfBirth.trim().slice(0, 20);
   const cleanPhoto = sanitizeSafeHttpsUrl(input.photoUrl);
-  const cleanRole = input.requestedRole.trim().slice(0, 100);
+  const cleanRole = input.requestedRole.trim().slice(0, 100) || 'Volunteer';
   const cleanMotivation = input.motivation.trim().slice(0, 600);
   const cleanYear = Math.min(2030, Math.max(2015, Math.round(input.year)));
 
   if (cleanName.length < 2 || cleanInst.length < 2 || cleanPhone.length < 6) {
     throw new Error('Please complete Name, Phone Number, and Institution.');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDob)) {
+    throw new Error('Please enter a valid Date of Birth.');
+  }
+  if (cleanPermAddr.length < 4) {
+    throw new Error('Please enter your Permanent Address (minimum 4 characters).');
   }
   if (cleanMotivation.length < 10) {
     throw new Error('Please write at least 10 characters about your interest & experience.');
@@ -247,10 +259,12 @@ export async function submitTeamApplication(
       institution: cleanInst,
       department: cleanDept,
       location: cleanLoc,
+      permanentAddress: cleanPermAddr,
+      dateOfBirth: cleanDob,
       photoUrl: cleanPhoto,
-      requestedGroup: input.requestedGroup,
+      requestedGroup: 'volunteers',
       requestedRole: cleanRole,
-      assignedGroup: input.requestedGroup,
+      assignedGroup: 'volunteers',
       assignedRole: cleanRole,
       year: cleanYear,
       motivation: cleanMotivation,
@@ -276,6 +290,8 @@ function mapApplicationDoc(id: string, d: Record<string, unknown>): TeamApplicat
     institution: String(d.institution ?? ''),
     department: String(d.department ?? ''),
     location: String(d.location ?? ''),
+    permanentAddress: String(d.permanentAddress ?? ''),
+    dateOfBirth: String(d.dateOfBirth ?? ''),
     photoUrl: String(d.photoUrl ?? ''),
     requestedGroup: (d.requestedGroup as ExecutiveGroup) ?? 'volunteers',
     requestedRole: String(d.requestedRole ?? 'Volunteer'),
@@ -469,6 +485,120 @@ export async function updateApprovedMemberCategory(
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, `executiveMembers/${memberId}`);
+  }
+}
+
+export async function promoteOrUpdateExecutiveMemberByAdmin(
+  adminUser: User,
+  person: ExecutivePerson,
+  category: ExecutiveGroup,
+  roleTitle: string,
+  targetYear: number,
+): Promise<void> {
+  const cleanRole = roleTitle.trim().slice(0, 100) || 'Volunteer';
+  const cleanYear = Math.min(2030, Math.max(2015, Math.round(targetYear)));
+  const memberRef = doc(db, 'executiveMembers', person.id);
+  const path = `executiveMembers/${person.id}`;
+
+  try {
+    const existing = await getDoc(memberRef);
+    const cleanPhoto = sanitizeSafeHttpsUrl(person.photo ?? '');
+    if (existing.exists()) {
+      await updateDoc(memberRef, {
+        group: category,
+        role: cleanRole,
+        year: cleanYear,
+        photoUrl: cleanPhoto,
+        approvedByUid: adminUser.uid,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      const safeInst =
+        person.institution && person.institution.trim().length >= 2
+          ? person.institution.trim().slice(0, 160)
+          : 'Society for the Popularization of Science, Bangladesh (SPSB)';
+      await setDoc(memberRef, {
+        applicationId: person.id,
+        applicantUid: `roster_${person.id}`.slice(0, 128),
+        name: person.name.slice(0, 100),
+        photoUrl: cleanPhoto,
+        avatarSeed: Math.min(10000, Math.max(0, Math.round(person.avatarSeed))),
+        maskedPhone: (person.maskedPhone ?? '').slice(0, 24),
+        institution: safeInst,
+        department: (person.department ?? '').slice(0, 100),
+        isOrganization: Boolean(person.isOrganization),
+        email: (person.email ?? '').slice(0, 120),
+        location: (person.location ?? '').slice(0, 120),
+        role: cleanRole,
+        group: category,
+        year: cleanYear,
+        approvedByUid: adminUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function revertRosterPromotionByAdmin(memberId: string): Promise<void> {
+  const path = `executiveMembers/${memberId}`;
+  try {
+    await deleteDoc(doc(db, 'executiveMembers', memberId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+function makeInstitutionDocId(name: string): string {
+  const asciiSlug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 80);
+  if (asciiSlug.length >= 2) return `inst_${asciiSlug}`;
+  let hash = 0;
+  for (let i = 0; i < name.length; i += 1) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return `inst_${hash.toString(36)}`;
+}
+
+export async function fetchCustomInstitutions(): Promise<string[]> {
+  try {
+    const q = query(collection(db, 'institutions'), limit(300));
+    const snap = await getDocs(q);
+    return snap.docs
+      .map((d) => String(d.data().name ?? '').trim())
+      .filter((n) => n.length >= 2);
+  } catch {
+    return [];
+  }
+}
+
+export async function saveCustomInstitution(
+  user: User,
+  rawName: string,
+): Promise<string> {
+  const cleanName = rawName.trim().slice(0, 160);
+  if (cleanName.length < 2) {
+    throw new Error('Institution name must be at least 2 characters.');
+  }
+  const instId = makeInstitutionDocId(cleanName);
+  const instRef = doc(db, 'institutions', instId);
+  try {
+    const existing = await getDoc(instRef);
+    if (!existing.exists()) {
+      await setDoc(instRef, {
+        name: cleanName,
+        addedByUid: user.uid,
+        createdAt: serverTimestamp(),
+      });
+    }
+    return cleanName;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `institutions/${instId}`);
   }
 }
 

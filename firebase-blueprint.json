@@ -45,9 +45,21 @@
         },
         "location": {
           "type": "string",
-          "description": "City or district in Bangladesh.",
+          "description": "Present city or district in Bangladesh.",
           "minLength": 0,
           "maxLength": 120
+        },
+        "permanentAddress": {
+          "type": "string",
+          "description": "Permanent residential address stored privately for admin verification.",
+          "minLength": 4,
+          "maxLength": 240
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Applicant date of birth in YYYY-MM-DD format.",
+          "minLength": 8,
+          "maxLength": 20
         },
         "photoUrl": {
           "type": "string",
@@ -123,6 +135,8 @@
         "institution",
         "department",
         "location",
+        "permanentAddress",
+        "dateOfBirth",
         "photoUrl",
         "requestedGroup",
         "requestedRole",
@@ -291,6 +305,32 @@
         }
       },
       "required": ["uid", "email", "addedBy", "createdAt"]
+    },
+    "Institution": {
+      "title": "Institution",
+      "description": "Community-contributed Bangladesh college or university entry.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Official college, university, or school name.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "addedByUid": {
+          "type": "string",
+          "description": "UID of authenticated user who added the institution.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when added."
+        }
+      },
+      "required": ["name", "addedByUid", "createdAt"]
     }
   },
   "firestore": {
@@ -305,6 +345,10 @@
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Admin role documents granting permission to review applications and publish executive members."
+    },
+    "/institutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/Institution" },
+      "description": "Shared list of user-contributed Bangladesh colleges and universities."
     }
   }
 }

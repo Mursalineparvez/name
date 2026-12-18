@@ -44,6 +44,7 @@ import {
   findExecutiveBySlug,
   getExecutiveProfileHash,
   getLocalAvatarSvg,
+  mergeExecutivesWithOverrides,
   syncDynamicExecutives,
   type ExecutiveGroup,
   type ExecutiveHistoryEntry,
@@ -735,17 +736,10 @@ export function CommunityAndCommittee({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [memoryLightboxSrc, selectedMember]);
 
-  const allExecutivePeople = useMemo(() => {
-    const seenIds = new Set<string>();
-    const combined: ExecutivePerson[] = [];
-    for (const person of [...dynamicExecutives, ...EXECUTIVE_PEOPLE]) {
-      if (!seenIds.has(person.id)) {
-        seenIds.add(person.id);
-        combined.push(person);
-      }
-    }
-    return combined;
-  }, [dynamicExecutives]);
+  const allExecutivePeople = useMemo(
+    () => mergeExecutivesWithOverrides(dynamicExecutives),
+    [dynamicExecutives],
+  );
 
   const sections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

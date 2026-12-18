@@ -5503,11 +5503,46 @@ export const EXECUTIVE_PEOPLE: ExecutivePerson[] = [
 const EXECUTIVE_SLUG_BY_ID = new Map<string, string>();
 const EXECUTIVE_BY_SLUG = new Map<string, ExecutivePerson>();
 
+export function mergeExecutivesWithOverrides(
+  extraPeople: ExecutivePerson[] = [],
+): ExecutivePerson[] {
+  const overrideById = new Map(extraPeople.map((p) => [p.id, p]));
+  const seenIds = new Set<string>();
+  const merged: ExecutivePerson[] = [];
+
+  for (const basePerson of EXECUTIVE_PEOPLE) {
+    seenIds.add(basePerson.id);
+    const override = overrideById.get(basePerson.id);
+    if (!override) {
+      merged.push(basePerson);
+    } else {
+      const overriddenYears = new Set(override.history.map((h) => h.year));
+      const keptHistory = basePerson.history.filter(
+        (h) => !overriddenYears.has(h.year),
+      );
+      merged.push({
+        ...basePerson,
+        photo: override.photo || basePerson.photo,
+        history: [...override.history, ...keptHistory],
+      });
+    }
+  }
+
+  for (const extra of extraPeople) {
+    if (!seenIds.has(extra.id)) {
+      seenIds.add(extra.id);
+      merged.unshift(extra);
+    }
+  }
+
+  return merged;
+}
+
 export function syncDynamicExecutives(extraPeople: ExecutivePerson[] = []): void {
   EXECUTIVE_SLUG_BY_ID.clear();
   EXECUTIVE_BY_SLUG.clear();
   const usedSlugs = new Set<string>();
-  for (const person of [...EXECUTIVE_PEOPLE, ...extraPeople]) {
+  for (const person of mergeExecutivesWithOverrides(extraPeople)) {
     const base = person.name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
