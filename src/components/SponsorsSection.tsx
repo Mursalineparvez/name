@@ -15,7 +15,7 @@ export function SponsorsSection({
   return (
     <section
       id="partners"
-      className="relative border-b border-border bg-background py-20 lg:py-28"
+      className="relative border-b border-border bg-background py-12 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -27,7 +27,7 @@ export function SponsorsSection({
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
             <p className="max-w-md text-sm text-muted-foreground">
               <WriteText
                 text="Jointly organized by SPSB and BFF with nationwide academic, book, outreach, and broadcast partners."
@@ -38,9 +38,9 @@ export function SponsorsSection({
               <button
                 type="button"
                 onClick={onOpenPayment}
-                className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 whitespace-nowrap"
+                className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 py-2.5 text-center text-xs font-bold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 sm:w-auto sm:whitespace-nowrap"
               >
-                <Wallet className="h-3.5 w-3.5" />
+                <Wallet className="h-3.5 w-3.5 shrink-0" />
                 <span>Support via bKash · Nagad · Bank · Card</span>
               </button>
             )}
@@ -48,7 +48,7 @@ export function SponsorsSection({
               <button
                 type="button"
                 onClick={() => onNavigate('contact')}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:w-auto"
               >
                 <span>Become a Partner</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -57,7 +57,7 @@ export function SponsorsSection({
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
           {PARTNER_LOGOS.map((partner) => (
             <SelectItem key={partner.id}>
               <div className="group lift flex h-full flex-col items-center justify-between rounded-2xl border border-border bg-card p-4 text-center">

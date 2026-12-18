@@ -103,7 +103,7 @@ export function PastPapersSection({
   return (
     <section
       id="preparation"
-      className="relative border-b border-border bg-muted/35 py-20 lg:py-28"
+      className="relative border-b border-border bg-muted/35 py-12 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -162,10 +162,10 @@ export function PastPapersSection({
         </div>
 
         {/* Bilingual Roadmap Toggle + Pro Tip Quote */}
-        <div className="mt-10 flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-4 sm:mt-10 sm:flex-row sm:items-center sm:p-6">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-              <Lightbulb className="h-4 w-4 text-secondary" />
+              <Lightbulb className="h-4 w-4 shrink-0 text-secondary" />
               <span>{BANGLA_PREP_GUIDE.proTipTitle}</span>
             </div>
             <p className="mt-2 text-sm font-medium leading-relaxed text-foreground">
@@ -176,14 +176,14 @@ export function PastPapersSection({
           <div
             role="tablist"
             aria-label="Preparation Guide Language"
-            className="inline-flex shrink-0 rounded-full border border-border bg-muted/50 p-1"
+            className="flex w-full shrink-0 rounded-full border border-border bg-muted/50 p-1 sm:inline-flex sm:w-auto"
           >
             <button
               type="button"
               role="tab"
               aria-selected={prepLang === 'en'}
               onClick={() => setPrepLang('en')}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[40px] flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:flex-none sm:px-4 ${
                 prepLang === 'en'
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -196,7 +196,7 @@ export function PastPapersSection({
               role="tab"
               aria-selected={prepLang === 'bn'}
               onClick={() => setPrepLang('bn')}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`min-h-[40px] flex-1 cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:flex-none sm:px-4 ${
                 prepLang === 'bn'
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -384,13 +384,13 @@ export function PastPapersSection({
           </div>
 
           {/* Complete Official BdJSO Booklist (Primary, Junior, Secondary, Solutions) */}
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 lg:col-span-8">
+          <div className="rounded-3xl border border-border bg-card p-4 sm:p-8 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
               <div>
                 <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                   Complete Official BdJSO Booklist
                 </div>
-                <h3 className="mt-1 font-display text-2xl font-bold text-foreground">
+                <h3 className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl">
                   NCTB, Bangla Science &amp; IJSO Reference Texts
                 </h3>
               </div>
@@ -398,9 +398,9 @@ export function PastPapersSection({
                 <button
                   type="button"
                   onClick={onOpenPayment}
-                  className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 whitespace-nowrap"
+                  className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-5 py-2 text-xs font-bold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 sm:w-auto sm:whitespace-nowrap"
                 >
-                  <Wallet className="h-3.5 w-3.5" />
+                  <Wallet className="h-3.5 w-3.5 shrink-0" />
                   <span>Order Solution Books (৳650)</span>
                 </button>
               )}

@@ -200,7 +200,7 @@ export function ResultPageSection({
   });
 
   return (
-    <section className="relative bg-background py-16 lg:py-24">
+    <section className="relative bg-background py-10 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -329,15 +329,15 @@ export function ResultPageSection({
         {/* 2026 Official Results Explorer */}
         <div
           id="results-explorer"
-          className="mt-10 rounded-3xl border border-border bg-card p-6 sm:p-8"
+          className="mt-8 rounded-3xl border border-border bg-card p-4 sm:mt-10 sm:p-8"
         >
-          <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-end">
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:pb-6">
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                 <Trophy className="h-4 w-4" />
                 <span>2026 Official Result Lookup</span>
               </div>
-              <h2 className="mt-2 font-display text-2xl font-bold text-foreground">
+              <h2 className="mt-2 font-display text-xl font-bold text-foreground sm:text-2xl">
                 Search Student &amp; Winner Records
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -345,7 +345,7 @@ export function ResultPageSection({
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               {(
                 [
                   {
@@ -370,7 +370,7 @@ export function ResultPageSection({
                   key={tab.id}
                   type="button"
                   onClick={() => handleTabChange(tab.id)}
-                  className={`cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                  className={`min-h-[40px] shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold whitespace-nowrap transition-colors ${
                     activeTab === tab.id
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-muted/50 text-muted-foreground hover:text-foreground'
@@ -449,8 +449,8 @@ export function ResultPageSection({
             </div>
           </div>
 
-          {/* Results Table */}
-          <div className="mt-5 overflow-x-auto">
+          {/* Results List: Mobile Card Layout (md:hidden) + Desktop Table (hidden md:block) */}
+          <div className="mt-5">
             {totalMatches === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-muted/25 py-12 text-center">
                 <p className="text-sm font-semibold text-foreground">
@@ -467,12 +467,134 @@ export function ResultPageSection({
                     setDistrictFilter('All');
                     setPage(1);
                   }}
-                  className="mt-4 cursor-pointer rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-primary hover:border-primary"
+                  className="mt-4 min-h-[40px] cursor-pointer rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-primary hover:border-primary"
                 >
                   Reset Filters
                 </button>
               </div>
-            ) : activeTab === 'national' ? (
+            ) : (
+              <>
+                {/* Mobile Stacked Cards */}
+                <div className="space-y-2.5 md:hidden">
+                  {activeTab === 'national' &&
+                    filteredNational
+                      .slice(startIndex, startIndex + PAGE_SIZE)
+                      .map((row) => (
+                        <div
+                          key={`m-${row.username}-${row.name}`}
+                          className="rounded-2xl border border-border bg-background/80 p-3.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold text-primary">
+                              {row.username}
+                            </span>
+                            <span className="font-mono text-[11px] font-semibold text-foreground/80">
+                              {row.category} · Class {row.className}
+                            </span>
+                          </div>
+                          <div className="mt-1 font-display text-sm font-bold text-foreground">
+                            {row.name}
+                          </div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">
+                            {row.institute}
+                          </div>
+                        </div>
+                      ))}
+
+                  {activeTab === 'online' &&
+                    filteredOnline
+                      .slice(startIndex, startIndex + PAGE_SIZE)
+                      .map((row) => (
+                        <div
+                          key={`m-${row.username}-${row.name}`}
+                          className="rounded-2xl border border-border bg-background/80 p-3.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold text-primary">
+                              {row.username}
+                            </span>
+                            <span className="font-mono text-[11px] font-semibold text-secondary">
+                              {row.status || 'Selected'}
+                            </span>
+                          </div>
+                          <div className="mt-1 font-display text-sm font-bold text-foreground">
+                            {row.name}
+                          </div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">
+                            {row.institute}
+                          </div>
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2 font-mono text-[11px] text-muted-foreground">
+                            <span>
+                              {row.category} · {row.className}
+                            </span>
+                            <span>
+                              {row.district}
+                              {row.upazila ? `, ${row.upazila}` : ''}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+
+                  {activeTab === 'school' &&
+                    filteredSchool
+                      .slice(startIndex, startIndex + PAGE_SIZE)
+                      .map((row, idx) => (
+                        <div
+                          key={`m-${row.district}-${row.name}-${idx}`}
+                          className="rounded-2xl border border-border bg-background/80 p-3.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold text-primary">
+                              {row.district}
+                            </span>
+                            <span className="font-mono text-xs font-bold text-secondary">
+                              Score: {row.mark}
+                            </span>
+                          </div>
+                          <div className="mt-1 font-display text-sm font-bold text-foreground">
+                            {row.name}
+                          </div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">
+                            {row.institute}
+                          </div>
+                          <div className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                            {row.category} · Class {row.className}
+                          </div>
+                        </div>
+                      ))}
+
+                  {activeTab === 'regional2025' &&
+                    filteredRegional2025
+                      .slice(startIndex, startIndex + PAGE_SIZE)
+                      .map((row, idx) => (
+                        <div
+                          key={`m-${row.region}-${row.userId}-${idx}`}
+                          className="rounded-2xl border border-border bg-background/80 p-3.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-xs font-bold text-primary">
+                              {row.userId}
+                            </span>
+                            <span className="font-mono text-[11px] font-semibold text-secondary">
+                              {row.region}
+                            </span>
+                          </div>
+                          <div className="mt-1 font-display text-sm font-bold text-foreground">
+                            {row.name}
+                          </div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">
+                            {row.institute}
+                          </div>
+                          <div className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                            {row.category} · Class {row.className}
+                          </div>
+                        </div>
+                      ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden overflow-x-auto md:block">
+                  {activeTab === 'national' ? (
               <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border font-mono text-xs uppercase text-muted-foreground">
@@ -654,6 +776,9 @@ export function ResultPageSection({
                     ))}
                 </tbody>
               </table>
+                )}
+                </div>
+              </>
             )}
           </div>
 
@@ -670,7 +795,7 @@ export function ResultPageSection({
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-4 py-1.5 text-xs font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>Prev</span>
@@ -682,7 +807,7 @@ export function ResultPageSection({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-4 py-1.5 text-xs font-semibold text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-3.5 w-3.5" />

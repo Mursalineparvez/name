@@ -95,7 +95,7 @@ export function EventsSection({
   return (
     <section
       id="events"
-      className="relative border-b border-border bg-muted/35 py-20 lg:py-28"
+      className="relative border-b border-border bg-muted/35 py-12 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -143,7 +143,7 @@ export function EventsSection({
         </div>
 
         {/* Featured 2026 Highlights Cards */}
-        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {visibleEvents.map((evt, idx) => (
             <SelectItem key={`${filter}-${evt.id}`} immediate={!compact && idx < 3}>
               <div className="group lift flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card">
@@ -245,7 +245,7 @@ export function EventsSection({
         </div>
 
         {/* Official BdJSO Announcements Noticeboard */}
-        <div className="mt-12 rounded-3xl border border-border bg-card p-6 sm:p-8">
+        <div className="mt-10 rounded-3xl border border-border bg-card p-4 sm:mt-12 sm:p-8">
           <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 lg:flex-row lg:items-end">
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">

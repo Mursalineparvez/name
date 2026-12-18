@@ -175,15 +175,17 @@
   transition: opacity 0.25s, transform 0.25s;
 }
 
-.lift:hover {
-  border-color: hsl(var(--primary) / 0.45);
-  box-shadow: 0 18px 40px -18px hsl(var(--primary) / 0.45);
-  transform: translateY(-4px);
-}
+@media (hover: hover) {
+  .lift:hover {
+    border-color: hsl(var(--primary) / 0.45);
+    box-shadow: 0 18px 40px -18px hsl(var(--primary) / 0.45);
+    transform: translateY(-4px);
+  }
 
-.lift:hover::after {
-  opacity: 1;
-  transform: none;
+  .lift:hover::after {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .day-only,

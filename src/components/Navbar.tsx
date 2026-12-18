@@ -1,5 +1,17 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  Home,
+  Menu,
+  Moon,
+  Search,
+  Sparkles,
+  Sun,
+  Users,
+  X,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { BDJSO_MEDIA, type PageRoute } from '../data/bdjsoData';
 
@@ -68,15 +80,29 @@ export function Navbar({
     return activeRoute === item.route;
   }
 
+  const MOBILE_DOCK_ITEMS: {
+    id: string;
+    label: string;
+    route: PageRoute;
+    icon: typeof Home;
+  }[] = [
+    { id: 'home', label: 'Home', route: 'home', icon: Home },
+    { id: 'preparation', label: 'Prep', route: 'preparation', icon: BookOpen },
+    { id: 'result', label: 'Result', route: 'result', icon: Award },
+    { id: 'quiz-arena', label: 'Quiz', route: 'quiz-arena', icon: Sparkles },
+    { id: 'executives', label: 'Team', route: 'executives', icon: Users },
+  ];
+
   return (
-    <header className="pointer-events-none sticky top-0 z-50 w-full px-3 pt-2.5 sm:px-6 lg:px-8">
-      <div
-        className={`pointer-events-auto mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 rounded-2xl border px-3 transition-all duration-300 sm:px-4 ${
-          scrolled
-            ? 'glass glow-border border-primary/25 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.5)]'
-            : 'glass border-border/70 shadow-sm'
-        }`}
-      >
+    <>
+      <header className="pointer-events-none sticky top-0 z-50 w-full px-2.5 pt-2 sm:px-6 sm:pt-2.5 lg:px-8">
+        <div
+          className={`pointer-events-auto mx-auto flex h-13 max-w-7xl items-center justify-between gap-2 rounded-2xl border px-2.5 transition-all duration-300 sm:h-14 sm:gap-3 sm:px-4 ${
+            scrolled
+              ? 'glass glow-border border-primary/25 shadow-[0_14px_38px_-14px_rgba(0,0,0,0.5)]'
+              : 'glass border-border/70 shadow-sm'
+          }`}
+        >
         {/* Brand Logo */}
         <button
           type="button"
@@ -150,16 +176,16 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Right Controls: Quick Search + Theme Toggle + Mobile Trigger */}
+        {/* Right Controls: Quick Search + Theme Toggle + Mobile Trigger (44px-friendly on phones) */}
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={onOpenSearch}
             aria-label="Quick search"
             title="Quick Search (Ctrl+K)"
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card/70 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card/70 text-muted-foreground transition-colors active:scale-95 hover:border-primary/40 hover:text-primary sm:h-9 sm:w-9"
           >
-            <Search className="h-3.5 w-3.5" />
+            <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
           </button>
 
           <button
@@ -167,12 +193,12 @@ export function Navbar({
             onClick={onToggleTheme}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDark ? 'Light Mode' : 'Dark Mode'}
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card/70 text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card/70 text-muted-foreground transition-colors active:scale-95 hover:border-primary/40 hover:text-primary sm:h-9 sm:w-9"
           >
             {isDark ? (
-              <Sun className="h-3.5 w-3.5 text-amber-400" />
+              <Sun className="h-4 w-4 text-amber-400 sm:h-3.5 sm:w-3.5" />
             ) : (
-              <Moon className="h-3.5 w-3.5 text-primary" />
+              <Moon className="h-4 w-4 text-primary sm:h-3.5 sm:w-3.5" />
             )}
           </button>
 
@@ -182,7 +208,8 @@ export function Navbar({
             aria-label={
               mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
             }
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card/80 text-foreground transition-colors hover:border-primary/40 lg:hidden"
+            aria-expanded={mobileMenuOpen}
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border/80 bg-card/80 text-foreground transition-colors active:scale-95 hover:border-primary/40 lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-4 w-4" />
@@ -199,9 +226,9 @@ export function Navbar({
           initial={{ opacity: 0, y: -8, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.18 }}
-          className="pointer-events-auto glass glow-border mx-auto mt-2 max-w-7xl rounded-2xl p-3 shadow-2xl lg:hidden"
+          className="pointer-events-auto glass glow-border mx-auto mt-2 max-h-[75dvh] max-w-7xl overflow-y-auto rounded-2xl p-3 shadow-2xl lg:hidden"
         >
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {MENU_ITEMS.map((item) => {
               const active = isItemActive(item);
               return (
@@ -209,20 +236,86 @@ export function Navbar({
                   key={item.id}
                   type="button"
                   onClick={() => handleMenuClick(item)}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${
+                  className={`flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors active:scale-[0.98] ${
                     active
                       ? 'bg-primary/14 font-semibold text-primary ring-1 ring-primary/30'
-                      : 'text-foreground/85 hover:bg-muted/70 hover:text-foreground'
+                      : 'bg-card/45 text-foreground/85 hover:bg-muted/70 hover:text-foreground'
                   }`}
                 >
-                  <span>{item.label}</span>
-                  <ArrowRight className="h-3.5 w-3.5 opacity-60" />
+                  <span className="truncate">{item.label}</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
                 </button>
               );
             })}
           </div>
+          <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-border/70 pt-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigate('quiz-arena');
+              }}
+              className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary/12 px-3 py-2 text-xs font-semibold text-primary active:scale-[0.98]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Quiz Arena</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onNavigate('contact');
+              }}
+              className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 py-2 text-xs font-semibold text-foreground active:scale-[0.98]"
+            >
+              <span>Contact Desk</span>
+            </button>
+          </div>
         </motion.div>
       )}
     </header>
+
+      {/* Mobile Thumb-Zone Bottom Navigation Bar (<= 15% aggregate sticky budget) */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto grid h-[54px] max-w-lg grid-cols-5 items-center px-1">
+          {MOBILE_DOCK_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active =
+              item.route === 'home'
+                ? activeRoute === 'home' && !activeSection
+                : activeRoute === item.route;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate(item.route);
+                }}
+                className={`relative flex h-full w-full cursor-pointer flex-col items-center justify-center gap-0.5 transition-colors active:scale-95 ${
+                  active
+                    ? 'text-primary'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 h-[2px] w-7 rounded-full bg-primary"
+                  />
+                )}
+                <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 1.9} />
+                <span className="font-mono text-[10px] font-semibold tracking-tight">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </>
   );
 }

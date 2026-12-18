@@ -148,18 +148,18 @@ export function LeadershipAndMentorsSection({
   return (
     <>
       {/* SECTION 03: LEADERSHIP (GUCC Orbiting Dashed Circle + Portrait Frame + Giant Quote + WriteText) */}
-      <section className="relative overflow-hidden border-b border-border bg-background py-20 lg:py-28">
+      <section className="relative overflow-hidden border-b border-border bg-background py-12 sm:py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionEyebrow number="03" label="Leadership" />
 
-          <div className="mt-10 grid items-center gap-14 lg:grid-cols-12">
+          <div className="mt-8 grid items-center gap-8 sm:mt-10 sm:gap-14 lg:grid-cols-12">
             {/* Orbital Frame + Portrait wrapped in GUCC SelectItem */}
             <div className="relative flex justify-center lg:col-span-5">
-              <div className="relative w-full max-w-[380px]">
+              <div className="relative w-full max-w-[320px] sm:max-w-[380px]">
                 {/* Spinning 40s Dashed Orbital Circle with Orbiting Dot */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-6 rounded-full border border-dashed border-primary/35 animate-[spin_40s_linear_infinite]"
+                  className="pointer-events-none absolute -inset-2.5 rounded-full border border-dashed border-primary/35 animate-[spin_40s_linear_infinite] sm:-inset-6"
                 >
                   <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-secondary shadow-[0_0_12px_hsl(var(--secondary))]" />
                 </div>
@@ -238,8 +238,8 @@ export function LeadershipAndMentorsSection({
         </div>
       </section>
 
-      {/* SECTION 04: MENTORS (GUCC lg:grid-cols-[340px_1fr] Vertical Tab Switcher) */}
-      <section className="relative border-b border-border bg-muted/35 py-20 lg:py-28">
+      {/* SECTION 04: MENTORS (GUCC lg:grid-cols-[340px_1fr] Vertical Tab Switcher + Horizontal Mobile Scroller) */}
+      <section className="relative border-b border-border bg-muted/35 py-12 sm:py-20 lg:py-28">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -257,12 +257,12 @@ export function LeadershipAndMentorsSection({
             </p>
           </div>
 
-          <div className="mt-12 grid gap-8 lg:grid-cols-[340px_1fr]">
-            {/* Vertical Selector Tabs */}
+          <div className="mt-8 grid gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-[340px_1fr]">
+            {/* Horizontal Swipe Carousel on Phones / Vertical Selector Tabs on Desktop */}
             <div
               role="tablist"
               aria-label="BdJSO Mentors"
-              className="flex flex-col gap-2.5"
+              className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
             >
               {MENTORS_TABS.map((mentor) => {
                 const active = mentor.id === activeMentor.id;
@@ -273,21 +273,21 @@ export function LeadershipAndMentorsSection({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveMentorId(mentor.id)}
-                    className={`group flex cursor-pointer items-center justify-between rounded-2xl border p-4 text-left transition-all ${
+                    className={`group flex min-w-[210px] shrink-0 cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all active:scale-[0.98] sm:p-4 lg:min-w-0 ${
                       active
                         ? 'glass glow-border border-primary/50 shadow-md'
                         : 'border-border bg-card/70 hover:border-primary/30 hover:bg-card'
                     }`}
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div
-                        className={`font-display text-base font-bold ${
+                        className={`truncate font-display text-sm font-bold sm:text-base ${
                           active ? 'text-primary' : 'text-foreground'
                         }`}
                       >
                         {mentor.name}
                       </div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">
+                      <div className="mt-0.5 truncate text-xs text-muted-foreground">
                         {mentor.role}
                       </div>
                     </div>
@@ -305,7 +305,7 @@ export function LeadershipAndMentorsSection({
 
             {/* Active Mentor Spotlight Panel */}
             <SelectItem key={activeMentor.id} immediate>
-              <div className="glass glow-border grid items-center gap-7 rounded-[2rem] p-6 sm:grid-cols-12 sm:p-8">
+              <div className="glass glow-border grid items-center gap-6 rounded-3xl p-4 sm:gap-7 sm:rounded-[2rem] sm:p-8 sm:grid-cols-12">
                 <div className="overflow-hidden rounded-2xl border border-border bg-muted/20 sm:col-span-5">
                   <GuccImage
                     src={mentorPhotoSrc}
@@ -356,7 +356,7 @@ export function LeadershipAndMentorsSection({
           </div>
 
           {/* GUCC Forced Dark Surface Callout Banner ("Meet the BdJSO Executives") */}
-          <div className="dark dark-surface relative mt-14 overflow-hidden rounded-[2rem] border border-border bg-card p-8 text-foreground shadow-2xl sm:p-12">
+          <div className="dark dark-surface relative mt-10 overflow-hidden rounded-3xl border border-border bg-card p-6 text-foreground shadow-2xl sm:mt-14 sm:rounded-[2rem] sm:p-12">
             <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />
             <div
               aria-hidden="true"
@@ -379,7 +379,7 @@ export function LeadershipAndMentorsSection({
               <button
                 type="button"
                 onClick={() => onNavigate('executives')}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-2.5 rounded-full bg-gradient-to-r from-primary to-secondary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
+                className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-primary to-secondary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5 sm:w-auto"
               >
                 <span>View Executive Panels</span>
                 <ArrowRight className="h-4 w-4" />
@@ -429,10 +429,10 @@ export function FaqSection({
   return (
     <section
       id="faq"
-      className="relative border-b border-border bg-background py-20 lg:py-28"
+      className="relative border-b border-border bg-background py-12 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12">
+        <div className="grid gap-8 sm:gap-12 lg:grid-cols-12">
           <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
             <SectionEyebrow number="08" label="FAQ" />
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
@@ -453,7 +453,7 @@ export function FaqSection({
                   key={cat}
                   type="button"
                   onClick={() => setFaqCategory(cat)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`min-h-[36px] cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                     faqCategory === cat
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-card text-muted-foreground hover:text-foreground'
@@ -477,7 +477,7 @@ export function FaqSection({
                   key={lang.id}
                   type="button"
                   onClick={() => setFaqLang(lang.id)}
-                  className={`cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                  className={`min-h-[34px] cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
                     faqLang === lang.id
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -492,7 +492,7 @@ export function FaqSection({
               <button
                 type="button"
                 onClick={() => onNavigate('contact')}
-                className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                className="mt-6 inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
               >
                 <span>Still have questions? Contact Secretariat</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -500,16 +500,16 @@ export function FaqSection({
             </div>
           </div>
 
-          <div className="space-y-3.5 lg:col-span-7">
+          <div className="space-y-3 sm:space-y-3.5 lg:col-span-7">
             {visibleFaqs.map((faq) => {
               const showEn = faqLang !== 'bn' && Boolean(faq.questionEn);
               const showBn = faqLang !== 'en' && Boolean(faq.questionBn);
               return (
                 <details
                   key={faq.id}
-                  className="group glass lift rounded-2xl border border-border p-5 transition-colors open:border-primary/40 open:bg-card"
+                  className="group glass lift rounded-2xl border border-border p-4 transition-colors open:border-primary/40 open:bg-card sm:p-5"
                 >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-bold text-foreground [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[15px] font-bold text-foreground sm:text-base [&::-webkit-details-marker]:hidden">
                     <div className="space-y-1">
                       <span className="inline-block font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
                         {faq.categoryEn}
@@ -521,7 +521,7 @@ export function FaqSection({
                         </div>
                       )}
                     </div>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted/60 text-primary transition-transform duration-300 group-open:rotate-45">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-muted/60 text-primary transition-transform duration-300 group-open:rotate-45">
                       <span className="text-lg leading-none">+</span>
                     </span>
                   </summary>
@@ -548,7 +548,7 @@ export function MomentsGallerySection() {
   return (
     <section
       id="gallery"
-      className="relative border-b border-border bg-muted/35 py-20 lg:py-28"
+      className="relative border-b border-border bg-muted/35 py-12 sm:py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -567,7 +567,7 @@ export function MomentsGallerySection() {
           </p>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-4">
           {GALLERY_PHOTOS.map((photo, idx) => (
             <SelectItem key={photo.id}>
               <button
@@ -871,10 +871,15 @@ export function CommunityAndCommittee({
                     {person.institution}
                   </p>
                 )}
+                <div className="mt-2 flex items-center gap-2 lg:hidden">
+                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+                    View Profile <ArrowRight className="h-2.5 w-2.5" />
+                  </span>
+                </div>
               </div>
 
               {/* Right Portrait Frame */}
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-muted/20 shadow-sm ring-1 ring-primary/15 transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-muted/20 shadow-sm ring-1 ring-primary/15 transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28">
                 <GuccImage
                   src={displaySrc}
                   fallbackSrc={localFallback}
@@ -887,8 +892,8 @@ export function CommunityAndCommittee({
             </div>
           </a>
 
-          {/* GUCC Floating Hover Action Pill */}
-          <div className="absolute -bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-border/60 bg-card/95 px-3 py-1.5 opacity-0 shadow-lg backdrop-blur-sm transition-all duration-300 focus-within:opacity-100 group-hover:scale-105 group-hover:opacity-100">
+          {/* GUCC Floating Hover Action Pill (Desktop hover) */}
+          <div className="absolute -bottom-2 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-border/60 bg-card/95 px-3 py-1.5 opacity-0 shadow-lg backdrop-blur-sm transition-all duration-300 focus-within:opacity-100 group-hover:scale-105 group-hover:opacity-100 lg:flex">
             <a
               href={emailHref}
               target={person.email ? '_blank' : undefined}
@@ -1041,18 +1046,18 @@ export function CommunityAndCommittee({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
               <button
                 type="button"
                 onClick={() => {
                   setTeamModalTab('apply');
                   setTeamModalOpen(true);
                 }}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90 sm:gap-2 sm:px-5"
               >
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Join BdJSO Team</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <UserPlus className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Join BdJSO Team</span>
+                <ArrowRight className="hidden h-3.5 w-3.5 shrink-0 sm:inline" />
               </button>
 
               <button
@@ -1061,9 +1066,9 @@ export function CommunityAndCommittee({
                   setTeamModalTab('admin');
                   setTeamModalOpen(true);
                 }}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card/90 px-4 py-2.5 text-xs font-semibold text-foreground shadow-sm transition-all hover:border-primary/45 hover:text-primary"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card/90 px-4 py-2.5 text-xs font-semibold text-foreground shadow-sm transition-all hover:border-primary/45 hover:text-primary"
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
                 <span>Admin Review</span>
               </button>
             </div>

@@ -26,7 +26,7 @@ export function Footer({
   onOpenBannerAdmin,
 }: FooterProps) {
   return (
-    <footer className="relative overflow-hidden border-t border-border bg-background pt-16 pb-10">
+    <footer className="relative overflow-hidden border-t border-border bg-background pt-12 pb-24 sm:pt-16 lg:pb-10">
       <div className="bg-grid pointer-events-none absolute inset-0 opacity-45" />
       <div
         aria-hidden="true"
@@ -35,7 +35,7 @@ export function Footer({
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* GUCC Top Floating Glass CTA Box */}
-        <div className="glass glow-border mb-16 flex flex-col items-start justify-between gap-6 rounded-[2rem] p-7 sm:p-10 lg:flex-row lg:items-center">
+        <div className="glass glow-border mb-12 flex flex-col items-start justify-between gap-5 rounded-3xl p-5 sm:mb-16 sm:gap-6 sm:rounded-[2rem] sm:p-10 lg:flex-row lg:items-center">
           <div>
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.25em] text-primary">
               12th BdJSO 2026 · Free Nationwide Entry
@@ -51,12 +51,12 @@ export function Footer({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto sm:gap-3">
             {isRegistrationActive ? (
               <button
                 type="button"
                 onClick={onOpenRegister}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5 sm:w-auto"
               >
                 <span>Join BdJSO Free</span>
                 <ArrowRight className="h-4 w-4" />
@@ -66,13 +66,13 @@ export function Footer({
                 label={fallbackLabel}
                 target={fallbackTarget}
                 onNavigate={onNavigate}
-                className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5"
+                className="group inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-3 text-sm font-bold text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5 sm:w-auto"
               />
             )}
             <button
               type="button"
               onClick={() => onNavigate('quiz-arena')}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+              className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:w-auto"
             >
               <span>Practice Quiz Arena</span>
             </button>
