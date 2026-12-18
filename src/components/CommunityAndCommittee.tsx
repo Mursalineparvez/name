@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Star,
   UserCheck,
+  UserPlus,
   Users,
   Wallet,
   X,
@@ -43,10 +44,19 @@ import {
   findExecutiveBySlug,
   getExecutiveProfileHash,
   getLocalAvatarSvg,
+  syncDynamicExecutives,
   type ExecutiveGroup,
   type ExecutiveHistoryEntry,
   type ExecutivePerson,
 } from '../data/executivesData';
+import {
+  approvedRecordToExecutivePerson,
+  fetchApprovedExecutiveMembers,
+} from '../lib/firebase';
+import {
+  TeamJoinAndAdminModal,
+  type TeamModalTab,
+} from './TeamJoinAndAdminModal';
 import { BILINGUAL_FAQS } from '../data/siteArchivesData';
 import {
   GuccImage,
@@ -621,7 +631,7 @@ export function MomentsGallerySection() {
 /* GUCC EXECUTIVES PAGE: PageHero + Rotating Cover + Year Tabs + Wing Filter + Search + SelectItem Cards + Profile Modal + Golden Memory */
 export function CommunityAndCommittee({
   showProofAndNotices = false,
-  onOpenRegister,
+  onOpenRegister: _onOpenRegister,
   onNavigate,
 }: {
   showProofAndNotices?: boolean;
@@ -638,6 +648,25 @@ export function CommunityAndCommittee({
   const [showMedalTable, setShowMedalTable] = useState(false);
   const [coverIdx, setCoverIdx] = useState(0);
   const [memoryLightboxSrc, setMemoryLightboxSrc] = useState<string | null>(null);
+  const [dynamicExecutives, setDynamicExecutives] = useState<ExecutivePerson[]>([]);
+  const [teamModalOpen, setTeamModalOpen] = useState(false);
+  const [teamModalTab, setTeamModalTab] = useState<TeamModalTab>('apply');
+
+  const refreshDynamicExecutives = useCallback(async () => {
+    try {
+      const rows = await fetchApprovedExecutiveMembers();
+      const people = rows.map(approvedRecordToExecutivePerson);
+      syncDynamicExecutives(people);
+      setDynamicExecutives(people);
+    } catch (err) {
+      console.error('Could not load approved executive members:', err);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (showProofAndNotices) return;
+    void refreshDynamicExecutives();
+  }, [showProofAndNotices, refreshDynamicExecutives]);
 
   function openExecutiveProfile(
     person: ExecutivePerson,
@@ -682,7 +711,7 @@ export function CommunityAndCommittee({
     syncMemberFromHash();
     window.addEventListener('hashchange', syncMemberFromHash);
     return () => window.removeEventListener('hashchange', syncMemberFromHash);
-  }, [showProofAndNotices]);
+  }, [showProofAndNotices, dynamicExecutives]);
 
   useEffect(() => {
     if (showProofAndNotices) return;
@@ -706,6 +735,18 @@ export function CommunityAndCommittee({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [memoryLightboxSrc, selectedMember]);
 
+  const allExecutivePeople = useMemo(() => {
+    const seenIds = new Set<string>();
+    const combined: ExecutivePerson[] = [];
+    for (const person of [...dynamicExecutives, ...EXECUTIVE_PEOPLE]) {
+      if (!seenIds.has(person.id)) {
+        seenIds.add(person.id);
+        combined.push(person);
+      }
+    }
+    return combined;
+  }, [dynamicExecutives]);
+
   const sections = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const groupsToShow =
@@ -713,27 +754,29 @@ export function CommunityAndCommittee({
 
     return groupsToShow
       .map((group) => {
-        const items = EXECUTIVE_PEOPLE.map((person) => {
-          const entry = person.history.find(
-            (h) => h.year === selectedYear && h.group === group,
-          );
-          return entry ? { person, entry } : null;
-        }).filter((x): x is { person: ExecutivePerson; entry: ExecutiveHistoryEntry } => {
-          if (!x) return false;
-          if (!q) return true;
-          const haystack = [
-            x.person.name,
-            x.entry.role,
-            x.person.institution,
-            x.person.department,
-            x.person.location,
-            EXEC_GROUP_LABELS[x.entry.group],
-          ]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase();
-          return haystack.includes(q);
-        });
+        const items = allExecutivePeople
+          .map((person) => {
+            const entry = person.history.find(
+              (h) => h.year === selectedYear && h.group === group,
+            );
+            return entry ? { person, entry } : null;
+          })
+          .filter((x): x is { person: ExecutivePerson; entry: ExecutiveHistoryEntry } => {
+            if (!x) return false;
+            if (!q) return true;
+            const haystack = [
+              x.person.name,
+              x.entry.role,
+              x.person.institution,
+              x.person.department,
+              x.person.location,
+              EXEC_GROUP_LABELS[x.entry.group],
+            ]
+              .filter(Boolean)
+              .join(' ')
+              .toLowerCase();
+            return haystack.includes(q);
+          });
 
         const orderMap =
           group === 'core_team'
@@ -753,7 +796,7 @@ export function CommunityAndCommittee({
         return { group, label: EXEC_GROUP_LABELS[group], items };
       })
       .filter((sec) => sec.items.length > 0);
-  }, [searchQuery, selectedYear, wingTab]);
+  }, [allExecutivePeople, searchQuery, selectedYear, wingTab]);
 
   const totalMembersInView = useMemo(
     () => sections.reduce((sum, sec) => sum + sec.items.length, 0),
@@ -984,16 +1027,32 @@ export function CommunityAndCommittee({
               </div>
             </div>
 
-            {onOpenRegister && (
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={onOpenRegister}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                onClick={() => {
+                  setTeamModalTab('apply');
+                  setTeamModalOpen(true);
+                }}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-90"
               >
-                <span>Join BdJSO {selectedYear}</span>
+                <UserPlus className="h-3.5 w-3.5" />
+                <span>Join BdJSO Team</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
-            )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setTeamModalTab('admin');
+                  setTeamModalOpen(true);
+                }}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card/90 px-4 py-2.5 text-xs font-semibold text-foreground shadow-sm transition-all hover:border-primary/45 hover:text-primary"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                <span>Admin Review</span>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -1427,6 +1486,13 @@ export function CommunityAndCommittee({
           </div>
         </div>
       )}
+      <TeamJoinAndAdminModal
+        open={teamModalOpen}
+        initialTab={teamModalTab}
+        defaultYear={selectedYear}
+        onClose={() => setTeamModalOpen(false)}
+        onExecutiveRosterUpdated={refreshDynamicExecutives}
+      />
     </div>
   );
 }

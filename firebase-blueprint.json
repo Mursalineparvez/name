@@ -1,0 +1,310 @@
+{
+  "entities": {
+    "TeamApplication": {
+      "title": "TeamApplication",
+      "description": "An application submitted by a prospective BdJSO executive, mentor, organizing secretary, or volunteer awaiting admin review.",
+      "type": "object",
+      "properties": {
+        "applicantUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the applicant.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Applicant full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Applicant contact email address.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Applicant phone number stored privately for admin verification.",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "institution": {
+          "type": "string",
+          "description": "University, college, school, or organization name.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "department": {
+          "type": "string",
+          "description": "Academic department or class.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "location": {
+          "type": "string",
+          "description": "City or district in Bangladesh.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional HTTPS portrait image URL.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "requestedGroup": {
+          "type": "string",
+          "enum": ["coordinators", "core_team", "volunteers"],
+          "description": "Applicant preferred executive wing category."
+        },
+        "requestedRole": {
+          "type": "string",
+          "description": "Requested role title such as Volunteer, Academic Mentor, or Organizing Secretary.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "assignedGroup": {
+          "type": "string",
+          "enum": ["coordinators", "core_team", "volunteers"],
+          "description": "Final category assigned by an admin prior to or upon approval."
+        },
+        "assignedRole": {
+          "type": "string",
+          "description": "Final role title assigned by an admin.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "year": {
+          "type": "integer",
+          "description": "Target executive year (e.g. 2026)."
+        },
+        "motivation": {
+          "type": "string",
+          "description": "Short statement of science olympiad interest and experience.",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Moderation workflow status."
+        },
+        "reviewedByUid": {
+          "type": "string",
+          "description": "Admin UID who reviewed the application.",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "reviewedByEmail": {
+          "type": "string",
+          "description": "Admin email who reviewed the application.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when application was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "applicantUid",
+        "name",
+        "email",
+        "phone",
+        "institution",
+        "department",
+        "location",
+        "photoUrl",
+        "requestedGroup",
+        "requestedRole",
+        "assignedGroup",
+        "assignedRole",
+        "year",
+        "motivation",
+        "status",
+        "reviewedByUid",
+        "reviewedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExecutiveMember": {
+      "title": "ExecutiveMember",
+      "description": "An admin-approved BdJSO team member displayed publicly on the Executive page under their assigned category and year.",
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string",
+          "description": "Source TeamApplication document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "applicantUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the approved member.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Public display name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Public HTTPS portrait image URL.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "avatarSeed": {
+          "type": "integer",
+          "description": "Deterministic avatar seed."
+        },
+        "maskedPhone": {
+          "type": "string",
+          "description": "Privacy-masked phone string for public profile display.",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "institution": {
+          "type": "string",
+          "description": "Institution or organization.",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "department": {
+          "type": "string",
+          "description": "Academic department.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "isOrganization": {
+          "type": "boolean",
+          "description": "True if representing an organizing partner rather than university."
+        },
+        "email": {
+          "type": "string",
+          "description": "Public contact email shown on executive profile.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "location": {
+          "type": "string",
+          "description": "City or district.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Approved executive role title.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "group": {
+          "type": "string",
+          "enum": ["coordinators", "core_team", "volunteers"],
+          "description": "Admin-assigned executive category."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Executive roster year."
+        },
+        "approvedByUid": {
+          "type": "string",
+          "description": "Admin UID who approved and saved this executive.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "applicationId",
+        "applicantUid",
+        "name",
+        "photoUrl",
+        "avatarSeed",
+        "maskedPhone",
+        "institution",
+        "department",
+        "isOrganization",
+        "email",
+        "location",
+        "role",
+        "group",
+        "year",
+        "approvedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized BdJSO administrator record for RBAC validation.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified admin email.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of admin who granted access.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["uid", "email", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/teamApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/TeamApplication" },
+      "description": "Private team membership applications submitted via Join BdJSO Team, readable by the applicant and admins."
+    },
+    "/executiveMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/ExecutiveMember" },
+      "description": "Approved executive team members published by admins into Secretariat, Organizing Secretary, or Volunteers & Mentors."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role documents granting permission to review applications and publish executive members."
+    }
+  }
+}

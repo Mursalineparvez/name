@@ -1,0 +1,279 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'mursalineparvez@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidGroup(val) {
+      return val is string && val in ['coordinators', 'core_team', 'volunteers'];
+    }
+
+    function isValidStatus(val) {
+      return val is string && val in ['pending', 'approved', 'rejected'];
+    }
+
+    function isValidOptionalHttpsUrl(val) {
+      return val is string && val.size() <= 500 && (val == '' || val.matches('^https://.*'));
+    }
+
+    // Validation Blueprint: TeamApplication
+    function isValidTeamApplication(data) {
+      return data.keys().hasAll([
+        'applicantUid',
+        'name',
+        'email',
+        'phone',
+        'institution',
+        'department',
+        'location',
+        'photoUrl',
+        'requestedGroup',
+        'requestedRole',
+        'assignedGroup',
+        'assignedRole',
+        'year',
+        'motivation',
+        'status',
+        'reviewedByUid',
+        'reviewedByEmail',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'applicantUid',
+        'name',
+        'email',
+        'phone',
+        'institution',
+        'department',
+        'location',
+        'photoUrl',
+        'requestedGroup',
+        'requestedRole',
+        'assignedGroup',
+        'assignedRole',
+        'year',
+        'motivation',
+        'status',
+        'reviewedByUid',
+        'reviewedByEmail',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.applicantUid)
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+      && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 24
+      && data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 160
+      && data.department is string && data.department.size() <= 100
+      && data.location is string && data.location.size() <= 120
+      && isValidOptionalHttpsUrl(data.photoUrl)
+      && isValidGroup(data.requestedGroup)
+      && data.requestedRole is string && data.requestedRole.size() >= 2 && data.requestedRole.size() <= 100
+      && isValidGroup(data.assignedGroup)
+      && data.assignedRole is string && data.assignedRole.size() >= 2 && data.assignedRole.size() <= 100
+      && data.year is int && data.year >= 2015 && data.year <= 2030
+      && data.motivation is string && data.motivation.size() >= 10 && data.motivation.size() <= 600
+      && isValidStatus(data.status)
+      && data.reviewedByUid is string && data.reviewedByUid.size() <= 128
+      && data.reviewedByEmail is string && data.reviewedByEmail.size() <= 120
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ExecutiveMember (Public Directory)
+    function isValidExecutiveMember(data) {
+      return data.keys().hasAll([
+        'applicationId',
+        'applicantUid',
+        'name',
+        'photoUrl',
+        'avatarSeed',
+        'maskedPhone',
+        'institution',
+        'department',
+        'isOrganization',
+        'email',
+        'location',
+        'role',
+        'group',
+        'year',
+        'approvedByUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'applicationId',
+        'applicantUid',
+        'name',
+        'photoUrl',
+        'avatarSeed',
+        'maskedPhone',
+        'institution',
+        'department',
+        'isOrganization',
+        'email',
+        'location',
+        'role',
+        'group',
+        'year',
+        'approvedByUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.applicationId)
+      && isValidId(data.applicantUid)
+      && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+      && isValidOptionalHttpsUrl(data.photoUrl)
+      && data.avatarSeed is int && data.avatarSeed >= 0 && data.avatarSeed <= 10000
+      && data.maskedPhone is string && data.maskedPhone.size() <= 24
+      && data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 160
+      && data.department is string && data.department.size() <= 100
+      && data.isOrganization is bool
+      && data.email is string && data.email.size() <= 120
+      && data.location is string && data.location.size() <= 120
+      && data.role is string && data.role.size() >= 2 && data.role.size() <= 100
+      && isValidGroup(data.group)
+      && data.year is int && data.year >= 2015 && data.year <= 2030
+      && isValidId(data.approvedByUid)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: AdminUser
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'addedBy', 'createdAt'])
+      && data.keys().hasOnly(['uid', 'email', 'addedBy', 'createdAt'])
+      && isValidId(data.uid)
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+      && isValidId(data.addedBy)
+      && data.createdAt is timestamp;
+    }
+
+    // Collection: teamApplications (Private submissions & Admin review queue)
+    match /teamApplications/{applicationId} {
+      allow get: if isValidId(applicationId)
+        && isVerifiedUser()
+        && (isAdmin() || existing().applicantUid == request.auth.uid);
+
+      allow list: if isVerifiedUser()
+        && (isAdmin() || existing().applicantUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(applicationId)
+        && isValidTeamApplication(incoming())
+        && incoming().applicantUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().assignedGroup == incoming().requestedGroup
+        && incoming().assignedRole == incoming().requestedRole
+        && incoming().reviewedByUid == ''
+        && incoming().reviewedByEmail == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(applicationId)
+        && isValidTeamApplication(incoming())
+        && isAdmin()
+        && incoming().applicantUid == existing().applicantUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().reviewedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'assignedGroup',
+          'assignedRole',
+          'year',
+          'reviewedByUid',
+          'reviewedByEmail',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    // Collection: executiveMembers (Approved public executive roster by category & year)
+    match /executiveMembers/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if true;
+
+      allow create: if isVerifiedUser()
+        && isValidId(memberId)
+        && isValidExecutiveMember(incoming())
+        && isAdmin()
+        && incoming().approvedByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(memberId)
+        && isValidExecutiveMember(incoming())
+        && isAdmin()
+        && incoming().applicationId == existing().applicationId
+        && incoming().applicantUid == existing().applicantUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().approvedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'group',
+          'role',
+          'year',
+          'photoUrl',
+          'approvedByUid',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    // Collection: admins (RBAC role store)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && isAdmin()
+        && incoming().uid == uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}
