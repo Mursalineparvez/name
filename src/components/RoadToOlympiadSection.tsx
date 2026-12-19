@@ -26,7 +26,7 @@ const FUNNEL_MILESTONES = [
   { label: 'Online & Activation School Reg.', value: '11,000+', widthPct: 100, stepIndex: 0 },
   { label: 'Online Screening (All Registrants)', value: 'Nationwide', widthPct: 86, stepIndex: 1 },
   { label: 'Regional · Combined Online · School', value: '3 Tracks', widthPct: 68, stepIndex: 2 },
-  { label: 'IUBAT National Qualifiers', value: '~400', widthPct: 50, stepIndex: 3 },
+  { label: 'National Round Qualifiers', value: '~400', widthPct: 50, stepIndex: 3 },
   { label: 'National & Selection Campers', value: '~40–50', widthPct: 30, stepIndex: 4 },
   { label: 'Team Bangladesh for IJSO', value: '6', widthPct: 14, stepIndex: 7 },
 ];
@@ -65,12 +65,12 @@ export function RoadToOlympiadSection({
           </p>
           <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
             From Your Classroom to the{' '}
-            <span className="text-gradient">23rd IJSO World Stage</span>
+            <span className="text-gradient">IJSO World Stage</span>
           </h3>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             অনলাইন ও অ্যাক্টিভেশন স্কুলে অফলাইন নিবন্ধন থেকে শুরু করে সবার জন্য অনলাইন বাছাই,
-            আঞ্চলিক/সমন্বিত অনলাইন/স্কুল অলিম্পিয়াড, জাতীয় পর্ব, ক্যাম্প ও ২৩তম IJSO —
-            সম্পূর্ণ ৯-ধাপের নির্বাচনী রোডম্যাপ।
+            আঞ্চলিক/সমন্বিত অনলাইন/স্কুল অলিম্পিয়াড, জাতীয় পর্ব (নির্ধারিত ভেন্যু), ক্যাম্প ও
+            আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াড (IJSO) — সম্পূর্ণ ৯-ধাপের নির্বাচনী রোডম্যাপ।
           </p>
         </div>
 
@@ -140,7 +140,8 @@ export function RoadToOlympiadSection({
                     {st.title
                       .replace(' (Online & Activation Schools Offline)', '')
                       .replace(' (For All Registrants)', '')
-                      .replace('Combined Online & Remote School Olympiads', 'Online & School')}
+                      .replace('Combined Online & Remote School Olympiads', 'Online & School')
+                      .replace('International Junior Science Olympiad (IJSO)', 'IJSO Global')}
                   </span>
                   <span className="mt-0.5 font-mono text-[10px] text-muted-foreground/80">
                     {PHASE_LABEL_BN[st.phase]}
@@ -298,7 +299,7 @@ export function RoadToOlympiadSection({
           <div>
             <div className="flex items-baseline justify-between gap-2 border-b border-border pb-3">
               <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                Selection Funnel · 2026
+                Selection Funnel · Annual Pathway
               </span>
               <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                 ৳0 Free Entry

@@ -194,7 +194,7 @@ export function OlympiadPathway({
                           Established 2015 · SPSB &amp; BFF
                         </span>
                         <p className="font-display text-sm font-bold leading-snug sm:text-base">
-                          9-Stage Road to IJSO 2026 Sofia
+                          9-Stage Road to IJSO
                         </p>
                       </div>
                       {onNavigate && (
@@ -240,7 +240,7 @@ export function OlympiadPathway({
 
                     <div className="mt-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
                       <p className="text-xs leading-relaxed text-muted-foreground">
-                        Physics, Chemistry &amp; Biology — free nationwide pathway from school rounds to Sofia, Bulgaria.
+                        Physics, Chemistry &amp; Biology — free nationwide pathway from school rounds to the international IJSO stage.
                       </p>
                       <button
                         type="button"
