@@ -401,62 +401,212 @@ export const MENTORS_TABS = [
   },
 ];
 
-export const ROAD_TO_BDJSO_STEPS = [
+export interface RoadToBdjsoStep {
+  step: string;
+  phase: 'Access' | 'Screening' | 'National' | 'Training' | 'Global';
+  title: string;
+  titleBn: string;
+  date: string;
+  venue: string;
+  funnelMetric: string;
+  funnelPercent: number;
+  format: string;
+  categories: string;
+  description: string;
+  highlights: string[];
+  actionLabel: string;
+  actionTarget: PageRoute | string;
+}
+
+export const ROAD_TO_BDJSO_STEPS: RoadToBdjsoStep[] = [
   {
     step: '01',
-    title: 'Online Registration',
+    phase: 'Access',
+    title: 'Registration (Online & Activation Schools Offline)',
+    titleBn: 'অনলাইন নিবন্ধন ও অ্যাক্টিভেশন স্কুলে সরাসরি (অফলাইন) নিবন্ধন',
     date: 'August 5 – August 21, 2026',
+    venue: 'online.bdjso.org & Volunteer-Visited Activation Schools',
+    funnelMetric: '11,000+ Registrants',
+    funnelPercent: 100,
+    format: 'Online Portal + Offline at Activation Schools (৳0 Fee)',
+    categories: 'Primary (3–5) · Junior (6–8) · Secondary (9–11 & SSC)',
     description:
-      'Register free of cost at online.bdjso.org using any smartphone, tablet, or computer. Open to Primary, Junior, and Secondary categories.',
+      'Registration is conducted online at online.bdjso.org. Additionally, at selected schools where BdJSO activation programs take place and volunteers visit in person, students can complete offline registration directly on campus.',
+    highlights: [
+      'Primary registration happens online via online.bdjso.org (৳0 free)',
+      'Offline registration is available only at activation schools visited by volunteers',
+      'Equal opportunity across Bangla Medium, English Version, English Medium & Madrasah',
+    ],
+    actionLabel: 'Open Registration Portal',
+    actionTarget: 'https://online.bdjso.org',
   },
   {
     step: '02',
-    title: 'Regional / Online Preliminary',
-    date: 'August 22, 2026',
+    phase: 'Screening',
+    title: 'Online Screening Round (For All Registrants)',
+    titleBn: 'সবার জন্য অনলাইন বাছাই পর্ব',
+    date: 'After Registration Closes',
+    venue: 'online.bdjso.org · All Registered Students',
+    funnelMetric: 'All Registrants Compete',
+    funnelPercent: 86,
+    format: 'Nationwide Online Preliminary Test',
+    categories: 'All Categories · Separate Question Sets',
     description:
-      'Over 11,000+ registered students solve conceptual Physics, Chemistry, and Biology problems testing understanding rather than rote memorization.',
+      'Once registration closes, every registered student takes part in a nationwide online screening round. Only students selected from this online screening advance to the Regional Olympiad stage.',
+    highlights: [
+      'Mandatory online screening round open to all registered participants',
+      'Tests conceptual reasoning in Physics, Chemistry, and Biology',
+      'Only selected qualifiers earn eligibility for Regional & E-Olympiad rounds',
+    ],
+    actionLabel: 'Practice in Quiz Arena',
+    actionTarget: 'quiz-arena',
   },
   {
     step: '03',
-    title: 'National Olympiad (IUBAT, Dhaka)',
-    date: 'August 28, 2026',
+    phase: 'Screening',
+    title: 'Regional, Combined Online & Remote School Olympiads',
+    titleBn: 'আঞ্চলিক, সমন্বিত অনলাইন ও প্রত্যন্ত স্কুল অলিম্পিয়াড',
+    date: 'Post-Screening Stage',
+    venue: 'Regional Host Cities · online.bdjso.org · Remote Schools',
+    funnelMetric: '3 Qualification Tracks',
+    funnelPercent: 68,
+    format: 'Physical Regional · Combined Online · School Club Rounds',
+    categories: 'Qualifiers from Step 02 + Remote School Entrants',
     description:
-      'Approximately 400 regional qualifiers gather in Dhaka. 59 National Winners are recognized, and top performers advance to the National Camp.',
+      'Students selected from the online screening compete in physical Regional Olympiads. In areas without a physical regional host, all qualified students compete together in a combined Online Olympiad—alongside local School Olympiads run in remote areas by schools or science clubs.',
+    highlights: [
+      'Online screening qualifiers compete in designated Regional Olympiads',
+      'Regions without a physical venue join a combined Online Olympiad together',
+      'Remote schools & science clubs host dedicated grassroots School Olympiads',
+    ],
+    actionLabel: 'Explore 2026 Events',
+    actionTarget: 'events',
   },
   {
     step: '04',
-    title: 'National Science Camp',
-    date: 'September 1 – 3, 2026',
+    phase: 'National',
+    title: 'National Olympiad Festival',
+    titleBn: 'জাতীয় পর্ব (আইইউবিএটি, উত্তরা)',
+    date: 'August 28, 2026',
+    venue: 'IUBAT Campus, Uttara, Dhaka',
+    funnelMetric: '~400 Finalists · 59 Winners',
+    funnelPercent: 50,
+    format: 'Day-Long Written Exam & Science Festival',
+    categories: 'Primary · Junior · Secondary · Special',
     description:
-      'Intensive residential lectures, wet-lab experiments, and regular assessments across Physics, Chemistry, and Biology.',
+      'Only students selected from the Regional Olympiads, combined Online Olympiad, and School Olympiads qualify to participate in the National Round in Dhaka—where 59 National Winners are recognized and top performers advance to camp.',
+    highlights: [
+      'Strictly open to selected qualifiers from Regional, Online & School rounds',
+      'Hosted jointly by SPSB & BFF at IUBAT campus in Uttara, Dhaka',
+      'Recognizes 59 National Winners; top scorers advance to the National Camp',
+    ],
+    actionLabel: 'View 2026 National Results',
+    actionTarget: 'result',
   },
   {
     step: '05',
-    title: 'Team Selection Camp',
-    date: 'September 4 – 5, 2026',
+    phase: 'Training',
+    title: 'National Science Camp',
+    titleBn: 'জাতীয় বিজ্ঞান ক্যাম্প',
+    date: 'September 1 – 3, 2026',
+    venue: 'Dhaka Residential Camp & MassLab',
+    funnelMetric: 'Top ~40–50 Campers',
+    funnelPercent: 36,
+    format: 'Problem Solving & Hands-On Lab Clinics',
+    categories: 'IJSO-Eligible Age Cohort (Under 16)',
     description:
-      'Advanced theoretical and laboratory training evaluated continuously by the BdJSO Scientific Committee.',
+      'The highest-scoring national finalists enter an intensive residential camp featuring lectures by university faculty, conceptual problem sets, and experimental foundations across all three core sciences.',
+    highlights: [
+      'Mentorship led by BUET, DU & veteran IJSO medalist alumni',
+      'Covers mechanics, optics, titration, stoichiometry & microscopy',
+      'Bridges school theory directly with international Olympiad rigor',
+    ],
+    actionLabel: 'Explore Past Papers & Books',
+    actionTarget: 'preparation',
   },
   {
     step: '06',
-    title: 'Continuous Holistic Evaluation',
-    date: 'Throughout Camp',
+    phase: 'Training',
+    title: 'Team Selection Camp',
+    titleBn: 'টিম সিলেকশন ক্যাম্প',
+    date: 'September 4 – 5, 2026',
+    venue: 'Maksudul Alam Science Lab (MassLab)',
+    funnelMetric: 'Final Shortlist Cohort',
+    funnelPercent: 26,
+    format: 'Advanced Theory & Wet-Lab Tasks',
+    categories: 'Born Jan 1, 2011 or Later (IJSO Rule)',
     description:
-      'Students are evaluated on written exams, practical lab precision, teamwork, discipline, and analytical growth.',
+      'Shortlisted campers complete high-intensity mock IJSO papers and real laboratory experiments evaluated strictly by the BdJSO Scientific Committee.',
+    highlights: [
+      'Dedicated wet-lab prep addressing 40% practical IJSO weighting',
+      'Calibrated optical benches, burette readings & error analysis',
+      'Timed written tests mirror official international exam length',
+    ],
+    actionLabel: 'See 2026 Events & Camps',
+    actionTarget: 'events',
   },
   {
     step: '07',
-    title: 'National Team Announcement',
-    date: 'September – November 2026',
+    phase: 'Training',
+    title: 'Continuous Holistic Evaluation',
+    titleBn: 'ধারাবাহিক ও সামগ্রিক মূল্যায়ন',
+    date: 'Throughout Camp Season',
+    venue: 'Academic & Scientific Committee Review',
+    funnelMetric: 'Multi-Factor Merit Ranking',
+    funnelPercent: 18,
+    format: 'Written · Practical · Teamwork · Interview',
+    categories: 'Individual & Collaborative Scoring',
     description:
-      'Six brilliant under-16 students are selected as Team Bangladesh to carry the red-and-green flag globally.',
+      'Rather than selecting solely from a single exam score, mentors evaluate consistency across theory exams, laboratory precision, collaborative teamwork, analytical growth, and interviews.',
+    highlights: [
+      'Prevents single-day test luck from deciding global selection',
+      'Measures lab safety, precision graphing & peer collaboration',
+      'Tracks continuous improvement across every camp assignment',
+    ],
+    actionLabel: 'Read Camp Guides & Stories',
+    actionTarget: 'blog',
   },
   {
     step: '08',
-    title: '23rd IJSO in Sofia, Bulgaria',
-    date: 'December 2 – 9, 2026',
+    phase: 'National',
+    title: 'Team Bangladesh Announcement',
+    titleBn: 'চূড়ান্ত ৬ সদস্যের বাংলাদেশ দল ঘোষণা',
+    date: 'September 15 – November 26, 2026',
+    venue: 'MassLab Prep & Bishwo Shahitto Kendro',
+    funnelMetric: '6 Official Delegates',
+    funnelPercent: 12,
+    format: 'Official Press Conference & Pre-Departure Lab',
+    categories: '6 Students + 3 Team Leaders',
     description:
-      'Team Bangladesh competes against ~50 countries worldwide at the 23rd International Junior Science Olympiad.',
+      'Six top young scientists are unveiled as Team Bangladesh at the official press conference before completing final pre-departure experimental polishing under SPSB leaders.',
+    highlights: [
+      'Unveiled at Bishwo Shahitto Kendro with SPSB & BFF leadership',
+      'Intensive pre-departure wet-lab bootcamps at MassLab, Dhanmondi',
+      'Led by Country Coordinator Prof. Dr. Farseem Mannan Mohammady',
+    ],
+    actionLabel: 'Meet the 2026 Squad',
+    actionTarget: 'ijso',
+  },
+  {
+    step: '09',
+    phase: 'Global',
+    title: '23rd IJSO in Sofia, Bulgaria',
+    titleBn: '২৩তম আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াড (IJSO)',
+    date: 'December 2 – 9, 2026',
+    venue: 'Sofia, Bulgaria · ~50 Participating Nations',
+    funnelMetric: 'Global Podium · 45 Medals So Far',
+    funnelPercent: 100,
+    format: 'MCQ · Theoretical · Team Experimental',
+    categories: 'Official International Olympiad Stage',
+    description:
+      'Team Bangladesh competes against under-16 delegates from around 50 countries in three international rounds—carrying forward a legacy of 45 IJSO medals (15 Silver, 30 Bronze) since 2015.',
+    highlights: [
+      '30% MCQ + 30% Theory + 40% Group Experimental assessment',
+      'Follows Bangladesh’s 6/6 Bronze medal sweep in Sochi (2025)',
+      'Representing Bangladesh’s scientific curiosity on the global stage',
+    ],
+    actionLabel: 'Explore IJSO Medal History',
+    actionTarget: 'ijso',
   },
 ];
 
@@ -736,11 +886,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     title: 'কী পড়বে, কীভাবে পড়বে — Four-Stage BdJSO Study Method',
     author: 'Prof. Dr. Farseem Mannan Mohammady',
     authorRole: 'General Secretary, SPSB & IJSO Country Coordinator',
-    date: 'August 30, 2026',
+    date: 'August 30, 2025',
     readTime: '5 min read',
     topic: 'Preparation Strategy',
     imageUrl: BDJSO_MEDIA.prepHallPhoto,
-    fallbackImage: BDJSO_MEDIA.fallbackLab,
+    fallbackImage: '/assets/bdjso/events/glimpse-national-3.jpg',
     excerpt:
       'নিজের শ্রেণির বই থেকে শুরু করে জাফর ইকবালের পদার্থবিজ্ঞান, Young & Freedman, Chang এবং Campbell Biology পর্যন্ত ধাপে ধাপে প্রস্তুতির পূর্ণাঙ্গ গাইড।',
     content: [
@@ -751,50 +901,32 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   },
   {
     id: 'blog-camp-labs',
-    title: 'Inside the BdJSO National & MassLab Camp: Wet Labs, Optics & Teamwork',
+    title: 'Inside the 11th BdJSO National & Experimental Camp: Wet Labs, Optics & Teamwork',
     author: 'SPSB Mentors & Lab Team',
-    authorRole: 'National Science Camp & MassLab',
-    date: 'September 15, 2026',
+    authorRole: 'National Science Camp Dispatch · 2025',
+    date: 'September 10, 2025',
     readTime: '4 min read',
     topic: 'Experimental Camp',
     imageUrl: BDJSO_MEDIA.campPhoto,
-    fallbackImage: '/assets/bdjso/events/glimpse-camp-1.jpg',
+    fallbackImage: '/assets/bdjso/events/glimpse-national-3.jpg',
     excerpt:
-      'Selection at the camp goes beyond single test marks—measuring lab precision, analytical graphs, teamwork, and continuous improvement.',
+      'Selection at the 2025 National Camp went beyond single test marks—measuring lab precision, analytical graphs, teamwork, and continuous improvement.',
     content: [
-      'During the National and Team Selection Camps, roughly 40 top performers experience university-level experimental apparatus across Physics, Chemistry, and Biology.',
-      'At Masudul Alam Science Laboratory (MassLab) in Dhanmondi starting September 15, the final six delegates sharpen burette meniscus reading, titration accuracy, thin-lens focal calibration, biological microscopy, and experimental error analysis ahead of the 40%-practical IJSO round.',
-      'Evaluation is holistic and continuous: written tests, practical laboratory accuracy, problem-solving sessions, and collaborative teamwork determine Bangladesh’s international representatives.',
-    ],
-  },
-  {
-    id: 'blog-ijso-2015-to-2026-chronicle',
-    title: 'Daegu 2015 to Sofia 2026: Complete 11-Year Chronicle of Bangladesh at IJSO (45 Medals)',
-    author: 'SPSB & BdJSO Archive Desk',
-    authorRole: 'facebook.com/SPSBZone · facebook.com/bdjso',
-    date: 'December 2026',
-    readTime: '6 min read',
-    topic: 'IJSO Delegation',
-    imageUrl: BDJSO_MEDIA.ijso2025Team,
-    fallbackImage: BDJSO_MEDIA.ijsoTeamPhoto,
-    excerpt:
-      'From Mohammad Farhan Rawnak’s maiden 2015 Bronze in South Korea to 4 Silvers in Qatar (2019), six 6-for-6 podium sweeps, and 23rd IJSO Sofia 2026.',
-    content: [
-      'Bangladesh entered the International Junior Science Olympiad (IJSO) in December 2015 at the 12th IJSO in Daegu, South Korea. Mohammad Farhan Rawnak secured the country’s very first Bronze medal, proving Bangladeshi school students could stand alongside top global under-16 contingents.',
-      'One year later at the 13th IJSO in Bali, Indonesia (2016), all six Bangladeshi delegates won medals—3 Silver (Tahmid Mosaddek, Fardim Munir, AKM Sadman Mahmud Abir) and 3 Bronze (Ahmed Nafis Farhan, Nihal Zuhaer Parosh Miaji, Miraz Ahmed Saadi). Further milestones followed in Arnhem, Netherlands (2017: 1 Silver by Absar Khan Siam & 3 Bronze), Gaborone, Botswana (2018: 2 Silver, 4 Bronze), and Doha, Qatar (2019: a record 4 Silver & 2 Bronze led by Abhishek Majumdar, Muhtasin Al Kafi, Kazi Tasfia Zahin, and Zakia Tajnur Chowdhury).',
-      'During 2020’s global pandemic pause, SPSB built Bangladesh’s online examination engine before winning 2 Silver & 4 Bronze in Dubai’s 2021 hybrid format (with Khulna Zilla School producing three delegates), 4 Bronze in Bogotá, Colombia (2022), 3 Silver & 3 Bronze in Bangkok, Thailand (2023), and bouncing back from 2024 Romania visa hurdles with a 6-for-6 Bronze sweep in Sochi, Russia (2025)—bringing Bangladesh’s total to 45 IJSO medals ahead of Sofia 2026.',
+      'During the 11th BdJSO National Round and selection camp in September 2025, top performers trained on university-level experimental apparatus across Physics, Chemistry, and Biology.',
+      'Campers practiced burette meniscus reading, titration accuracy, thin-lens focal calibration, biological microscopy, and experimental error analysis ahead of the 40%-practical IJSO round.',
+      'Evaluation remained holistic and continuous: written tests, practical laboratory accuracy, problem-solving sessions, and collaborative teamwork shaped the squad bound for the 22nd IJSO.',
     ],
   },
   {
     id: 'blog-spsbzone-ecosystem',
-    title: 'SPSBZone × BdJSO: শিশু-কিশোর বিজ্ঞান কংগ্রেস, ম্যাসল্যাব ও ২৩ বছরের বিজ্ঞান আন্দোলন',
+    title: 'SPSBZone × BdJSO: শিশু-কিশোর বিজ্ঞান কংগ্রেস, ম্যাসল্যাব ও ২৫ বছরের বিজ্ঞান আন্দোলন',
     author: 'SPSB Community Dispatch',
     authorRole: 'Society for the Popularization of Science, Bangladesh',
-    date: 'October 2026',
+    date: 'October 15, 2026',
     readTime: '5 min read',
     topic: 'Preparation Strategy',
-    imageUrl: BDJSO_MEDIA.aboutPhoto,
-    fallbackImage: BDJSO_MEDIA.campPhoto,
+    imageUrl: '/assets/bdjso/events/glimpse-national-2.jpg',
+    fallbackImage: '/assets/bdjso/events/glimpse-national-1.jpg',
     excerpt:
       '২০০১ সালে প্রতিষ্ঠিত SPSB কীভাবে শিশু-কিশোর বিজ্ঞান কংগ্রেস, কুদরত-ই-খুদা ক্যাম্প, মেঘনাদ সাহা কর্মশালা ও ম্যাসল্যাবের মাধ্যমে বিডিজেএসও তৈরি করেছে।',
     content: [

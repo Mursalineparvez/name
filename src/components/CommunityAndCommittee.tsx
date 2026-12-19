@@ -316,10 +316,10 @@ export function LeadershipAndMentorsSection({
                 </div>
 
                 <div className="sm:col-span-7">
-                  <span className="inline-block rounded-full bg-primary/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
                     {activeMentor.affiliation}
                   </span>
-                  <h3 className="mt-4 font-display text-2xl font-bold text-foreground sm:text-3xl">
+                  <h3 className="mt-2 font-display text-2xl font-bold text-foreground sm:text-3xl">
                     {activeMentor.name}
                   </h3>
                   <p className="mt-1 text-sm font-medium text-secondary">

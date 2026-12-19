@@ -18,6 +18,7 @@ import {
 } from './components/GuccStage';
 import { HeroBannerAdminModal } from './components/HeroBannerAdminModal';
 import { HeroSection } from './components/HeroSection';
+import { JourneyStatsStrip } from './components/JourneyStatsStrip';
 import { Navbar } from './components/Navbar';
 import { OlympiadPathway } from './components/OlympiadPathway';
 import { PastPapersSection } from './components/PastPapersSection';
@@ -266,6 +267,7 @@ export default function App() {
                     isRegistrationActive={isRegistrationActive}
                     onOpenBannerAdmin={() => setBannerAdminOpen(true)}
                   />
+                  <JourneyStatsStrip onNavigate={navigateTo} />
                   <SectionThread>
                     <SectionStop>
                       <OlympiadPathway onNavigate={navigateTo} />

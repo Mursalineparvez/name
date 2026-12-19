@@ -159,18 +159,19 @@ export function EventsSection({
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                  <div className="absolute left-4 top-4 flex items-center gap-2">
+                  <div className="absolute left-4 top-4">
                     <span
-                      className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider backdrop-blur-md ${
                         evt.status === 'Upcoming'
                           ? 'bg-secondary text-secondary-foreground'
-                          : 'bg-black/65 text-white backdrop-blur-md'
+                          : 'bg-black/70 text-white'
                       }`}
                     >
-                      {evt.status}
-                    </span>
-                    <span className="rounded-full bg-white/15 px-3 py-1 font-mono text-[10px] font-medium text-white backdrop-blur-md">
-                      {evt.type}
+                      <span>{evt.status}</span>
+                      <span aria-hidden="true" className="opacity-60">
+                        ·
+                      </span>
+                      <span className="font-medium">{evt.type}</span>
                     </span>
                   </div>
                 </div>

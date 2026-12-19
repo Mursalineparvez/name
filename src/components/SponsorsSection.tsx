@@ -57,7 +57,7 @@ export function SponsorsSection({
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-12 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
+        <div className="mt-8 grid grid-cols-2 gap-3.5 sm:mt-12 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
           {PARTNER_LOGOS.map((partner) => (
             <SelectItem key={partner.id}>
               <a
@@ -65,9 +65,9 @@ export function SponsorsSection({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Visit ${partner.name} official website`}
-                className="group lift flex h-full cursor-pointer flex-col items-center justify-between rounded-2xl border border-border bg-card p-4 text-center transition-colors hover:border-primary/45"
+                className="group lift flex h-full cursor-pointer flex-col items-center justify-between rounded-2xl border border-border bg-card p-3.5 text-center transition-colors hover:border-primary/45 sm:p-4"
               >
-                <div className="flex h-20 w-full items-center justify-center rounded-xl bg-white/95 p-3 ring-1 ring-black/5">
+                <div className="flex h-20 w-full items-center justify-center rounded-xl border border-border/50 bg-white p-3">
                   <GuccImage
                     src={partner.logoUrl}
                     alt={partner.name}
@@ -77,10 +77,10 @@ export function SponsorsSection({
                   />
                 </div>
                 <div className="mt-3 flex flex-col items-center">
-                  <div className="text-xs font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
+                  <div className="line-clamp-2 text-xs font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
                     {partner.name}
                   </div>
-                  <div className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-primary">
+                  <div className="mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground transition-colors group-hover:text-primary">
                     <span>{partner.role}</span>
                     <ExternalLink className="h-2.5 w-2.5 opacity-60 transition-opacity group-hover:opacity-100" />
                   </div>
