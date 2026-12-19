@@ -607,7 +607,7 @@ export function OlympiadPathway({
             </div>
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
               <WriteText
-                text="Verified milestones from the 12th Bangladesh Junior Science Olympiad 2026 season and eleven years at the International JSO."
+                text="Cumulative milestones across all 12 editions of the Bangladesh Junior Science Olympiad (2015–2026) and the International JSO."
                 msPerChar={18}
               />
             </p>
@@ -641,7 +641,7 @@ export function OlympiadPathway({
 
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-                      BDJSO-01 · 2026
+                      ALL-TIME · 2015–2026
                     </span>
                     <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-[11px] font-medium text-primary">
                       Free &amp; Nationwide
@@ -650,16 +650,16 @@ export function OlympiadPathway({
 
                   <div className="my-8">
                     <OdometerValue
-                      value="11,000+"
+                      value="50,000+"
                       className="text-5xl font-extrabold tracking-tight text-foreground sm:text-7xl"
                     />
                     <p className="mt-3 font-display text-xl font-bold text-primary">
-                      Registered Participants
+                      Total Students Engaged
                     </p>
                     <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
                       Students across Bangla Medium, English Version, English
-                      Medium, and madrasahs nationwide joined the 12th BdJSO
-                      2026 scientific journey.
+                      Medium, and madrasahs nationwide across all 12 editions of
+                      BdJSO.
                     </p>
                   </div>
 
@@ -674,10 +674,10 @@ export function OlympiadPathway({
                     </div>
                     <div>
                       <span className="font-mono text-muted-foreground">
-                        23rd IJSO HOST
+                        TOTAL EDITIONS
                       </span>
                       <div className="mt-0.5 font-display text-base font-bold text-foreground">
-                        Sofia, Bulgaria
+                        12 Editions
                       </div>
                     </div>
                   </div>
@@ -700,7 +700,7 @@ export function OlympiadPathway({
                     className="text-4xl font-extrabold text-primary sm:text-5xl"
                   />
                   <h3 className="mt-2 font-display text-base font-bold text-foreground">
-                    IJSO Medals Won
+                    Total IJSO Medals
                   </h3>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
@@ -715,22 +715,22 @@ export function OlympiadPathway({
               <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                    IUBAT National
+                    Community Network
                   </span>
                   <span className="h-2 w-2 rounded-full bg-primary" />
                 </div>
                 <div className="my-4">
                   <OdometerValue
-                    value="59"
+                    value="300+"
                     className="text-4xl font-extrabold text-foreground sm:text-5xl"
                   />
                   <h3 className="mt-2 font-display text-base font-bold text-foreground">
-                    National Winners
+                    Volunteers &amp; Mentors
                   </h3>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Honored from ~400 finalists competing at IUBAT Campus, Uttara,
-                  Dhaka.
+                  University organizers, faculty mentors, and alumni across 64
+                  districts.
                 </p>
               </div>
             </SelectItem>
@@ -740,21 +740,22 @@ export function OlympiadPathway({
               <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                    Sofia Delegation
+                    Global Delegation
                   </span>
                   <span className="h-2 w-2 rounded-full bg-secondary" />
                 </div>
                 <div className="my-4">
                   <OdometerValue
-                    value="6"
+                    value="60"
                     className="text-4xl font-extrabold text-secondary sm:text-5xl"
                   />
                   <h3 className="mt-2 font-display text-base font-bold text-foreground">
-                    Team Bangladesh
+                    Total IJSO Delegates
                   </h3>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Selected after residential National &amp; Team Selection Camps.
+                  Under-16 Team Bangladesh representatives across 10 IJSO
+                  appearances (2015–2026).
                 </p>
               </div>
             </SelectItem>
@@ -778,7 +779,8 @@ export function OlympiadPathway({
                   </h3>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Sustained annual growth from 2015 South Korea to 2026 Bulgaria.
+                  Sustained annual growth spanning 12 editions from 2015 through
+                  2026.
                 </p>
               </div>
             </SelectItem>

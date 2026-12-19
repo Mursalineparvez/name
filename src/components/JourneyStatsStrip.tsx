@@ -18,7 +18,7 @@ const JOURNEY_METRICS: JourneyMetric[] = [
     target: 'executives',
   },
   {
-    value: '40,000+',
+    value: '50,000+',
     label: 'Students Engaged',
     target: 'result',
   },
