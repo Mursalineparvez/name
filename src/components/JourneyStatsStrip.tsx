@@ -8,23 +8,23 @@ interface JourneyMetric {
 
 const JOURNEY_METRICS: JourneyMetric[] = [
   {
-    value: '64+',
-    label: 'District Reached',
+    value: '64',
+    label: 'Districts Reached Yearly',
     target: 'events',
   },
   {
     value: '300+',
-    label: 'Volunteers & Mentors',
+    label: 'Annual Volunteers & Mentors',
     target: 'executives',
   },
   {
-    value: '50,000+',
-    label: 'Students Engaged',
+    value: '11,000+',
+    label: 'Students Every Year',
     target: 'result',
   },
   {
-    value: '45+',
-    label: 'International Medals',
+    value: '6',
+    label: 'IJSO Delegates / Year',
     target: 'ijso',
   },
 ];

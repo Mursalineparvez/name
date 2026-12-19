@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
   CalendarClock,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Sparkles,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BDJSO_MEDIA, type PageRoute } from '../data/bdjsoData';
@@ -14,7 +12,7 @@ import {
   DEFAULT_HERO_BANNER_CONFIG,
   type HeroBannerConfig,
 } from '../lib/firebase';
-import { GuccImage, WriteText } from './GuccStage';
+import { GuccImage } from './GuccStage';
 
 interface HeroSectionProps {
   onOpenRegister?: () => void;
@@ -104,7 +102,6 @@ interface HeroSlide {
 }
 
 export function HeroSection({
-  onOpenRegister,
   onNavigate,
   heroConfig = DEFAULT_HERO_BANNER_CONFIG,
   isRegistrationActive = false,
@@ -169,12 +166,6 @@ export function HeroSection({
     ? (activeSlide.target as PageRoute)
     : 'ijso';
 
-  const fallbackTargetRoute: PageRoute = VALID_PAGE_ROUTES.includes(
-    heroConfig.fallbackButtonTarget as PageRoute,
-  )
-    ? (heroConfig.fallbackButtonTarget as PageRoute)
-    : 'result';
-
   return (
     <section className="relative -mt-16 flex items-center overflow-hidden border-b border-border bg-background pt-16 lg:min-h-[84svh]">
       {/* Architectural Grid & Atmospheric Light */}
@@ -222,8 +213,8 @@ export function HeroSection({
       {/* Main Content */}
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* LEFT COLUMN: Clean Editorial Hierarchy + Action CTAs + Untruncated 4 Stats */}
-          <div className="flex min-w-0 flex-col justify-between lg:col-span-5">
+          {/* LEFT COLUMN: Clean Editorial Hierarchy + Action CTAs */}
+          <div className="flex min-w-0 flex-col justify-center lg:col-span-5">
             <div>
               {/* Single Actionable Notice Banner (no stacked secondary pill) */}
               <button
@@ -249,100 +240,27 @@ export function HeroSection({
                 12th BdJSO · Road to 23rd IJSO Sofia
               </p>
 
-              <h1 className="animate-rise mt-3 font-display text-[2rem] font-extrabold leading-[1.06] tracking-[-0.025em] text-foreground [animation-delay:0.08s] sm:text-5xl lg:text-[3.1rem]">
-                Discover. Question.{' '}
-                <span className="text-gradient block">
+              <h1 className="animate-rise mt-4 font-display text-[2.2rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground [animation-delay:0.08s] sm:text-[3.2rem] lg:text-[3.35rem]">
+                <span className="block">Discover. Question.</span>
+                <span className="text-gradient mt-1.5 inline-block pb-2 leading-[1.14]">
                   Represent Bangladesh.
                 </span>
               </h1>
 
-              <p className="animate-rise mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground [animation-delay:0.16s] sm:text-[15px]">
-                <WriteText
-                  text="Jointly organized by SPSB and Bangladesh Freedom Foundation (BFF) — empowering school scientists across all 64 districts toward the International Junior Science Olympiad."
-                  immediate
-                  msPerChar={14}
-                />
+              <p className="animate-rise mt-4 max-w-[30rem] border-l-2 border-primary/45 pl-4 text-pretty text-[14.5px] leading-[1.7] text-muted-foreground [animation-delay:0.16s] sm:text-[15.5px]">
+                Bangladesh’s national junior science competition — jointly
+                organized by{' '}
+                <strong className="font-semibold text-foreground">SPSB</strong>{' '}
+                and{' '}
+                <strong className="font-semibold text-foreground">
+                  Bangladesh Freedom Foundation (BFF)
+                </strong>
+                , guiding young minds from all 64 districts to the{' '}
+                <strong className="font-semibold text-foreground">
+                  International Junior Science Olympiad
+                </strong>
+                .
               </p>
-
-              {/* Balanced Primary & Secondary CTAs */}
-              <div className="animate-rise mt-6 flex flex-wrap items-center gap-3 [animation-delay:0.24s]">
-                {isRegistrationActive && onOpenRegister ? (
-                  <button
-                    type="button"
-                    onClick={onOpenRegister}
-                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-md transition-transform hover:-translate-y-0.5"
-                  >
-                    <span>Join 12th BdJSO Free</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(fallbackTargetRoute)}
-                    className="group inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-secondary px-6 py-2.5 text-sm font-bold text-primary-foreground shadow-md transition-transform hover:-translate-y-0.5"
-                  >
-                    <span>
-                      {heroConfig.fallbackButtonLabel ||
-                        'View 2026 National Results'}
-                    </span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('quiz-arena')}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary"
-                >
-                  <Sparkles className="h-4 w-4 text-primary" />
-                  <span>Quiz Arena</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate('preparation')}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 px-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>Past Papers &amp; Syllabus</span>
-                </button>
-              </div>
-            </div>
-
-            {/* 4 Key Metrics — Zero Truncation across All Screens */}
-            <div className="animate-rise mt-8 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border/80 pt-5 [animation-delay:0.32s] sm:grid-cols-4">
-              <div>
-                <div className="font-display text-xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-2xl">
-                  11,000+
-                </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Participants
-                </div>
-              </div>
-              <div>
-                <div className="font-display text-xl font-extrabold tracking-tight text-primary tabular-nums sm:text-2xl">
-                  45
-                </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  IJSO Medals
-                </div>
-              </div>
-              <div>
-                <div className="font-display text-xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-2xl">
-                  59
-                </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Nat. Winners
-                </div>
-              </div>
-              <div>
-                <div className="font-display text-xl font-extrabold tracking-tight text-secondary tabular-nums sm:text-2xl">
-                  6
-                </div>
-                <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Sofia Squad
-                </div>
-              </div>
             </div>
           </div>
 
