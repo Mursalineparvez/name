@@ -382,58 +382,6 @@ export function RoadToOlympiadSection({
           </div>
         </div>
       </div>
-
-      {/* All 9 Stages At-a-Glance Overview Grid (Balanced 3x3 Desktop Layout) */}
-      <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-        {ROAD_TO_BDJSO_STEPS.map((st, idx) => {
-          const active = idx === selectedIdx;
-          return (
-            <button
-              key={st.step}
-              type="button"
-              onClick={() => {
-                setSelectedIdx(idx);
-                document
-                  .getElementById('road-to-olympiad')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-              }}
-              className={`group flex h-full cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                active
-                  ? 'border-primary bg-primary/6 shadow-sm'
-                  : 'border-border bg-card hover:border-primary/45'
-              }`}
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-                  <span
-                    className={`font-bold tabular-nums ${
-                      active ? 'text-primary' : 'text-muted-foreground'
-                    }`}
-                  >
-                    Step {st.step}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {PHASE_LABEL_BN[st.phase]}
-                  </span>
-                </div>
-                <h4 className="mt-2 font-display text-sm font-bold leading-snug text-foreground">
-                  {st.title}
-                </h4>
-                <p className="mt-1 text-[11px] font-medium text-primary">
-                  {st.titleBn}
-                </p>
-              </div>
-
-              <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2.5 font-mono text-[10px] text-muted-foreground">
-                <span className="truncate pr-2">{st.date}</span>
-                <span className="shrink-0 font-semibold text-foreground tabular-nums">
-                  →
-                </span>
-              </div>
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
