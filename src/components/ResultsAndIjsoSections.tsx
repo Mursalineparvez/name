@@ -864,10 +864,10 @@ export function ResultPageSection({
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <h2 className="font-display text-xl font-bold text-foreground">
-                  IJSO Medal Archive (2015–2025)
+                  IJSO Medal Archive (2026–2015)
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  45 Total Global Medals: 15 Silver · 30 Bronze
+                  48 Total Global Medals: 15 Silver · 33 Bronze
                 </p>
               </div>
               <div className="relative">
@@ -966,32 +966,40 @@ export function IjsoPageSection({
   fallbackLabel?: string;
   fallbackTarget?: string;
 }) {
-  const [selectedYear, setSelectedYear] = useState<string>('2015');
+  const [selectedYear, setSelectedYear] = useState<string>('2026');
   const [chronicleFilter, setChronicleFilter] = useState<
     'all' | 'sweeps' | 'silver'
   >('all');
 
+  const orderedChronicle = useMemo(
+    () =>
+      [...IJSO_COMPLETE_CHRONICLE].sort(
+        (a, b) => Number(b.year) - Number(a.year),
+      ),
+    [],
+  );
+
   const filteredEditions = useMemo(() => {
-    return IJSO_COMPLETE_CHRONICLE.filter((ed) => {
+    return orderedChronicle.filter((ed) => {
       if (chronicleFilter === 'sweeps') return ed.isFullSweep;
       if (chronicleFilter === 'silver') return ed.silver > 0;
       return true;
     });
-  }, [chronicleFilter]);
+  }, [chronicleFilter, orderedChronicle]);
 
   const activeEdition =
     filteredEditions.find((ed) => ed.year === selectedYear) ??
-    IJSO_COMPLETE_CHRONICLE.find((ed) => ed.year === selectedYear) ??
-    IJSO_COMPLETE_CHRONICLE[0];
+    orderedChronicle.find((ed) => ed.year === selectedYear) ??
+    orderedChronicle[0];
 
-  const activeIndexInAll = IJSO_COMPLETE_CHRONICLE.findIndex(
+  const activeIndexInAll = orderedChronicle.findIndex(
     (ed) => ed.year === activeEdition.year,
   );
   const prevEdition =
-    activeIndexInAll > 0 ? IJSO_COMPLETE_CHRONICLE[activeIndexInAll - 1] : null;
+    activeIndexInAll > 0 ? orderedChronicle[activeIndexInAll - 1] : null;
   const nextEdition =
-    activeIndexInAll < IJSO_COMPLETE_CHRONICLE.length - 1
-      ? IJSO_COMPLETE_CHRONICLE[activeIndexInAll + 1]
+    activeIndexInAll < orderedChronicle.length - 1
+      ? orderedChronicle[activeIndexInAll + 1]
       : null;
 
   function jumpToEdition(year: string) {
@@ -1016,7 +1024,7 @@ export function IjsoPageSection({
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
               <WriteText
-                text="From Bangladesh’s historic 2015 debut in South Korea (1 Bronze) to six full 6-for-6 podium sweeps and 45 international medals—explore every edition from first to last ahead of the 23rd IJSO in Sofia, Bulgaria (December 2–9, 2026)."
+                text="From Bangladesh’s historic 2015 debut in South Korea (1 Bronze) to 3 Bronze medals at the 23rd IJSO 2026 in Sofia and 48 international medals overall—explore every edition from first to last."
                 immediate
                 msPerChar={12}
               />
@@ -1088,10 +1096,10 @@ export function IjsoPageSection({
               Total IJSO Medals
             </div>
             <div className="mt-1.5 font-display text-3xl font-extrabold text-primary tabular-nums sm:text-4xl">
-              45
+              48
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              15 Silver + 30 Bronze (2015–2025)
+              15 Silver + 33 Bronze (2015–2026)
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
@@ -1138,14 +1146,14 @@ export function IjsoPageSection({
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                 <Sparkles className="h-4 w-4" />
-                <span>Complete Archive · First to Last (2015–2026)</span>
+                <span>Complete Archive · Latest to First (2026–2015)</span>
               </div>
               <h2 className="mt-1.5 font-display text-2xl font-bold text-foreground sm:text-3xl">
                 Every Bangladesh IJSO Edition &amp; Medalist Roster
               </h2>
               <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
                 Compiled from SPSBZone &amp; BdJSO dispatches: click any year from
-                our 2015 South Korea debut through 2026 Sofia to inspect hosts,
+                2026 Sofia back to our 2015 South Korea debut to inspect hosts,
                 individual medalists, institutions, and milestones.
               </p>
             </div>
@@ -1183,13 +1191,11 @@ export function IjsoPageSection({
             {filteredEditions.map((ed) => {
               const isSelected = ed.year === activeEdition.year;
               const tallyText =
-                ed.year === '2026'
-                  ? 'Sofia'
-                  : ed.totalMedals > 0
-                    ? `${ed.silver}S · ${ed.bronze}B`
-                    : ed.year === '2020'
-                      ? 'Online'
-                      : 'Visa';
+                ed.totalMedals > 0
+                  ? `${ed.silver}S · ${ed.bronze}B`
+                  : ed.year === '2020'
+                    ? 'Online'
+                    : 'Visa';
               return (
                 <button
                   key={ed.year}
@@ -1283,9 +1289,7 @@ export function IjsoPageSection({
                       Total
                     </div>
                     <div className="font-display text-xl font-extrabold text-primary tabular-nums">
-                      {activeEdition.year === '2026'
-                        ? '6 Delegates'
-                        : activeEdition.totalMedals}
+                      {activeEdition.totalMedals}
                     </div>
                   </div>
                 </div>
@@ -1330,10 +1334,10 @@ export function IjsoPageSection({
                   className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
-                  <span>{prevEdition ? prevEdition.year : 'Start'}</span>
+                  <span>{prevEdition ? prevEdition.year : 'Latest'}</span>
                 </button>
                 <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                  Edition {activeIndexInAll + 1} / {IJSO_COMPLETE_CHRONICLE.length}
+                  Edition {activeIndexInAll + 1} / {orderedChronicle.length}
                 </span>
                 <button
                   type="button"
@@ -1341,7 +1345,7 @@ export function IjsoPageSection({
                   onClick={() => nextEdition && jumpToEdition(nextEdition.year)}
                   className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <span>{nextEdition ? nextEdition.year : 'Latest'}</span>
+                  <span>{nextEdition ? nextEdition.year : 'First'}</span>
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -1658,7 +1662,7 @@ export function IjsoPageSection({
           </div>
         </div>
 
-        {/* Visual Year-by-Year Medal Chart + Interactive Cumulative Tally (2015–2025) */}
+        {/* Visual Year-by-Year Medal Chart + Interactive Cumulative Tally (2026–2015) */}
         <div className="mt-12 rounded-3xl border border-border bg-card p-5 sm:p-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
@@ -1667,10 +1671,10 @@ export function IjsoPageSection({
               </div>
               <div>
                 <h2 className="font-display text-xl font-bold text-foreground">
-                  Bangladesh Cumulative IJSO Performance (2015–2025)
+                  Bangladesh Cumulative IJSO Performance (2026–2015)
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  Total Medals: 45 (15 Silver + 30 Bronze) · Tap any year to open
+                  Total Medals: 48 (15 Silver + 33 Bronze) · Tap any year to open
                   its full squad dossier above
                 </p>
               </div>
@@ -1687,7 +1691,7 @@ export function IjsoPageSection({
           </div>
 
           {/* Clickable Visual Medal Bars */}
-          <div className="mt-6 grid grid-cols-5 gap-2 rounded-2xl border border-border bg-muted/25 p-4 sm:grid-cols-10">
+          <div className="mt-6 grid grid-cols-4 gap-2 rounded-2xl border border-border bg-muted/25 p-4 sm:grid-cols-6 lg:grid-cols-11">
             {IJSO_YEAR_HISTORY.map((row) => {
               const total = row.silver + row.bronze;
               const isSelected = activeEdition.year === row.year;
@@ -1704,34 +1708,48 @@ export function IjsoPageSection({
                       : 'border-transparent hover:border-border hover:bg-card'
                   }`}
                 >
-                  <span className="font-mono text-[10px] font-bold text-foreground tabular-nums">
-                    {total}/6
-                  </span>
-                  <svg
-                    viewBox="0 0 20 96"
-                    className="mt-1.5 h-24 w-5 overflow-hidden rounded-md bg-muted/80"
-                    role="img"
-                    aria-label={`${row.year}: ${row.silver} Silver, ${row.bronze} Bronze`}
+                  <span
+                    className={`font-mono text-[10px] font-bold tabular-nums ${
+                      row.pending ? 'text-primary' : 'text-foreground'
+                    }`}
                   >
-                    {bronzeH > 0 && (
-                      <rect
-                        x={0}
-                        y={96 - silverH - bronzeH}
-                        width={20}
-                        height={bronzeH}
-                        className="fill-secondary"
-                      />
-                    )}
-                    {silverH > 0 && (
-                      <rect
-                        x={0}
-                        y={96 - silverH}
-                        width={20}
-                        height={silverH}
-                        className="fill-primary"
-                      />
-                    )}
-                  </svg>
+                    {row.pending ? 'TBD' : `${total}/6`}
+                  </span>
+                  {row.pending ? (
+                    <div
+                      className="mt-1.5 flex h-24 w-5 flex-col items-center justify-center rounded-md border border-dashed border-primary/60 bg-primary/10"
+                      role="img"
+                      aria-label={`${row.year}: Active 6-member squad, results pending`}
+                    >
+                      <span className="h-2 w-2 rounded-full bg-primary/80" />
+                    </div>
+                  ) : (
+                    <svg
+                      viewBox="0 0 20 96"
+                      className="mt-1.5 h-24 w-5 overflow-hidden rounded-md bg-muted/80"
+                      role="img"
+                      aria-label={`${row.year}: ${row.silver} Silver, ${row.bronze} Bronze`}
+                    >
+                      {bronzeH > 0 && (
+                        <rect
+                          x={0}
+                          y={96 - silverH - bronzeH}
+                          width={20}
+                          height={bronzeH}
+                          className="fill-secondary"
+                        />
+                      )}
+                      {silverH > 0 && (
+                        <rect
+                          x={0}
+                          y={96 - silverH}
+                          width={20}
+                          height={silverH}
+                          className="fill-primary"
+                        />
+                      )}
+                    </svg>
+                  )}
                   <span className="mt-1.5 font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
                     {row.year}
                   </span>
@@ -1763,8 +1781,16 @@ export function IjsoPageSection({
                   </p>
                 </div>
                 <div className="shrink-0 text-right font-mono text-xs font-bold tabular-nums">
-                  <div className="text-foreground">{row.silver}S</div>
-                  <div className="text-secondary">{row.bronze}B</div>
+                  {row.pending ? (
+                    <div className="rounded-md bg-primary/12 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary">
+                      Active
+                    </div>
+                  ) : (
+                    <>
+                      <div className="text-foreground">{row.silver}S</div>
+                      <div className="text-secondary">{row.bronze}B</div>
+                    </>
+                  )}
                 </div>
               </button>
             ))}
@@ -1797,10 +1823,10 @@ export function IjsoPageSection({
                       {row.host}
                     </td>
                     <td className="py-3 pr-4 font-mono font-semibold text-foreground tabular-nums">
-                      {row.silver}
+                      {row.pending ? '—' : row.silver}
                     </td>
                     <td className="py-3 pr-4 font-mono font-semibold text-secondary tabular-nums">
-                      {row.bronze}
+                      {row.pending ? '—' : row.bronze}
                     </td>
                     <td className="py-3 pr-4 text-xs text-muted-foreground">
                       {row.note}

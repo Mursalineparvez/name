@@ -93,6 +93,7 @@ export interface IjsoYearRecord {
   silver: number;
   bronze: number;
   note: string;
+  pending?: boolean;
 }
 
 export interface BookItem {
@@ -347,7 +348,7 @@ export const LEADERSHIP_SPOTLIGHT = {
   imageUrl: BDJSO_MEDIA.teamGroupPhoto,
   fallbackImage: BDJSO_MEDIA.fallbackLab,
   quote:
-    'Since its inception in 2015, the Bangladesh Junior Science Olympiad has been dedicated to discovering, inspiring, and nurturing young scientific talents through Olympiad-based learning. With 45 international medals across eleven years, our goal is simple: to help every curious student across Bangladesh move beyond memorization and ask "Why?" and "How?" on the global scientific stage.',
+    'Since its inception in 2015, the Bangladesh Junior Science Olympiad has been dedicated to discovering, inspiring, and nurturing young scientific talents through Olympiad-based learning. With 48 international medals across twelve editions, our goal is simple: to help every curious student across Bangladesh move beyond memorization and ask "Why?" and "How?" on the global scientific stage.',
 };
 
 export const MENTORS_TABS = [
@@ -594,12 +595,12 @@ export const ROAD_TO_BDJSO_STEPS: RoadToBdjsoStep[] = [
     titleBn: 'আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াড (IJSO)',
     date: 'December (Annually)',
     venue: 'Host Country Announced Each Year · ~50 Nations',
-    funnelMetric: 'Global Podium · 45 Medals So Far',
+    funnelMetric: 'Global Podium · 48 Medals So Far',
     funnelPercent: 100,
     format: 'MCQ · Theoretical · Team Experimental',
     categories: 'Official International Olympiad Stage',
     description:
-      'Team Bangladesh competes against under-16 delegates from around 50 countries in the annual host nation across three international rounds—carrying forward a legacy of 45 IJSO medals (15 Silver, 30 Bronze) since 2015.',
+      'Team Bangladesh competes against under-16 delegates from around 50 countries in the annual host nation across three international rounds—carrying forward a legacy of 48 IJSO medals (15 Silver, 33 Bronze) since 2015.',
     highlights: [
       '30% MCQ + 30% Theory + 40% Group Experimental assessment',
       'Held annually in a different host country around the world',
@@ -719,7 +720,7 @@ export const EVENTS_LIST: EventItem[] = [
     highlights: [
       '6-member Bangladesh National Team selected via National & Selection Camps',
       'Evaluates under-16 students across MCQ, Theoretical, and Team Experimental rounds',
-      'Builds on Bangladesh’s 11-year legacy of 45 IJSO medals (15 Silver, 30 Bronze)',
+      'Won 3 Bronze medals at the 23rd IJSO 2026 — lifting Bangladesh to 48 medals (15 Silver, 33 Bronze)',
     ],
   },
   {
@@ -990,16 +991,17 @@ export const CATEGORY_GUIDES: Record<
 };
 
 export const IJSO_YEAR_HISTORY: IjsoYearRecord[] = [
-  { year: '2015', host: 'South Korea', silver: 0, bronze: 1, note: 'Bangladesh debut at IJSO' },
-  { year: '2016', host: 'Indonesia', silver: 3, bronze: 3, note: 'All 6 team members won medals' },
-  { year: '2017', host: 'Netherlands', silver: 1, bronze: 3, note: '4 international medals' },
-  { year: '2018', host: 'Botswana', silver: 2, bronze: 4, note: 'Full 6-member medal sweep' },
-  { year: '2019', host: 'Qatar', silver: 4, bronze: 2, note: 'Highest Silver tally (4 Silver)' },
-  { year: '2021', host: 'Abu Dhabi (Hybrid)', silver: 2, bronze: 4, note: 'Full 6-member medal sweep' },
-  { year: '2022', host: 'Colombia', silver: 0, bronze: 4, note: '4 Bronze medals' },
-  { year: '2023', host: 'Thailand', silver: 3, bronze: 3, note: 'Full 6-member medal sweep' },
-  { year: '2024', host: 'Romania', silver: 0, bronze: 0, note: 'Participation disrupted by visa issues' },
+  { year: '2026', host: 'Sofia, Bulgaria', silver: 0, bronze: 3, note: '3 Bronze medals (Abrar, Marjana & Nashwan)' },
   { year: '2025', host: 'Sochi, Russia', silver: 0, bronze: 6, note: 'Full 6-member Bronze sweep' },
+  { year: '2024', host: 'Romania', silver: 0, bronze: 0, note: 'Participation disrupted by visa issues' },
+  { year: '2023', host: 'Thailand', silver: 3, bronze: 3, note: 'Full 6-member medal sweep' },
+  { year: '2022', host: 'Colombia', silver: 0, bronze: 4, note: '4 Bronze medals' },
+  { year: '2021', host: 'Abu Dhabi (Hybrid)', silver: 2, bronze: 4, note: 'Full 6-member medal sweep' },
+  { year: '2019', host: 'Qatar', silver: 4, bronze: 2, note: 'Highest Silver tally (4 Silver)' },
+  { year: '2018', host: 'Botswana', silver: 2, bronze: 4, note: 'Full 6-member medal sweep' },
+  { year: '2017', host: 'Netherlands', silver: 1, bronze: 3, note: '4 international medals' },
+  { year: '2016', host: 'Indonesia', silver: 3, bronze: 3, note: 'All 6 team members won medals' },
+  { year: '2015', host: 'South Korea', silver: 0, bronze: 1, note: 'Bangladesh debut at IJSO' },
 ];
 
 export const BDJSO_FAQS: FaqItem[] = [

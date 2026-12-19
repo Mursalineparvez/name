@@ -53,7 +53,7 @@ const ABOUT_TABS: {
     heading: 'Putting young Bangladeshi scientists on the world podium',
     body: 'Through Regional Rounds, the National Olympiad at IUBAT, National Science Camp, and intensive wet-lab Selection Camps, BdJSO builds a collaborative community of young researchers representing Bangladesh at the annual IJSO.',
     highlights: [
-      '45 international IJSO medals won since 2015 (15 Silver, 30 Bronze)',
+      '48 international IJSO medals won since 2015 (15 Silver, 33 Bronze)',
       'Full 6-member medal sweeps in 2016, 2018, 2021, 2023 & 2025',
       'Alumni mentorship network connecting past medalists to newcomers',
     ],
@@ -430,7 +430,7 @@ export function OlympiadPathway({
                   onClick={() => onNavigate('ijso')}
                   className="cursor-pointer rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                 >
-                  Explore 45 IJSO Medals →
+                  Explore 48 IJSO Medals →
                 </button>
               )}
             </div>
@@ -696,7 +696,7 @@ export function OlympiadPathway({
                 </div>
                 <div className="my-4">
                   <OdometerValue
-                    value="45"
+                    value="48"
                     className="text-4xl font-extrabold text-primary sm:text-5xl"
                   />
                   <h3 className="mt-2 font-display text-base font-bold text-foreground">
@@ -704,7 +704,7 @@ export function OlympiadPathway({
                   </h3>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  15 Silver &amp; 30 Bronze medals won since Bangladesh’s 2015
+                  15 Silver &amp; 33 Bronze medals won since Bangladesh’s 2015
                   debut.
                 </p>
               </div>

@@ -195,7 +195,7 @@ export function LeadershipAndMentorsSection({
                     Global Track Record
                   </div>
                   <div className="font-display text-sm font-bold text-foreground">
-                    45 Medals · 2015–2025
+                    48 Medals · 2015–2026
                   </div>
                 </div>
               </div>
@@ -1229,10 +1229,10 @@ export function CommunityAndCommittee({
               </div>
               <div>
                 <h2 className="font-display text-xl font-bold text-foreground">
-                  Bangladesh at IJSO (2015–2025 · 45 Medals)
+                  Bangladesh at IJSO (2026–2015 · 48 Medals)
                 </h2>
                 <p className="text-xs text-muted-foreground">
-                  15 Silver &amp; 30 Bronze international medals stewarded by the
+                  15 Silver &amp; 33 Bronze international medals stewarded by the
                   SPSB &amp; BdJSO committee
                 </p>
               </div>
@@ -1273,10 +1273,10 @@ export function CommunityAndCommittee({
                         {row.host}
                       </td>
                       <td className="py-3 pr-4 font-mono font-semibold text-foreground tabular-nums">
-                        {row.silver}
+                        {row.pending ? '—' : row.silver}
                       </td>
                       <td className="py-3 pr-4 font-mono font-semibold text-secondary tabular-nums">
-                        {row.bronze}
+                        {row.pending ? '—' : row.bronze}
                       </td>
                       <td className="py-3 text-xs text-muted-foreground">
                         {row.note}
