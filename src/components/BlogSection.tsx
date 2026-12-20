@@ -80,6 +80,21 @@ const STAGE_LABEL_BN: Record<YearlyStageType, string> = {
   Activation: 'অ্যাক্টিভেশন',
 };
 
+const SHORT_TOPIC_LABEL: Record<CuratedTopicId, string> = {
+  'ijso-global': 'IJSO & Global',
+  'prep-syllabus': 'Prep & Syllabus',
+  'national-regional': 'National & School',
+  'labs-camps': 'Labs & Camps',
+  'outreach-special': 'Astronomy & STEM',
+};
+
+const SHORT_STAGE_LABEL: Record<YearlyStageType, string> = {
+  National: 'National',
+  Regional: 'Regional',
+  'School Olympiad': 'School',
+  Activation: 'Activation',
+};
+
 const TOPIC_BY_ID = new Map(CURATED_TOPICS.map((t) => [t.id, t]));
 
 const MONTH_NUM_MAP: Record<string, string> = {
@@ -514,57 +529,101 @@ export function BlogSection({
   return (
     <section
       id="blog"
-      className="relative border-b border-border bg-background py-16 lg:py-24"
+      className={`relative border-b border-border bg-background ${
+        compact ? 'py-16 lg:py-24' : 'py-8 lg:py-12'
+      }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top Page Heading */}
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <SectionEyebrow
-              number="07"
-              label={
-                compact
-                  ? 'From the blog & 2026–2015 archive'
-                  : 'Year-by-Year Editorial Blog & Archive (2026–2015)'
-              }
-            />
-            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
-              {compact ? (
-                <>
-                  Latest <span className="text-gradient">stories</span>
-                </>
-              ) : (
-                <>
-                  BdJSO Chronicle{' '}
-                  <span className="text-gradient">2026 → 2015</span>
-                </>
-              )}
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <p className="max-w-md text-sm text-muted-foreground">
-              <WriteText
-                text={
-                  compact
-                    ? 'Study guides, National Camp dispatches, grassroots school olympiads, and year-by-year archives from 2026 back to 2015.'
-                    : '২০২৬ থেকে ২০১৫ সাল পর্যন্ত প্রতিটি আসরের বাছাইকৃত সেরা ফেসবুক পোস্ট, প্রস্তুতি গাইড, জাতীয়-আঞ্চলিক ও স্কুল অলিম্পিয়াডের ধারাবাহিক সংকলন।'
-                }
-                msPerChar={16}
+        {compact ? (
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <SectionEyebrow
+                number="07"
+                label="From the blog & 2026–2015 archive"
               />
-            </p>
-            {compact && onNavigate && (
+              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+                Latest <span className="text-gradient">stories</span>
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <p className="max-w-md text-sm text-muted-foreground">
+                <WriteText
+                  text="Study guides, National Camp dispatches, grassroots school olympiads, and year-by-year archives from 2026 back to 2015."
+                  msPerChar={16}
+                />
+              </p>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('blog')}
+                  className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                >
+                  <span>Blog &amp; 2026–2015 Archive</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div className="min-w-0">
+              <SectionEyebrow
+                number="07"
+                label="Editorial Blog & Archive · 2026–2015"
+              />
+              <h2 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
+                BdJSO Chronicle{' '}
+                <span className="text-gradient">2026 → 2015</span>
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
+                ২০২৬ থেকে ২০১৫ সাল পর্যন্ত প্রতিটি আসরের বাছাইকৃত ফেসবুক পোস্ট, প্রস্তুতি গাইড ও অলিম্পিয়াডের ধারাবাহিক সংকলন।
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 lg:shrink-0">
+              <div className="flex items-center gap-3.5 text-xs">
+                <div>
+                  <span className="font-display text-base font-bold tabular-nums text-foreground">
+                    {mergedEditions.length}
+                  </span>{' '}
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    Years
+                  </span>
+                </div>
+                <span aria-hidden="true" className="h-3.5 w-px bg-border" />
+                <div>
+                  <span className="font-display text-base font-bold tabular-nums text-primary">
+                    {totalMatchingPosts}
+                  </span>{' '}
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    Posts
+                  </span>
+                </div>
+                <span aria-hidden="true" className="h-3.5 w-px bg-border" />
+                <div>
+                  <span className="font-display text-base font-bold tabular-nums text-foreground">
+                    48
+                  </span>{' '}
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    Medals
+                  </span>
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={() => onNavigate('blog')}
-                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                onClick={openNewEventManager}
+                className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-primary/35 bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary transition hover:bg-primary hover:text-primary-foreground"
               >
-                <span>Blog &amp; 2026–2015 Archive</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <FolderOpen className="h-3.5 w-3.5" />
+                <span>Add Event</span>
+                <Plus className="h-3.5 w-3.5" />
               </button>
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
         {compact ? (
           /* Compact Homepage Preview */
@@ -627,92 +686,25 @@ export function BlogSection({
           </div>
         ) : (
           /* Full Blog Page: Year-by-Year (2026 -> 2015) Editorial Chronicle with Authentic Post Photos */
-          <div className="mt-10 space-y-10">
-            {/* Institutional Summary Strip + Controls */}
-            <div className="rounded-3xl border border-border bg-card/70 p-5 sm:p-7">
-              <div className="flex flex-col justify-between gap-5 border-b border-border/80 pb-6 lg:flex-row lg:items-center">
-                <div className="grid grid-cols-3 gap-4 sm:gap-6">
-                  <div>
-                    <div className="font-display text-2xl font-extrabold tabular-nums text-foreground sm:text-3xl">
-                      {mergedEditions.length}
-                    </div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Years (2026–2015)
-                    </div>
-                  </div>
-                  <div className="border-l border-border pl-4 sm:pl-6">
-                    <div className="font-display text-2xl font-extrabold tabular-nums text-primary sm:text-3xl">
-                      {totalMatchingPosts}
-                    </div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Posts &amp; Dispatches
-                    </div>
-                  </div>
-                  <div className="border-l border-border pl-4 sm:pl-6">
-                    <div className="font-display text-2xl font-extrabold tabular-nums text-foreground sm:text-3xl">
-                      48
-                    </div>
-                    <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      IJSO Medals
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <div className="relative w-full sm:w-72">
-                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                    <input
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search year, district, topic, book..."
-                      aria-label="Search blog archive by year or keyword"
-                      className="min-h-[44px] w-full rounded-xl border border-border bg-background pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-                    />
-                    {searchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setSearchQuery('')}
-                        aria-label="Clear search"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1 text-muted-foreground hover:text-foreground"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={openNewEventManager}
-                    className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-xs font-bold text-primary transition hover:bg-primary hover:text-primary-foreground"
-                  >
-                    <FolderOpen className="h-4 w-4" />
-                    <span>Add Event</span>
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Row 1: Primary Year-by-Year Serial Selector (2026 -> 2015) */}
-              <div className="mt-5">
-                <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <span>Browse by Edition Year · সাল অনুযায়ী দেখুন (২০২৬ → ২০১৫)</span>
-                  <span className="tabular-nums text-primary">
-                    {filteredEditions.length}{' '}
-                    {filteredEditions.length === 1 ? 'Year Shown' : 'Years Shown'}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="mt-6 space-y-8">
+            {/* Slim 2-Row Segmented Filter Dock */}
+            <div className="rounded-2xl border border-border/90 bg-card/85 p-3 shadow-xs backdrop-blur-sm">
+              {/* Row 1: Segmented Year Track + Compact Search */}
+              <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                <div
+                  aria-label="Browse archive by edition year"
+                  className="flex items-center gap-0.5 overflow-x-auto rounded-xl border border-border/60 bg-muted/65 p-1"
+                >
                   <button
                     type="button"
                     onClick={() => setSelectedYear('All')}
-                    className={`min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border px-4 py-2 font-mono text-xs font-semibold tabular-nums transition-colors ${
+                    className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1 font-mono text-xs font-semibold tabular-nums transition-colors ${
                       selectedYear === 'All'
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-muted-foreground hover:bg-background/70 hover:text-foreground'
                     }`}
                   >
-                    All Years (2026–2015)
+                    All Years
                   </button>
                   {mergedEditions.map((edition) => {
                     const active = selectedYear === edition.year;
@@ -721,10 +713,10 @@ export function BlogSection({
                         key={edition.year}
                         type="button"
                         onClick={() => setSelectedYear(edition.year)}
-                        className={`min-h-[44px] shrink-0 cursor-pointer whitespace-nowrap rounded-xl border px-3.5 py-2 font-mono text-xs font-bold tabular-nums transition-colors ${
+                        className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1 font-mono text-xs font-semibold tabular-nums transition-colors ${
                           active
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                            ? 'bg-primary text-primary-foreground shadow-xs'
+                            : 'text-muted-foreground hover:bg-background/70 hover:text-foreground'
                         }`}
                       >
                         {edition.year}
@@ -732,33 +724,50 @@ export function BlogSection({
                     );
                   })}
                 </div>
+
+                <div className="relative w-full shrink-0 lg:w-64 xl:w-72">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search year, topic, district..."
+                    aria-label="Search blog archive by year or keyword"
+                    className="min-h-[40px] w-full rounded-xl border border-border/80 bg-background pl-9 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-md p-1 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {/* Row 2: Optional Topic & Stage Filter */}
-              <div className="mt-4 border-t border-border/60 pt-4">
-                <div className="mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Filter by Topic or Stage · বিষয় বা পর্ব অনুযায়ী বাছাই
-                </div>
+              {/* Row 2: Single-Line Topic & Stage Tab Strip */}
+              <div className="mt-2.5 flex flex-col gap-2 border-t border-border/60 pt-2.5 lg:flex-row lg:items-center lg:justify-between">
                 <div
                   role="tablist"
                   aria-label="Filter archive by topic or olympiad stage"
-                  className="flex flex-wrap gap-2"
+                  className="flex items-center gap-1 overflow-x-auto pb-0.5"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={contentFilter === 'all'}
                     onClick={() => setContentFilter('all')}
-                    className={`min-h-[40px] cursor-pointer whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                       contentFilter === 'all'
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-1.5">
-                      <Layers className="h-3.5 w-3.5" />
-                      <span>All Highlights &amp; Stages</span>
-                    </span>
+                    <Layers className="h-3.5 w-3.5" />
+                    <span>All</span>
                   </button>
 
                   {CURATED_TOPICS.map((topic) => {
@@ -770,16 +779,22 @@ export function BlogSection({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setContentFilter(topic.id)}
-                        className={`min-h-[40px] cursor-pointer whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        title={topic.title}
+                        className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                           active
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                            ? 'bg-primary text-primary-foreground shadow-xs'
+                            : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
                         }`}
                       >
-                        {topic.title}
+                        {SHORT_TOPIC_LABEL[topic.id]}
                       </button>
                     );
                   })}
+
+                  <span
+                    aria-hidden="true"
+                    className="mx-1 h-4 w-px shrink-0 bg-border"
+                  />
 
                   {YEARLY_STAGE_ORDER.map((stage) => {
                     const val: ContentFilter = `stage:${stage}`;
@@ -791,16 +806,40 @@ export function BlogSection({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setContentFilter(val)}
-                        className={`min-h-[40px] cursor-pointer whitespace-nowrap rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        title={`${stage} · ${STAGE_LABEL_BN[stage]}`}
+                        className={`min-h-[36px] shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                           active
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                            ? 'bg-primary text-primary-foreground shadow-xs'
+                            : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
                         }`}
                       >
-                        {stage} · {STAGE_LABEL_BN[stage]}
+                        {SHORT_STAGE_LABEL[stage]}
                       </button>
                     );
                   })}
+                </div>
+
+                <div className="flex shrink-0 items-center justify-between gap-3 font-mono text-[11px] tabular-nums text-muted-foreground lg:justify-end">
+                  <span>
+                    {filteredEditions.length}{' '}
+                    {filteredEditions.length === 1 ? 'year' : 'years'} ·{' '}
+                    {totalMatchingPosts} posts
+                  </span>
+                  {(selectedYear !== 'All' ||
+                    contentFilter !== 'all' ||
+                    searchQuery !== '') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedYear('All');
+                        setContentFilter('all');
+                        setSearchQuery('');
+                      }}
+                      className="cursor-pointer font-semibold text-primary hover:underline"
+                    >
+                      Reset
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
