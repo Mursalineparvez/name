@@ -685,102 +685,122 @@ export function OlympiadPathway({
               </SelectItem>
             </div>
 
-            {/* Metric 2 */}
+            {/* Metric 2: 300+ Mentors & Volunteers */}
             <SelectItem>
               <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                    Global Record
-                  </span>
-                  <span className="h-2 w-2 rounded-full bg-secondary" />
-                </div>
-                <div className="my-4">
-                  <OdometerValue
-                    value="48"
-                    className="text-4xl font-extrabold text-primary sm:text-5xl"
-                  />
-                  <h3 className="mt-2 font-display text-base font-bold text-foreground">
-                    Total IJSO Medals
-                  </h3>
-                </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  15 Silver &amp; 33 Bronze medals won since Bangladesh’s 2015
-                  debut.
-                </p>
-              </div>
-            </SelectItem>
-
-            {/* Metric 3 */}
-            <SelectItem>
-              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                    Community Network
+                    Community Backbone
                   </span>
                   <span className="h-2 w-2 rounded-full bg-primary" />
                 </div>
                 <div className="my-4">
                   <OdometerValue
                     value="300+"
-                    className="text-4xl font-extrabold text-foreground sm:text-5xl"
+                    className="text-4xl font-extrabold text-primary sm:text-5xl"
                   />
                   <h3 className="mt-2 font-display text-base font-bold text-foreground">
-                    Volunteers &amp; Mentors
+                    Mentors &amp; Volunteers
                   </h3>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  University organizers, faculty mentors, and alumni across 64
-                  districts.
+                  University organizers, academic mentors, and volunteers
+                  guiding students across all 64 districts.
                 </p>
               </div>
             </SelectItem>
 
-            {/* Metric 4 */}
+            {/* Metric 3: 700+ Alumni */}
             <SelectItem>
               <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                    Global Delegation
+                    Alumni Impact
                   </span>
                   <span className="h-2 w-2 rounded-full bg-secondary" />
                 </div>
                 <div className="my-4">
                   <OdometerValue
-                    value="60"
-                    className="text-4xl font-extrabold text-secondary sm:text-5xl"
+                    value="700+"
+                    className="text-4xl font-extrabold text-foreground sm:text-5xl"
                   />
                   <h3 className="mt-2 font-display text-base font-bold text-foreground">
-                    Total IJSO Delegates
+                    BdJSO Alumni Network
                   </h3>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Under-16 Team Bangladesh representatives across 10 IJSO
-                  appearances (2015–2026).
+                  Teaching, researching, and building careers at leading
+                  institutions and universities home and abroad.
                 </p>
               </div>
             </SelectItem>
 
-            {/* Metric 5 */}
+            {/* Metric 4: IJSO Total Participants & Medal Winners */}
             <SelectItem>
               <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-                    Continuity
+                    IJSO Delegation
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-secondary" />
+                </div>
+                <div className="my-4">
+                  <div className="flex items-end gap-4">
+                    <div>
+                      <OdometerValue
+                        value="60"
+                        className="text-3xl font-extrabold text-foreground sm:text-4xl"
+                      />
+                      <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        Participants
+                      </span>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="mb-4 h-7 w-px bg-border"
+                    />
+                    <div>
+                      <OdometerValue
+                        value="48"
+                        className="text-3xl font-extrabold text-secondary sm:text-4xl"
+                      />
+                      <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-wider text-secondary">
+                        Medalists
+                      </span>
+                    </div>
+                  </div>
+                  <h3 className="mt-2.5 font-display text-base font-bold text-foreground">
+                    IJSO Participants &amp; Medalists
+                  </h3>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  60 Team Bangladesh delegates across 10 IJSO appearances, with 48
+                  medal winners (15 Silver &amp; 33 Bronze).
+                </p>
+              </div>
+            </SelectItem>
+
+            {/* Metric 5: Global Excellence — 80% IJSO Podium Rate */}
+            <SelectItem>
+              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+                    Global Excellence
                   </span>
                   <span className="h-2 w-2 rounded-full bg-primary" />
                 </div>
                 <div className="my-4">
                   <OdometerValue
-                    value="11+"
-                    className="text-4xl font-extrabold text-foreground sm:text-5xl"
+                    value="80%"
+                    className="text-4xl font-extrabold text-primary sm:text-5xl"
                   />
                   <h3 className="mt-2 font-display text-base font-bold text-foreground">
-                    Years of BdJSO
+                    IJSO Podium Rate
                   </h3>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Sustained annual growth spanning 12 editions from 2015 through
-                  2026.
+                  4 in 5 Bangladeshi delegates medal globally — highlighted by 6
+                  full 6-for-6 team sweeps.
                 </p>
               </div>
             </SelectItem>

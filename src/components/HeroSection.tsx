@@ -210,46 +210,41 @@ export function HeroSection({
         ))}
       </div>
 
-      {/* Main Content: Mobile/Tablet = Cover Top + Text Below | Desktop (lg+) = Compact Text Left + Large Cover Right */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-        <div className="grid items-center gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-8 xl:gap-10">
-          {/* TEXT BLOCK: Below on small screens (order-2), Compact Left on desktop (lg:order-1 lg:col-span-4) */}
-          <div className="order-2 flex min-w-0 flex-col justify-center lg:order-1 lg:col-span-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 lg:block">
-                {/* Single Actionable Notice Banner */}
-                <button
-                  type="button"
-                  onClick={() => onNavigate('result')}
-                  className="animate-rise group inline-flex min-h-[32px] max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-primary/30 bg-primary/8 px-3 py-1 text-left text-[11px] font-medium text-foreground transition-colors hover:border-primary/55 hover:bg-primary/14"
-                >
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
-                  <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-primary">
-                    Result Live
-                  </span>
-                  <span className="text-border" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="truncate font-semibold">
-                    12th BdJSO 2026 Winners
-                  </span>
-                  <ArrowRight className="h-3 w-3 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-                </button>
+      {/* Main Content: Mobile/Tablet = Cover Top + Text Below | Desktop (lg+) = Slim Height-Matched Text Left + Enlarged Cover Right */}
+      <div className="relative z-10 mx-auto w-full max-w-[1380px] px-3.5 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-9">
+        <div className="grid items-center gap-5 sm:gap-7 lg:grid-cols-[295px_minmax(0,1fr)] lg:items-stretch lg:gap-7 xl:grid-cols-[335px_minmax(0,1fr)] xl:gap-9">
+          {/* TEXT BLOCK: Below on small screens (order-2), Slim & Height-Matched Left on desktop (lg:order-1) */}
+          <div className="order-2 flex min-w-0 flex-col justify-between lg:order-1 lg:py-0.5">
+            <div className="shrink-0">
+              {/* Single Actionable Notice Banner */}
+              <button
+                type="button"
+                onClick={() => onNavigate('result')}
+                className="animate-rise group inline-flex min-h-[32px] max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-primary/30 bg-primary/8 px-3 py-1 text-left text-[11px] font-medium text-foreground transition-colors hover:border-primary/55 hover:bg-primary/14"
+              >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
+                <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-primary">
+                  Result Live
+                </span>
+                <span className="text-border" aria-hidden="true">
+                  ·
+                </span>
+                <span className="truncate font-semibold">
+                  12th BdJSO 2026 Winners
+                </span>
+                <ArrowRight className="h-3 w-3 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
 
-                {/* Typographic Eyebrow */}
-                <p className="animate-rise font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:text-[10px] lg:mt-3.5 lg:tracking-[0.18em]">
-                  12th BdJSO · Road to 23rd IJSO Sofia
-                </p>
-              </div>
-
-              <h1 className="animate-rise mt-2.5 whitespace-nowrap font-display text-[clamp(0.78rem,3.6vw,1.85rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-foreground [animation-delay:0.08s] lg:mt-3 lg:whitespace-normal lg:text-[2.1rem] lg:leading-[1.1] xl:text-[2.4rem]">
+            <div className="mt-2.5 lg:my-auto lg:py-4">
+              <h1 className="animate-rise whitespace-nowrap font-display text-[clamp(0.78rem,3.6vw,1.85rem)] font-extrabold leading-[1.15] tracking-[-0.03em] text-foreground [animation-delay:0.08s] lg:whitespace-normal lg:text-[1.68rem] lg:leading-[1.12] xl:text-[1.95rem]">
                 <span className="inline lg:block">Bangladesh</span>{' '}
                 <span className="text-gradient inline pb-0.5 lg:mt-1 lg:inline-block lg:pb-1 lg:leading-[1.14]">
                   Junior Science Olympiad (BdJSO)
                 </span>
               </h1>
 
-              <p className="animate-rise mt-2.5 w-full max-w-none border-l-2 border-primary/45 pl-3 text-[12px] leading-[1.6] text-muted-foreground [animation-delay:0.16s] sm:mt-3 sm:pl-3.5 sm:text-[13px] lg:max-w-[26rem] lg:text-[13.5px] lg:leading-[1.65] lg:text-pretty">
+              <p className="animate-rise mt-2.5 w-full max-w-none border-l-2 border-primary/45 pl-3 text-[12px] leading-[1.6] text-muted-foreground [animation-delay:0.16s] sm:mt-3 sm:pl-3.5 sm:text-[13px] lg:text-[12.5px] lg:leading-[1.65] xl:text-[13px] lg:text-pretty">
                 Bangladesh’s national junior science competition — jointly
                 organized by{' '}
                 <strong className="font-semibold text-foreground">
@@ -266,20 +261,39 @@ export function HeroSection({
                 .
               </p>
             </div>
+
+            {/* Clean Bottom Anchor aligned with Cover Showcase Caption Footer */}
+            <div className="mt-3.5 flex shrink-0 items-center justify-between gap-3 border-t border-border/75 pt-3 text-[11px] lg:mt-0">
+              <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span>64 Districts</span>
+                <span aria-hidden="true" className="text-border">
+                  ·
+                </span>
+                <span className="text-primary">Free Entry</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('preparation')}
+                className="group inline-flex cursor-pointer items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground transition-colors hover:text-primary"
+              >
+                <span>Prep Hub</span>
+                <ArrowRight className="h-3 w-3 text-primary transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
           </div>
 
-          {/* COVER SHOWCASE: Top on small screens (order-1), Enlarged Right on desktop (lg:order-2 lg:col-span-8) */}
+          {/* COVER SHOWCASE: Top on small screens (order-1), Enlarged Right on desktop (lg:order-2) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.985, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            className="order-1 min-w-0 lg:order-2 lg:col-span-8"
+            className="order-1 min-w-0 lg:order-2"
           >
-            <div className="overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_24px_64px_-24px_rgba(16,66,46,0.2)] dark:shadow-[0_24px_64px_-24px_rgba(0,0,0,0.7)] sm:rounded-3xl">
+            <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_24px_64px_-24px_rgba(16,66,46,0.2)] dark:shadow-[0_24px_64px_-24px_rgba(0,0,0,0.7)] sm:rounded-3xl">
               {/* Showcase Visual Stage */}
-              <div className="relative aspect-[16/10.5] w-full overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-lime-50/70 dark:from-emerald-950/60 dark:via-card dark:to-background sm:aspect-[16/10]">
+              <div className="relative aspect-[16/10] w-full flex-1 overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-lime-50/70 dark:from-emerald-950/60 dark:via-card dark:to-background lg:aspect-[16/9.6]">
                 {slideHasExternalLink ? (
                   <a
                     href={activeSlide.target}
@@ -296,7 +310,7 @@ export function HeroSection({
                       className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
                         activeSlide.fit === 'cover'
                           ? 'object-cover object-center'
-                          : 'object-contain p-1 sm:p-1.5'
+                          : 'object-contain p-0.5 sm:p-1'
                       }`}
                     />
                   </a>
@@ -315,7 +329,7 @@ export function HeroSection({
                       className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
                         activeSlide.fit === 'cover'
                           ? 'object-cover object-center'
-                          : 'object-contain p-1 sm:p-1.5'
+                          : 'object-contain p-0.5 sm:p-1'
                       }`}
                     />
                   </button>

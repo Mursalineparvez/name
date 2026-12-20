@@ -23,11 +23,11 @@ const PHASE_LABEL_BN: Record<RoadToBdjsoStep['phase'], string> = {
 };
 
 const FUNNEL_MILESTONES = [
-  { label: 'Online & Activation School Reg.', value: '11,000+', widthPct: 100, stepIndex: 0 },
+  { label: 'Online & Activation School Reg.', value: '18,000+', widthPct: 100, stepIndex: 0 },
   { label: 'Online Screening (All Registrants)', value: 'Nationwide', widthPct: 86, stepIndex: 1 },
   { label: 'Regional · Combined Online · School', value: '3 Tracks', widthPct: 68, stepIndex: 2 },
-  { label: 'National Round Qualifiers', value: '~400', widthPct: 50, stepIndex: 3 },
-  { label: 'National & Selection Campers', value: '~40–50', widthPct: 30, stepIndex: 4 },
+  { label: 'National Round Qualifiers', value: '~500', widthPct: 50, stepIndex: 3 },
+  { label: 'National & Selection Campers', value: '~50–60', widthPct: 30, stepIndex: 4 },
   { label: 'Team Bangladesh for IJSO', value: '6', widthPct: 14, stepIndex: 7 },
 ];
 

@@ -9,22 +9,22 @@ interface JourneyMetric {
 const JOURNEY_METRICS: JourneyMetric[] = [
   {
     value: '64',
-    label: 'Districts Reached Yearly',
+    label: 'Districts Reached in 2026',
     target: 'events',
   },
   {
     value: '300+',
-    label: 'Annual Volunteers & Mentors',
+    label: '2026 Volunteers & Mentors',
     target: 'executives',
   },
   {
     value: '11,000+',
-    label: 'Students Every Year',
+    label: '2026 Student Registrants',
     target: 'result',
   },
   {
     value: '6',
-    label: 'IJSO Delegates / Year',
+    label: 'IJSO 2026 Delegates',
     target: 'ijso',
   },
 ];
@@ -36,13 +36,18 @@ export function JourneyStatsStrip({
 }) {
   return (
     <section
-      aria-label="National impact overview"
+      aria-label="2026 national impact overview"
       className="relative border-b border-border bg-muted/75 py-12 dark:bg-card/60 sm:py-14 lg:py-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center font-display text-lg font-semibold uppercase tracking-[0.06em] text-foreground sm:text-xl md:text-2xl lg:text-left">
-          Your Journey to Representing Bangladesh on the International Stage
-        </h2>
+        <div className="text-center lg:text-left">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            12th BdJSO 2026 · Season Highlights
+          </p>
+          <h2 className="mt-1.5 font-display text-lg font-semibold uppercase tracking-[0.06em] text-foreground sm:text-xl md:text-2xl">
+            Your 2026 Journey to Representing Bangladesh on the International Stage
+          </h2>
+        </div>
 
         <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-8 sm:mt-10 sm:grid-cols-4 lg:gap-8">
           {JOURNEY_METRICS.map((item) => {

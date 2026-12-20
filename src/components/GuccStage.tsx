@@ -243,7 +243,8 @@ export function SelectionStage({
         color: agent.color,
         pace: agent.pace * (0.8 + 0.45 * Math.random()),
         fast,
-        origin: () => stageRef.current!.getBoundingClientRect(),
+        origin: () =>
+          stageRef.current?.getBoundingClientRect() ?? new DOMRect(),
         place: (nx: number, ny: number) => {
           agent.x.set(nx);
           agent.y.set(ny);
@@ -545,26 +546,30 @@ export function SelectItem({
             leaving: false,
           });
 
-          await Promise.all([
-            api.glide(left + box.width, top + box.height, drawDuration),
-            animateScope(
-              contentEl,
-              {
-                clipPath: [hiddenClip, 'inset(0% 0% 0% 0%)'],
-                scale: [0.93, 1],
-              },
-              { duration: drawDuration, ease: GUCC_EASE },
-            ),
-          ]);
+          try {
+            await Promise.all([
+              api.glide(left + box.width, top + box.height, drawDuration),
+              animateScope(
+                contentEl,
+                {
+                  clipPath: [hiddenClip, 'inset(0% 0% 0% 0%)'],
+                  scale: [0.93, 1],
+                },
+                { duration: drawDuration, ease: GUCC_EASE },
+              ),
+            ]);
 
-          await waitMs(150);
-          clearStyles();
+            await waitMs(150);
+            clearStyles();
 
-          if (alive) {
-            setSelectionFrame((prev) => prev && { ...prev, leaving: true });
-            setTimeout(() => alive && setSelectionFrame(null), 260);
-            await writer.write(api, () => alive);
-            writer.restore();
+            if (alive) {
+              setSelectionFrame((prev) => prev && { ...prev, leaving: true });
+              setTimeout(() => alive && setSelectionFrame(null), 260);
+              await writer.write(api, () => alive);
+              writer.restore();
+            }
+          } catch {
+            cleanup();
           }
         },
         { alive: () => alive, first: immediate },

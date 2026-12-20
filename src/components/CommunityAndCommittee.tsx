@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -667,6 +667,8 @@ export function CommunityAndCommittee({
   onNavigate?: (route: PageRoute) => void;
 }) {
   const [selectedYear, setSelectedYear] = useState<number>(EXEC_YEARS[0]);
+  const selectedYearRef = useRef(selectedYear);
+  selectedYearRef.current = selectedYear;
   const [wingTab, setWingTab] = useState<'all' | ExecutiveGroup>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedMember, setSelectedMember] = useState<{
@@ -723,11 +725,12 @@ export function CommunityAndCommittee({
         const slug = decodeURIComponent(hash.slice('#executives/'.length));
         const person = findExecutiveBySlug(slug);
         if (person && person.history.length > 0) {
+          const activeYear = selectedYearRef.current;
           const matchedEntry =
-            person.history.find((h) => h.year === selectedYear) ??
+            person.history.find((h) => h.year === activeYear) ??
             person.history[0];
           setSelectedMember({ person, entry: matchedEntry });
-          if (matchedEntry.year !== selectedYear) {
+          if (matchedEntry.year !== activeYear) {
             setSelectedYear(matchedEntry.year);
           }
           return;
