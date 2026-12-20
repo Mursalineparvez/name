@@ -842,7 +842,7 @@ export function CommunityAndCommittee({
         key={`${selectedYear}-${wingTab}-${person.id}-${entry.group}`}
         immediate={idx < 3 && !searchQuery.trim()}
       >
-        <div className="group relative h-full">
+        <div className="group relative h-full w-full min-w-0">
           <a
             href={profileHash}
             aria-label={`Open ${person.name} profile (${profileHash})`}
@@ -852,26 +852,28 @@ export function CommunityAndCommittee({
                 openExecutiveProfile(person, entry);
               }
             }}
-            className="relative flex h-full min-h-[8.5rem] cursor-pointer flex-col justify-center overflow-hidden rounded-xl border border-border bg-card py-4 text-card-foreground shadow-sm transition-all duration-300 hover:border-primary/45 hover:shadow-xl"
+            className="relative flex h-full min-h-[7.5rem] w-full min-w-0 cursor-pointer flex-col justify-center overflow-hidden rounded-xl border border-border bg-card py-3.5 text-card-foreground shadow-sm transition-all duration-300 hover:border-primary/45 hover:shadow-xl sm:min-h-[8.5rem] sm:py-4"
           >
             {/* Clear, crisp right-aligned portrait with zero fog/gradient overlay */}
-            <div className="relative flex flex-1 items-center justify-between gap-3 px-4 sm:gap-4 sm:px-5">
+            <div className="relative flex min-w-0 w-full flex-1 items-center justify-between gap-3 px-3.5 sm:gap-4 sm:px-5">
               {/* Left Text Block */}
               <div className="relative z-10 min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-base font-semibold leading-snug text-foreground sm:text-lg">
-                  {getExecutiveRoleIcon(entry.role)}
-                  <span className="line-clamp-2 overflow-hidden text-ellipsis transition-colors group-hover:text-primary">
+                <div className="flex items-start gap-2 text-[15px] font-semibold leading-snug text-foreground sm:items-center sm:text-lg">
+                  <span className="mt-0.5 shrink-0 sm:mt-0">
+                    {getExecutiveRoleIcon(entry.role)}
+                  </span>
+                  <span className="line-clamp-2 break-words overflow-hidden text-ellipsis transition-colors group-hover:text-primary">
                     {person.name}
                   </span>
                 </div>
                 <p
                   title={entry.role}
-                  className="mt-1 line-clamp-2 overflow-hidden text-ellipsis text-sm text-muted-foreground"
+                  className="mt-1 line-clamp-2 break-words overflow-hidden text-ellipsis text-xs text-muted-foreground sm:text-sm"
                 >
                   {entry.role}
                 </p>
                 {person.institution && (
-                  <p className="mt-1 truncate text-xs text-muted-foreground/75">
+                  <p className="mt-1 line-clamp-2 break-words text-[11.5px] leading-snug text-muted-foreground/75 sm:truncate sm:text-xs">
                     {person.institution}
                   </p>
                 )}
@@ -883,7 +885,7 @@ export function CommunityAndCommittee({
               </div>
 
               {/* Right Portrait Frame */}
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-border/70 bg-muted/20 shadow-sm ring-1 ring-primary/15 transition-transform duration-300 group-hover:scale-105 sm:h-28 sm:w-28">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border/70 bg-muted/20 shadow-sm ring-1 ring-primary/15 transition-transform duration-300 group-hover:scale-105 sm:h-24 sm:w-24 sm:rounded-2xl md:h-28 md:w-28">
                 <GuccImage
                   src={displaySrc}
                   fallbackSrc={localFallback}
@@ -931,9 +933,9 @@ export function CommunityAndCommittee({
   let runningCardIndex = 0;
 
   return (
-    <div className="bg-background pb-20">
+    <div className="overflow-x-clip bg-background pb-24 lg:pb-20">
       {/* GUCC PageHero Section */}
-      <section className="relative overflow-hidden border-b border-border bg-background pt-10 pb-12 lg:pt-14 lg:pb-14">
+      <section className="relative overflow-hidden border-b border-border bg-background pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-14 lg:pb-14">
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-60" />
         <div
           aria-hidden="true"
@@ -951,7 +953,7 @@ export function CommunityAndCommittee({
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* Header Title Block (Top) */}
           <div className="max-w-4xl">
-            <h1 className="animate-rise font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground text-balance [animation-delay:0.05s] sm:text-5xl lg:text-6xl">
+            <h1 className="animate-rise font-display text-3xl font-bold leading-[1.08] tracking-tight text-foreground text-balance [animation-delay:0.05s] sm:text-5xl lg:text-6xl">
               The Executive Team{' '}
               <span className="text-gradient tabular-nums">{selectedYear}</span>
             </h1>
@@ -1081,14 +1083,14 @@ export function CommunityAndCommittee({
       </section>
 
       {/* Main Executive Sections Container */}
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-12 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 md:py-12 lg:px-8">
         {/* Wing Sub-Tabs + Search Filter */}
-        <div className="mb-10 flex flex-col items-center justify-between gap-4 lg:flex-row">
-          <div className="max-w-full overflow-x-auto [scrollbar-width:none]">
+        <div className="mb-8 flex flex-col items-stretch justify-between gap-3 sm:mb-10 sm:gap-4 lg:flex-row lg:items-center">
+          <div className="w-full max-w-full overflow-x-auto pb-1 [scrollbar-width:none] lg:w-auto lg:pb-0">
             <div
               role="tablist"
               aria-label="Filter executive groups"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground"
+              className="inline-flex min-w-max h-10 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground"
             >
               {(
                 [
@@ -1155,9 +1157,9 @@ export function CommunityAndCommittee({
           </div>
         ) : (
           sections.map((sec) => (
-            <section key={`${selectedYear}-${sec.group}`} className="mb-14">
-              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
-                <h2 className="flex items-center gap-2.5 font-display text-2xl font-bold text-foreground">
+            <section key={`${selectedYear}-${sec.group}`} className="mb-10 sm:mb-14">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 sm:mb-6">
+                <h2 className="flex items-center gap-2 font-display text-xl font-bold text-foreground sm:gap-2.5 sm:text-2xl">
                   {getGroupSectionIcon(sec.group)}
                   <span>{sec.label}</span>
                 </h2>
@@ -1167,7 +1169,7 @@ export function CommunityAndCommittee({
                 </span>
               </div>
 
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {sec.items.map(({ person, entry }) => {
                   const currentIdx = runningCardIndex++;
                   return renderExecutiveCard(person, entry, currentIdx);
@@ -1221,10 +1223,10 @@ export function CommunityAndCommittee({
         </section>
 
         {/* Collapsible 2015–2025 IJSO Medal Roll */}
-        <div className="mt-10 rounded-2xl border border-border bg-card p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
+        <div className="mt-10 rounded-2xl border border-border bg-card p-4 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4 sm:items-center">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
                 <Award className="h-5 w-5" />
               </div>
               <div>
@@ -1307,11 +1309,11 @@ export function CommunityAndCommittee({
             role="dialog"
             aria-modal="true"
             aria-labelledby="exec-modal-name"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 pb-16 backdrop-blur-sm sm:p-4"
             onClick={closeExecutiveProfile}
           >
             <div
-              className="glass glow-border max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-6 sm:p-8"
+              className="glass glow-border max-h-[84dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-5 sm:max-h-[88vh] sm:p-8"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}

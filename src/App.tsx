@@ -215,7 +215,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+      <div className="min-h-screen overflow-x-clip bg-background text-foreground transition-colors duration-300">
         <Navbar
           activeRoute={activeRoute}
           activeSection={activeSection}
@@ -228,11 +228,11 @@ export default function App() {
         <SelectionStage id="main-content">
           {activeRoute !== 'home' && (
             <div className="border-b border-border bg-muted/40">
-              <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+              <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:px-6 sm:py-3 lg:px-8">
                 <button
                   type="button"
                   onClick={() => navigateTo('home')}
-                  className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Back to Home</span>
@@ -240,9 +240,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
-                  className="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground"
+                  className="inline-flex min-h-[36px] cursor-pointer items-center font-mono text-xs text-muted-foreground hover:text-foreground"
                 >
-                  Quick Search (Ctrl+K)
+                  <span className="sm:hidden">Search</span>
+                  <span className="hidden sm:inline">Quick Search (Ctrl+K)</span>
                 </button>
               </div>
             </div>

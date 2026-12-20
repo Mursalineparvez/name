@@ -114,8 +114,8 @@ export function Navbar({
           className="group flex shrink-0 cursor-pointer items-center gap-2.5 focus:outline-none"
         >
           <div
-            className={`flex h-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-[1.03] dark:ring-white/20 ${
-              logoError ? 'w-10 p-1' : 'w-[120px] px-1 sm:w-[130px]'
+            className={`flex h-9 items-center justify-center overflow-hidden rounded-xl bg-white shadow-xs ring-1 ring-black/10 transition-transform duration-300 group-hover:scale-[1.03] dark:ring-white/20 sm:h-10 ${
+              logoError ? 'w-9 p-1 sm:w-10' : 'w-[108px] px-1 sm:w-[130px]'
             }`}
           >
             <img
@@ -125,7 +125,7 @@ export function Navbar({
               className={
                 logoError
                   ? 'h-full w-full object-contain'
-                  : 'h-[66px] w-auto max-w-none shrink-0 object-contain'
+                  : 'h-[58px] w-auto max-w-none shrink-0 object-contain sm:h-[66px]'
               }
             />
           </div>

@@ -582,36 +582,7 @@ export function BlogSection({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 lg:shrink-0">
-              <div className="flex items-center gap-3.5 text-xs">
-                <div>
-                  <span className="font-display text-base font-bold tabular-nums text-foreground">
-                    {mergedEditions.length}
-                  </span>{' '}
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    Years
-                  </span>
-                </div>
-                <span aria-hidden="true" className="h-3.5 w-px bg-border" />
-                <div>
-                  <span className="font-display text-base font-bold tabular-nums text-primary">
-                    {totalMatchingPosts}
-                  </span>{' '}
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    Posts
-                  </span>
-                </div>
-                <span aria-hidden="true" className="h-3.5 w-px bg-border" />
-                <div>
-                  <span className="font-display text-base font-bold tabular-nums text-foreground">
-                    48
-                  </span>{' '}
-                  <span className="font-mono text-[11px] text-muted-foreground">
-                    Medals
-                  </span>
-                </div>
-              </div>
-
+            <div className="flex items-center lg:shrink-0">
               <button
                 type="button"
                 onClick={openNewEventManager}
@@ -693,7 +664,7 @@ export function BlogSection({
               <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                 <div
                   aria-label="Browse archive by edition year"
-                  className="flex items-center gap-0.5 overflow-x-auto rounded-xl border border-border/60 bg-muted/65 p-1"
+                  className="flex items-center gap-0.5 overflow-x-auto rounded-xl border border-border/60 bg-muted/65 p-1 [scrollbar-width:none]"
                 >
                   <button
                     type="button"
@@ -753,7 +724,7 @@ export function BlogSection({
                 <div
                   role="tablist"
                   aria-label="Filter archive by topic or olympiad stage"
-                  className="flex items-center gap-1 overflow-x-auto pb-0.5"
+                  className="flex items-center gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none]"
                 >
                   <button
                     type="button"
@@ -884,7 +855,7 @@ export function BlogSection({
                     <article
                       key={edition.year}
                       id={`year-${edition.year}`}
-                      className="rounded-3xl border border-border bg-card/55 p-6 sm:p-9"
+                      className="rounded-2xl border border-border bg-card/55 p-4 sm:rounded-3xl sm:p-8"
                     >
                       {/* Year Editorial Monograph Header */}
                       <div className="flex flex-col justify-between gap-5 border-b border-border pb-6 lg:flex-row lg:items-end">

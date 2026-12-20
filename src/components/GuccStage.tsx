@@ -52,7 +52,8 @@ const StageContext = createContext<EnqueueTask | null>(null);
 function prefersReducedMotion(): boolean {
   return (
     typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      window.matchMedia('(max-width: 767px), (pointer: coarse)').matches)
   );
 }
 
@@ -317,7 +318,7 @@ export function SelectionStage({
           <motion.span
             key={agent.label}
             aria-hidden="true"
-            className="pointer-events-none absolute left-0 top-0 z-[70] origin-top-left print:hidden"
+            className="pointer-events-none absolute left-0 top-0 z-[70] hidden origin-top-left md:inline-block print:hidden"
             style={{
               x: agent.x,
               y: agent.y,
@@ -597,8 +598,8 @@ export function SelectItem({
   }, [animateScope, contentRef, enqueue, immediate]);
 
   return (
-    <div ref={wrapperRef} className={`relative h-full ${className}`}>
-      <div ref={contentRef} data-select-reveal="true" className="h-full">
+    <div ref={wrapperRef} className={`relative h-full w-full min-w-0 ${className}`}>
+      <div ref={contentRef} data-select-reveal="true" className="h-full w-full min-w-0">
         {children}
       </div>
 

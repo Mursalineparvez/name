@@ -240,17 +240,19 @@ export function HeroSection({
                 12th BdJSO · Road to 23rd IJSO Sofia
               </p>
 
-              <h1 className="animate-rise mt-4 font-display text-[2.2rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground [animation-delay:0.08s] sm:text-[3.2rem] lg:text-[3.35rem]">
-                <span className="block">Discover. Question.</span>
-                <span className="text-gradient mt-1.5 inline-block pb-2 leading-[1.14]">
-                  Represent Bangladesh.
+              <h1 className="animate-rise mt-4 font-display text-[1.95rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-foreground [animation-delay:0.08s] sm:text-[3.2rem] lg:text-[3.35rem]">
+                <span className="block">Bangladesh</span>
+                <span className="text-gradient mt-1.5 inline-block pb-1.5 leading-[1.14]">
+                  Junior Science Olympiad (BdJSO)
                 </span>
               </h1>
 
               <p className="animate-rise mt-4 max-w-[30rem] border-l-2 border-primary/45 pl-4 text-pretty text-[14.5px] leading-[1.7] text-muted-foreground [animation-delay:0.16s] sm:text-[15.5px]">
                 Bangladesh’s national junior science competition — jointly
                 organized by{' '}
-                <strong className="font-semibold text-foreground">SPSB</strong>{' '}
+                <strong className="font-semibold text-foreground">
+                  Society for the Popularization of Science, Bangladesh (SPSB)
+                </strong>{' '}
                 and{' '}
                 <strong className="font-semibold text-foreground">
                   Bangladesh Freedom Foundation (BFF)
@@ -343,7 +345,7 @@ export function HeroSection({
               </div>
 
               {/* Integrated Single Editorial Caption Footer */}
-              <div className="flex flex-col justify-between gap-3 border-t border-border/80 bg-card px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+              <div className="flex flex-col justify-between gap-3 border-t border-border/80 bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:px-6 sm:py-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
                     <span>{activeSlide.eyebrow}</span>

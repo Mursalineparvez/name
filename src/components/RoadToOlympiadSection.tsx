@@ -86,7 +86,7 @@ export function RoadToOlympiadSection({
       </div>
 
       {/* Interactive 8-Step Horizontal Stepper Rail */}
-      <div className="mt-8 overflow-x-auto pb-2">
+      <div className="mt-8 overflow-x-auto pb-2 [scrollbar-width:none]">
         <div
           role="tablist"
           aria-label="Road to Olympiad stages"
