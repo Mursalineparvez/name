@@ -27,10 +27,30 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import type { ExecutiveGroup, ExecutivePerson } from '../data/executivesData';
+import type { YearlyStageType } from '../data/bdjsoYearlyBlogData';
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const configuredDbId = (firebaseConfig as { firestoreDatabaseId?: string })
+  .firestoreDatabaseId;
+export const db = getFirestore(
+  app,
+  configuredDbId || 'ai-studio-bdjsobangladeshj-cd4c9b43-bf02-4bb7-a468-e6d1ddeef5a5',
+);
 export const auth = getAuth(app);
+
+export const GOOGLE_DRIVE_SCOPES = [
+  'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/drive.readonly',
+] as const;
+
+let cachedDriveAccessToken: string | null = null;
+let isDriveSigningIn = false;
+
+onAuthStateChanged(auth, (user) => {
+  if (!user) {
+    cachedDriveAccessToken = null;
+  }
+});
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'mursalineparvez@gmail.com';
 
@@ -173,7 +193,45 @@ export async function signInWithGoogle(): Promise<User> {
   return cred.user;
 }
 
+export async function signInWithGoogleForDrive(): Promise<{
+  user: User;
+  accessToken: string;
+}> {
+  const provider = new GoogleAuthProvider();
+  for (const scope of GOOGLE_DRIVE_SCOPES) {
+    provider.addScope(scope);
+  }
+  provider.setCustomParameters({ prompt: 'consent select_account' });
+  try {
+    isDriveSigningIn = true;
+    const cred = await signInWithPopup(auth, provider);
+    const oauthCred = GoogleAuthProvider.credentialFromResult(cred);
+    if (!oauthCred?.accessToken) {
+      throw new Error(
+        'Google Drive permission token was not granted. Please approve Drive access and try again.',
+      );
+    }
+    cachedDriveAccessToken = oauthCred.accessToken;
+    return { user: cred.user, accessToken: oauthCred.accessToken };
+  } finally {
+    isDriveSigningIn = false;
+  }
+}
+
+export function getCachedDriveAccessToken(): string | null {
+  return cachedDriveAccessToken;
+}
+
+export function isDriveAuthInProgress(): boolean {
+  return isDriveSigningIn;
+}
+
+export function clearCachedDriveAccessToken(): void {
+  cachedDriveAccessToken = null;
+}
+
 export async function signOutAccount(): Promise<void> {
+  cachedDriveAccessToken = null;
   await signOut(auth);
 }
 
@@ -764,3 +822,274 @@ export async function saveHeroBannerConfig(
     handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
+
+export interface BlogDispatchRecord {
+  dispatchId: string;
+  year: string;
+  eventDate: string;
+  dateLabel: string;
+  edition: string;
+  stage: YearlyStageType;
+  stageBn: string;
+  title: string;
+  titleBn: string;
+  venueOrScope: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  imageUrl: string;
+  driveFileId: string;
+  excerpt: string;
+  highlights: string[];
+  fullStory: string[];
+  overridesStaticId: string;
+  authorUid: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+export interface SaveBlogDispatchInput {
+  dispatchId?: string;
+  year: string;
+  eventDate: string;
+  dateLabel: string;
+  edition: string;
+  stage: YearlyStageType;
+  title: string;
+  titleBn: string;
+  venueOrScope: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  imageUrl: string;
+  driveFileId: string;
+  excerpt: string;
+  highlights: string[];
+  fullStory: string[];
+  overridesStaticId?: string;
+}
+
+const STAGE_BN_MAP: Record<YearlyStageType, string> = {
+  National: 'জাতীয় পর্ব',
+  Regional: 'আঞ্চলিক পর্ব',
+  'School Olympiad': 'স্কুল অলিম্পিয়াড',
+  Activation: 'অ্যাক্টিভেশন',
+};
+
+function sanitizeBlogMediaUrl(raw: string): string {
+  const trimmed = raw.trim().slice(0, 500);
+  if (!trimmed) return '';
+  if (/^https:\/\/.+/i.test(trimmed) || trimmed.startsWith('/assets/')) {
+    return trimmed;
+  }
+  return '';
+}
+
+function sanitizeOptionalDocId(raw: string | undefined): string {
+  const cleaned = (raw ?? '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 128);
+  return cleaned;
+}
+
+function mapBlogDispatchDoc(
+  id: string,
+  d: Record<string, unknown>,
+): BlogDispatchRecord {
+  const rawStage = String(d.stage ?? 'National') as YearlyStageType;
+  const stage: YearlyStageType =
+    rawStage === 'National' ||
+    rawStage === 'Regional' ||
+    rawStage === 'School Olympiad' ||
+    rawStage === 'Activation'
+      ? rawStage
+      : 'National';
+  const highlights = Array.isArray(d.highlights)
+    ? d.highlights
+        .filter((item): item is string => typeof item === 'string')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 8)
+    : [];
+  const fullStory = Array.isArray(d.fullStory)
+    ? d.fullStory
+        .filter((item): item is string => typeof item === 'string')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 20)
+    : [];
+
+  return {
+    dispatchId: id,
+    year: String(d.year ?? '2026'),
+    eventDate: String(d.eventDate ?? '2026-01-01'),
+    dateLabel: String(d.dateLabel ?? ''),
+    edition: String(d.edition ?? '12th BdJSO'),
+    stage,
+    stageBn: String(d.stageBn ?? STAGE_BN_MAP[stage]),
+    title: String(d.title ?? ''),
+    titleBn: String(d.titleBn ?? ''),
+    venueOrScope: String(d.venueOrScope ?? ''),
+    sourceLabel: String(d.sourceLabel ?? 'BdJSO Official Facebook'),
+    sourceUrl: String(d.sourceUrl ?? ''),
+    imageUrl: String(d.imageUrl ?? ''),
+    driveFileId: String(d.driveFileId ?? ''),
+    excerpt: String(d.excerpt ?? ''),
+    highlights,
+    fullStory: fullStory.length > 0 ? fullStory : [String(d.excerpt ?? '')],
+    overridesStaticId: String(d.overridesStaticId ?? ''),
+    authorUid: String(d.authorUid ?? ''),
+    createdAtMs: toTimestampMs(d.createdAt),
+    updatedAtMs: toTimestampMs(d.updatedAt),
+  };
+}
+
+export function subscribeBlogDispatches(
+  callback: (items: BlogDispatchRecord[]) => void,
+  onError?: (err: unknown) => void,
+): () => void {
+  const path = 'blogDispatches';
+  const q = query(collection(db, path), orderBy('eventDate', 'desc'), limit(200));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const records = snap.docs.map((docSnap) =>
+        mapBlogDispatchDoc(docSnap.id, docSnap.data()),
+      );
+      callback(records);
+    },
+    (error) => {
+      onError?.(error);
+    },
+  );
+}
+
+export async function saveBlogDispatch(
+  adminUser: User,
+  input: SaveBlogDispatchInput,
+): Promise<string> {
+  if (!adminUser.emailVerified) {
+    throw new Error('Verified Google admin session required.');
+  }
+
+  const rawDate = input.eventDate.trim().slice(0, 10);
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(rawDate)) {
+    throw new Error('Event Date must be in YYYY-MM-DD format.');
+  }
+  const derivedYear = input.year.trim().slice(0, 4) || rawDate.slice(0, 4);
+  if (!/^20[1-3][0-9]$/.test(derivedYear)) {
+    throw new Error('Year must be between 2010 and 2039.');
+  }
+
+  const cleanTitle = input.title.trim().slice(0, 180);
+  const cleanTitleBn = input.titleBn.trim().slice(0, 180);
+  const cleanDateLabel = input.dateLabel.trim().slice(0, 80);
+  const cleanEdition = input.edition.trim().slice(0, 60);
+  const cleanVenue = input.venueOrScope.trim().slice(0, 180);
+  const cleanSourceLabel =
+    input.sourceLabel.trim().slice(0, 80) || 'BdJSO Official Facebook';
+  const cleanSourceUrl = sanitizeSafeHttpsUrl(input.sourceUrl);
+  const cleanImageUrl = sanitizeBlogMediaUrl(input.imageUrl);
+  const cleanDriveFileId = sanitizeOptionalDocId(input.driveFileId);
+  const cleanOverridesId = sanitizeOptionalDocId(input.overridesStaticId);
+  const cleanHighlights = input.highlights
+    .map((h) => h.trim().slice(0, 240))
+    .filter(Boolean)
+    .slice(0, 8);
+  const cleanFullStory = input.fullStory
+    .map((p) => p.trim().slice(0, 2000))
+    .filter(Boolean)
+    .slice(0, 20);
+  const cleanExcerpt =
+    input.excerpt.trim().slice(0, 600) ||
+    (cleanFullStory[0] ?? cleanTitle).slice(0, 600);
+
+  if (cleanTitle.length < 3) {
+    throw new Error('Event title must be at least 3 characters.');
+  }
+  if (cleanDateLabel.length < 2 || cleanEdition.length < 2 || cleanVenue.length < 2) {
+    throw new Error('Please fill in Date Label, Edition, and Venue / Scope.');
+  }
+  if (cleanExcerpt.length < 10) {
+    throw new Error('Excerpt must be at least 10 characters.');
+  }
+  if (cleanFullStory.length === 0) {
+    throw new Error('Please provide the event post content.');
+  }
+  if (input.sourceUrl.trim() && !cleanSourceUrl) {
+    throw new Error('Facebook / Source URL must begin with https:// (or leave blank).');
+  }
+  if (input.imageUrl.trim() && !cleanImageUrl) {
+    throw new Error('Image URL must begin with https:// or /assets/ (or pick from Google Drive).');
+  }
+
+  const stage: YearlyStageType = input.stage;
+  const stageBn = STAGE_BN_MAP[stage];
+  const dispatchId =
+    sanitizeOptionalDocId(input.dispatchId) ||
+    `post_${derivedYear}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+
+  const docRef = doc(db, 'blogDispatches', dispatchId);
+  const path = `blogDispatches/${dispatchId}`;
+
+  try {
+    const existing = await getDoc(docRef);
+    if (existing.exists()) {
+      await updateDoc(docRef, {
+        year: derivedYear,
+        eventDate: rawDate,
+        dateLabel: cleanDateLabel,
+        edition: cleanEdition,
+        stage,
+        stageBn,
+        title: cleanTitle,
+        titleBn: cleanTitleBn,
+        venueOrScope: cleanVenue,
+        sourceLabel: cleanSourceLabel,
+        sourceUrl: cleanSourceUrl,
+        imageUrl: cleanImageUrl,
+        driveFileId: cleanDriveFileId,
+        excerpt: cleanExcerpt,
+        highlights: cleanHighlights,
+        fullStory: cleanFullStory,
+        overridesStaticId: cleanOverridesId,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(docRef, {
+        dispatchId,
+        year: derivedYear,
+        eventDate: rawDate,
+        dateLabel: cleanDateLabel,
+        edition: cleanEdition,
+        stage,
+        stageBn,
+        title: cleanTitle,
+        titleBn: cleanTitleBn,
+        venueOrScope: cleanVenue,
+        sourceLabel: cleanSourceLabel,
+        sourceUrl: cleanSourceUrl,
+        imageUrl: cleanImageUrl,
+        driveFileId: cleanDriveFileId,
+        excerpt: cleanExcerpt,
+        highlights: cleanHighlights,
+        fullStory: cleanFullStory,
+        overridesStaticId: cleanOverridesId,
+        authorUid: adminUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return dispatchId;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteBlogDispatch(dispatchId: string): Promise<void> {
+  const cleanId = sanitizeOptionalDocId(dispatchId);
+  if (!cleanId) throw new Error('Invalid dispatch ID.');
+  const path = `blogDispatches/${cleanId}`;
+  try {
+    await deleteDoc(doc(db, 'blogDispatches', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

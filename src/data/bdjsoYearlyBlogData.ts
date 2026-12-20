@@ -1,9 +1,3 @@
-import img2024National from '../assets/images/bdjso_2024_national_lab_1797604794832.jpg';
-import img2023Bangkok from '../assets/images/bdjso_2023_ijso_bangkok_1797604796814.jpg';
-import img2021Hybrid from '../assets/images/bdjso_2021_hybrid_optics_1797604795820.jpg';
-import img2016Bali from '../assets/images/bdjso_2016_bali_pioneers_1797604796906.jpg';
-import img2015Dhaka from '../assets/images/bdjso_2015_inaugural_dhaka_1797604796562.jpg';
-
 export type YearlyStageType =
   | 'National'
   | 'Regional'
@@ -431,7 +425,6 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         venueOrScope: 'Unified National Assessment · Dhaka & MassLab Camp',
         sourceLabel: 'facebook.com/bdjso',
         sourceUrl: 'https://www.facebook.com/bdjso',
-        imageUrl: img2024National,
         excerpt:
           'Following the Friday, September 13 unified examination across Primary to Special tiers, top national winners completed full wet-lab & theory camps for the 21st IJSO in Bucharest, Romania.',
         highlights: [
@@ -560,7 +553,6 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         venueOrScope: 'National Science & Technology Complex, Agargaon · Bangkok',
         sourceLabel: 'facebook.com/bdjso',
         sourceUrl: 'https://www.facebook.com/bdjso',
-        imageUrl: img2023Bangkok,
         excerpt:
           'Held in September at Agargaon’s National Science & Technology Complex, the 9th National Round launched the team that captured 3 Silver & 3 Bronze medals in Bangkok against 54 nations.',
         highlights: [
@@ -817,7 +809,6 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         venueOrScope: 'online.bdjso.org · Monitored Hybrid Exam Center, Dhaka',
         sourceLabel: 'facebook.com/bdjso',
         sourceUrl: 'https://www.facebook.com/bdjso',
-        imageUrl: img2021Hybrid,
         excerpt:
           'Muhtasin Al Kafi (2nd Silver) & S. M. Abdul Fattah led a 6-for-6 sweep (2 Silver, 4 Bronze)—with Khulna Zilla School remarkably placing three students onto one team.',
         highlights: [
@@ -1455,7 +1446,6 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         venueOrScope: 'University of Asia Pacific (UAP), Green Road · Bali, Indonesia',
         sourceLabel: 'facebook.com/bdjso',
         sourceUrl: 'https://www.facebook.com/bdjso',
-        imageUrl: img2016Bali,
         excerpt:
           'UAP hosted the 2nd National Round, selecting the iconic Bali squad—Tahmid, Fardim, Abir (Silver) & Farhan, Parosh, Saadi (Bronze)—that achieved a 100% medal sweep.',
         highlights: [
@@ -1583,7 +1573,6 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         venueOrScope: 'Govt. Teachers’ Training College, Dhaka · Daegu, South Korea',
         sourceLabel: 'facebook.com/bdjso',
         sourceUrl: 'https://www.facebook.com/bdjso',
-        imageUrl: img2015Dhaka,
         excerpt:
           'Inaugurated on August 20, 2015 in Dhaka by SPSB & BFF, the 1st BdJSO fielded Bangladesh’s first six-member IJSO team in Daegu—yielding Mohammad Farhan Rawnak’s historic maiden Bronze.',
         highlights: [
