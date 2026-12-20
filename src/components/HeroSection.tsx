@@ -220,10 +220,10 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => onNavigate('result')}
-                className="animate-rise group inline-flex min-h-[30px] max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-primary/30 bg-primary/8 px-3 py-1 text-left text-[11px] font-medium text-foreground transition-colors hover:border-primary/55 hover:bg-primary/14"
+                className="animate-rise group inline-flex min-h-[34px] max-w-full cursor-pointer items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-3.5 py-1.5 text-left text-[11.5px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/60 hover:bg-primary/15 sm:text-xs"
               >
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
-                <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-primary">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
                   Result Live
                 </span>
                 <span className="text-border" aria-hidden="true">
@@ -232,29 +232,29 @@ export function HeroSection({
                 <span className="truncate font-semibold">
                   12th BdJSO 2026 Winners
                 </span>
-                <ArrowRight className="h-3 w-3 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
               </button>
             </div>
 
             <div className="mt-2.5 lg:my-auto lg:py-3">
-              <h1 className="animate-rise whitespace-nowrap font-display text-[clamp(0.76rem,3.5vw,1.6rem)] font-extrabold leading-[1.14] tracking-[-0.03em] text-foreground [animation-delay:0.08s] lg:whitespace-normal lg:text-[1.72rem] lg:leading-[1.1] xl:text-[2.02rem] xl:leading-[1.08]">
+              <h1 className="animate-rise whitespace-nowrap font-display text-[clamp(0.84rem,3.8vw,1.9rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-foreground [animation-delay:0.08s] lg:whitespace-normal lg:text-[2.15rem] lg:leading-[1.06] xl:text-[2.52rem] xl:leading-[1.05]">
                 <span className="inline text-foreground lg:block">
                   Bangladesh
                 </span>{' '}
-                <span className="text-gradient inline pb-0.5 font-black tracking-[-0.028em] lg:mt-1 lg:block lg:pb-0">
+                <span className="text-gradient inline pb-0.5 font-black tracking-[-0.03em] lg:mt-1 lg:block lg:pb-0">
                   Junior Science
                 </span>{' '}
                 <span className="inline lg:mt-0.5 lg:block lg:pb-0.5">
-                  <span className="text-gradient font-black tracking-[-0.028em]">
+                  <span className="text-gradient font-black tracking-[-0.03em]">
                     Olympiad
                   </span>{' '}
-                  <span className="font-extrabold tracking-[-0.02em] text-foreground/90 lg:text-[0.88em]">
+                  <span className="font-extrabold tracking-[-0.025em] text-foreground/90 lg:text-[0.84em]">
                     (BdJSO)
                   </span>
                 </span>
               </h1>
 
-              <p className="animate-rise mt-2.5 w-full max-w-none border-l-2 border-primary/60 pl-3 text-[12px] leading-[1.6] text-muted-foreground [animation-delay:0.16s] sm:mt-3 sm:pl-3.5 sm:text-[12.5px] lg:text-[12.5px] lg:leading-[1.62] xl:text-[13px] lg:text-pretty">
+              <p className="animate-rise mt-3 w-full max-w-none border-l-[3px] border-primary/65 pl-3.5 text-[13.5px] leading-[1.64] text-muted-foreground [animation-delay:0.16s] sm:mt-3.5 sm:pl-4 sm:text-[14.5px] lg:text-[14px] lg:leading-[1.66] xl:text-[14.5px] lg:text-pretty">
                 Bangladesh’s national junior science competition — jointly
                 organized by{' '}
                 <strong className="font-semibold text-foreground">
@@ -273,8 +273,8 @@ export function HeroSection({
             </div>
 
             {/* Clean Bottom Anchor aligned with Cover Showcase Caption Footer */}
-            <div className="mt-3 flex shrink-0 items-center justify-between gap-3 border-t border-border/75 pt-2.5 lg:mt-0">
-              <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="mt-3.5 flex shrink-0 items-center justify-between gap-3 border-t border-border/80 pt-3 lg:mt-0">
+              <div className="flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-[11px]">
                 <span>64 Districts</span>
                 <span aria-hidden="true" className="text-border">
                   ·
@@ -284,10 +284,10 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => onNavigate('preparation')}
-                className="group inline-flex cursor-pointer items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground transition-colors hover:text-primary"
+                className="group inline-flex cursor-pointer items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-foreground transition-colors hover:text-primary sm:text-[11px]"
               >
                 <span>Prep Hub</span>
-                <ArrowRight className="h-3 w-3 text-primary transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5" />
               </button>
             </div>
           </div>
