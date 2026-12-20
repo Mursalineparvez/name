@@ -874,7 +874,7 @@ export function BlogSection({
                   );
                   const visibleDatedEvents = isDatedExpanded
                     ? edition.datedEvents
-                    : edition.datedEvents.slice(0, 6);
+                    : edition.datedEvents.slice(0, 8);
                   const hiddenDatedCount = Math.max(
                     0,
                     edition.datedEvents.length - visibleDatedEvents.length,
@@ -963,7 +963,7 @@ export function BlogSection({
                             </div>
                           </div>
 
-                          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+                          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {edition.curatedPosts.map((post) => {
                               const topicMeta = TOPIC_BY_ID.get(post.topicId);
                               return (
@@ -994,69 +994,58 @@ export function BlogSection({
                                         className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                                       />
                                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-                                      <div className="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between font-mono text-[11px] font-semibold text-white/95">
+                                      <div className="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-[10px] font-semibold text-white/95">
                                         <span className="truncate uppercase tracking-wider">
-                                          {topicMeta?.title ?? 'Curated Story'}
+                                          {SHORT_TOPIC_LABEL[post.topicId] ??
+                                            topicMeta?.title ??
+                                            'Highlight'}
                                         </span>
-                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 text-[10px] backdrop-blur-xs">
-                                          <ZoomIn className="h-3 w-3" />
+                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] backdrop-blur-xs">
+                                          <ZoomIn className="h-2.5 w-2.5" />
                                           <span>Photo</span>
                                         </span>
                                       </div>
                                     </button>
                                   )}
 
-                                  <div className="flex flex-1 flex-col justify-between p-6">
+                                  <div className="flex flex-1 flex-col justify-between p-4">
                                     <div>
-                                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 font-mono text-[11px] text-muted-foreground">
-                                        <span className="font-semibold uppercase tracking-wider text-primary">
-                                          {topicMeta?.title ?? 'Curated Story'}
+                                      <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 font-mono text-[11px] text-muted-foreground">
+                                        <span className="truncate font-semibold uppercase tracking-wider text-primary">
+                                          {SHORT_TOPIC_LABEL[post.topicId] ??
+                                            'Curated'}
                                         </span>
-                                        <span className="tabular-nums">
-                                          {post.dateLabel} · {post.readTime}
+                                        <span className="shrink-0 tabular-nums">
+                                          {post.dateLabel}
                                         </span>
                                       </div>
 
-                                      <h3 className="mt-3.5 font-display text-lg font-bold leading-snug text-foreground">
+                                      <h3 className="mt-2.5 line-clamp-2 font-display text-sm font-bold leading-snug text-foreground">
                                         {post.title}
                                       </h3>
-                                      <p className="mt-1 text-xs font-medium text-primary/90">
+                                      <p className="mt-1 line-clamp-1 text-xs font-medium text-primary/90">
                                         {post.subtitleBn}
                                       </p>
-                                      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
                                         {post.excerpt}
                                       </p>
-
-                                      <ul className="mt-3.5 space-y-1.5 border-t border-border/60 pt-3">
-                                        {post.highlights
-                                          .slice(0, 2)
-                                          .map((hl, hIdx) => (
-                                            <li
-                                              key={hIdx}
-                                              className="flex items-start gap-2 text-xs text-muted-foreground"
-                                            >
-                                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                                              <span>{hl}</span>
-                                            </li>
-                                          ))}
-                                      </ul>
                                     </div>
 
-                                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3.5">
+                                    <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-border/70 pt-2.5">
                                       <a
                                         href={post.postUrl}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex min-h-[40px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                        className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
                                       >
-                                        <span>Original Facebook Post</span>
+                                        <span>Facebook</span>
                                         <ExternalLink className="h-3 w-3" />
                                       </a>
 
                                       <button
                                         type="button"
                                         onClick={() => setActiveCuratedPost(post)}
-                                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
                                       >
                                         <BookOpen className="h-3.5 w-3.5" />
                                         <span>Read Story</span>
@@ -1078,7 +1067,7 @@ export function BlogSection({
                             স্কুল ও অ্যাক্টিভেশন ({edition.stages.length})
                           </div>
 
-                          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2">
+                          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {edition.stages.map((dispatch) => (
                               <div
                                 key={dispatch.id}
@@ -1106,76 +1095,66 @@ export function BlogSection({
                                       className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                                     />
                                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-                                    <div className="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between font-mono text-[11px] font-semibold text-white/95">
+                                    <div className="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-[10px] font-semibold text-white/95">
                                       <span className="truncate uppercase tracking-wider">
-                                        {dispatch.stage} · {dispatch.edition}
+                                        {dispatch.stage}
                                       </span>
-                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 text-[10px] backdrop-blur-xs">
-                                        <ZoomIn className="h-3 w-3" />
+                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] backdrop-blur-xs">
+                                        <ZoomIn className="h-2.5 w-2.5" />
                                         <span>Photo</span>
                                       </span>
                                     </div>
                                   </button>
                                 )}
 
-                                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                                <div className="flex flex-1 flex-col justify-between p-4">
                                   <div>
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 font-mono text-[11px]">
-                                      <span className="font-semibold uppercase tracking-wider text-primary">
-                                        {dispatch.stage} · {dispatch.stageBn}
+                                    <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 font-mono text-[11px]">
+                                      <span className="truncate font-semibold uppercase tracking-wider text-primary">
+                                        {dispatch.stage}
                                       </span>
-                                      <span className="tabular-nums text-muted-foreground">
+                                      <span className="shrink-0 tabular-nums text-muted-foreground">
                                         {dispatch.dateLabel}
                                       </span>
                                     </div>
 
-                                    <div className="mt-2.5 flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                                    <div className="mt-2 flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
                                       <MapPin className="h-3 w-3 shrink-0 text-primary" />
-                                      <span>{dispatch.venueOrScope}</span>
+                                      <span className="truncate">
+                                        {dispatch.venueOrScope}
+                                      </span>
                                     </div>
 
-                                    <h3 className="mt-2.5 font-display text-base font-bold leading-snug text-foreground sm:text-lg">
+                                    <h3 className="mt-2 line-clamp-2 font-display text-sm font-bold leading-snug text-foreground">
                                       {dispatch.title}
                                     </h3>
-                                    <p className="mt-1 text-xs font-medium text-primary">
+                                    <p className="mt-1 line-clamp-1 text-xs font-medium text-primary">
                                       {dispatch.titleBn}
                                     </p>
-                                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
                                       {dispatch.excerpt}
                                     </p>
-
-                                    <ul className="mt-3.5 space-y-1.5 border-t border-border/60 pt-3">
-                                      {dispatch.highlights.map((item, i) => (
-                                        <li
-                                          key={i}
-                                          className="flex items-start gap-2 text-xs text-muted-foreground"
-                                        >
-                                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                                          <span>{item}</span>
-                                        </li>
-                                      ))}
-                                    </ul>
                                   </div>
 
-                                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3.5">
+                                  <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-border/70 pt-2.5">
                                     <a
                                       href={dispatch.sourceUrl}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="inline-flex min-h-[40px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                      className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
                                     >
-                                      <span>{dispatch.sourceLabel}</span>
+                                      <span>Source</span>
                                       <ExternalLink className="h-3 w-3" />
                                     </a>
 
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex items-center gap-2">
                                       {isAdminUser && (
                                         <button
                                           type="button"
                                           onClick={() =>
                                             openEditDispatchManager(dispatch)
                                           }
-                                          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
+                                          className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
                                         >
                                           <Pencil className="h-3 w-3" />
                                           <span>Edit</span>
@@ -1184,7 +1163,7 @@ export function BlogSection({
                                       <button
                                         type="button"
                                         onClick={() => setActiveDispatch(dispatch)}
-                                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
                                       >
                                         <BookOpen className="h-3.5 w-3.5" />
                                         <span>Read Dispatch</span>
@@ -1198,7 +1177,7 @@ export function BlogSection({
                         </div>
                       )}
 
-                      {/* Section 3 inside Year: Chronological Event Log (Collapsible Beyond 6) */}
+                      {/* Section 3 inside Year: Chronological Event Log (Collapsible Beyond 8) */}
                       {edition.datedEvents.length > 0 && (
                         <div className="mt-7 border-t border-border pt-6">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1209,7 +1188,7 @@ export function BlogSection({
                               </span>
                             </div>
 
-                            {edition.datedEvents.length > 6 && (
+                            {edition.datedEvents.length > 8 && (
                               <button
                                 type="button"
                                 onClick={() => toggleDatedExpand(edition.year)}
@@ -1232,7 +1211,7 @@ export function BlogSection({
                             )}
                           </div>
 
-                          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {visibleDatedEvents.map((post) => (
                               <div
                                 key={post.id}
@@ -1267,13 +1246,13 @@ export function BlogSection({
                                   </button>
                                 )}
 
-                                <div className="flex flex-1 flex-col justify-between p-5">
+                                <div className="flex flex-1 flex-col justify-between p-4">
                                   <div>
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5 font-mono text-[11px]">
-                                      <span className="font-semibold uppercase tracking-wider text-primary">
+                                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border/60 pb-2 font-mono text-[11px]">
+                                      <span className="truncate font-semibold uppercase tracking-wider text-primary">
                                         {post.stage}
                                       </span>
-                                      <span className="inline-flex items-center gap-1 tabular-nums text-muted-foreground">
+                                      <span className="inline-flex shrink-0 items-center gap-1 tabular-nums text-muted-foreground">
                                         <Calendar className="h-3 w-3 text-primary" />
                                         {post.eventDate || post.dateLabel}
                                       </span>
@@ -1286,11 +1265,11 @@ export function BlogSection({
                                       </span>
                                     </p>
 
-                                    <h4 className="mt-2 font-display text-sm font-bold leading-snug text-foreground">
+                                    <h4 className="mt-1.5 line-clamp-2 font-display text-sm font-bold leading-snug text-foreground">
                                       {post.title}
                                     </h4>
 
-                                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                                    <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
                                       {post.excerpt}
                                     </p>
                                   </div>
