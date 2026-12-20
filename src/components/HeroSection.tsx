@@ -236,27 +236,25 @@ export function HeroSection({
               </button>
             </div>
 
-            <div className="mt-2.5 lg:my-auto lg:py-3">
-              <h1 className="animate-rise whitespace-nowrap font-display text-[clamp(0.84rem,3.8vw,1.9rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-foreground [animation-delay:0.08s] lg:whitespace-normal lg:text-[2.15rem] lg:leading-[1.06] xl:text-[2.52rem] xl:leading-[1.05]">
+            <div className="mt-2.5 lg:my-auto lg:py-2">
+              <h1 className="animate-rise whitespace-nowrap font-display text-[clamp(0.84rem,3.8vw,1.9rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-foreground [animation-delay:0.08s] lg:whitespace-normal lg:text-[2.15rem] lg:leading-[1.06] xl:text-[2.45rem] xl:leading-[1.05]">
                 <span className="inline text-foreground lg:block">
                   Bangladesh
                 </span>{' '}
                 <span className="text-gradient inline pb-0.5 font-black tracking-[-0.03em] lg:mt-1 lg:block lg:pb-0">
                   Junior Science
                 </span>{' '}
-                <span className="inline lg:mt-0.5 lg:block lg:pb-0.5">
-                  <span className="text-gradient font-black tracking-[-0.03em]">
-                    Olympiad
-                  </span>{' '}
-                  <span className="font-extrabold tracking-[-0.025em] text-foreground/90 lg:text-[0.84em]">
-                    (BdJSO)
-                  </span>
+                <span className="text-gradient inline pb-0.5 font-black tracking-[-0.03em] lg:mt-0.5 lg:block lg:pb-0">
+                  Olympiad
+                </span>{' '}
+                <span className="inline font-extrabold tracking-[-0.025em] text-foreground/90 lg:mt-1 lg:block lg:text-[0.82em]">
+                  (BdJSO)
                 </span>
               </h1>
 
-              <p className="animate-rise mt-3 w-full max-w-none border-l-[3px] border-primary/65 pl-3.5 text-[13.5px] leading-[1.64] text-muted-foreground [animation-delay:0.16s] sm:mt-3.5 sm:pl-4 sm:text-[14.5px] lg:text-[14px] lg:leading-[1.66] xl:text-[14.5px] lg:text-pretty">
-                Bangladesh’s national junior science competition — jointly
-                organized by{' '}
+              <p className="animate-rise mt-3 w-full max-w-none border-l-[3px] border-primary/65 pl-3.5 text-[13.5px] leading-[1.64] text-muted-foreground [animation-delay:0.16s] sm:mt-3.5 sm:pl-4 sm:text-[14px] lg:text-[13px] lg:leading-[1.6] xl:text-[13.5px] xl:leading-[1.62] lg:text-pretty">
+                Bangladesh’s premier junior science competition since 2015 —
+                jointly organized by{' '}
                 <strong className="font-semibold text-foreground">
                   Society for the Popularization of Science, Bangladesh (SPSB)
                 </strong>{' '}
@@ -264,11 +262,12 @@ export function HeroSection({
                 <strong className="font-semibold text-foreground">
                   Bangladesh Freedom Foundation (BFF)
                 </strong>
-                , guiding young minds from all 64 districts to the{' '}
+                . Open free across all 64 districts, it prepares young minds in
+                Physics, Chemistry, and Biology for the{' '}
                 <strong className="font-semibold text-foreground">
-                  International Junior Science Olympiad
+                  International Junior Science Olympiad (IJSO)
                 </strong>
-                .
+                , winning 48 medals so far.
               </p>
             </div>
 
