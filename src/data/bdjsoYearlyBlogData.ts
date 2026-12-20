@@ -424,7 +424,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Sep 13 – Nov 2024',
         venueOrScope: 'Unified National Assessment · Dhaka & MassLab Camp',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid0xuFGqXknyDs5SRAFTk5LH542GSzgryKkZ9a89GqjjnABqLSNm3ALDQUjhR34GjYel',
+        imageUrl: '/assets/bdjso/stages/y2024-national.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'Following the Friday, September 13 unified examination across Primary to Special tiers, top national winners completed full wet-lab & theory camps for the 21st IJSO in Bucharest, Romania.',
         highlights: [
@@ -448,7 +450,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Aug – Sep 2024',
         venueOrScope: 'Nationwide 8-Division Digital Hub · online.bdjso.org',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02ebWFjyKhvnBKpRwusL5czQVF278ikNPuCvnDujL6tHrZy2LMXkTypKXvvrw5VHoil',
+        imageUrl: '/assets/bdjso/stages/y2024-regional.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'Rather than excluding districts during mid-year disruptions, BdJSO scaled its server capacity so 15,000+ students across all 64 districts participated simultaneously.',
         highlights: [
@@ -471,7 +475,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Jun – Sep 2024',
         venueOrScope: 'Partner High Schools & Local Science Clubs',
         sourceLabel: 'SPSBZone × BdJSO',
-        sourceUrl: 'https://www.facebook.com/SPSBZone',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02ZaMKBfCYtoe1BtevJWgT9WXjv7KqXtckWW18dd8EGTivwnGf3cDpf3Ptqb2kqpHel',
+        imageUrl: '/assets/bdjso/stages/y2024-school.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'School-based science clubs partnered with SPSB, BigganChinta, and Kishor Alo to circulate sample problem packs and rally Class 3–11 entrants nationwide.',
         highlights: [
@@ -494,7 +500,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'May – Sep 2024',
         venueOrScope: 'SPSBZone Facebook Live · MassLab Dhaka',
         sourceLabel: 'facebook.com/SPSBZone',
-        sourceUrl: 'https://www.facebook.com/SPSBZone',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid026U42wrHFA7QX1EpJxjgYpU2nb2Xzn2tpXLeRRawg1JyNNCsyozWe8SE6neazU7vDl',
+        imageUrl: '/assets/bdjso/stages/y2024-activation.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'SPSB alumni medalists and BUET/DU mentors hosted interactive Facebook Live orientation clinics, syllabus breakdowns, and MassLab experiment showcases.',
         highlights: [
@@ -552,7 +560,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Sep – Dec 10, 2023',
         venueOrScope: 'National Science & Technology Complex, Agargaon · Bangkok',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02Bie5b6EgP39VsK6iymjC78HVrPbWRtP2MBYbvg5KZwoAsiFah7wBwvxGGakFusZGl',
+        imageUrl: '/assets/bdjso/stages/y2023-national.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'Held in September at Agargaon’s National Science & Technology Complex, the 9th National Round launched the team that captured 3 Silver & 3 Bronze medals in Bangkok against 54 nations.',
         highlights: [
@@ -576,7 +586,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Aug – Sep 2023',
         venueOrScope: 'Dhaka, Ctg, Rajshahi, Khulna, Barishal, Sylhet, Rangpur & Mymensingh',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02ubaiYdJAFDrvm8Rc59p4gi2zisM8EHYg2je54S4fZJB4tWUboajgvLYTcvoz6eCPl',
+        imageUrl: '/assets/bdjso/stages/y2023-regional.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           '2023 saw the energetic return of full-scale regional festival venues nationwide, unlocking standout medalists from Rajshahi Govt. Lab, Cumilla Victoria, and Dhaka campuses.',
         highlights: [
@@ -599,7 +611,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Jul – Aug 2023',
         venueOrScope: '64-District Partner Schools & BigganChinta Clubs',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid05U4fah4BTsprvt76CkPMuUwPMtdJoeeyT7VjimaDzKTTXbHSfNyZhdvkfm7mJZ32l',
+        imageUrl: '/assets/bdjso/stages/y2023-school.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'Targeted School Olympiads encouraged stronger female participation—culminating in two female IJSO medalists (Silver & Bronze) in Bangkok.',
         highlights: [
@@ -622,7 +636,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Jun – Aug 2023',
         venueOrScope: 'SPSBZone Field Teams · MassLab & District Auditoriums',
         sourceLabel: 'facebook.com/SPSBZone',
-        sourceUrl: 'https://www.facebook.com/SPSBZone',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid0ksqBgXf8EkjM6i9XzUmFgbEkaui4AeSxxCYotCAVKsox63KkVMDXc9EV8s4dDeD4l',
+        imageUrl: '/assets/bdjso/stages/y2023-activation.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'Through SPSBZone’s Kudrat-e-Khuda & Meghnad Saha workshops, teachers and students practiced "Why & How" problem-solving and wet-lab methodology.',
         highlights: [
@@ -680,7 +696,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Sep – Dec 12, 2022',
         venueOrScope: 'IUBAT Campus, Uttara, Dhaka · Bogotá, Colombia',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02ESfeWMLZjNHefAJyHi9z9a4q1q7qj7rCmHZyynA7C5gHor5R89mPUkH6nTAKpVmMl',
+        imageUrl: '/assets/bdjso/stages/y2022-national.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'After two virtual years, finalists reunited in person at IUBAT for the 8th National Round, selecting the 6-student team that earned 4 Bronze medals in Bogotá, Colombia.',
         highlights: [
@@ -704,7 +722,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Aug – Sep 2022',
         venueOrScope: 'Divisional Regional Hubs & online.bdjso.org',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid0GVGdhfsyNRZiZRuKEEeNyALGe8SVxv6UHwvt6NGjG4rs8jhnnneKX7a3kqAKwZiNl',
+        imageUrl: '/assets/bdjso/stages/y2022-regional.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'BdJSO paired newly reopened divisional regional centers with online.bdjso.org access so students recovering from school closures could re-enter competition smoothly.',
         highlights: [
@@ -727,7 +747,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Jul – Aug 2022',
         venueOrScope: 'Partner High Schools Across District Towns',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02m8ntDqWz9vuDZUBxCDzMAmsdK6pv1YA6sQ1vXsLUCRvRBmGTPasQcvtkmApNUN34l',
+        imageUrl: '/assets/bdjso/stages/y2022-school.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'As schools reopened nationwide in 2022, SPSB alumni visited classrooms to host brisk mini-olympiads and spark post-lockdown curiosity.',
         highlights: [
@@ -750,7 +772,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Jun – Aug 2022',
         venueOrScope: 'MassLab Dhaka · SPSBZone Chapters',
         sourceLabel: 'facebook.com/SPSBZone',
-        sourceUrl: 'https://www.facebook.com/SPSBZone',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid0NmGUbAQodPCXh2H9e4j7ycK6U5CH7oxv49g7AqBt5EzF2U97jMhtwBRFCqx4ZpvGl',
+        imageUrl: '/assets/bdjso/stages/y2022-activation.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'SPSBZone reactivated physical science camps and MassLab wet-lab benches, helping students rebuild titration, optics, and microscope confidence.',
         highlights: [
@@ -808,7 +832,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Sep – Dec 21, 2021',
         venueOrScope: 'online.bdjso.org · Monitored Hybrid Exam Center, Dhaka',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02XMUzukFbFwdTo6k9vZYf3S8PCQCNn7DF5H6HbGLAfbZ3wgW3ZmsDZdaVJgmRZHLzl',
+        imageUrl: '/assets/bdjso/stages/y2021-national.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'Muhtasin Al Kafi (2nd Silver) & S. M. Abdul Fattah led a 6-for-6 sweep (2 Silver, 4 Bronze)—with Khulna Zilla School remarkably placing three students onto one team.',
         highlights: [
@@ -832,7 +858,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Aug – Sep 2021',
         venueOrScope: 'online.bdjso.org · Nationwide Virtual Regions',
         sourceLabel: 'facebook.com/bdjso',
-        sourceUrl: 'https://www.facebook.com/bdjso',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02heke2uFvfriDP13D8MGsfGQovmPcqhiyTcY1NVLGMxNfVfBm5YXpmkXs8qLducrel',
+        imageUrl: '/assets/bdjso/stages/y2021-regional.png',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'Building on 2020’s custom platform, BdJSO delivered multi-slot online regional exams across 64 districts with fair proctoring and mobile-friendly access.',
         highlights: [
@@ -855,7 +883,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Jul – Aug 2021',
         venueOrScope: 'Virtual School Hubs · Khulna, Barishal & Nationwide',
         sourceLabel: 'SPSBZone × BdJSO',
-        sourceUrl: 'https://www.facebook.com/SPSBZone',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid02fW32JgzQK3LhJFXFnibRsNBPiwVo4rGRdEJdbJCJtVMFm3uthLQfRGHncJmDHtLFl',
+        imageUrl: '/assets/bdjso/stages/y2021-school.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'School science clubs organized online mock Olympiads via Zoom and Facebook groups, keeping peers studying science collaboratively from home.',
         highlights: [
@@ -878,7 +908,9 @@ export const BDJSO_YEARLY_ARCHIVES: BdjsoYearEditionArchive[] = [
         dateLabel: 'Jun – Aug 2021',
         venueOrScope: 'SPSBZone Live · MassLab Studio, Dhaka',
         sourceLabel: 'facebook.com/SPSBZone',
-        sourceUrl: 'https://www.facebook.com/SPSBZone',
+        sourceUrl: 'https://www.facebook.com/bdjso/posts/pfbid0tpG69jyrQSSG1YxPMq4aADbGbq5gDCAmGcuXwotrHm2cVzzAnLsq2cjKkTbdRmZml',
+        imageUrl: '/assets/bdjso/stages/y2021-activation.jpg',
+        fallbackImage: '/assets/bdjso/media/team-group.jpg',
         excerpt:
           'Mentors streamed live chemistry titrations, physics optics setups, and biology dissections from MassLab directly to locked-down students nationwide.',
         highlights: [

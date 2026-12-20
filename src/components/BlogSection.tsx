@@ -16,6 +16,7 @@ import {
   Search,
   Sparkles,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import {
   BLOG_ARTICLES,
@@ -57,6 +58,13 @@ type ContentFilter =
 type MergedStageDispatch = YearlyStageDispatch & {
   eventDate?: string;
   savedRecord?: BlogDispatchRecord;
+};
+
+type ActivePhotoMoment = {
+  src: string;
+  fallbackSrc?: string;
+  caption: string;
+  figureCode?: string;
 };
 
 type MergedYearEdition = Omit<BdjsoYearEditionArchive, 'stages' | 'featuredMoments'> & {
@@ -121,6 +129,8 @@ function recordToMergedDispatch(
     venueOrScope: rec.venueOrScope,
     sourceLabel: rec.sourceLabel,
     sourceUrl: rec.sourceUrl || 'https://www.facebook.com/bdjso',
+    imageUrl: rec.imageUrl || undefined,
+    fallbackImage: '/assets/bdjso/media/team-group.jpg',
     excerpt: rec.excerpt,
     highlights: rec.highlights,
     fullStory: rec.fullStory,
@@ -175,7 +185,9 @@ function archiveEventToMergedDispatch(
     dateLabel: formatArchiveIsoDateLabel(ev.date),
     venueOrScope: ev.location || 'Bangladesh',
     sourceLabel: 'BdJSO Official Facebook & Archive',
-    sourceUrl: 'https://www.facebook.com/bdjso',
+    sourceUrl: ev.postUrl || 'https://www.facebook.com/bdjso',
+    imageUrl: ev.imageUrl,
+    fallbackImage: '/assets/bdjso/media/team-group.jpg',
     excerpt: ev.summary,
     highlights: [
       `${ev.category} · ${ev.location || 'Bangladesh'}`,
@@ -198,6 +210,8 @@ export function BlogSection({
     useState<CuratedBlogPost | null>(null);
   const [activeDispatch, setActiveDispatch] =
     useState<MergedStageDispatch | null>(null);
+  const [activeMoment, setActiveMoment] =
+    useState<ActivePhotoMoment | null>(null);
 
   const [selectedYear, setSelectedYear] = useState<string>('All');
   const [contentFilter, setContentFilter] = useState<ContentFilter>('all');
@@ -468,9 +482,19 @@ export function BlogSection({
   );
 
   useEffect(() => {
-    if (!activeArticle && !activeCuratedPost && !activeDispatch) return;
+    if (
+      !activeArticle &&
+      !activeCuratedPost &&
+      !activeDispatch &&
+      !activeMoment
+    )
+      return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (activeMoment) {
+          setActiveMoment(null);
+          return;
+        }
         setActiveArticle(null);
         setActiveCuratedPost(null);
         setActiveDispatch(null);
@@ -478,7 +502,7 @@ export function BlogSection({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeArticle, activeCuratedPost, activeDispatch]);
+  }, [activeArticle, activeCuratedPost, activeDispatch, activeMoment]);
 
   const toggleDatedExpand = (year: string) => {
     setExpandedDatedYears((prev) => ({
@@ -602,7 +626,7 @@ export function BlogSection({
             ))}
           </div>
         ) : (
-          /* Full Blog Page: Clean, Photo-Free, Year-by-Year (2026 -> 2015) Editorial Chronicle */
+          /* Full Blog Page: Year-by-Year (2026 -> 2015) Editorial Chronicle with Authentic Post Photos */
           <div className="mt-10 space-y-10">
             {/* Institutional Summary Strip + Controls */}
             <div className="rounded-3xl border border-border bg-card/70 p-5 sm:p-7">
@@ -906,62 +930,99 @@ export function BlogSection({
                               return (
                                 <article
                                   key={post.id}
-                                  className="lift flex h-full flex-col justify-between rounded-2xl border border-border bg-background p-6 transition-colors hover:border-primary/40"
+                                  className="group lift flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background transition-colors hover:border-primary/40"
                                 >
-                                  <div>
-                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 font-mono text-[11px] text-muted-foreground">
-                                      <span className="font-semibold uppercase tracking-wider text-primary">
-                                        {topicMeta?.title ?? 'Curated Story'}
-                                      </span>
-                                      <span className="tabular-nums">
-                                        {post.dateLabel} · {post.readTime}
-                                      </span>
-                                    </div>
-
-                                    <h3 className="mt-3.5 font-display text-lg font-bold leading-snug text-foreground">
-                                      {post.title}
-                                    </h3>
-                                    <p className="mt-1 text-xs font-medium text-primary/90">
-                                      {post.subtitleBn}
-                                    </p>
-                                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                                      {post.excerpt}
-                                    </p>
-
-                                    <ul className="mt-3.5 space-y-1.5 border-t border-border/60 pt-3">
-                                      {post.highlights
-                                        .slice(0, 2)
-                                        .map((hl, hIdx) => (
-                                          <li
-                                            key={hIdx}
-                                            className="flex items-start gap-2 text-xs text-muted-foreground"
-                                          >
-                                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                                            <span>{hl}</span>
-                                          </li>
-                                        ))}
-                                    </ul>
-                                  </div>
-
-                                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3.5">
-                                    <a
-                                      href={post.postUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="inline-flex min-h-[40px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
-                                    >
-                                      <span>Original Facebook Post</span>
-                                      <ExternalLink className="h-3 w-3" />
-                                    </a>
-
+                                  {post.imageUrl && (
                                     <button
                                       type="button"
-                                      onClick={() => setActiveCuratedPost(post)}
-                                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                                      onClick={() =>
+                                        setActiveMoment({
+                                          src: post.imageUrl!,
+                                          fallbackSrc: post.fallbackImage,
+                                          caption:
+                                            post.imageCaption || post.title,
+                                          figureCode: `${post.year} · ${post.dateLabel}`,
+                                        })
+                                      }
+                                      aria-label={`View full photo for ${post.title}`}
+                                      className="relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden border-b border-border/70 bg-muted text-left"
                                     >
-                                      <BookOpen className="h-3.5 w-3.5" />
-                                      <span>Read Story</span>
+                                      <GuccImage
+                                        src={post.imageUrl}
+                                        fallbackSrc={post.fallbackImage}
+                                        alt={post.imageCaption || post.title}
+                                        wrapperClassName="h-full w-full"
+                                        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                                      />
+                                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                                      <div className="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between font-mono text-[11px] font-semibold text-white/95">
+                                        <span className="truncate uppercase tracking-wider">
+                                          {topicMeta?.title ?? 'Curated Story'}
+                                        </span>
+                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 text-[10px] backdrop-blur-xs">
+                                          <ZoomIn className="h-3 w-3" />
+                                          <span>Photo</span>
+                                        </span>
+                                      </div>
                                     </button>
+                                  )}
+
+                                  <div className="flex flex-1 flex-col justify-between p-6">
+                                    <div>
+                                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 font-mono text-[11px] text-muted-foreground">
+                                        <span className="font-semibold uppercase tracking-wider text-primary">
+                                          {topicMeta?.title ?? 'Curated Story'}
+                                        </span>
+                                        <span className="tabular-nums">
+                                          {post.dateLabel} · {post.readTime}
+                                        </span>
+                                      </div>
+
+                                      <h3 className="mt-3.5 font-display text-lg font-bold leading-snug text-foreground">
+                                        {post.title}
+                                      </h3>
+                                      <p className="mt-1 text-xs font-medium text-primary/90">
+                                        {post.subtitleBn}
+                                      </p>
+                                      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                                        {post.excerpt}
+                                      </p>
+
+                                      <ul className="mt-3.5 space-y-1.5 border-t border-border/60 pt-3">
+                                        {post.highlights
+                                          .slice(0, 2)
+                                          .map((hl, hIdx) => (
+                                            <li
+                                              key={hIdx}
+                                              className="flex items-start gap-2 text-xs text-muted-foreground"
+                                            >
+                                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                                              <span>{hl}</span>
+                                            </li>
+                                          ))}
+                                      </ul>
+                                    </div>
+
+                                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3.5">
+                                      <a
+                                        href={post.postUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex min-h-[40px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                      >
+                                        <span>Original Facebook Post</span>
+                                        <ExternalLink className="h-3 w-3" />
+                                      </a>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => setActiveCuratedPost(post)}
+                                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                                      >
+                                        <BookOpen className="h-3.5 w-3.5" />
+                                        <span>Read Story</span>
+                                      </button>
+                                    </div>
                                   </div>
                                 </article>
                               );
@@ -970,7 +1031,7 @@ export function BlogSection({
                         </div>
                       )}
 
-                      {/* Section 2 inside Year: Official Olympiad 4-Stage Chronicle (Clean Typographic Grid) */}
+                      {/* Section 2 inside Year: Official Olympiad 4-Stage Chronicle */}
                       {edition.stages.length > 0 && (
                         <div className="mt-7">
                           <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -982,78 +1043,114 @@ export function BlogSection({
                             {edition.stages.map((dispatch) => (
                               <div
                                 key={dispatch.id}
-                                className="lift flex h-full flex-col justify-between rounded-2xl border border-border bg-background p-5 sm:p-6"
+                                className="group lift flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background"
                               >
-                                <div>
-                                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 font-mono text-[11px]">
-                                    <span className="font-semibold uppercase tracking-wider text-primary">
-                                      {dispatch.stage} · {dispatch.stageBn}
-                                    </span>
-                                    <span className="tabular-nums text-muted-foreground">
-                                      {dispatch.dateLabel}
-                                    </span>
-                                  </div>
-
-                                  <div className="mt-2.5 flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-                                    <MapPin className="h-3 w-3 shrink-0 text-primary" />
-                                    <span>{dispatch.venueOrScope}</span>
-                                  </div>
-
-                                  <h3 className="mt-2.5 font-display text-base font-bold leading-snug text-foreground sm:text-lg">
-                                    {dispatch.title}
-                                  </h3>
-                                  <p className="mt-1 text-xs font-medium text-primary">
-                                    {dispatch.titleBn}
-                                  </p>
-                                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                                    {dispatch.excerpt}
-                                  </p>
-
-                                  <ul className="mt-3.5 space-y-1.5 border-t border-border/60 pt-3">
-                                    {dispatch.highlights.map((item, i) => (
-                                      <li
-                                        key={i}
-                                        className="flex items-start gap-2 text-xs text-muted-foreground"
-                                      >
-                                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                                        <span>{item}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-
-                                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3.5">
-                                  <a
-                                    href={dispatch.sourceUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex min-h-[40px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                {dispatch.imageUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setActiveMoment({
+                                        src: dispatch.imageUrl!,
+                                        fallbackSrc: dispatch.fallbackImage,
+                                        caption: `${dispatch.year} · ${dispatch.title}`,
+                                        figureCode: `${dispatch.stage} · ${dispatch.dateLabel}`,
+                                      })
+                                    }
+                                    aria-label={`View full photo for ${dispatch.title}`}
+                                    className="relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden border-b border-border/70 bg-muted text-left"
                                   >
-                                    <span>{dispatch.sourceLabel}</span>
-                                    <ExternalLink className="h-3 w-3" />
-                                  </a>
+                                    <GuccImage
+                                      src={dispatch.imageUrl}
+                                      fallbackSrc={dispatch.fallbackImage}
+                                      alt={dispatch.title}
+                                      wrapperClassName="h-full w-full"
+                                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                                    />
+                                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
+                                    <div className="pointer-events-none absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between font-mono text-[11px] font-semibold text-white/95">
+                                      <span className="truncate uppercase tracking-wider">
+                                        {dispatch.stage} · {dispatch.edition}
+                                      </span>
+                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 text-[10px] backdrop-blur-xs">
+                                        <ZoomIn className="h-3 w-3" />
+                                        <span>Photo</span>
+                                      </span>
+                                    </div>
+                                  </button>
+                                )}
 
-                                  <div className="flex items-center gap-3">
-                                    {isAdminUser && (
+                                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                                  <div>
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 font-mono text-[11px]">
+                                      <span className="font-semibold uppercase tracking-wider text-primary">
+                                        {dispatch.stage} · {dispatch.stageBn}
+                                      </span>
+                                      <span className="tabular-nums text-muted-foreground">
+                                        {dispatch.dateLabel}
+                                      </span>
+                                    </div>
+
+                                    <div className="mt-2.5 flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+                                      <MapPin className="h-3 w-3 shrink-0 text-primary" />
+                                      <span>{dispatch.venueOrScope}</span>
+                                    </div>
+
+                                    <h3 className="mt-2.5 font-display text-base font-bold leading-snug text-foreground sm:text-lg">
+                                      {dispatch.title}
+                                    </h3>
+                                    <p className="mt-1 text-xs font-medium text-primary">
+                                      {dispatch.titleBn}
+                                    </p>
+                                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                                      {dispatch.excerpt}
+                                    </p>
+
+                                    <ul className="mt-3.5 space-y-1.5 border-t border-border/60 pt-3">
+                                      {dispatch.highlights.map((item, i) => (
+                                        <li
+                                          key={i}
+                                          className="flex items-start gap-2 text-xs text-muted-foreground"
+                                        >
+                                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                                          <span>{item}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+
+                                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3.5">
+                                    <a
+                                      href={dispatch.sourceUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex min-h-[40px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                    >
+                                      <span>{dispatch.sourceLabel}</span>
+                                      <ExternalLink className="h-3 w-3" />
+                                    </a>
+
+                                    <div className="flex items-center gap-3">
+                                      {isAdminUser && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            openEditDispatchManager(dispatch)
+                                          }
+                                          className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
+                                        >
+                                          <Pencil className="h-3 w-3" />
+                                          <span>Edit</span>
+                                        </button>
+                                      )}
                                       <button
                                         type="button"
-                                        onClick={() =>
-                                          openEditDispatchManager(dispatch)
-                                        }
-                                        className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
+                                        onClick={() => setActiveDispatch(dispatch)}
+                                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-bold text-primary hover:underline"
                                       >
-                                        <Pencil className="h-3 w-3" />
-                                        <span>Edit</span>
+                                        <BookOpen className="h-3.5 w-3.5" />
+                                        <span>Read Dispatch</span>
                                       </button>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={() => setActiveDispatch(dispatch)}
-                                      className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-                                    >
-                                      <BookOpen className="h-3.5 w-3.5" />
-                                      <span>Read Dispatch</span>
-                                    </button>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -1062,7 +1159,7 @@ export function BlogSection({
                         </div>
                       )}
 
-                      {/* Section 3 inside Year: Chronological Event Log (No Photos, Collapsible Beyond 6) */}
+                      {/* Section 3 inside Year: Chronological Event Log (Collapsible Beyond 6) */}
                       {edition.datedEvents.length > 0 && (
                         <div className="mt-7 border-t border-border pt-6">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1100,67 +1197,98 @@ export function BlogSection({
                             {visibleDatedEvents.map((post) => (
                               <div
                                 key={post.id}
-                                className="lift flex h-full flex-col justify-between rounded-2xl border border-border bg-background p-5"
+                                className="group lift flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-background"
                               >
-                                <div>
-                                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5 font-mono text-[11px]">
-                                    <span className="font-semibold uppercase tracking-wider text-primary">
-                                      {post.stage}
-                                    </span>
-                                    <span className="inline-flex items-center gap-1 tabular-nums text-muted-foreground">
-                                      <Calendar className="h-3 w-3 text-primary" />
-                                      {post.eventDate || post.dateLabel}
-                                    </span>
+                                {post.imageUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setActiveMoment({
+                                        src: post.imageUrl!,
+                                        fallbackSrc: post.fallbackImage,
+                                        caption: `${post.eventDate || post.dateLabel} · ${post.title}`,
+                                        figureCode: post.stage,
+                                      })
+                                    }
+                                    aria-label={`View full photo for ${post.title}`}
+                                    className="relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden border-b border-border/70 bg-muted text-left"
+                                  >
+                                    <GuccImage
+                                      src={post.imageUrl}
+                                      fallbackSrc={post.fallbackImage}
+                                      alt={post.title}
+                                      wrapperClassName="h-full w-full"
+                                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                                    />
+                                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                    <div className="pointer-events-none absolute bottom-2 right-2.5 inline-flex items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/95 backdrop-blur-xs">
+                                      <ZoomIn className="h-3 w-3" />
+                                      <span>Photo</span>
+                                    </div>
+                                  </button>
+                                )}
+
+                                <div className="flex flex-1 flex-col justify-between p-5">
+                                  <div>
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5 font-mono text-[11px]">
+                                      <span className="font-semibold uppercase tracking-wider text-primary">
+                                        {post.stage}
+                                      </span>
+                                      <span className="inline-flex items-center gap-1 tabular-nums text-muted-foreground">
+                                        <Calendar className="h-3 w-3 text-primary" />
+                                        {post.eventDate || post.dateLabel}
+                                      </span>
+                                    </div>
+
+                                    <p className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
+                                      <MapPin className="h-3 w-3 shrink-0 text-primary" />
+                                      <span className="truncate">
+                                        {post.venueOrScope}
+                                      </span>
+                                    </p>
+
+                                    <h4 className="mt-2 font-display text-sm font-bold leading-snug text-foreground">
+                                      {post.title}
+                                    </h4>
+
+                                    <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                                      {post.excerpt}
+                                    </p>
                                   </div>
 
-                                  <p className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
-                                    <MapPin className="h-3 w-3 shrink-0 text-primary" />
-                                    <span className="truncate">
-                                      {post.venueOrScope}
-                                    </span>
-                                  </p>
+                                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
+                                    <a
+                                      href={post.sourceUrl}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                    >
+                                      <span>Facebook</span>
+                                      <ExternalLink className="h-3 w-3" />
+                                    </a>
 
-                                  <h4 className="mt-2 font-display text-sm font-bold leading-snug text-foreground">
-                                    {post.title}
-                                  </h4>
-
-                                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-                                    {post.excerpt}
-                                  </p>
-                                </div>
-
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
-                                  <a
-                                    href={post.sourceUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
-                                  >
-                                    <span>Facebook</span>
-                                    <ExternalLink className="h-3 w-3" />
-                                  </a>
-
-                                  <div className="flex items-center gap-2.5">
-                                    {isAdminUser && (
+                                    <div className="flex items-center gap-2.5">
+                                      {isAdminUser && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            openEditDispatchManager(post)
+                                          }
+                                          className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
+                                        >
+                                          <Pencil className="h-3 w-3" />
+                                          <span>Edit</span>
+                                        </button>
+                                      )}
                                       <button
                                         type="button"
-                                        onClick={() =>
-                                          openEditDispatchManager(post)
-                                        }
-                                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
+                                        onClick={() => setActiveDispatch(post)}
+                                        className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
                                       >
-                                        <Pencil className="h-3 w-3" />
-                                        <span>Edit</span>
+                                        <BookOpen className="h-3.5 w-3.5" />
+                                        <span>Read Post</span>
                                       </button>
-                                    )}
-                                    <button
-                                      type="button"
-                                      onClick={() => setActiveDispatch(post)}
-                                      className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
-                                    >
-                                      <BookOpen className="h-3.5 w-3.5" />
-                                      <span>Read Post</span>
-                                    </button>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -1300,6 +1428,34 @@ export function BlogSection({
                   </button>
                 </div>
 
+                {activeCuratedPost.imageUrl && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveMoment({
+                        src: activeCuratedPost.imageUrl!,
+                        fallbackSrc: activeCuratedPost.fallbackImage,
+                        caption:
+                          activeCuratedPost.imageCaption ||
+                          activeCuratedPost.title,
+                        figureCode: `${activeCuratedPost.year} · ${activeCuratedPost.dateLabel}`,
+                      })
+                    }
+                    className="mt-5 block aspect-video w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-muted"
+                  >
+                    <GuccImage
+                      src={activeCuratedPost.imageUrl}
+                      fallbackSrc={activeCuratedPost.fallbackImage}
+                      alt={
+                        activeCuratedPost.imageCaption ||
+                        activeCuratedPost.title
+                      }
+                      wrapperClassName="h-full w-full"
+                      className="h-full w-full object-cover object-center"
+                    />
+                  </button>
+                )}
+
                 <div className="mt-5 rounded-2xl border border-border bg-background p-4">
                   <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
                     Key Takeaways &amp; Highlights
@@ -1402,6 +1558,29 @@ export function BlogSection({
               </button>
             </div>
 
+            {activeDispatch.imageUrl && (
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveMoment({
+                    src: activeDispatch.imageUrl!,
+                    fallbackSrc: activeDispatch.fallbackImage,
+                    caption: `${activeDispatch.year} · ${activeDispatch.title}`,
+                    figureCode: `${activeDispatch.stage} · ${activeDispatch.dateLabel}`,
+                  })
+                }
+                className="mt-5 block aspect-video w-full cursor-zoom-in overflow-hidden rounded-2xl border border-border bg-muted"
+              >
+                <GuccImage
+                  src={activeDispatch.imageUrl}
+                  fallbackSrc={activeDispatch.fallbackImage}
+                  alt={activeDispatch.title}
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover object-center"
+                />
+              </button>
+            )}
+
             <div className="mt-5 rounded-2xl border border-border bg-background p-4">
               <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
                 Key Records &amp; Highlights
@@ -1444,6 +1623,53 @@ export function BlogSection({
               </button>
             </div>
           </article>
+        </div>
+      )}
+
+      {/* Photo Lightbox Modal */}
+      {activeMoment && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full photo preview"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setActiveMoment(null)}
+        >
+          <div
+            className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-border bg-card shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3.5">
+              <div className="min-w-0">
+                {activeMoment.figureCode && (
+                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                    {activeMoment.figureCode}
+                  </div>
+                )}
+                <p className="truncate text-sm font-medium text-foreground">
+                  {activeMoment.caption}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveMoment(null)}
+                aria-label="Close photo lightbox"
+                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex max-h-[76vh] items-center justify-center bg-black/95 p-3 sm:p-5">
+              <GuccImage
+                src={activeMoment.src}
+                fallbackSrc={activeMoment.fallbackSrc}
+                alt={activeMoment.caption}
+                wrapperClassName="max-h-[70vh] w-full flex items-center justify-center"
+                className="max-h-[70vh] w-auto max-w-full rounded-xl object-contain"
+              />
+            </div>
+          </div>
         </div>
       )}
 

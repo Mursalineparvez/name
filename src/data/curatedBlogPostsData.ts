@@ -25,7 +25,7 @@ export interface CuratedBlogPost {
   author: string;
   readTime: string;
   featuredRank?: number;
-  /** Strictly populated ONLY for 2025 & 2026 posts with verified authentic photos. */
+  /** Verified authentic photo downloaded directly from each official BdJSO Facebook post. */
   imageUrl?: string;
   fallbackImage?: string;
   imageCaption?: string;
@@ -104,7 +104,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'বুলগেরিয়ার সোফিয়ায় ২৩তম আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াডে বাংলাদেশের ৩টি ব্রোঞ্জ পদক জয়',
     author: 'BdJSO Official Dispatch',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/media/ijso-2026-team.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-ijso-2026-sofia-medals.jpg',
     fallbackImage: '/assets/bdjso/events/ijso-2026-press-full.jpg',
     imageCaption:
       '23rd IJSO 2026 Bronze Medalists Abrar Zahin Pathan, Marjana Manha & Nashwan Haque Mahir in Sofia, Bulgaria.',
@@ -135,7 +135,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       '৬৪ জেলার ১২ হাজার+ শিক্ষার্থীর বাছাই পেরিয়ে সোফিয়াযাত্রার প্রাক্কালে বিডিজেএসও সংবাদ সম্মেলন',
     author: 'SPSB & BFF Joint Press Desk',
     readTime: '4 min read',
-    imageUrl: '/assets/bdjso/media/ijso-2026-press.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-ijso-2026-press-conf.jpg',
     fallbackImage: '/assets/bdjso/events/ijso-2026-press-full.jpg',
     imageCaption:
       'Press Conference at Bishwo Shahitto Kendro introducing the 6-member IJSO 2026 Bangladesh delegation.',
@@ -166,7 +166,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'আন্তর্জাতিক মঞ্চে বাংলাদেশের বিজ্ঞানজয়: ২০১৫–২০২৫ সময়ে ১৫ সিলভার ও ৩০ ব্রোঞ্জসহ ৪৫ পদকের ইতিহাস',
     author: 'BdJSO Historical Desk',
     readTime: '4 min read',
-    imageUrl: '/assets/bdjso/events/glimpse-ijso-stage.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-ijso-decade-tally-2015-2025.jpg',
     fallbackImage: '/assets/bdjso/media/ijso-2025-team.jpg',
     imageCaption:
       'Bangladesh delegation carrying the red-and-green flag on the IJSO stage.',
@@ -196,7 +196,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'প্রথম এশিয়া-প্যাসিফিক এআই অলিম্পিয়াডে বাংলাদেশের ৩টি স্বর্ণপদক অর্জন ও বিশ্ব র‍্যাংকিংয়ে ৪র্থ, ৫ম ও ৯ম স্থান',
     author: 'BdJSO & BdOSN Desk',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/media/ijso-2026-squad.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-apaio-2026-gold.jpg',
     fallbackImage: '/assets/bdjso/events/ijso-2026-announcement.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02BtuVa9BVeQoLSswUjc7CPb4ba5Lmr8KhcjkRzF8JndAtyhwMkpiCouQihC6JNfYZl',
@@ -224,7 +224,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'বিজ্ঞানে অসামান্য অবদানের স্বীকৃতিতে বাংলা একাডেমি সাহিত্য পুরস্কারে ভূষিত ড. ফারসীম মান্নান মোহাম্মদী',
     author: 'BdJSO Community',
     readTime: '2 min read',
-    imageUrl: '/assets/bdjso/media/ijso-2025-mentors.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-farseem-bangla-academy-2026.jpg',
     fallbackImage: '/assets/bdjso/media/about-photo.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02niXdDK8mpqF23AeuMJVErR71iH5ewXiqkpagjuSxz92pUusJd2wGSt5pbHsVTT6El',
@@ -250,7 +250,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       '২২তম IJSO সোচি, রাশিয়ায় ৬ সদস্যের শতভাগ ব্রোঞ্জ জয় ও দেশে ফিরে সংবর্ধনা অনুষ্ঠান',
     author: 'SPSB Editorial Desk',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/ijso-2025-reception.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-ijso-2025-sochi-reception.jpg',
     fallbackImage: '/assets/bdjso/media/ijso-2025-team.jpg',
     imageCaption:
       '22nd IJSO 2025 Sochi team members, mentors, parents, and volunteers at the Dhaka reception.',
@@ -278,6 +278,8 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'ব্যাংককে ২০তম আইজেএসও ২০২৩-এ ৫৪ দেশের সাথে লড়াই করে বাংলাদেশের ৩টি রৌপ্য ও ৩টি ব্রোঞ্জ পদক জয়',
     author: 'BdJSO 2023 Archive',
     readTime: '3 min read',
+    imageUrl: '/assets/bdjso/curated/curated-ijso-2023-bangkok-archive.jpg',
+    fallbackImage: '/assets/bdjso/media/team-group.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid066KbEjzFqxuXHZ98MGZJmHEPkmr8YuL1rN3zb8fiC2TiHtw1CELpR8QySmwpF6HKl',
     excerpt:
@@ -305,6 +307,8 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       '১৮তম হাইব্রিড আইজেএসও দুবাই: ২ রৌপ্য ও ৪ ব্রোঞ্জ জয়ের পাশাপাশি ঢাকায় মধ্যরাতে ল্যাব ও সল্যুশন তৈরির গল্প',
     author: 'Prof. Dr. Farseem Mannan Mohammady',
     readTime: '4 min read',
+    imageUrl: '/assets/bdjso/curated/curated-ijso-2021-dubai-hybrid.jpg',
+    fallbackImage: '/assets/bdjso/media/team-group.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0tG9s3PjDJfaGXxqHwRVaZhgjFWoAaZLf88LmRLrY52or8RHb8jhan2Jzf7PGVU7Fl',
     excerpt:
@@ -336,7 +340,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       '১২তম বিডিজেএসও ২০২৬-এর পূর্ণাঙ্গ পরীক্ষা পদ্ধতি: প্রশ্নের ধরন, সিলেবাস ও ক্যাটাগরিভিত্তিক সময়বণ্টন',
     author: 'BdJSO Academic Board',
     readTime: '4 min read',
-    imageUrl: '/assets/bdjso/media/prep-hall.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-prep-2026-exam-format.jpg',
     fallbackImage: '/assets/bdjso/events/glimpse-national-3.jpg',
     imageCaption:
       'Students solving integrated Physics, Chemistry & Biology Olympiad questions.',
@@ -367,7 +371,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'প্রাইমারি, জুনিয়র ও সেকেন্ডারি ক্যাটাগরির জন্য বিডিজেএসও-এর পূর্ণাঙ্গ প্রস্তুতি সহায়ক বইয়ের তালিকা',
     author: 'BdJSO Mentors & Alumni',
     readTime: '5 min read',
-    imageUrl: '/assets/bdjso/events/glimpse-national-3.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-prep-booklist-guide.jpg',
     fallbackImage: '/assets/bdjso/media/prep-hall.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0eaJdzxvM9XutVdGW9NyvVSFXMYuT3xqW6hpHpt64fymyLF3HLGvkK59m2hZYBQ1Jl',
@@ -395,7 +399,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'অনুশীলনীর মুখস্থ অঙ্ক নয়: CH₂O/CH/N₂O ও ৯৬ ইলেকট্রন সমস্যায় অলিম্পিয়াডের আসল চিন্তাভাবনা',
     author: 'BdJSO Academic Mentors',
     readTime: '4 min read',
-    imageUrl: '/assets/bdjso/events/glimpse-camp-1.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-prep-olympiad-mindset-ch2o.jpg',
     fallbackImage: '/assets/bdjso/media/prep-hall.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02ya1rGFnd7FADvoavjT1xuEK12zWtfFw37wSLXDfaajfejMvts46Yyi17JRnksWuml',
@@ -423,7 +427,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'অনলাইন বাছাইয়ের আগে পরীক্ষার্থীদের প্রশ্নোত্তর (Q&A): উত্তরপত্র কেন দেওয়া হয় না ও কীভাবে চর্চা করবে',
     author: 'BdJSO Coordination Desk',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/glimpse-national-2.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-prep-qa-clinic-2026.jpg',
     fallbackImage: '/assets/bdjso/events/reg-start-2026.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid023Rnf6k8zmeQPZxMa7BwnV8Mf3BaUAfdqTsVjDx2bavb52VQLFvYNo6PpBJK6GMefl',
@@ -451,7 +455,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       '২০১৫–২০২৫ সালের IJSO পদকজয়ী মেন্টরদের তত্ত্বাবধানে ১২ সেশনের ‘বিডিজেএসও ফিজিক্স ফাউন্ডেশন ক্যাম্প ২০২৬’',
     author: 'BdJSO Foundation Camp Team',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/media/camp-photo.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-prep-physics-foundation-2026.jpg',
     fallbackImage: '/assets/bdjso/media/prep-hall.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0uyKHCBPURZTiNmr2Lh6EbkB8SfnS7ZHB4AXzrmTiwTLjvZietxCqipQ6zd5nmX3rl',
@@ -479,7 +483,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'মাথা খাটাও (পর্ব ৩): ঢাকা আঞ্চলিক পর্বের প্রাইমারি, জুনিয়র ও সেকেন্ডারি ক্যাটাগরির ৬টি নমুনা সমস্যা',
     author: 'BdJSO Problem Archive',
     readTime: '4 min read',
-    imageUrl: '/assets/bdjso/events/savar-2026.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-prep-matha-khatao-ep3.jpg',
     fallbackImage: '/assets/bdjso/media/prep-hall.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02XQYMdRPHFYPaaQKMSuvcFCFMwuctDXC2zfXyUJxtFsiPAoJKTrJ2VGdDjCDrFJ77l',
@@ -507,6 +511,8 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'অমর একুশে বইমেলায় ‘জুনিয়র সায়েন্স অলিম্পিয়াড: সমস্যা ও সমাধান-সংকেত’ (আঞ্চলিক ও জাতীয় খণ্ড)',
     author: 'BdJSO Publications',
     readTime: '2 min read',
+    imageUrl: '/assets/bdjso/curated/curated-prep-somashya-book-2022.png',
+    fallbackImage: '/assets/bdjso/media/team-group.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0SoxeEhLUhHo8jG3eb1E5iJWbUDoQfEMZqGgEMRdrHEY13cLQXggmxKiqZrjfFeixl',
     excerpt:
@@ -536,7 +542,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'উত্তরার IUBAT ক্যাম্পাসে ৪০০ শিক্ষার্থীর উৎসব ও ৫৯ জন জাতীয় বিজয়ী নিয়ে ১২তম বিডিজেএসও-এর পর্দা নামল',
     author: 'BdJSO National Organizing Desk',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/national-iubat-banner.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-nat-2026-iubat-finale.jpg',
     fallbackImage: '/assets/bdjso/media/national-round-2.jpg',
     imageCaption:
       '12th BdJSO 2026 National Finale stage and award ceremony at IUBAT Campus, Uttara.',
@@ -566,7 +572,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'জাতীয় পর্বের সেরা ৪৫ শিক্ষার্থী নিয়ে শুরু হলো বিডিজেএসও ন্যাশনাল ক্যাম্প ও টিম সিলেকশন প্রক্রিয়া',
     author: 'BdJSO Camp Academic Desk',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/media/national-round-2.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-nat-2026-national-camp-45.jpg',
     fallbackImage: '/assets/bdjso/events/national-iubat-banner.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0U94bw1pTxmiy8K51YCg2QY5ixqQ3dKWfVkQ3xv3wUgtEHW2tsi3NgsVc1XnW78psl',
@@ -592,7 +598,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'হবিগঞ্জের চুনারুঘাটে ৩ শতাধিক শিক্ষার্থীর অংশগ্রহণে ১২তম বিডিজেএসও ২০২৬-এর প্রথম স্কুল অলিম্পিয়াড',
     author: 'Seba Science Club & SPSB',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/chunarughat-school-2026.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-school-2026-chunarughat.jpg',
     fallbackImage: '/assets/bdjso/media/school-chunarughat.jpg',
     imageCaption:
       'Students competing at Dakshina Charan Pilot High School in Chunarughat, Habiganj.',
@@ -620,7 +626,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'পর্দা নামল ১১তম বিডিজেএসও খুলনা আঞ্চলিক পর্বের: ৬১ বিজয়ী ও বিশ্ববিদ্যালয়ের অধ্যাপকদের সাথে প্রশ্নোত্তর',
     author: 'BdJSO Regional Desk',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/media/netrokona.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-regional-2025-khulna.jpg',
     fallbackImage: '/assets/bdjso/media/school-olympiad.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02kNfsZxc36MsdmDFTwo95TgxEyELVGa5zueQwg3r5Wn16vuWNSu9LpW3pF4BmDWk4l',
@@ -648,7 +654,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'প্রবল বৃষ্টি উপেক্ষা করে বরিশাল জিলা স্কুলে ৪০০ শিক্ষার্থীর অংশগ্রহণে স্কুল অলিম্পিয়াড',
     author: 'BdJSO Field Team',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/media/school-olympiad.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-school-2025-barishal-rain.jpg',
     fallbackImage: '/assets/bdjso/media/prep-hall.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid026MwKWW1sAfsrKTCvNtusGTt9mHzmvMVfCVvk2NmthEFataBRvLLJGJGtu3AGPJMRl',
@@ -675,6 +681,8 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'বান্দরবানের লামার সরইয়ে ২২টি পাহাড়ি ক্ষুদ্র নৃগোষ্ঠী ও ২৪৫ শিক্ষার্থীর স্কুল অলিম্পিয়াড',
     author: 'BdJSO 2023 Hill Outreach',
     readTime: '2 min read',
+    imageUrl: '/assets/bdjso/curated/curated-school-2023-lama-bandarban.jpg',
+    fallbackImage: '/assets/bdjso/media/team-group.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02GEXTZ66EcMS6VBU6LUwFQjvWfDmzwDb5eAHscBWD7ai2xXsjfLDuz3CdbXouyAE7l',
     excerpt:
@@ -706,7 +714,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'স্কুল অফ লাইফ ২০২৬: গাছের অদৃশ্য যোগাযোগ, CRISPR জিন এডিটিং, মাইক্রোবায়োম ও ঢাকা বিশ্ববিদ্যালয় ল্যাব পরিদর্শন',
     author: 'MASLab, SPSB & GNOBB',
     readTime: '4 min read',
-    imageUrl: '/assets/bdjso/media/about-photo.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-lab-2026-asi-school-of-life.jpg',
     fallbackImage: '/assets/bdjso/events/glimpse-camp-1.jpg',
     imageCaption:
       'Hands-on laboratory modules and research mentorship at Masudul Alam Science Laboratory (MassLab).',
@@ -737,7 +745,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'স্কুল অফ বায়োইনফরমেটিক্স ২০২৫: মেন্ডেলের জেনেটিক্স থেকে Python প্রোগ্রামিং ও জিনগত ডেটা বিশ্লেষণ',
     author: 'MASLab Bioinformatics Team',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/glimpse-outreach-1.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-lab-2025-bioinformatics-school.jpg',
     fallbackImage: '/assets/bdjso/media/about-photo.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02hiFLHPQiNqpDnc5joJexEYWUn1S92DhisUD7on4oDJjTBjaeeiRxBB1kftHd94fFl',
@@ -763,7 +771,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'খেলতে খেলতে বিজ্ঞান – ১৫তম পর্ব: স্ক্রু গজ, রক্তের গ্রুপ নির্ণয়, অম্ল-ক্ষার টাইট্রেশন ও মাইক্রোস্কোপি',
     author: 'MassLab Practical Instructors',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/glimpse-national-1.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-lab-2025-khelte-khelte-ep15.jpg',
     fallbackImage: '/assets/bdjso/media/camp-photo.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02AZhDvraqHjP2CG1GahKGmkjER8Vnq26oivkiYmvEX5jEnfeSca2sWFbSoVWzvoanl',
@@ -789,7 +797,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       '‘ইলেকট্রনিকস এ হাতেখড়ি’: ৮–১২ বছর বয়সীদের জন্য ESP32, LDR, DHT11 ও মোটর নিয়ে রোবোটিকস ক্যাম্প',
     author: 'MassLab Robotics Desk',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/keraniganj-2026.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-lab-2026-electronics-esp32.jpg',
     fallbackImage: '/assets/bdjso/media/about-photo.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid02D5bhMcujbLP1sEqK5dzdu2icPyVq79tDtYgESRtLYtuxH4CbkB4bruBA2wtky8j7l',
@@ -815,7 +823,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       '‘না শেখানোর ক্লাস’: বড়দের উত্তর মুখস্থ নয়, নিজে প্রশ্ন করে ও যুক্তিতে খুঁজে পাওয়ার ৪ দিনের ব্যতিক্রমী ক্যাম্প',
     author: 'SPSB Pedagogy Lab',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/rajshahi-2026.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-lab-2026-na-shekhanor-class.jpg',
     fallbackImage: '/assets/bdjso/events/lalkuthi-2026.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0vkrdph7VZ5cHg19G5MjtTNVZC9jM7aKtqnHwo2hvpUuJBBFSTeu26SbZPdgmDbPJl',
@@ -841,7 +849,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'রমনা উদ্যানে ‘দ্বিজেন শর্মা প্রকৃতিপাঠ’: বৃক্ষ, পরাগায়ন ও পরিবেশ-বিজ্ঞান চিনে চারাগাছ হাতে ঘরে ফেরা',
     author: 'SPSB Nature & Ecology Wing',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/lalkuthi-2026.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-lab-2026-dwijen-sharma-ramna.jpg',
     fallbackImage: '/assets/bdjso/media/about-photo.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid03576P9LM8MZQHfKXm2vimDthp3ocBxQ9Ca4FfnBVk7LUGBu6WaZk4bN2DvNKr4QPil',
@@ -872,7 +880,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'রাঙামাটির কাপ্তাইয়ে ‘পাহাড়ে বিজ্ঞান’: পাহাড়ি, আদিবাসী ও চা-শ্রমিক পরিবারের ১৫০+ শিক্ষার্থীর বিজ্ঞান উৎসব',
     author: 'SPSB Inclusive Science Desk',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/chunarughat-2026.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-outreach-2026-pahare-biggan-kaptai.jpg',
     fallbackImage: '/assets/bdjso/media/team-group.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0238kXP8Q9wbdudySUYwv7EnpCiS8vakGbioc65ry2Xy1BLouyGEpG4RjAye28mjmBl',
@@ -899,7 +907,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'বিশ্ব মহাকাশ সপ্তাহ ২০২৬: বান্দরবানের থানচি ও মিরিঞ্জা ভ্যালির পাহাড়চূড়ায় ‘তারায় তারায় খচিত’ ও আকাশ পর্যবেক্ষণ',
     author: 'SPSB Astronomy Wing',
     readTime: '2 min read',
-    imageUrl: '/assets/bdjso/media/hero-night.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-outreach-2026-thanchi-astronomy.jpg',
     fallbackImage: '/assets/bdjso/media/hero-main.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0poRdStXSxofwcQX4ESBFqxw6L5DNwNWuD4ZavhdbV7UL1BAkKbWZwc6XmhHNY7DDl',
@@ -925,7 +933,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'আন্তর্জাতিক আলোক দিবস ২০২৬: ‘আলোর ঝিলিক’ প্রদর্শনী, ১,২০০ শিক্ষার্থী ও ঢাবির ড. মাইনুল হোসেনের বক্তৃতা',
     author: 'SPSB & BFF Light Week',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/media/team-group.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-outreach-2026-day-of-light.jpg',
     fallbackImage: '/assets/bdjso/events/glimpse-national-2.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0VrmgzpFbj2mSmTmmCZwmTetsLfAcevrX17JEFg9ZkJVvPAcUQCuJoX91EQ6zcVZzl',
@@ -951,7 +959,7 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'চট্টগ্রামে ‘নোবেল বিজ্ঞান বক্তৃতা ২০২৬’: পদার্থ, রসায়ন ও চিকিৎসাবিজ্ঞানের নোবেলজয়ী গবেষণার গল্প',
     author: 'SPSB & CURHS Chattogram',
     readTime: '3 min read',
-    imageUrl: '/assets/bdjso/events/reg-start-2026.jpg',
+    imageUrl: '/assets/bdjso/curated/curated-outreach-2026-nobel-lecture-ctg.jpg',
     fallbackImage: '/assets/bdjso/events/rajshahi-2026.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0c6UWr3wAV7qsTMPjPWnEgvc1efTfBMSqPftLaXUYKSPDNBiJHvvCuHmywctAPtqDl',
@@ -977,6 +985,8 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       '৮ বছরের বিস্ময় আরিয়েত্তির বিশ্বজয়: বুসান আন্তর্জাতিক রোবট অলিম্পিয়াডে একা লড়ে স্বর্ণ ও রৌপ্য পদক',
     author: 'SPSB STEM Spotlight',
     readTime: '3 min read',
+    imageUrl: '/assets/bdjso/curated/curated-outreach-2025-arrietty-robot.avif',
+    fallbackImage: '/assets/bdjso/media/team-group.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid0vghwGzS4H5oDB7hc1XNrVnykpbPgMKXwEcuqi22XcH1ufcVAUSq1zFMkmEq6HAQLl',
     excerpt:
@@ -1001,6 +1011,8 @@ export const CURATED_BLOG_POSTS: CuratedBlogPost[] = [
       'বিজ্ঞান অলিম্পিয়াডে মেয়েদের অর্জন: আন্তর্জাতিক নারী ও মেয়ে বিজ্ঞান দিবসে IJSO পদকজয়ী কন্যাদের অভিজ্ঞতা',
     author: 'SPSB Women in STEM',
     readTime: '3 min read',
+    imageUrl: '/assets/bdjso/curated/curated-outreach-2024-women-in-science.jpg',
+    fallbackImage: '/assets/bdjso/media/team-group.jpg',
     postUrl:
       'https://www.facebook.com/bdjso/posts/pfbid024NPkW5WJxL55Dm8CUub5Q5qMGxXWtQEBZ1fhK5T8QSeB49dcn9CD76ewmYPUrvgpl',
     excerpt:

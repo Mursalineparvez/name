@@ -25,6 +25,9 @@ import {
   type YearlyStageType,
 } from '../data/bdjsoYearlyBlogData';
 import {
+  CURATED_BLOG_POSTS,
+} from '../data/curatedBlogPostsData';
+import {
   ALL_BDJSO_EVENTS,
   type BdjsoArchiveEvent,
 } from '../data/eventsArchiveData';
@@ -273,7 +276,7 @@ function formFromArchiveEvent(ev: BdjsoArchiveEvent): DispatchFormState {
     titleBn: '',
     venueOrScope: ev.location || 'Bangladesh',
     sourceLabel: 'BdJSO Official Facebook & Archive',
-    sourceUrl: 'https://www.facebook.com/bdjso',
+    sourceUrl: ev.postUrl || 'https://www.facebook.com/bdjso',
     imageUrl: ev.imageUrl ?? '',
     driveFileId: extractDriveFileIdFromUrl(ev.imageUrl ?? ''),
     excerpt: ev.summary,
@@ -337,6 +340,11 @@ export function BlogDriveManagerModal({
 
   const uniqueArchiveLocalAssets = useMemo(() => {
     const assetSet = new Set<string>();
+    for (const cp of CURATED_BLOG_POSTS) {
+      if (cp.imageUrl && cp.imageUrl.startsWith('/assets/')) {
+        assetSet.add(cp.imageUrl);
+      }
+    }
     for (const st of staticDispatchList) {
       if (st.imageUrl && st.imageUrl.startsWith('/assets/')) {
         assetSet.add(st.imageUrl);
@@ -978,7 +986,7 @@ export function BlogDriveManagerModal({
             titleBn: '',
             venueOrScope: ev.location || 'Bangladesh',
             sourceLabel: 'BdJSO Official Facebook & Archive',
-            sourceUrl: 'https://www.facebook.com/bdjso',
+            sourceUrl: ev.postUrl || 'https://www.facebook.com/bdjso',
             excerpt:
               ev.summary.trim().length >= 10
                 ? ev.summary

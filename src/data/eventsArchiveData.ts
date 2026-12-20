@@ -13,6 +13,7 @@ export interface BdjsoArchiveEvent {
   summary: string;
   paragraphs: string[];
   imageUrl: string;
+  postUrl?: string;
 }
 
 export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
@@ -64,7 +65,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "Source: Society for the Popularization of Science, Bangladesh (SPSB) – Official Press Release, November 26, 2026.",
       "Website: www.spsb.org"
     ],
-    "imageUrl": "/assets/bdjso/events/ijso-2026-press-full.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-91.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02RdV3kQDdAzm2U3HGqk5xzYhAoWokoxdKCJ5jALcFuJt4A6ASa5K4cy7myo5EN3vil"
   },
   {
     "id": "arch-ev-57",
@@ -91,7 +93,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "সব প্রস্তুতি শেষে আগামী ১ ডিসেম্বর সোফিয়ার উদ্দেশ্যে ঢাকা ছাড়বে বাংলাদেশ দল। বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি (এসপিএসবি) ও বাংলাদেশ ফ্রিডম ফাউন্ডেশন (বিএফএফ)-এর যৌথ আয়োজনে এবং বিভিন্ন স্পন্সরের সহযোগিতায় উঠে আসা এই তরুণ বিজ্ঞানীদের জন্য রইল অনেক অনেক শুভকামনা !",
       "বিস্তারিত জানতে ভিজিট করুন: www.bdjso.org"
     ],
-    "imageUrl": "/assets/bdjso/events/ijso-2026-announcement.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-57.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02neAFuCwngw774jkgM5ab1hskc65CFupGq6tDBd7BS3QU3dmdf9JgdoLX4rApru4xl"
   },
   {
     "id": "arch-ev-48",
@@ -113,7 +116,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এই ক্যাম্প থেকে টিম সিলেকশন টেস্টের মাধ্যমে বুলগেরিয়ায় অনুষ্ঠিতব্য ২৩তম আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াডের জন্য ৬ জনের বাংলাদেশ দল বাছাই করা হবে ।",
       "এই অলিম্পিয়াডটি যৌথভাবে আয়োজন করেছে বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি (এসপিএসবি) এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন (বিএফএফ) । ন্যাশনাল হোস্ট হিসেবে আইইউবিএটি এবং প্লাটিনাম স্পন্সর হিসেবে আনিসুল হক ফাউন্ডেশন যুক্ত ছিল । বিস্তারিত ফলাফল এবং অন্যান্য তথ্য বিডিজেএসও-এর ওয়েবসাইট ( www.bdjso.org ) ও ফেসবুক পেজে পাওয়া যাবে ।"
     ],
-    "imageUrl": "/assets/bdjso/events/national-iubat-banner.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-48.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid034pZ548RxMasa5Lk6TnxAmRSfpqFUiRR3ys98hg4M7cthLrSuAEYYcindU9hRedul"
   },
   {
     "id": "arch-ev-72",
@@ -129,7 +133,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "নিবন্ধনের লিংক: https://online.bdjso.org",
       "রাজশাহীর স্কুলগুলো থেকে আরও অনেক শিক্ষার্থী যুক্ত হোক BdJSO-এর সঙ্গে। বিজ্ঞানের প্রতি কৌতূহল থেকেই শুরু হোক তাদের এই নতুন পথচলা।"
     ],
-    "imageUrl": "/assets/bdjso/events/rajshahi-2026.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-72.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02FmLFEdAMSqvrr7RiQ2NoHLU4sqEV1DGZGHaLquCB4wuXAycB7nfxYTw41bHEhugQl"
   },
   {
     "id": "arch-ev-80",
@@ -145,7 +150,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "নিবন্ধনের লিংক: https://online.bdjso.org",
       "আজকের কৌতূহল থেকেই শুরু হোক আগামী দিনের বিজ্ঞানযাত্রা।"
     ],
-    "imageUrl": "/assets/bdjso/events/savar-2026.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-80.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0t9GnVPYJyjwsycd1b4WTsV8gTbtbEnb1STSxFGKSYHN3NN3tg1eDCSmP5YQ1VU1wl"
   },
   {
     "id": "arch-ev-14",
@@ -174,7 +180,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "আজকের বিজ্ঞানচর্চাই হোক আগামী দিনের সাফল্যের ভিত্তি।",
       "#BdJSO2026 #BdJSO #IJSO #SPSB #BFF #ScienceOlympiad"
     ],
-    "imageUrl": "/assets/bdjso/events/chunarughat-2026.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-14.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02x91sLEBuYhDLiMMWsc4i3kXjPwwGyHccpxkKLwYE6DJ4TivZr2CGTDpz17tnf5DKl"
   },
   {
     "id": "arch-ev-25",
@@ -189,7 +196,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "বাংলাদেশের যেকোনো বিদ্যালয়ের তৃতীয় থেকে দশম শ্রেণির শিক্ষার্থী এবং ২০১১ সালের ১ জানুয়ারি বা এর পর জন্মগ্রহণকারী SSC-২০২৬ পরীক্ষার্থী ও একাদশ শ্রেণির শিক্ষার্থীরা এই আয়োজনে অংশগ্রহণ করতে পারবে।",
       "নিবন্ধনের লিংক: https://online.bdjso.org"
     ],
-    "imageUrl": "/assets/bdjso/events/keraniganj-2026.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-25.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0faJ7hpKmxCcT4K9BAxuJBUr4jtmwTwgsCZhPQiRH3mb5wjxCb8Chn6En3WAaTgu4l"
   },
   {
     "id": "arch-ev-15",
@@ -206,7 +214,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "নিবন্ধনের লিংক: https://online.bdjso.org",
       "তুমিও প্রস্তুত তো?"
     ],
-    "imageUrl": "/assets/bdjso/events/chunarughat-school-2026.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-15.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid092gvQuNg6gK4rbqcUiewG5RLyxwbKQEwtNqiGUy6tPbnmjiF9UgqqmZXiVQZinawl"
   },
   {
     "id": "arch-ev-76",
@@ -222,7 +231,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "নিবন্ধনের লিংক: https://online.bdjso.org",
       "তোমার বিজ্ঞানযাত্রা শুরু হোক আজ থেকেই।"
     ],
-    "imageUrl": "/assets/bdjso/events/lalkuthi-2026.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-76.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0YQKCbrYDnwGvSiZyKGfGqtmCnNDaoKp4o6tD7QcxV5mmMMKUAXkQXaAh8NNh1qksl"
   },
   {
     "id": "arch-ev-86",
@@ -238,7 +248,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "বিজ্ঞানের এই আন্তর্জাতিক যাত্রায় তুমিও হতে পারো বাংলাদেশের প্রতিনিধি! তাই আর দেরি নয়—আজই রেজিস্ট্রেশন করে শুরু করো তোমার IJSO যাত্রা। → কারা অংশ নিতে পারবে? • ৩য় থেকে ১০ম শ্রেণির যেকোনো শিক্ষার্থী • ২০১১ সালের ১ জানুয়ারি বা তার পরে জন্মগ্রহণকারী একাদশ শ্রেণির শিক্ষার্থীরাও অংশগ্রহণ করতে পারবে।",
       "🔗 রেজিস্ট্রেশন লিংক: https://online.bdjso.org"
     ],
-    "imageUrl": "/assets/bdjso/events/reg-start-2026.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-86.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid025GvVdZXuVvZXWGz7RDTcMWuABtR6WjZ6jgbrKwE5ouqU82nPJybdMJigYThhkSexl"
   },
   {
     "id": "arch-ev-87",
@@ -253,7 +264,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এই সংবর্ধনা ছিল শুধুমাত্র একটি আনুষ্ঠানিক আয়োজন নয়; বরং এটি ছিল দীর্ঘ প্রস্তুতি, কঠোর পরিশ্রম এবং নীরব সহযোগিতার প্রতি সম্মান জানানোর একটি মুহূর্ত। শিক্ষার্থীদের পাশাপাশি এই সাফল্যের পেছনে যাঁরা নেপথ্যে থেকে কাজ করেছেন—মেন্টর, স্বেচ্ছাসেবক, অভিভাবক, সংগঠক ও সহায়ক সকলের প্রতিও কৃতজ্ঞতা প্রকাশ করা হয়।",
       "অনুষ্ঠানে শিক্ষার্থীদের আন্তর্জাতিক অভিজ্ঞতা, প্রস্তুতির গল্প এবং ভবিষ্যৎ স্বপ্নের কথা উঠে আসে। আলোচনায় স্পষ্ট হয়—এই শিক…"
     ],
-    "imageUrl": "/assets/bdjso/events/ijso-2025-reception.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-87.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid034Y16ih2KDcyZvDEZwCY9aGaGzKSsFsyJkbhuhg5WESFWYMPPpyMjwFfEMsyhX7pal"
   },
   {
     "id": "arch-ev-1",
@@ -273,7 +285,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "IJSO বাংলাদেশের শিক্ষার্থীদের জন্য শুধু একটি প্রতিযোগিতা নয়; এটি ভবিষ্যতের বিজ্ঞানী, গবেষক ও উদ্ভাবকদের তৈরি করার একটি প্ল্যাটফর্ম। আন্তর্জাতিক এই অভিজ্ঞতা শিক্ষার্থীদের আত্মবিশ্বাস বাড়ায়, নতুন দৃষ্টিভঙ্গি তৈরি করে এবং বৈশ্বিক পরিসরে কাজ করার মানসিকতা গড়ে তোলে।",
       "সঠিক পরিকল্পনা, ধারাবাহিক প্রস্তুতি এবং সম্মিলিত প্রচেষ্টার মাধ্যমে বাংলাদেশের শিক্ষার্থীরা যে বিশ্বমঞ্চে নিজেদের জায়গা করে নিতে পারে—IJSO তারই এক উজ্জ্বল উদাহরণ।"
     ],
-    "imageUrl": "/assets/bdjso/media/ijso-2026-team.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-1.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02bXbs9prqcRp4BqVftfNqnTgDnPNcY75buArQ3KvLmtuam5LZ95RP3nzscjtzpZ6pl"
   },
   {
     "id": "arch-ev-53",
@@ -287,7 +300,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৭ সেপ্টেম্বর ২০২৫ থেকে ৯ সেপ্টেম্বর ২০২৫ অনুষ্ঠিত হয়েছে আল-আরাফাহ্ ইসলামী ব্যাংক ১১তম বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াড ২০২৫-এর ন্যাশনাল ক্যাম্প।",
       "জাতীয় পর্বের বিজয়ীদের মধ্য থেকে বাছাইকৃত ৫০ জন শিক্ষার্থীকে নিয়ে আয়োজিত হয়েছে এই বিশেষ ক্যাম্প। তিন দিনের এই ক্যাম্পটি অনুশঠিত হয়েছে আপন উদ্যোগ ফাউন্ডেশন এ। পরের ধাপে এই ক্যাম্পের মাধ্যমে বাছাইকৃত শিক্ষার্থীদের নিয়ে আয়োজন করা হবে টিম সিলেকশন ক্যাম্প।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-national-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-53.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02duRcFbLRDVpH6i3kp5dpLHSyfTSsAp95KiQE1hNXAEkkD7farZGJkhHqf8GgScgWl"
   },
   {
     "id": "arch-ev-19",
@@ -309,7 +323,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "ইন্টারন্যাশনাল ইউনিভার্সিটি অব বিজনেস এগ্রিকালচার অ্যান্ড টেকনোলজিতে আগামী ৫ সেপ্টেম্বর জাতীয় পর্ব আয়োজিত হতে যাচ্ছে। দিনব্যাপি এ উৎসবে থাকছে অলিম্পিয়াড পরীক্ষা, বিজ্ঞান কুইজ ও বক্তৃতা, প্রশ্নোত্তর পর্ব, সাংস্কৃতিক অনুষ্ঠান এবং বিজয়ীদের জন্য পুরস্কার বিতরণী অনুষ্ঠান।",
       "বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি (এসপিএসবি) এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন (বিএফএফ) যৌথভাবে এটি আয়োজন করছে। টাইটেল স্পন্সর হিসেবে রয়েছে হিসেবে রয়েছে আল-আরাফাহ্‌ ইসলামী ব্যাংক, প্লাটিনাম স্পন্সর ও জাতীয় পর্বের হোস্ট ইন্টারন্যাশনাল ইউনিভার্সিটি অব বিজনেস এগ্রিকালচার অ্যান্ড টেকনোলজি (IUBAT)।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-national-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-19.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid052WSa2opPQapbyrHV94rBjTbzgMZo59mjudZvVPnGBQWUK9vCwz6E5muuJ6UK8jfl"
   },
   {
     "id": "arch-ev-54",
@@ -330,7 +345,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "বিডিজেএসও ২০২৫ কে সফল করে তোলার মূল কারিগর আমাদের বিডিজেএসও টিম, সকল ভলান্টিয়ার, অ্যাকাডেমিক মেন্টর ও পৃষ্ঠপোষককে জানাই আন্তরিক কৃতজ্ঞতা ও অভিনন্দন।",
       "জয়তু বিডিজিএসও!"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-54.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0zgLkCrE3M8bPfLHQovAQtSJXgqestSS4Sy7kKZSrVER9qCqhsVGbsGzTGbTbF16Dl"
   },
   {
     "id": "arch-ev-55",
@@ -349,7 +365,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "অংশগ্রহণ করবে ৬টি আঞ্চলিক পর্বের বিজয়ী, ই-অলিম্পিয়াড বিজয়ী এবং স্কুল অলিম্পিয়াডের বিজয়ীরা।",
       "আল-আরাফাহ্ ইসলামী ব্যাংক ১১তম বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের যৌথ আয়োজক বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি (SPSB) এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন (BFF)। টাইটেল স্পন্সর আল-আরাফাহ্ ইসলামী ব্যাংক পিএলসি। সহযোগী হিসেবে রয়েছে রকমারি ও ম্যাসল্যাব। ম্যাগাজিন পার্টনার কিশোর আলো এবং বিজ্ঞানচিন্তা।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-national-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-55.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0SffF9Hyc8ri4YbSSQJKd5FFPdLTNpdaSsB4Mfnj5dswRb9bGgeeB5rvmZDfysMDjl"
   },
   {
     "id": "arch-ev-38",
@@ -367,7 +384,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "বিডিজেএসও আঞ্চলিক পর্বের বিজয়ীরা অংশ নিবে ঢাকায় অনুষ্ঠিত জাতীয় পর্বে। জাতীয় পর্ব থেকে নির্বাচিত সেরা ৬০ জন শিক্ষার্থীকে নিয়ে আয়োজন করা হবে বিডিজেএসও ক্যাম্প, যেখানে তারা নিবিড় প্রশিক্ষণ ও প্রস্তুতির সুযোগ পা্বে। ক্যাম্পের বিভিন্ন পারফরম্যান্স অনুযায়ী বাছাই করা হবে সেরা ৬ জন প্রতিযোগীকে, যাদের নিয়ে গঠিত হবে ডিসেম্বরে রাশিয়ায় অনুষ্ঠিত ২২তম আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াড(আইজেএসও)-এর বাংলাদেশ দল।",
       "বরাবরের মতো এবারও বিডিজেএসএও যৌথভাবে আয়োজন করেছে বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি ও বাংলাদেশ ফ্রিডম ফাউন্ডেশন। প্রধান পৃষ্ঠপোষক হিসেবে আছে আল আরাফাহ্ ইসলামী ব্যাংক লিমিটেড। ম্যাগাজিন পার্টনার হিসাবে আছে কিশোর আলো ও বিজ্ঞানচিন্তা। আয়োজন সহযোগী হিসেবে আছে ম্যাসল্যাব এবং রকমারি।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-38.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0KHSuAdfHztjpLBnLgTAMtvqQPw84UxZ1radxCr2rT33Td2GBt31e1ACcDX8NqUENl"
   },
   {
     "id": "arch-ev-11",
@@ -394,7 +412,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "#BdJSO2025 #JuniorScienceOlympiad",
       "#SPSB #BFF #AIBL"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-11.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0cu7DJbCvtwpu82Qf8pH1n6gWtHupgeXr1DmPkZE4yJqiih5CGsJKrpCZj3MCxf7Nl"
   },
   {
     "id": "arch-ev-33",
@@ -416,7 +435,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "বিশেষ দ্রষ্টব্য: নেত্রকোনা আঞ্চলিক পর্বের ফলাফল কয়েকদিনের মধ্যে ওয়েবসাইটে পাওয়া যাবে।",
       "আল-আরাফাহ্ ইসলামী ব্যাংক ১১তম বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের যৌথ আয়োজক বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি (SPSB) এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন (BFF)। টাইটেল স্পন্সর আল-আরাফাহ্ ইসলামী ব্যাংক পিএলসি। সহযোগী হিসেবে রয়েছে রকমারি ও ম্যাসল্যাব। ম্যাগাজিন পার্টনার কিশোর আলো এবং বিজ্ঞানচিন্তা।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-33.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0YAmjhVK4qDtHa3atptVFLyb51pE49kzZsFf8KoY9KHGavG7ZVskxXv5ES6UriHLsl"
   },
   {
     "id": "arch-ev-51",
@@ -443,7 +463,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "#BdJSO2025 #JuniorScienceOlympiad",
       "#SPSB #BFF #AIBL"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-51.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid026iU9UbuVhed57ubw2gXaFB6SbrNwM3x1zWN7tFu5x1HtqFC3odbUh54HEzUwYkeUl"
   },
   {
     "id": "arch-ev-24",
@@ -461,7 +482,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "উল্লেখ্য, বিডিজেএসও আঞ্চলিক পর্বের বিজয়ীরা অংশ নিবে ঢাকায় অনুষ্ঠিত জাতীয় পর্বে। জাতীয় পর্ব থেকে নির্বাচিত সেরা প্রায় ৬০ জন শিক্ষার্থীকে নিয়ে আয়োজন করা হবে বিডিজেএসও ক্যাম্প, যেখানে তারা নিবিড় প্রশিক্ষণ ও প্রস্তুতির সুযোগ পা্বে। ক্যাম্পের বিভিন্ন পারফরম্যান্স অনুযায়ী বাছাই করা হবে সেরা ৬ জন প্রতিযোগীকে, যাদের নিয়ে গঠিত হবে ডিসেম্বরে রাশিয়ায় অনুষ্ঠিত ২২তম আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াড(আইজেএসও)-এর বাংলাদেশ দল ২০২৫। ২০১৫",
       "বরাবরের মতো এবারও বিডিজেএসএও যৌথভাবে আয়োজন করেছে বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি ও বাংলাদেশ ফ্রিডম ফাউন্ডেশন। প্রধান পৃষ্ঠপোষক হিসেবে আছে আল আরাফাহ্ ইসলামী ব্যাংক লিমিটেড। ম্যাগাজিন পার্টনার হিসাবে আছে কিশোর আলো ও বিজ্ঞানচিন্তা। আয়োজন সহযোগী হিসেবে আছে ম্যাসল্যাব এবং রকমারী।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-24.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02mmGXWmEp4wjWqxiDWH4WhWWNj2g2mAL8Q1mBoMP79aUDyL4FNptBcdcKtaZvPHsTl"
   },
   {
     "id": "arch-ev-69",
@@ -492,7 +514,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "#BdJSO2025 #JuniorScienceOlympiad",
       "#SPSB #BFF #AIBL"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-69.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02ojcPsiokEVS27JQhy88eQAer6nvTspcsPHGD9YNR8HQPX3nAveP1GkDcYKWGiqGCl"
   },
   {
     "id": "arch-ev-70",
@@ -510,7 +533,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "উল্লেখ্য, বিডিজেএসও আঞ্চলিক পর্বের বিজয়ীরা অংশ নিবে ঢাকায় অনুষ্ঠিত জাতীয় পর্বে। জাতীয় পর্ব থেকে নির্বাচিত সেরা প্রায় ৬০ জন শিক্ষার্থীকে নিয়ে আয়োজন করা হবে বিডিজেএসও ক্যাম্প, যেখানে তারা নিবিড় প্রশিক্ষণ ও প্রস্তুতির সুযোগ পা্বে। ক্যাম্পের বিভিন্ন পারফরম্যান্স অনুযায়ী বাছাই করা হবে সেরা ৬ জন প্রতিযোগীকে, যাদের নিয়ে গঠিত হবে ডিসেম্বরে রাশিয়ায় অনুষ্ঠিত ২২তম আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াড(আইজেএসও)-এর বাংলাদেশ দল ২০২৫। ২০১৫ সাল থেকে বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি নিয়মিত ভাবে এই অলিম্পিয়াডে দল পাঠিয়ে আসছে।",
       "বরাবরের মতো এবারও বিডিজেএসএও যৌথভাবে আয়োজন করেছে বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি ও বাংলাদেশ ফ্রিডম ফাউন্ডেশন। প্রধান পৃষ্ঠপোষক হিসেবে আছে আল আরাফাহ্ ইসলামী ব্যাংক লিমিটেড। ম্যাগাজিন পার্টনার হিসাবে আছে কিশোর আলো ও বিজ্ঞানচিন্তা। আয়োজন সহযোগী হিসেবে আছে ম্যাসল্যাব এবং রকমারি।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-70.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid03wbyWXijV9ypMKyMna7DWvQKud1hSwU8qL1FaRipq7ygFoDYL6gviz4hoBW4gPcol"
   },
   {
     "id": "arch-ev-26",
@@ -530,7 +554,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "আঞ্চলিক পর্বে অংশগ্রহণের জন্য প্রবেশপত্র অবশ্যই সঙ্গে আনতে হবে। সাথে বিদ্যালয়ের আইডি কার্ড নিয়ে আসবে।",
       "বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের যৌথ আয়োজক বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন। টাইটেল স্পন্সর হিসেবে রয়েছে আল-আরাফাহ্ ইসলামী ব্যাংক পিএলসি। সহযোগী হিসেবে রয়েছে রকমারি এবং ম্যাসল্যাব। ম্যাগাজিন পার্টনার কিশোর আলো এবং বিজ্ঞানচিন্তা।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-26.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0Lo2wcQbePfmJkxK7eDbWtcebzViTBa66uViaoTBzAUqTehPDjGuR7juSyMQyZpLgl"
   },
   {
     "id": "arch-ev-2",
@@ -544,7 +569,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "আল-আরাফাহ্ ইসলামী ব্যাংক ১১তম বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াড ২০২৫-এর ই-অলিম্পিয়াড পর্ব আগামী ১৬ আগস্ট, ২০২৫ অনুষ্ঠিত হবে।",
       "বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের যৌথ আয়োজক বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন। টাইটেল স্পন্সর হিসেবে রয়েছে আল-আরাফাহ্ ইসলামী ব্যাংক পিএলসি। সহযোগী হিসেবে রয়েছে রকমারি এবং ম্যাসল্যাব। ম্যাগাজিন পার্টনার কিশোর আলো এবং বিজ্ঞান চিন্তা।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-2.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0zmh7xnCzqi39ZZVA2fjmvUjKaiCYCiQXm7o951Z9on4tPBZYNFXEKDWfjMqX3Tw7l"
   },
   {
     "id": "arch-ev-89",
@@ -566,7 +592,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এরপরেও ইউজার আইডি এবং পাসওয়ার্ড না পেলে তারা দ্রুত ইনবক্সে জানাবেন।",
       "ইউজার আইডি এবং পাসওয়ার্ড বিষয়ক সমস্যার সমাধান দেওয়া হবে ১৬ আগস্ট রাত ৭টা পর্যন্ত।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-89.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02AaTb3WWMdLixc3tnWxSZJsmLSpLFEHWfzcHqBNstxHaggtvt8WzoDm7jWgUhTPr1l"
   },
   {
     "id": "arch-ev-60",
@@ -582,7 +609,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "স্কুল অলিম্পিয়াড সকাল ১০টায় শুরু হয় এবং শিক্ষার্থীরা ১ ঘণ্টা ১৫ মিনিট সময় পায় পদার্থবিজ্ঞান, রসায়ন ও জীববিজ্ঞান—এই তিন বিষয়ে সমন্বিত মোট ১২টি প্রশ্ন সমাধানের জন্য। স্কুল অলিম্পিয়াড থেকে বাছাইকৃত সেরা শিক্ষার্থীরা সরাসরি জাতীয় পর্বে অংশ নেওয়ার সুযোগ পাবে।",
       "আল-আরাফাহ্ ইসলামী ব্যাংক ১১তম বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের যৌথ আয়োজক বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন। টাইটেল স্পন্সর হিসেবে রয়েছে আল-আরাফাহ্ ইসলামী ব্যাংক পিএলসি। সহযোগী হিসেবে রয়েছে রকমারি এবং ম্যাসল্যাব। ম্যাগাজিন পার্টনার কিশোর আলো এবং বিজ্ঞানচিন্তা।"
     ],
-    "imageUrl": "/assets/bdjso/media/school-olympiad.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-60.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0294sa2yD75QhyySagnHQN5twKLcDrEWmf3E2s8gn5YVCC9ecWz3yj8AJscHF81vR6l"
   },
   {
     "id": "arch-ev-74",
@@ -599,7 +627,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এ পর্ব থেকে বাছাইকৃত সেরা শিক্ষার্থীরা সরাসরি জাতীয় পর্বে অংশ নেওয়ার সুযোগ পাবে, যা তাদের শিক্ষাজীবনের জন্য একটি অনন্য মাইলফলক হয়ে থাকবে।",
       "আল-আরাফাহ্ ইসলামী ব্যাংক ১১তম বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের যৌথ আয়োজক বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন। টাইটেল স্পন্সর হিসেবে রয়েছে আল-আরাফাহ্ ইসলামী ব্যাংক পিএলসি। সহযোগী হিসেবে রয়েছে রকমারি এবং ম্যাসল্যাব। ম্যাগাজিন পার্টনার কিশোর আলো এবং বিজ্ঞানচিন্তা।"
     ],
-    "imageUrl": "/assets/bdjso/media/school-olympiad.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-74.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0gQEoKZ1jfZoXkzWe3JC3cSMzTXGg86b5HodNeKAiYs8jwwwkfxLKMehCtuM6Cs9il"
   },
   {
     "id": "arch-ev-6",
@@ -617,7 +646,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "ই-মেইল অ্যাড্রেসে খুলনা আঞ্চলিক পর্বের বিস্তারিত পাঠিয়ে দেওয়া হবে।",
       "অলিম্পিয়াডে অংশগ্রহণের জন্য ৬ ডিজিটের ইউজার আইডি অবশ্যই মনে রাখতে হবে।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-6.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0VX7Y6LQAckQBnZFXFGnem23QLKnGqxPzYa3A4GoeWMqh5dneEina3idRPyybLGcpl"
   },
   {
     "id": "arch-ev-37",
@@ -635,7 +665,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "খুলনা আঞ্চলিক পর্বে প্রাইমারি ক্যাটাগরিতে ১২ জন, জুনিয়র ক্যাটাগরিতে ২২ জন এবং সেকেন্ডারি ক্যাটাগরিতে ২৭ জনসহ মোট ৬১ জন শিক্ষার্থীকে বিজয়ী ঘোষণা করা হয়। বিজয়ীদের হাতে মেডেল ও সনদপত্র তুলে দিয়ে শেষ হয় খুলনা আঞ্চলিক পর্বের আনুষ্ঠানিকতা।",
       "খুলনা আঞ্চলিক পর্বকে সফল করতে নিরলস পরিশ্রম করে গেছে খুলনা জিলা স্কুল কর্তৃপক্ষ, স্থানীয় আয়োজক ইউথ এন্ডিং হাঙ্গার ও আমাদের স্বেচ্ছাসেবীরা।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-37.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02kNfsZxc36MsdmDFTwo95TgxEyELVGa5zueQwg3r5Wn16vuWNSu9LpW3pF4BmDWk4l"
   },
   {
     "id": "arch-ev-88",
@@ -655,7 +686,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "রাজশাহী আঞ্চলিক পর্বে অংশগ্রহণের জন্য ৬ ডিজিটের ইউজার আইডি অবশ্যই মনে রাখতে হবে। এটি রোল নাম্বার হিসেবে বিবেচনা করা হয়।",
       "বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের যৌথ আয়োজক বাংলাদেশ বিজ্ঞান জনপ্রিয়করণ সমিতি এবং বাংলাদেশ ফ্রিডম ফাউন্ডেশন। টাইটেল স্পন্সর হিসেবে রয়েছে আল-আরাফাহ্ ইসলামী ব্যাংক পিএলসি। সহযোগী হিসেবে রয়েছে রকমারি এবং ম্যাসল্যাব। ম্যাগাজিন পার্টনার কিশোর আলো এবং বিজ্ঞান চিন্তা।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-outreach-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-88.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02Zfp3m2aP9reWzDVeMbt9v5q13iSu1oabjvTtVz1joeQJEoiWMfCTdYMGJmr8UYPDl"
   },
   {
     "id": "arch-ev-64",
@@ -686,7 +718,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এছাড়াও অনলাইন নিবন্ধন ও অলিম্পিয়াড সম্পর্কে সচেতনতা বাড়াতে চিঠি প্রদান করা হয়েছে বেশ কয়েকটি শিক্ষা প্রতিষ্ঠানে।",
       "তবে, বিদ্যালয়ের পরীক্ষার সময়সূচি এবং অন্যান্য কারণে অধিকসংখ্যক বিদ্যালয়ে প্রস্তুতি কর্মশালা আয়োজনের সুযোগ সীমিত ছিল।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-20.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02adj9knzzUb5jM7ez2MYKALzi9qqaoLXo6gXLNtxiFt8eUDFY1gSRAdqCF2ULUGrAl"
   },
   {
     "id": "arch-ev-32",
@@ -700,7 +733,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "ময়মনসিংহ বিভাগের নেত্রকোণা জেলার নেত্রকোনা সরকারী বালিকা উচ্চ বিদ্যালয় অনুষ্ঠিত হলো আল-আরাফাহ্ ইসলামী ব্যাংক ১১তম বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াড এর প্রস্তুতি কর্মশালা। এদিন স্কুলের প্রায় অর্ধশতাধিক শিক্ষার্থীদের নিয়ে এ কর্মশালা আয়োজন করা হয়। এছাড়াও স্থানীয় আরও কয়েকটি স্কুলে প্রচারণা মূলক কার্যক্রম পরিচালনা করা হয়।",
       "প্রস্তুতি কর্মশালায় উক্ত বিদ্যালয়গুলোতে অফলাইন নিবন্ধন সম্পন্ন করা হয় এবং অনলাইন নিবন্ধন সম্পর্কে অবগত করা হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-32.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid04ibdno2n8fV8EASwPQvZf8jL7WiSfHsWC4rvuVYhQHLTLxR4nqs9KZnqgmjG7hPFl"
   },
   {
     "id": "arch-ev-75",
@@ -725,7 +759,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "চিঠি প্রদান করা হয়েছে:",
       "১) লক্ষ্মীপুর ন্যাশনাল আইডিয়াল স্কুল এন্ড কলেজ।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-75.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02GpP4Dv4NQVzAGd3bt5FF3xvQ4sr1Xjkwsix2UhDShRKWUSEc55RotVTBD5w6Rj7ml"
   },
   {
     "id": "arch-ev-79",
@@ -745,7 +780,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এছাড়াও অনলাইন নিবন্ধন ও অলিম্পিয়াড সম্পর্কে সচেতনতা বাড়াতে চিঠি প্রদান করা হয়েছে বেশ কয়েকটি শিক্ষা প্রতিষ্ঠানে।",
       "তবে, বিদ্যালয়ের পরীক্ষার সময়সূচি এবং অন্যান্য কারণে অধিকসংখ্যক বিদ্যালয়ে প্রস্তুতি কর্মশালা আয়োজনের সুযোগ সীমিত ছিল।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-79.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0HFAyb9HNaK23aXCAwcM2E1ueRU4mfa4HfjAYsxAdetqM332c5SpLdzmhxmWAFYptl"
   },
   {
     "id": "arch-ev-56",
@@ -777,7 +813,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "অলিম্পিয়াড ভেন্যু ছিল অন্নদা সরকারি উচ্চ বিদ্যালয়। শিক্ষার্থীদের রেজিস্ট্রেশন কনফারমেশনের মাধ্যমে প্রবেশ করানো হয়।",
       "শিক্ষার্থীদের জাতীয় সংগীতের মাধ্যমে অনুষ্ঠানের সূচনা ঘটে। অনুষ্ঠানে বক্তৃতা প্রদান করেন বুয়েটে শিক্ষার্থী আব্দুল্লাহ আল আমিন। তিনি BDJSO এবং IJSO এর সংক্ষিপ্ত ইতিহাস এবং বাংলাদেশের অর্জন তুলে ধরেন। আরো বক্তৃতা প্রদান করেন ঢাকা বিশ্ববিদ্যালয় শিক্ষার্থী ইমামুল হোসাইন রাফি এবং বুয়েট শিক্ষার্থী রামিস ইসফার। তারপর শিক্ষার্থীদের পরীক্ষার আয়োজন এবং সর্বশেষে বিদায়ী ঘোষণার মাধ্যমে অনুষ্ঠান সম্পন্ন করা হয়।"
     ],
-    "imageUrl": "/assets/bdjso/media/school-olympiad.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-58.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid024oQHAVLhYkw9eqFQvBrBtCE4MFpadG74H6nKhAEUct1Bw95fdLMfbFDhLGup42xSl"
   },
   {
     "id": "arch-ev-84",
@@ -792,7 +829,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "পিরোজপুর জেলার স্বরূপকাঠি উপজেলায় অনুষ্ঠিত হলো ১১তম বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের স্কুল অলিম্পিয়াড। অলিম্পিয়াডে পিরোজপুর জেলার জেলার একাধিক স্কুল থেকে প্রায় ৪০০ শিক্ষার্থী অংশগ্রহণ করে। জুনিয়র ক্যাটাগরিতে অংশ নেয় ২৬৬ জন। সিনিয়র ক্যাটাগরিতে অংশ নেয় ১২০ জন। অলিম্পিয়াড ভেন্যু ছিল স্বরূপকাঠি সরকারি পাইলট মডেল মাধ্যমিক বিদ্যালয়।",
       "শিক্ষার্থীদের রেজিস্ট্রেশন কনফারমেশনের মাধ্যমে প্রবেশ করানো হয়। শিক্ষার্থীদের জাতীয় সংগীতের মাধ্যমে অনুষ্ঠানের সূচনা ঘটে। অনুষ্ঠানে BDJSO এবং IJSO এর সংক্ষিপ্ত ইতিহাস এবং বাংলাদেশের অর্জন তুলে ধরা হয়। তারপর শিক্ষার্থীদের পরীক্ষার আয়োজন এবং সর্বশেষে বিদায়ী ঘোষণার মাধ্যমে অনুষ্ঠান সম্পন্ন করা হয়।"
     ],
-    "imageUrl": "/assets/bdjso/media/school-olympiad.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-84.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid026MwKWW1sAfsrKTCvNtusGTt9mHzmvMVfCVvk2NmthEFataBRvLLJGJGtu3AGPJMRl"
   },
   {
     "id": "arch-ev-12",
@@ -808,7 +846,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এছাড়াও অনলাইন নিবন্ধন ও অলিম্পিয়াড সম্পর্কে সচেতনতা বাড়াতে চিঠি প্রদান করা হয়েছে বেশ কয়েকটি শিক্ষা প্রতিষ্ঠানে।",
       "Add to calendar"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-12.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02PCpchN7uSBr9PoW6UnxPYTrKT6hmg7GsSd5SGj9NuozywCpAgmjfM3i5Lu5iC49Yl"
   },
   {
     "id": "arch-ev-16",
@@ -824,7 +863,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "হবিগঞ্জ জেলার চুনারুঘাট উপজেলায় ১৩টি স্কুলের প্রায় ৩০০শিক্ষার্থীর উপস্থিতিতে স্থানীয় আয়োজক সেবা বিজ্ঞান ক্লাব কর্তৃক দক্ষিণা চরণ পাইলট উচ্চ বিদ্যালয়ে অনুষ্ঠিত হয় স্কুল অলিম্পিয়াড।",
       "অলিম্পিয়াডে প্রধান অতিথি হিসেবে উপস্থিত ছিলেন জনাব জগদীশ দাশ তালুকদার, একাডেমিক সুপার ভাইজার, মাধ্যমিক শিক্ষা অফিস, চুনারুঘাট। এছাড়া উপস্থিত ছিলেন দক্ষিণা চরণ পাইলট উচ্চ বিদ্যালয়ের প্রধান শিক্ষক (ভারপ্রাপ্ত) জনাব মোছা: তৈয়বা খাতুন, সেবা বিজ্ঞান ক্লাবের প্রতিষ্ঠাতা ও সভাপতি জনাব ডা: মোহাম্মদ আব্দুল মোছাব্বির, বিভিন্ন বিদ্যালয়ের সম্মানিত শিক্ষক শিক্ষিকা ও সেবা’র কর্মীবৃন্দ।"
     ],
-    "imageUrl": "/assets/bdjso/media/school-olympiad.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-16.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02vUanKGkuo55b6Vc37skuPKsGLvvZGvefYXqvHV6v7vrf89ie5h7hnp94ACrjyUwMl"
   },
   {
     "id": "arch-ev-27",
@@ -845,7 +885,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এসকল বিদ্যালয়ে সরাসরি প্রতিটি শ্রেণিকক্ষে গিয়ে প্রায় দুই শতাধিক শিক্ষার্থীকে অলিম্পিয়াড সম্পর্কে বিস্তারিত ধারণা দেওয়া হয়। পাশাপাশি শিক্ষার্থীদের অনলাইন নিবন্ধনে উৎসাহিত করা হয়। উপস্থিত শিক্ষার্থীদের মধ্যে কিছু শিক্ষার্থী পূর্বেই অলিম্পিয়াডে অনলাইন নিবন্ধন করেছে।",
       "প্রস্তুতি কর্মশালার মাধ্যমে দিনাজপুর জেলার বিভিন্ন প্রতিষ্ঠানের শিক্ষার্থীদের মধ্যে জুনিয়র সায়েন্স অলিম্পিয়াড সম্পর্কে ধারণা সমৃদ্ধ হয়েছে এবং শিক্ষার্থীদের মধ্যে আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াডে রাশিয়ায় যাওয়ার প্রবল আগ্রহ সৃষ্টি হয়েছে।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-27.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0gemGfk2ryeAswihgxhDUA75RzSyQNtiqXLCTLn9bAGHcYKE8tQ6AttgXMVFQ8uZFl"
   },
   {
     "id": "arch-ev-47",
@@ -869,7 +910,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৭) হোসেন আহমেদ চৌধুরী সিটি করপোরেশন স্কুল এন্ড কলেজ",
       "এই কর্মশালাগুলোতে শিক্ষার্থীদের মধ্যে ছিল প্রবল আগ্রহ ও অংশগ্রহণ। নিবন্ধন, প্রশ্নের ধরন, মূল্যায়ন পদ্ধতি এবং জাতীয় পর্বে যাওয়ার সুযোগ নিয়েও হয় বিস্তারিত আলোচনা।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-47.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02omMjzxt962dCB3kRp1FMbEGYTsrBxhkaM2pERnis4CamYZUY7v1ieAyC25YsC6Agl"
   },
   {
     "id": "arch-ev-50",
@@ -884,7 +926,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "বিজ্ঞানচর্চার প্রতি শিক্ষার্থীদের আগ্রহ বাড়াতে এবং অলিম্পিয়াডের উদ্দেশ্য ও ধাপ সম্পর্কে ধারণা দেওয়ার জন্য এই কর্মশালার আয়োজন করা হয়।",
       "প্রস্তুতি কর্মশালায় প্রায় ৩ শতাধিক শিক্ষার্থী অংশগ্রহণ করে। যেখানে অলিম্পিয়াডের প্রস্তুতির ধাপ , প্রশ্নের ধরন এবং বিজ্ঞানভিত্তিক প্রতিযোগিতার গুরুত্ব সম্পর্কে গুরুত্বপূর্ণ দিকনির্দেশনা দেওয়া হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-50.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02zrPRxGm9L1Lrrok8fVBzDHMSzTmVRwKHzbfG4fNkFpKRPoz9pqthHHW4Uf7fz9b8l"
   },
   {
     "id": "arch-ev-59",
@@ -900,7 +943,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এছাড়াও অনলাইন নিবন্ধন ও অলিম্পিয়াড সম্পর্কে সচেতনতা বাড়াতে চিঠি প্রদান করা হয়েছে বেশ কয়েকটি শিক্ষা প্রতিষ্ঠানে।",
       "তবে, বিদ্যালয়ের পরীক্ষার সময়সূচি এবং অন্যান্য কারণে অধিকসংখ্যক বিদ্যালয়ে প্রস্তুতি কর্মশালা আয়োজনের সুযোগ সীমিত ছিল।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-59.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid05uqXvXAzZN1Ays1fHmAdt8V6gCHgW6o4akh2gyQ73V4Ea98udoyJnLhJ2v9PuAujl"
   },
   {
     "id": "arch-ev-61",
@@ -922,7 +966,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "জাতীয় পর্যায়ে উত্তরণের সুযোগ—সবকিছু তুলে ধরা হয় উক্ত কর্মশালায়।",
       "শিক্ষার্থীদের সক্রিয় অংশগ্রহণ ছিল একটি সুন্দর ও শিক্ষার্থী মুখর অলিম্পিয়াড হবার সম্ভাবনাময় দিক। শিক্ষক ও প্রশাসনের সহযোগিতাও ছিল প্রশংসনীয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-61.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0uAnwZ5WanCCS2bYFf3ujVZJ2CUHuCgM4Na2EiDTKVGvhGPTU573q6ZS6d87MZCP1l"
   },
   {
     "id": "arch-ev-62",
@@ -940,7 +985,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৪। আফরোজ খান মডেল স্কুল",
       "৫। প্রিমিয়ার আইডিয়াল হাই স্কুল"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-62.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02fJnaSacWrGhcys9fMuGaBme7gT6gmPj5uiqjNtkrBzYZjcNG9GrGGAsjcLSEqWwhl"
   },
   {
     "id": "arch-ev-67",
@@ -980,7 +1026,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "তুমিও প্রস্তুত তো?",
       "বাংলাদেশের অন্যতম বিজ্ঞান প্রতিযোগিতায় অংশ নিতে এখনই নিবন্ধন করো!"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-85.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid09SAmiUeDhRfeA2MPpFfX7rayKQg1TqFMsdzNvF7LAd3WhzSpiD3ic7tmszvqcrMzl"
   },
   {
     "id": "arch-ev-5",
@@ -996,7 +1043,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এছাড়াও অনলাইন নিবন্ধন ও অলিম্পিয়াড সম্পর্কে সচেতনতা বাড়াতে চিঠি প্রদান করা হয়েছে বেশ কয়েকটি শিক্ষা প্রতিষ্ঠানে।",
       "তবে, বিদ্যালয়ের পরীক্ষার সময়সূচি এবং অন্যান্য কারণে অধিকসংখ্যক বিদ্যালয়ে প্রস্তুতি কর্মশালা আয়োজনের সুযোগ সীমিত ছিল।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-5.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid015c1eUXJMzALY6G8UP94uQRK4CrzKfsLVGynRiYXog8eoDrT5zfVqnQi2hqTh1fkl"
   },
   {
     "id": "arch-ev-7",
@@ -1011,7 +1059,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "প্রস্তুতি কর্মশালা অনুষ্ঠিত হয়গাইবান্ধা সরকারি বালিকা উচ্চ বিদ্যালয় ও গাইবান্ধা সরকারি বালক উচ্চ বিদ্যালযয়ে। এছাড়াও বেশ কিছু স্কুলে চিঠি প্রদান করা হয়।",
       "উক্ত প্রস্তুতি কর্মশালায় শিক্ষার্থীদের বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের বিভিন্ন ধাপ সম্পর্কে অবগত করা হয়। এছাড়াও অলিম্পিয়াডের প্রশ্ন কেমন হবে,কী কী বই পড়লে অলিম্পিয়াডে ভালো করা যাবে, জাতীয় পর্যায়ে বিজয়ী হলে কীভাবে পুরস্কৃত হবে ইত্যাদি বিষয়ে আলোকপাত করা হয়। পাশাপাশি চলে অফলাইন নিবন্ধন কার্যক্রম এবং শিখিয়ে দেওয়া হয় কীভাবে ওয়েবসাইট থেকে অনলাইন নিবন্ধন সম্পন্ন করতে হয়। এছাড়াও বিদ্যালয়ের শিক্ষকরা সরাসরি শিক্ষার্থীদের পক্ষে বিদ্যালয় থেকেই অনলাইন নিবন্ধন সম্পন্ন করা এবং প্রস্তুতি কর্মশালা করার আশ্বাস দিয়েছেন , যাতে অলিম্পিয়াডে অংশগ্রহণ আরও সহজ হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-7.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0347Rub6D2LNfFBSLBZAUo5r6u6eb6cyWuhwbrzcFEyePh6eBKsneyyKte6UTbZW1Jl"
   },
   {
     "id": "arch-ev-49",
@@ -1025,7 +1074,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "স্কুল অলিম্পিয়াড ০২ (৩০/৭/২৫)",
       "বাগেরহাটের উদ্দীপন বদর সামসু বিদ্যানিকেতনে পার্শ্ববর্তী উপজেলা কচুয়া, মোড়লগঞ্জ ও বাগেরহাট সদর উপজেলার দূরবর্তী ১১টি স্কুলের অংশগ্রহণে অনুষ্ঠিত হলো বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াড এর স্কুল অলিম্পিয়াড। জুনিয়র ও সিনিয়র দুইটি গ্রুপে অংশগ্রহণকারী শিক্ষার্থীর সংখ্যা ২৫০ জনের মত।"
     ],
-    "imageUrl": "/assets/bdjso/media/school-olympiad.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-49.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02HVhN2smEco4UbkHiV871r7eAY4yZEb99F3DTL34U4tYUEPeuHCzRE1RfPw4VG8Nzl"
   },
   {
     "id": "arch-ev-63",
@@ -1073,7 +1123,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৩) পাবনা কালেক্টরেট পাবলিক স্কুল অ্যান্ড কলেজ।",
       "এই উদ্যোগের মাধ্যমে পাবনা জেলার শিক্ষার্থীদের মধ্যে বিজ্ঞানচর্চা এবং অলিম্পিয়াডে অংশগ্রহণের আগ্রহ আরও বৃদ্ধি পাবে বলে আশাবাদী বিডিজেএসও টিম।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-42.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02k745pygGLPiitrcDJFjFmBHNSzFW8QchL1PD2szCCSHiSwszvRDLeugfz1j9sCUgl"
   },
   {
     "id": "arch-ev-73",
@@ -1131,7 +1182,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "উপস্থিত শিক্ষার্থীদের মধ্যে কিছু শিক্ষার্থী পূর্বেই অলিম্পিয়াডে অনলাইন নিবন্ধন করেছে।",
       "প্রস্তুতি কর্মশালার মাধ্যমে সিরাজগঞ্জ জেলার বিভিন্ন প্রতিষ্ঠানের শিক্ষার্থীদের মধ্যে জুনিয়র সায়েন্স অলিম্পিয়াড সম্পর্কে ধারণা সমৃদ্ধ হয়েছে এবং শিক্ষার্থীদের মধ্যে আন্তর্জাতিক জুনিয়র সায়েন্স অলিম্পিয়াডে রাশিয়ায় যাওয়ার প্রবল আগ্রহ সৃষ্টি হয়েছে।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-82.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0yKvoMLKrn8W9s18ombf68NXMoMqfo6EGEmQg3owfJkkz1DxtYhN8Er4Ekiy6mjaZl"
   },
   {
     "id": "arch-ev-39",
@@ -1152,7 +1204,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "প্রস্তুতি কর্মশালায় উক্ত বিদ্যালয় থেকে উপস্থিত ছিল প্রায় দুই শতাধিক শিক্ষার্থী।",
       "প্রস্তুতি কর্মশালায় উক্ত বিদ্যালয়গুলোতে অফলাইন নিবন্ধন সম্পন্ন করা হয় এবং অনলাইন নিবন্ধন সম্পর্কে অবগত করা হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-39.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0318stksj7WdKcJQC28Z2xWYUDtLC8dPvmyP5EhPRWS9YYF8ppvNrdpaVqEVwTtKoVl"
   },
   {
     "id": "arch-ev-40",
@@ -1170,7 +1223,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "সাথে সাথে অনলাইন নিবন্ধন বিষয়ে পোস্টার এবং লিফলেটসহ চিঠি প্রদান করা হয় আরও বেশ কিছু শিক্ষাপ্রতিষ্ঠানে।",
       "এই উদ্যোগের মাধ্যমে পঞ্চগড় জেলার শিক্ষার্থীদের মধ্যে বিজ্ঞানচর্চা এবং অলিম্পিয়াডে অংশগ্রহণের আগ্রহ আরও বৃদ্ধি পাবে বলে আশাবাদী বিডিজেএসও টিম।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-40.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02uGUEZADbnGjLQengJjL9bhWV3zBUr5SPvJR6PHRqTnqJ1Ay7JuUPYV17oZbYizCUl"
   },
   {
     "id": "arch-ev-43",
@@ -1193,7 +1247,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "শিক্ষার্থীদের পরীক্ষার প্রশ্নপদ্ধতি, সময়সূচি ও অনলাইন নিবন্ধনসহ বিভিন্ন বিষয়ে সম্যক ধারণা প্রদান করা হয়।",
       "এই প্রস্তুতি কর্মশালা মৌলভীবাজার জেলার শিক্ষার্থীদের মধ্যে বিজ্ঞানচর্চা এবং জুনিয়র সায়েন্স অলিম্পিয়াডে অংশগ্রহণের আগ্রহ বৃদ্ধিতে অনুপ্রেরণার উৎস হয়ে উঠেছে।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-43.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02sZk8VwwLYBToDWpjZ7pyf2rEwYwredGZMkDVkgEm7y8Lq4RYJ98THfoX5zXTSsCol"
   },
   {
     "id": "arch-ev-78",
@@ -1212,7 +1267,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৪. আংগারিয়া বালিকা উচ্চ বিদ্যালয়",
       "শিক্ষার্থীদের অংশগ্রহণ ছিল আশাব্যঞ্জক। অলিম্পিয়াডের কাঠামো, প্রশ্নের ধরন ও প্রস্তুতির কৌশল নিয়ে বিস্তৃত আলোচনা হয় কর্মশালায়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-78.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0BqjrwVCC9whBGTTFLpnUdTaqNy1HNcch67CkkBwj9YrQJcVfqCaUX5X3oYkqhBsvl"
   },
   {
     "id": "arch-ev-13",
@@ -1244,7 +1300,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৪. পাঁচবিবি এন এম সরকারি বালিকা উচ্চ বিদ্যালয়",
       "এই কর্মশালাগুলোতে শিক্ষার্থীদেরকে অলিম্পিয়াডের উদ্দেশ্য, প্রশ্নের ধরন, পরীক্ষার পদ্ধতি ও অনলাইন নিবন্ধন প্রক্রিয়া সম্পর্কে বিস্তারিত ধারণা দেওয়া হয়। পাশাপাশি অলিম্পিয়াডে অংশগ্রহণে আগ্রহী শিক্ষার্থীদের জন্য বিদ্যালয় কর্তৃপক্ষের হাতে চিঠি হস্তান্তর করা হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-18.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0VfQwBjm3B7xr6nYNSbztHNGEbqnrF4yp6oNQLf4PAKuevGH66V4UwZSgWcvExmvtl"
   },
   {
     "id": "arch-ev-21",
@@ -1269,7 +1326,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "১) মানপাশা বালিকা মাধ্যমিক বিদ্যালয়",
       "ঝালকাঠি সদর, ঝালকাঠি।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-21.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid025rtRgbFpDvoYruuyWBcLHav8X9Xk1uwmMCFpmaX5dK6ycbtzAB6SihFS4SjQMv2el"
   },
   {
     "id": "arch-ev-46",
@@ -1302,7 +1360,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "উক্ত কর্মশালায় শিক্ষার্থীদের অলিম্পিয়াডের প্রশ্নের ধরন, পরীক্ষা পদ্ধতি এবং প্রস্তুতির ধাপ সম্পর্কে ধারণা প্রদান করা হয়।",
       "সেই সাথে উপস্থিত শিক্ষার্থীদের অফলাইন নিবন্ধনের সুযোগ রাখা হয় এবং অবগত করা হয় অনলাইন নিবন্ধনের বিষয়ে।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-4.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0FbBFYEWaP2bh1JWq4AtqYU5T9EAHvKhTWa4w2grp3mYDQdfxvSnYaQtipznWhSRQl"
   },
   {
     "id": "arch-ev-8",
@@ -1318,7 +1377,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এছাড়াও বেশ কিছু বিদ্যালয়ে নিবন্ধনের আহ্বান জানিয়ে চিঠি দেওয়া হয়।",
       "ওপরে উল্লেখ করা দুই বিদ্যালয়ের দুই শতাধিক শিক্ষার্থীদের প্রাণবন্ত অংশগ্রহণে কর্মসূচিটি সফলভাবে সম্পন্ন হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-8.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0m28ZLhNtxLmiTJN9JG2dx9Azx7PZbELENSk2eGPjn3BYka6Z2yEVjNU3pFadT5Fjl"
   },
   {
     "id": "arch-ev-35",
@@ -1342,7 +1402,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "শিক্ষকবৃন্দও কার্যক্রম সফল করতে সহায়তা করেছেন।",
       "এছাড়াও কয়েকটি বিদ্যালয়ের প্রধান শিক্ষক বরাবর অনলাইন নিবন্ধন প্রসঙ্গে চিঠি প্রদান করা হয়।যেন অনলাইন নিবন্ধন করে তার বিদ্যালয়ের মেধাবী শিক্ষার্থীরা।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-35.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid05TxLCVJQXwEviRnqz6ffrCFWGmm7BsoVHCL89cUPwz1EYYwNgLiH7jKvhsqDGixZl"
   },
   {
     "id": "arch-ev-90",
@@ -1362,7 +1423,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "শিক্ষার্থীদের অলিম্পিয়াডের প্রশ্নের ধরন এবং প্রস্তুতির কৌশল সম্পর্কে ধারণা দেওয়া হয়।",
       "এছাড়াও অনলাইন নিবন্ধনের প্রক্রিয়া শিক্ষার্থীদের শেখানো হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-90.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02SvHzQTrLwxkLTH9YYSm2uiUs8RxaLGTrdpPptpwkivi9YRFyJWpHREMJFVdkWZ6yl"
   },
   {
     "id": "arch-ev-23",
@@ -1392,7 +1454,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৫) সলিমাবাদ তেবাড়িয়া ইসলামিয়া হাই স্কুল",
       "৬) সলিমাবাদ ইউনিয়ন বালিকা উচ্চ বিদ্যালয়"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-23.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid031hRWGWH41DJdUkvmHNrJkYoof3Q7bMZwkgfXuv8e2V9N9YVXx9wk6fLm6UJG1DPrl"
   },
   {
     "id": "arch-ev-31",
@@ -1407,7 +1470,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "টিম বিডিজেএসও নারায়ণগঞ্জ আইডিয়াল স্কুলে আয়োজন করে প্রস্তুতি কর্মশালা। একইসঙ্গে জুনিয়র সায়েন্স অলিম্পিয়াডের নিবন্ধন সম্পর্কে অবহিত করতে চিঠি দেওয়া হয় নারায়ণগঞ্জ সরকারি বালিকা উচ্চ বিদ্যালয় এবং নারায়ণগঞ্জ উচ্চ বিদ্যালয় ও কলেজসহ বেশ কিছু প্রতিষ্ঠানে।",
       "কর্মশালায় বিভিন্ন বিদ্যালয়ের দেড় শতাধিক শিক্ষার্থীর প্রাণবন্ত অংশগ্রহণে অনুষ্ঠানটি জমে ওঠে।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-31.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0GnxmiW9TmT8QF2wghqqy2DALScLDfpan9B72CPg7Um4KAhy4meJNgUKbfApJLbRol"
   },
   {
     "id": "arch-ev-34",
@@ -1423,7 +1487,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "এছাড়াও অনলাইন নিবন্ধন ও অলিম্পিয়াড সম্পর্কে সচেতনতা বাড়াতে চিঠি প্রদান করা হয়েছে নোয়াখালী সরকারি বালিকা উচ্চ বিদ্যালয়, জয়নুল আবেদীন মেমোরিয়াল একাডেমী এবং মাইজদী বালিকা বিদ্যানিকেতন-সহ বেশ কয়েকটি শিক্ষা প্রতিষ্ঠানে।",
       "তবে, বিদ্যালয়ের পরীক্ষার সময়সূচি এবং অন্যান্য কারণে অধিকসংখ্যক বিদ্যালয়ে প্রস্তুতি কর্মশালা আয়োজনের সুযোগ সীমিত ছিল।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-34.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0ZrqrtihnMDf8Dbef7jW5tEsdA1x4VCjuQRstQzbsU5kWWYnC7oDsb2RMewGnh7qwl"
   },
   {
     "id": "arch-ev-44",
@@ -1445,7 +1510,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৩. ফেনী সেন্ট্রাল হাই স্কুল",
       "একটি বিদ্যালয়ের শিক্ষকরা সরাসরি শিক্ষার্থীদের পক্ষে বিদ্যালয় থেকেই অনলাইন নিবন্ধন সম্পন্ন করা এবং প্রস্তুতি কর্মশালা করার আশ্বাস দিয়েছেন , যাতে অলিম্পিয়াডে অংশগ্রহণ আরও সহজ হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-44.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0utQEy4RcebDisYicCMeGuNChEUXziAU5qunaAMasQ1PQDGpCZHAZ73HWgRAAVh1xl"
   },
   {
     "id": "arch-ev-17",
@@ -1458,7 +1524,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
     "paragraphs": [
       "চুয়াডাঙ্গা আদর্শ উচ্চ বিদ্যালয়ে অনুষ্ঠিত হলো বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের প্রস্তুতি কর্মশালা। ষষ্ঠ থেকে দশম শ্রেণির প্রায় ৪০০ শিক্ষার্থী এই কর্মশালায় অংশগ্রহণ করে। কর্মশালায় শিক্ষার্থীদের অলিম্পিয়াডের প্রশ্নের ধরন, প্রস্তুতির পদ্ধতি এবং নিবন্ধন প্রক্রিয়া সম্পর্কে বিস্তারিত ধারণা দেওয়া হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-17.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02RSfzHa936xyDq2GhwSjMPsLRWQhjkWFLHXNCzS6bJK6vpWNuMzJ2rYcXZvFfNta3l"
   },
   {
     "id": "arch-ev-28",
@@ -1492,7 +1559,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৪) এবং কয়টি ধাপে প্রতিযোগিতা অনুষ্ঠিত হবে",
       "বিভিন্ন শ্রেণিকক্ষে প্রায় চার শতাধিক শিক্ষার্থী এই কর্মশালায় অংশগ্রহণ করে। শিক্ষার্থীরা কর্মশালার মধ্যেই অনলাইন ও অফলাইন নিবন্ধন সম্পন্ন করে।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-81.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0dUCUHzteC9oeqFcJjNh2HHReAykVumshr1YrzNffJuyJahEQGdDcyM8NgQun7e8Tl"
   },
   {
     "id": "arch-ev-83",
@@ -1510,7 +1578,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "৩। সরকারি জুবলী উচ্চ বিদ্যালয়",
       "উক্ত প্রস্তুতি কর্মশালায় শিক্ষার্থীদের বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের বিভিন্ন ধাপ সম্পর্কে অবগত করা হয়। এছাড়াও অলিম্পিয়াডের প্রশ্ন কেমন হবে,কী কী বই পড়লে অলিম্পিয়াডে ভালো করা যাবে, জাতীয় পর্যায়ে বিজয়ী হলে কীভাবে পুরস্কৃত হবে ইত্যাদি বিষয়ে আলোকপাত করা হয়। পাশাপাশি চলে অফলাইন নিবন্ধন কার্যক্রম এবং শিখিয়ে দেওয়া হয় কীভাবে ওয়েবসাইট থেকে অনলাইন নিবন্ধন সম্পন্ন করতে হয়। এছাড়াও বিদ্যালয়ের শিক্ষকরা সরাসরি শিক্ষার্থীদের পক্ষে বিদ্যালয় থেকেই অনলাইন নিবন্ধন সম্পন্ন করা এবং প্রস্তুতি কর্মশালা করার আশ্বাস দিয়েছেন , যাতে অলিম্পিয়াডে অংশগ্রহণ আরও সহজ হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-83.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02qjhdoA6B6CebWh8pjREjT5BWKqzg1L1vBg6XUsxkbCo7324o7thzxdX3yde6ff2Ql"
   },
   {
     "id": "arch-ev-10",
@@ -1525,7 +1594,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "প্রস্তুতি কর্মশালা অনুষ্ঠিত হয় এস এম মডেল হাই স্কুল ও গোপালগঞ্জ গার্লস হাই স্কুলে। এছাড়াও বেশ কিছু স্কুলে চিঠি প্রদান করা হয়।",
       "উক্ত প্রস্তুতি কর্মশালায় শিক্ষার্থীদের বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের বিভিন্ন ধাপ সম্পর্কে অবগত করা হয়। এছাড়াও অলিম্পিয়াডের প্রশ্ন কেমন হবে,কী কী বই পড়লে অলিম্পিয়াডে ভালো করা যাবে, জাতীয় পর্যায়ে বিজয়ী হলে কীভাবে পুরস্কৃত হবে ইত্যাদি বিষয়ে আলোকপাত করা হয়। পাশাপাশি চলে অফলাইন নিবন্ধন কার্যক্রম এবং শিখিয়ে দেওয়া হয় কীভাবে ওয়েবসাইট থেকে অনলাইন নিবন্ধন সম্পন্ন করতে হয়। এছাড়াও বিদ্যালয়ের শিক্ষকরা সরাসরি শিক্ষার্থীদের পক্ষে বিদ্যালয় থেকেই অনলাইন নিবন্ধন সম্পন্ন করা এবং প্রস্তুতি কর্মশালা করার আশ্বাস দিয়েছেন , যাতে অলিম্পিয়াডে অংশগ্রহণ আরও সহজ হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-10.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02Kr6mA1Rk9p19ERenFRFWWc6E7wT8qY1tWNBQWhJ3RRLVq2BTtVz7prTretXY63val"
   },
   {
     "id": "arch-ev-36",
@@ -1552,7 +1622,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "বরিশাল জিলা স্কুলের দুই শিফটে ৭০০-এর বেশি শিক্ষার্থীর অংশগ্রহণে অনুষ্ঠিত হয় বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের প্রস্তুতি কর্মশালা। কর্মশালায় শিক্ষার্থীদের অলিম্পিয়াডের প্রশ্নের ধরন, পরীক্ষার নিয়মাবলি এবং প্রস্তুতির কৌশল সম্পর্কে ধারণা দেওয়া হয়।",
       "হালিমা খাতুন বালিকা মাধ্যমিক বিদ্যালয়েও ২০০ থেকে ৩০০ শিক্ষার্থীর উপস্থিতিতে কর্মশালা অনুষ্ঠিত হয়। শিক্ষার্থীদের সঠিকভাবে প্রস্তুতি নেওয়ার জন্য প্রয়োজনীয় টিপস এবং নিবন্ধন প্রক্রিয়া সম্পর্কে বিস্তারিত জানানো হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-52.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0seLFUvB8oHow4PTzhPtcCgSAFH5CnXXvQuSu9H4zHEnwz52fehzhxwTyQ5z92Bkwl"
   },
   {
     "id": "arch-ev-68",
@@ -1567,7 +1638,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "প্রস্তুতি কর্মশালা অনুষ্ঠিত হয় রংপুর জিলা স্কুল ও আদর্শ উচ্চ বিদ্যালয়ে। এছাড়াও বেশ কিছু স্কুলে চিঠি প্রদান করা হয়।",
       "উক্ত প্রস্তুতি কর্মশালায় শিক্ষার্থীদের বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের বিভিন্ন ধাপ সম্পর্কে অবগত করা হয়। এছাড়াও অলিম্পিয়াডের প্রশ্ন কেমন হবে,কী কী বই পড়লে অলিম্পিয়াডে ভালো করা যাবে, জাতীয় পর্যায়ে বিজয়ী হলে কীভাবে পুরস্কৃত হবে ইত্যাদি বিষয়ে আলোকপাত করা হয়। পাশাপাশি চলে অফলাইন নিবন্ধন কার্যক্রম এবং শিখিয়ে দেওয়া হয় কীভাবে ওয়েবসাইট থেকে অনলাইন নিবন্ধন সম্পন্ন করতে হয়। এছাড়াও বিদ্যালয়ের শিক্ষকরা সরাসরি শিক্ষার্থীদের পক্ষে বিদ্যালয় থেকেই অনলাইন নিবন্ধন সম্পন্ন করা এবং প্রস্তুতি কর্মশালা করার আশ্বাস দিয়েছেন , যাতে অলিম্পিয়াডে অংশগ্রহণ আরও সহজ হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-68.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02BFzYBe5frfJKyCLZzRWiby8mEaM7L8Rk1YBHBXrz5Nv88TT63Qv945mm1SWeuWWil"
   },
   {
     "id": "arch-ev-22",
@@ -1602,7 +1674,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "সাথে সাথে অনলাইন নিবন্ধন বিষয়ে পোস্টার এবং লিফলেটসহ চিঠি প্রদান করা হয় আরও কিছু প্রতিষ্ঠানে।",
       "এই উদ্যোগের মাধ্যমে ঠাকুরগাঁও জেলার শিক্ষার্থীদের মধ্যে বিজ্ঞানচর্চা এবং অলিম্পিয়াডে অংশগ্রহণের আগ্রহ আরও বৃদ্ধি পাবে বলে আশাবাদী বিডিজেএসও টিম।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-41.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0i5SFTANFkjxLz6r9H8Bmo7E46UY8nZp8bBWsThwozdF3s1ZXW7j57TngNmd75mvfl"
   },
   {
     "id": "arch-ev-45",
@@ -1647,7 +1720,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "সাথে সাথে অনলাইন নিবন্ধন বিষয়ে পোস্টার এবং লিফলেটসহ চিঠি প্রদান করা হয় আরও বেশকিছু শিক্ষাপ্রতিষ্ঠানে—চ",
       "এই উদ্যোগের মাধ্যমে কুড়িগ্রাম জেলার শিক্ষার্থীদের মধ্যে বিজ্ঞানচর্চা এবং অলিম্পিয়াডে অংশগ্রহণের আগ্রহ আরও বৃদ্ধি পাবে বলে আশাবাদী বিডিজেএসও টিম।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-3.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid0RJUxcMo14ugR4FQzVoLQMmuH5tbjmEbZ9FWn8o7jstfVcVf4tMyBQNyjb4PNZPLcl"
   },
   {
     "id": "arch-ev-29",
@@ -1662,7 +1736,8 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "প্রস্তুতি কর্মশালা অনুষ্ঠিত হয় বেলাব পাইলট মডান সরকারি মডেল হাই স্কুলে। এছাড়াও বেশ কিছু স্কুলে চিঠি প্রদান করা হয়।",
       "উক্ত প্রস্তুতি কর্মশালায় শিক্ষার্থীদের বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের বিভিন্ন ধাপ সম্পর্কে অবগত করা হয়। এছাড়াও অলিম্পিয়াডের প্রশ্ন কেমন হবে,কী কী বই পড়লে অলিম্পিয়াডে ভালো করা যাবে, জাতীয় পর্যায়ে বিজয়ী হলে কীভাবে পুরস্কৃত হবে ইত্যাদি বিষয়ে আলোকপাত করা হয়। পাশাপাশি চলে অফলাইন নিবন্ধন কার্যক্রম এবং শিখিয়ে দেওয়া হয় কীভাবে ওয়েবসাইট থেকে অনলাইন নিবন্ধন সম্পন্ন করতে হয়। এছাড়াও বিদ্যালয়ের শিক্ষকরা সরাসরি শিক্ষার্থীদের পক্ষে বিদ্যালয় থেকেই অনলাইন নিবন্ধন সম্পন্ন করা এবং প্রস্তুতি কর্মশালা করার আশ্বাস দিয়েছেন , যাতে অলিম্পিয়াডে অংশগ্রহণ আরও সহজ হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-29.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid02UVhhp6ZhzayuziSyNZssFH7vdgknjLH5f6AiV2pzjg2cg71QaobUNarS1SqeVyswl"
   },
   {
     "id": "arch-ev-71",
@@ -1695,6 +1770,7 @@ export const ALL_BDJSO_EVENTS: BdjsoArchiveEvent[] = [
       "প্রস্তুতি কর্মশালা অনুষ্ঠিত হয় সুরেন্দ্র কুমার সরকারি বালিকা উচ্চ বিদ্যালয় ও মানিকগঞ্জ সরকারি উচ্চ বিদ্যালয়ে। এছাড়াও বেশ কিছু স্কুলে চিঠি প্রদান করা হয়।",
       "উক্ত প্রস্তুতি কর্মশালায় শিক্ষার্থীদের বাংলাদেশ জুনিয়র সায়েন্স অলিম্পিয়াডের বিভিন্ন ধাপ সম্পর্কে অবগত করা হয়। এছাড়াও অলিম্পিয়াডের প্রশ্ন কেমন হবে,কী কী বই পড়লে অলিম্পিয়াডে ভালো করা যাবে, জাতীয় পর্যায়ে বিজয়ী হলে কীভাবে পুরস্কৃত হবে ইত্যাদি বিষয়ে আলোকপাত করা হয়। পাশাপাশি চলে অফলাইন নিবন্ধন কার্যক্রম এবং শিখিয়ে দেওয়া হয় কীভাবে ওয়েবসাইট থেকে অনলাইন নিবন্ধন সম্পন্ন করতে হয়। এছাড়াও বিদ্যালয়ের শিক্ষকরা সরাসরি শিক্ষার্থীদের পক্ষে বিদ্যালয় থেকেই অনলাইন নিবন্ধন সম্পন্ন করা এবং প্রস্তুতি কর্মশালা করার আশ্বাস দিয়েছেন , যাতে অলিম্পিয়াডে অংশগ্রহণ আরও সহজ হয়।"
     ],
-    "imageUrl": "/assets/bdjso/events/glimpse-camp-1.jpg"
+    "imageUrl": "/assets/bdjso/events-fb/arch-ev-65.jpg",
+    "postUrl": "https://www.facebook.com/bdjso/posts/pfbid04KmnnSHt6yMzxr9bjt6dibYVQWrnN4Jp6tk3uSE7rRUvsqU25gMyiR6LAz4FUeFnl"
   }
 ];
