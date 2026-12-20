@@ -167,7 +167,7 @@ export function HeroSection({
     : 'ijso';
 
   return (
-    <section className="relative -mt-16 flex items-center overflow-hidden border-b border-border bg-background pt-16 lg:min-h-[84svh]">
+    <section className="relative -mt-16 overflow-hidden border-b border-border bg-background pt-16">
       {/* Architectural Grid & Atmospheric Light */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="bg-grid absolute inset-0 opacity-65" />
@@ -210,74 +210,21 @@ export function HeroSection({
         ))}
       </div>
 
-      {/* Main Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
-        <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* LEFT COLUMN: Clean Editorial Hierarchy + Action CTAs */}
-          <div className="flex min-w-0 flex-col justify-center lg:col-span-5">
-            <div>
-              {/* Single Actionable Notice Banner (no stacked secondary pill) */}
-              <button
-                type="button"
-                onClick={() => onNavigate('result')}
-                className="animate-rise group inline-flex min-h-[38px] max-w-full cursor-pointer items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-3.5 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/55 hover:bg-primary/14"
-              >
-                <span className="h-2 w-2 shrink-0 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
-                  Result Live
-                </span>
-                <span className="text-border" aria-hidden="true">
-                  ·
-                </span>
-                <span className="truncate font-semibold">
-                  12th BdJSO 2026 Winners
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
-              </button>
-
-              {/* Typographic Eyebrow (clean monospace, zero pill clutter) */}
-              <p className="animate-rise mt-5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                12th BdJSO · Road to 23rd IJSO Sofia
-              </p>
-
-              <h1 className="animate-rise mt-4 font-display text-[1.95rem] font-extrabold leading-[1.1] tracking-[-0.03em] text-foreground [animation-delay:0.08s] sm:text-[3.2rem] lg:text-[3.35rem]">
-                <span className="block">Bangladesh</span>
-                <span className="text-gradient mt-1.5 inline-block pb-1.5 leading-[1.14]">
-                  Junior Science Olympiad (BdJSO)
-                </span>
-              </h1>
-
-              <p className="animate-rise mt-4 max-w-[30rem] border-l-2 border-primary/45 pl-4 text-pretty text-[14.5px] leading-[1.7] text-muted-foreground [animation-delay:0.16s] sm:text-[15.5px]">
-                Bangladesh’s national junior science competition — jointly
-                organized by{' '}
-                <strong className="font-semibold text-foreground">
-                  Society for the Popularization of Science, Bangladesh (SPSB)
-                </strong>{' '}
-                and{' '}
-                <strong className="font-semibold text-foreground">
-                  Bangladesh Freedom Foundation (BFF)
-                </strong>
-                , guiding young minds from all 64 districts to the{' '}
-                <strong className="font-semibold text-foreground">
-                  International Junior Science Olympiad
-                </strong>
-                .
-              </p>
-            </div>
-          </div>
-
-          {/* RIGHT COLUMN: Single-Elevation Interactive Showcase Card (Zero Nested Box Clutter) */}
+      {/* Main Content: Cover Pic On Top + Full-Width Title & Copy Below (All Viewports) */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div className="flex flex-col gap-6 sm:gap-8">
+          {/* TOP: Interactive Full-Width Cover Showcase Card */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.985, y: 16 }}
+            initial={{ opacity: 0, scale: 0.99, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            className="min-w-0 lg:col-span-7"
+            className="w-full min-w-0"
           >
-            <div className="overflow-hidden rounded-3xl border border-border/90 bg-card shadow-[0_24px_64px_-24px_rgba(16,66,46,0.2)] dark:shadow-[0_24px_64px_-24px_rgba(0,0,0,0.7)]">
+            <div className="overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_24px_64px_-24px_rgba(16,66,46,0.2)] dark:shadow-[0_24px_64px_-24px_rgba(0,0,0,0.7)] sm:rounded-3xl">
               {/* Showcase Visual Stage */}
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-lime-50/70 dark:from-emerald-950/60 dark:via-card dark:to-background">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-lime-50/70 dark:from-emerald-950/60 dark:via-card dark:to-background sm:aspect-[16/9] lg:h-[460px] lg:aspect-auto xl:h-[500px]">
                 {slideHasExternalLink ? (
                   <a
                     href={activeSlide.target}
@@ -293,7 +240,7 @@ export function HeroSection({
                       wrapperClassName="h-full w-full"
                       className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
                         activeSlide.fit === 'cover'
-                          ? 'object-cover'
+                          ? 'object-cover object-center'
                           : 'object-contain p-2 sm:p-4'
                       }`}
                     />
@@ -312,7 +259,7 @@ export function HeroSection({
                       wrapperClassName="h-full w-full"
                       className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
                         activeSlide.fit === 'cover'
-                          ? 'object-cover'
+                          ? 'object-cover object-center'
                           : 'object-contain p-2 sm:p-4'
                       }`}
                     />
@@ -345,7 +292,7 @@ export function HeroSection({
               </div>
 
               {/* Integrated Single Editorial Caption Footer */}
-              <div className="flex flex-col justify-between gap-3 border-t border-border/80 bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:px-6 sm:py-4">
+              <div className="flex flex-col justify-between gap-2.5 border-t border-border/80 bg-card px-4 py-3 sm:flex-row sm:items-center sm:px-6 sm:py-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
                     <span>{activeSlide.eyebrow}</span>
@@ -391,6 +338,57 @@ export function HeroSection({
               </div>
             </div>
           </motion.div>
+
+          {/* BOTTOM: Full-Width Editorial Title & Description */}
+          <div className="w-full min-w-0">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button
+                type="button"
+                onClick={() => onNavigate('result')}
+                className="animate-rise group inline-flex min-h-[36px] max-w-full cursor-pointer items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-3.5 py-1 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/55 hover:bg-primary/14"
+              >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                  Result Live
+                </span>
+                <span className="text-border" aria-hidden="true">
+                  ·
+                </span>
+                <span className="truncate font-semibold">
+                  12th BdJSO 2026 Winners
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+              </button>
+
+              <p className="animate-rise font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-muted-foreground sm:text-[11px]">
+                12th BdJSO · Road to 23rd IJSO Sofia
+              </p>
+            </div>
+
+            <h1 className="animate-rise mt-3.5 whitespace-nowrap font-display text-[clamp(0.84rem,4.05vw,3rem)] font-bold leading-[1.15] tracking-[-0.03em] text-foreground [animation-delay:0.08s]">
+              Bangladesh{' '}
+              <span className="text-gradient inline-block pb-0.5">
+                Junior Science Olympiad (BdJSO)
+              </span>
+            </h1>
+
+            <p className="animate-rise mt-3 w-full max-w-none border-l-2 border-primary/45 pl-3.5 text-[13.5px] leading-[1.7] text-muted-foreground [animation-delay:0.16s] sm:mt-4 sm:pl-4 sm:text-[15.5px]">
+              Bangladesh’s national junior science competition — jointly
+              organized by{' '}
+              <strong className="font-semibold text-foreground">
+                Society for the Popularization of Science, Bangladesh (SPSB)
+              </strong>{' '}
+              and{' '}
+              <strong className="font-semibold text-foreground">
+                Bangladesh Freedom Foundation (BFF)
+              </strong>
+              , guiding young minds from all 64 districts to the{' '}
+              <strong className="font-semibold text-foreground">
+                International Junior Science Olympiad
+              </strong>
+              .
+            </p>
+          </div>
         </div>
       </div>
     </section>
