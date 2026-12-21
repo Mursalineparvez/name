@@ -593,19 +593,19 @@ export function OlympiadPathway({
       {/* SECTION 02: BDJSO IN NUMBERS (GUCC Asymmetric 4-col Bento + Odometer + Corner Brackets + SelectItem) */}
       <section
         id="impact"
-        className="relative overflow-hidden border-b border-border bg-muted/35 py-12 sm:py-20 lg:py-28"
+        className="relative overflow-hidden border-b border-border bg-muted/35 py-8 sm:py-20 lg:py-28"
       >
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-45" />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:gap-6 md:flex-row md:items-end">
+        <div className="relative mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-2 sm:gap-6 md:flex-row md:items-end">
             <div>
               <SectionEyebrow number="02" label="Impact" />
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:mt-4 sm:text-5xl">
                 BdJSO in <span className="text-gradient">numbers</span>
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+            <p className="max-w-md text-[11px] leading-snug text-muted-foreground sm:text-sm sm:leading-relaxed">
               <WriteText
                 text="Cumulative milestones across all 12 editions of the Bangladesh Junior Science Olympiad (2015–2026) and the International JSO."
                 msPerChar={18}
@@ -613,62 +613,62 @@ export function OlympiadPathway({
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+          <div className="mt-4 grid grid-cols-[1.5fr_1fr_1fr] grid-rows-2 gap-1.5 sm:mt-12 sm:grid-cols-4 sm:gap-3 lg:gap-4">
             {/* Primary 2x2 Spotlight Tile with Corner Brackets + Scan Sweep */}
-            <div className="md:col-span-2 lg:row-span-2">
-              <SelectItem>
-                <div className="glass glow-border lift relative flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 sm:p-8 lg:p-9">
+            <div className="row-span-2 sm:col-span-2 sm:row-span-2">
+              <SelectItem className="h-full">
+                <div className="glass glow-border lift relative flex h-full flex-col justify-between overflow-hidden rounded-xl p-2.5 min-[390px]:p-3 sm:rounded-3xl sm:p-7 lg:p-9">
                   <div
                     aria-hidden="true"
-                    className="animate-scan pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-transparent via-primary/10 to-transparent"
+                    className="animate-scan pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-primary/10 to-transparent sm:h-24"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-4 top-4 h-3 w-3 border-l-2 border-t-2 border-primary"
+                    className="pointer-events-none absolute left-1.5 top-1.5 h-2 w-2 border-l-[1.5px] border-t-[1.5px] border-primary sm:left-4 sm:top-4 sm:h-3 sm:w-3 sm:border-l-2 sm:border-t-2"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-4 top-4 h-3 w-3 border-r-2 border-t-2 border-primary"
+                    className="pointer-events-none absolute right-1.5 top-1.5 h-2 w-2 border-r-[1.5px] border-t-[1.5px] border-primary sm:right-4 sm:top-4 sm:h-3 sm:w-3 sm:border-r-2 sm:border-t-2"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-4 left-4 h-3 w-3 border-b-2 border-l-2 border-secondary"
+                    className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 border-b-[1.5px] border-l-[1.5px] border-secondary sm:bottom-4 sm:left-4 sm:h-3 sm:w-3 sm:border-b-2 sm:border-l-2"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-4 right-4 h-3 w-3 border-b-2 border-r-2 border-secondary"
+                    className="pointer-events-none absolute bottom-1.5 right-1.5 h-2 w-2 border-b-[1.5px] border-r-[1.5px] border-secondary sm:bottom-4 sm:right-4 sm:h-3 sm:w-3 sm:border-b-2 sm:border-r-2"
                   />
 
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-primary">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-mono text-[6.5px] font-semibold uppercase tracking-[0.14em] text-primary min-[390px]:text-[7.5px] sm:text-xs sm:tracking-[0.22em]">
                       ALL-TIME · 2015–2026
                     </span>
-                    <span className="rounded-full bg-primary/10 px-3 py-1 font-mono text-[11px] font-medium text-primary">
+                    <span className="rounded-full bg-primary/10 px-1.5 py-0.5 font-mono text-[6px] font-medium whitespace-nowrap text-primary min-[390px]:text-[7px] sm:px-3 sm:py-1 sm:text-[11px]">
                       Free &amp; Nationwide
                     </span>
                   </div>
 
-                  <div className="my-8">
+                  <div className="my-2.5 sm:my-8">
                     <OdometerValue
                       value="50,000+"
-                      className="text-5xl font-extrabold tracking-tight text-foreground sm:text-7xl"
+                      className="text-[22px] font-extrabold leading-none tracking-tight text-foreground min-[390px]:text-[27px] sm:text-5xl lg:text-7xl"
                     />
-                    <p className="mt-3 font-display text-xl font-bold text-primary">
+                    <p className="mt-1 font-display text-[10.5px] font-bold leading-tight text-primary min-[390px]:text-xs sm:mt-3 sm:text-xl">
                       Total Students Engaged
                     </p>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-1 max-w-md text-[8px] leading-snug text-muted-foreground min-[390px]:text-[9px] sm:mt-2 sm:text-sm sm:leading-relaxed">
                       Students across Bangla Medium, English Version, English
                       Medium, and madrasahs nationwide across all 12 editions of
                       BdJSO.
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-6 border-t border-border/70 pt-5 text-xs">
+                  <div className="flex flex-wrap gap-2.5 border-t border-border/70 pt-2 text-[7px] min-[390px]:gap-3.5 min-[390px]:text-[7.5px] sm:gap-6 sm:pt-5 sm:text-xs">
                     <div>
                       <span className="font-mono text-muted-foreground">
                         DISTRICT REACH
                       </span>
-                      <div className="mt-0.5 font-display text-base font-bold text-foreground">
+                      <div className="mt-0.5 font-display text-[9.5px] font-bold text-foreground min-[390px]:text-[10.5px] sm:text-base">
                         64 Districts
                       </div>
                     </div>
@@ -676,7 +676,7 @@ export function OlympiadPathway({
                       <span className="font-mono text-muted-foreground">
                         TOTAL EDITIONS
                       </span>
-                      <div className="mt-0.5 font-display text-base font-bold text-foreground">
+                      <div className="mt-0.5 font-display text-[9.5px] font-bold text-foreground min-[390px]:text-[10.5px] sm:text-base">
                         12 Editions
                       </div>
                     </div>
@@ -686,24 +686,24 @@ export function OlympiadPathway({
             </div>
 
             {/* Metric 2: 300+ Mentors & Volunteers */}
-            <SelectItem>
-              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            <SelectItem className="h-full min-w-0">
+              <div className="lift flex h-full min-w-0 flex-col justify-between rounded-xl border border-border bg-card p-2 min-[390px]:p-2.5 sm:rounded-3xl sm:p-5 lg:p-7">
+                <div className="flex items-start justify-between gap-1">
+                  <span className="font-mono text-[6px] uppercase leading-tight tracking-wider text-muted-foreground min-[390px]:text-[7px] sm:text-[10px] sm:tracking-widest lg:text-xs">
                     Community Backbone
                   </span>
-                  <span className="h-2 w-2 rounded-full bg-primary" />
+                  <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary sm:h-2 sm:w-2" />
                 </div>
-                <div className="my-4">
+                <div className="my-1.5 sm:my-4">
                   <OdometerValue
                     value="300+"
-                    className="text-4xl font-extrabold text-primary sm:text-5xl"
+                    className="text-lg font-extrabold leading-none text-primary min-[390px]:text-[22px] sm:text-3xl lg:text-5xl"
                   />
-                  <h3 className="mt-2 font-display text-base font-bold text-foreground">
+                  <h3 className="mt-1 font-display text-[8.5px] font-bold leading-tight text-foreground min-[390px]:text-[9.5px] sm:mt-2 sm:text-sm lg:text-base">
                     Mentors &amp; Volunteers
                   </h3>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-[7px] leading-snug text-muted-foreground min-[390px]:text-[8px] sm:text-[11px] sm:leading-relaxed lg:text-xs">
                   University organizers, academic mentors, and volunteers
                   guiding students across all 64 districts.
                 </p>
@@ -711,24 +711,24 @@ export function OlympiadPathway({
             </SelectItem>
 
             {/* Metric 3: 700+ Alumni */}
-            <SelectItem>
-              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            <SelectItem className="h-full min-w-0">
+              <div className="lift flex h-full min-w-0 flex-col justify-between rounded-xl border border-border bg-card p-2 min-[390px]:p-2.5 sm:rounded-3xl sm:p-5 lg:p-7">
+                <div className="flex items-start justify-between gap-1">
+                  <span className="font-mono text-[6px] uppercase leading-tight tracking-wider text-muted-foreground min-[390px]:text-[7px] sm:text-[10px] sm:tracking-widest lg:text-xs">
                     Alumni Impact
                   </span>
-                  <span className="h-2 w-2 rounded-full bg-secondary" />
+                  <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary sm:h-2 sm:w-2" />
                 </div>
-                <div className="my-4">
+                <div className="my-1.5 sm:my-4">
                   <OdometerValue
                     value="700+"
-                    className="text-4xl font-extrabold text-foreground sm:text-5xl"
+                    className="text-lg font-extrabold leading-none text-foreground min-[390px]:text-[22px] sm:text-3xl lg:text-5xl"
                   />
-                  <h3 className="mt-2 font-display text-base font-bold text-foreground">
+                  <h3 className="mt-1 font-display text-[8.5px] font-bold leading-tight text-foreground min-[390px]:text-[9.5px] sm:mt-2 sm:text-sm lg:text-base">
                     BdJSO Alumni Network
                   </h3>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-[7px] leading-snug text-muted-foreground min-[390px]:text-[8px] sm:text-[11px] sm:leading-relaxed lg:text-xs">
                   Teaching, researching, and building careers at leading
                   institutions and universities home and abroad.
                 </p>
@@ -736,44 +736,44 @@ export function OlympiadPathway({
             </SelectItem>
 
             {/* Metric 4: IJSO Total Participants & Medal Winners */}
-            <SelectItem>
-              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            <SelectItem className="h-full min-w-0">
+              <div className="lift flex h-full min-w-0 flex-col justify-between rounded-xl border border-border bg-card p-2 min-[390px]:p-2.5 sm:rounded-3xl sm:p-5 lg:p-7">
+                <div className="flex items-start justify-between gap-1">
+                  <span className="font-mono text-[6px] uppercase leading-tight tracking-wider text-muted-foreground min-[390px]:text-[7px] sm:text-[10px] sm:tracking-widest lg:text-xs">
                     IJSO Delegation
                   </span>
-                  <span className="h-2 w-2 rounded-full bg-secondary" />
+                  <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary sm:h-2 sm:w-2" />
                 </div>
-                <div className="my-4">
-                  <div className="flex items-end gap-4">
-                    <div>
+                <div className="my-1.5 sm:my-4">
+                  <div className="flex items-end gap-1.5 min-[390px]:gap-2 sm:gap-3 lg:gap-4">
+                    <div className="min-w-0">
                       <OdometerValue
                         value="60"
-                        className="text-3xl font-extrabold text-foreground sm:text-4xl"
+                        className="text-[15px] font-extrabold leading-none text-foreground min-[390px]:text-lg sm:text-2xl lg:text-4xl"
                       />
-                      <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <span className="mt-0.5 block font-mono text-[5.5px] uppercase tracking-wide text-muted-foreground min-[390px]:text-[6.5px] sm:text-[9px] sm:tracking-wider lg:text-[10px]">
                         Participants
                       </span>
                     </div>
                     <span
                       aria-hidden="true"
-                      className="mb-4 h-7 w-px bg-border"
+                      className="mb-1.5 h-4 w-px shrink-0 bg-border sm:mb-3 sm:h-6 lg:mb-4 lg:h-7"
                     />
-                    <div>
+                    <div className="min-w-0">
                       <OdometerValue
                         value="48"
-                        className="text-3xl font-extrabold text-secondary sm:text-4xl"
+                        className="text-[15px] font-extrabold leading-none text-secondary min-[390px]:text-lg sm:text-2xl lg:text-4xl"
                       />
-                      <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-wider text-secondary">
+                      <span className="mt-0.5 block font-mono text-[5.5px] uppercase tracking-wide text-secondary min-[390px]:text-[6.5px] sm:text-[9px] sm:tracking-wider lg:text-[10px]">
                         Medalists
                       </span>
                     </div>
                   </div>
-                  <h3 className="mt-2.5 font-display text-base font-bold text-foreground">
+                  <h3 className="mt-1 font-display text-[8.5px] font-bold leading-tight text-foreground min-[390px]:text-[9.5px] sm:mt-2.5 sm:text-sm lg:text-base">
                     IJSO Participants &amp; Medalists
                   </h3>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-[7px] leading-snug text-muted-foreground min-[390px]:text-[8px] sm:text-[11px] sm:leading-relaxed lg:text-xs">
                   60 Team Bangladesh delegates across 10 IJSO appearances, with 48
                   medal winners (15 Silver &amp; 33 Bronze).
                 </p>
@@ -781,24 +781,24 @@ export function OlympiadPathway({
             </SelectItem>
 
             {/* Metric 5: Global Excellence — 80% IJSO Podium Rate */}
-            <SelectItem>
-              <div className="lift flex h-full flex-col justify-between rounded-3xl border border-border bg-card p-6 sm:p-7">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            <SelectItem className="h-full min-w-0">
+              <div className="lift flex h-full min-w-0 flex-col justify-between rounded-xl border border-border bg-card p-2 min-[390px]:p-2.5 sm:rounded-3xl sm:p-5 lg:p-7">
+                <div className="flex items-start justify-between gap-1">
+                  <span className="font-mono text-[6px] uppercase leading-tight tracking-wider text-muted-foreground min-[390px]:text-[7px] sm:text-[10px] sm:tracking-widest lg:text-xs">
                     Global Excellence
                   </span>
-                  <span className="h-2 w-2 rounded-full bg-primary" />
+                  <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary sm:h-2 sm:w-2" />
                 </div>
-                <div className="my-4">
+                <div className="my-1.5 sm:my-4">
                   <OdometerValue
                     value="80%"
-                    className="text-4xl font-extrabold text-primary sm:text-5xl"
+                    className="text-lg font-extrabold leading-none text-primary min-[390px]:text-[22px] sm:text-3xl lg:text-5xl"
                   />
-                  <h3 className="mt-2 font-display text-base font-bold text-foreground">
+                  <h3 className="mt-1 font-display text-[8.5px] font-bold leading-tight text-foreground min-[390px]:text-[9.5px] sm:mt-2 sm:text-sm lg:text-base">
                     IJSO Podium Rate
                   </h3>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                <p className="text-[7px] leading-snug text-muted-foreground min-[390px]:text-[8px] sm:text-[11px] sm:leading-relaxed lg:text-xs">
                   4 in 5 Bangladeshi delegates medal globally — highlighted by 6
                   full 6-for-6 team sweeps.
                 </p>
