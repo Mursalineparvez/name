@@ -29,10 +29,11 @@ import {
   BANGLADESH_DIVISIONS,
   deleteQuizParticipantByAdmin,
   fetchAllQuizParticipantsForAdmin,
+  getDhakaYearMonthCode,
+  previewNextQuizParticipantId,
   saveMyQuizParticipant,
   signInWithGoogle,
   signOutAccount,
-  suggestParticipantUsername,
   updateQuizParticipantStatusByAdmin,
   type BangladeshDivision,
   type QuizGender,
@@ -138,9 +139,29 @@ function ParticipantProfileForm({
   onSaved,
   onCancel,
 }: ParticipantFormProps) {
-  const [username, setUsername] = useState(
-    initialRecord?.username ?? suggestParticipantUsername(user.uid),
+  const currentPeriod = useMemo(() => getDhakaYearMonthCode(), []);
+  const [previewId, setPreviewId] = useState(
+    initialRecord?.username ?? `${currentPeriod}0001`,
   );
+
+  useEffect(() => {
+    if (initialRecord?.username) {
+      setPreviewId(initialRecord.username);
+      return;
+    }
+    let active = true;
+    previewNextQuizParticipantId()
+      .then((nextId) => {
+        if (active) setPreviewId(nextId);
+      })
+      .catch(() => {
+        // Keep fallback format
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialRecord?.username]);
+
   const [name, setName] = useState(
     initialRecord?.name ?? user.displayName ?? '',
   );
@@ -225,7 +246,6 @@ function ParticipantProfileForm({
     setSaving(true);
     try {
       const payload: SaveQuizParticipantInput = {
-        username,
         name,
         mobile,
         gender,
@@ -285,20 +305,25 @@ function ParticipantProfileForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1.5 block text-xs font-semibold text-foreground">
-            Username / Participant ID <span className="text-rose-500">*</span>
+          <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-foreground">
+            <span>Participant ID (8-Digit Auto)</span>
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-primary">
+              <Lock className="h-3 w-3" />
+              Auto
+            </span>
           </label>
-          <input
-            type="text"
-            required
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="e.g. 600032"
-            minLength={3}
-            maxLength={32}
-            pattern="^[a-zA-Z0-9_.\-]+$"
-            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-primary focus:outline-none"
-          />
+          <div
+            aria-live="polite"
+            className="flex min-h-[42px] w-full items-center justify-between rounded-xl border border-primary/40 bg-primary/8 px-3.5 py-2.5 font-mono text-sm font-bold tracking-wider text-foreground select-all"
+          >
+            <span>{initialRecord ? initialRecord.username : previewId}</span>
+            <Lock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+          </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            {initialRecord
+              ? 'Permanent ID assigned to your account.'
+              : `Format: YYMM (${currentPeriod}) + 4-digit unique serial (0001–9999), auto-updated each month.`}
+          </p>
         </div>
 
         <div>

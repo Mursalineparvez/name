@@ -599,7 +599,7 @@
         },
         "username": {
           "type": "string",
-          "description": "Participant handle or numeric BdJSO Online ID (e.g. 600032).",
+          "description": "Immutable 8-digit Participant ID formatted as YYMM + 4-digit monthly sequence (e.g. 26120001).",
           "minLength": 3,
           "maxLength": 32,
           "pattern": "^[a-zA-Z0-9_.\\-]+$"
@@ -825,6 +825,30 @@
         "isCorrect",
         "answeredAt"
       ]
+    },
+    "QuizIdCounter": {
+      "title": "QuizIdCounter",
+      "description": "Atomic per-month sequential counter generating unique 8-digit Participant IDs (YYMM + 0001..9999).",
+      "type": "object",
+      "properties": {
+        "period": {
+          "type": "string",
+          "description": "4-digit YYMM code based on Asia/Dhaka date (e.g. 2612).",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$"
+        },
+        "lastSeq": {
+          "type": "integer",
+          "description": "Latest issued sequence number for the month (1-9999)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest issued ID."
+        }
+      },
+      "required": ["period", "lastSeq", "updatedAt"]
     }
   },
   "firestore": {
@@ -859,6 +883,10 @@
     "/quizParticipants/{uid}/attempts/{questionId}": {
       "schema": { "$ref": "#/entities/QuizAttempt" },
       "description": "Private per-question quiz responses owned by an active quiz participant."
+    },
+    "/quizCounters/{period}": {
+      "schema": { "$ref": "#/entities/QuizIdCounter" },
+      "description": "Monthly atomic counters for assigning sequential 8-digit YYMM + 4-digit Participant IDs."
     }
   }
 }

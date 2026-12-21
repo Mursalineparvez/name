@@ -19,6 +19,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -1140,7 +1141,7 @@ export interface QuizParticipantRecord {
 }
 
 export interface SaveQuizParticipantInput {
-  username: string;
+  username?: string;
   name: string;
   mobile: string;
   gender: QuizGender;
@@ -1180,12 +1181,44 @@ export interface QuizAttemptRecord {
   answeredAtMs: number;
 }
 
+/**
+ * Returns the 4-digit YYMM code based on Bangladesh Standard Time (Asia/Dhaka).
+ * Example: December 2026 -> "2612", January 2027 -> "2701".
+ */
+export function getDhakaYearMonthCode(date: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dhaka',
+    year: '2-digit',
+    month: '2-digit',
+  }).formatToParts(date);
+  const yy = parts.find((p) => p.type === 'year')?.value ?? '26';
+  const mm = parts.find((p) => p.type === 'month')?.value ?? '01';
+  return `${yy}${mm}`;
+}
+
+export function formatQuizParticipantId(period: string, seq: number): string {
+  return `${period}${String(seq).padStart(4, '0')}`;
+}
+
 export function suggestParticipantUsername(uid: string): string {
+  const period = getDhakaYearMonthCode();
   let hash = 0;
   for (let i = 0; i < uid.length; i += 1) {
-    hash = (hash * 31 + uid.charCodeAt(i)) % 10000;
+    hash = (hash * 31 + uid.charCodeAt(i)) % 9999;
   }
-  return `60${String(hash).padStart(4, '0')}`;
+  return formatQuizParticipantId(period, hash + 1);
+}
+
+export async function previewNextQuizParticipantId(): Promise<string> {
+  const period = getDhakaYearMonthCode();
+  try {
+    const snap = await getDoc(doc(db, 'quizCounters', period));
+    const lastSeq = snap.exists() ? Number(snap.data().lastSeq ?? 0) : 0;
+    const nextSeq = Math.min(9999, Math.max(1, lastSeq + 1));
+    return formatQuizParticipantId(period, nextSeq);
+  } catch {
+    return `${period}0001`;
+  }
 }
 
 function normalizeBangladeshDivision(raw: unknown): BangladeshDivision {
@@ -1271,7 +1304,6 @@ export async function saveMyQuizParticipant(
     throw new Error('Please sign in with a verified Google account first.');
   }
 
-  const cleanUsername = input.username.trim().slice(0, 32);
   const cleanName = input.name.trim().slice(0, 100);
   const cleanMobile = input.mobile.trim().slice(0, 24);
   const cleanDob = input.dateOfBirth.trim().slice(0, 10);
@@ -1297,11 +1329,6 @@ export async function saveMyQuizParticipant(
   }
   const category: OlympiadCategory = derivedCategory;
 
-  if (!/^[a-zA-Z0-9_.\-]{3,32}$/.test(cleanUsername)) {
-    throw new Error(
-      'Username must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.',
-    );
-  }
   if (cleanName.length < 2) {
     throw new Error('Full Name must be at least 2 characters.');
   }
@@ -1318,13 +1345,13 @@ export async function saveMyQuizParticipant(
     throw new Error('Please enter your School / Institution name.');
   }
   if (cleanDistrict.length < 2) {
-    throw new Error('Please enter your District / Zilla.');
+    throw new Error('Please select your District.');
   }
   if (cleanThana.length < 2) {
-    throw new Error('Please enter your Thana / Upazila.');
+    throw new Error('Please select your Thana / Upazila.');
   }
   if (cleanAreaName.length < 2) {
-    throw new Error('Please enter your Area / Village / Road name.');
+    throw new Error('Please enter your Area.');
   }
   if (input.avatarUrl.trim() && !cleanAvatarUrl) {
     throw new Error('Avatar URL must start with https:// (or leave blank).');
@@ -1342,7 +1369,6 @@ export async function saveMyQuizParticipant(
         );
       }
       await updateDoc(docRef, {
-        username: cleanUsername,
         name: cleanName,
         mobile: cleanMobile,
         gender,
@@ -1360,33 +1386,67 @@ export async function saveMyQuizParticipant(
         updatedAt: serverTimestamp(),
       });
     } else {
-      await setDoc(docRef, {
-        uid: user.uid,
-        username: cleanUsername,
-        name: cleanName,
-        email: user.email,
-        mobile: cleanMobile,
-        gender,
-        dateOfBirth: cleanDob,
-        address: cleanAddress,
-        division: cleanDivision,
-        district: cleanDistrict,
-        thana: cleanThana,
-        areaName: cleanAreaName,
-        studentClass: cleanStudentClass,
-        school: cleanSchool,
-        bio: cleanBio,
-        avatarUrl: cleanAvatarUrl,
-        category,
-        role: 'Participant',
-        status: 'active',
-        confirmed: true,
-        loginCount: 1,
-        lastLoginAt: serverTimestamp(),
-        totalAttempted: 0,
-        totalCorrect: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+      const period = getDhakaYearMonthCode();
+      const counterRef = doc(db, 'quizCounters', period);
+
+      await runTransaction(db, async (tx) => {
+        const [participantSnap, counterSnap] = await Promise.all([
+          tx.get(docRef),
+          tx.get(counterRef),
+        ]);
+
+        if (participantSnap.exists()) {
+          throw new Error(
+            'Your quiz account was already created. Please refresh the page.',
+          );
+        }
+
+        const currentSeq = counterSnap.exists()
+          ? Number(counterSnap.data().lastSeq ?? 0)
+          : 0;
+        const nextSeq = currentSeq + 1;
+        if (nextSeq > 9999) {
+          throw new Error(
+            `Monthly participant ID limit (9,999) reached for ${period}. Please try again next month.`,
+          );
+        }
+
+        const assignedId = formatQuizParticipantId(period, nextSeq);
+
+        tx.set(counterRef, {
+          period,
+          lastSeq: nextSeq,
+          updatedAt: serverTimestamp(),
+        });
+
+        tx.set(docRef, {
+          uid: user.uid,
+          username: assignedId,
+          name: cleanName,
+          email: user.email,
+          mobile: cleanMobile,
+          gender,
+          dateOfBirth: cleanDob,
+          address: cleanAddress,
+          division: cleanDivision,
+          district: cleanDistrict,
+          thana: cleanThana,
+          areaName: cleanAreaName,
+          studentClass: cleanStudentClass,
+          school: cleanSchool,
+          bio: cleanBio,
+          avatarUrl: cleanAvatarUrl,
+          category,
+          role: 'Participant',
+          status: 'active',
+          confirmed: true,
+          loginCount: 1,
+          lastLoginAt: serverTimestamp(),
+          totalAttempted: 0,
+          totalCorrect: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
       });
     }
 

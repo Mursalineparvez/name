@@ -674,6 +674,7 @@ service cloud.firestore {
         && isValidQuizParticipant(incoming())
         && incoming().uid == request.auth.uid
         && incoming().email == request.auth.token.email
+        && incoming().username.matches('^[0-9]{8}$')
         && incoming().role == 'Participant'
         && incoming().status == 'active'
         && incoming().confirmed == true
@@ -689,6 +690,7 @@ service cloud.firestore {
         && isValidQuizParticipant(incoming())
         && incoming().uid == uid
         && incoming().uid == existing().uid
+        && incoming().username == existing().username
         && incoming().email == existing().email
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
@@ -714,7 +716,6 @@ service cloud.firestore {
               || incoming().lastLoginAt == request.time
             )
             && incoming().diff(existing()).affectedKeys().hasOnly([
-              'username',
               'name',
               'mobile',
               'gender',
@@ -762,6 +763,39 @@ service cloud.firestore {
           && isValidId(questionId)
           && ((isOwner(uid) && isActiveQuizParticipant(uid)) || isAdmin());
       }
+    }
+
+    // Collection: quizCounters (Atomic monthly YYMM sequence for 8-digit Participant IDs)
+    function isValidQuizIdCounter(data, period) {
+      return data.keys().hasAll(['period', 'lastSeq', 'updatedAt'])
+        && data.keys().hasOnly(['period', 'lastSeq', 'updatedAt'])
+        && data.period is string
+        && data.period == period
+        && data.period.matches('^[0-9]{4}$')
+        && data.lastSeq is int
+        && data.lastSeq >= 1
+        && data.lastSeq <= 9999
+        && data.updatedAt is timestamp;
+    }
+
+    match /quizCounters/{period} {
+      allow get: if isVerifiedUser() && period.matches('^[0-9]{4}$');
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && period.matches('^[0-9]{4}$')
+        && isValidQuizIdCounter(incoming(), period)
+        && incoming().lastSeq == 1
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && period.matches('^[0-9]{4}$')
+        && isValidQuizIdCounter(incoming(), period)
+        && incoming().period == existing().period
+        && incoming().lastSeq == existing().lastSeq + 1
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
     }
   }
 }
