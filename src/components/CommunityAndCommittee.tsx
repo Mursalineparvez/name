@@ -240,18 +240,18 @@ export function LeadershipAndMentorsSection({
         </div>
       </section>
 
-      {/* SECTION 04: MENTORS (GUCC lg:grid-cols-[340px_1fr] Vertical Tab Switcher + Horizontal Mobile Scroller) */}
-      <section className="relative border-b border-border bg-muted/35 py-12 sm:py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      {/* SECTION 04: SECRETARIAT (GUCC Vertical Tab Switcher + Spotlight Card across all viewports) */}
+      <section className="relative border-b border-border bg-muted/35 py-8 sm:py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-2 sm:gap-4 md:flex-row md:items-end">
             <div>
-              <SectionEyebrow number="04" label="Mentors" />
-              <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+              <SectionEyebrow number="04" label="Secretariat" />
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-foreground sm:mt-4 sm:text-5xl">
                 Guided by{' '}
                 <span className="text-gradient">SPSB leadership</span>
               </h2>
             </div>
-            <p className="max-w-md text-sm text-muted-foreground">
+            <p className="max-w-md text-[11px] leading-snug text-muted-foreground sm:text-sm sm:leading-relaxed">
               <WriteText
                 text="Meet the educators, scientists, and organizers steering the Bangladesh Junior Science Olympiad across Bangladesh."
                 msPerChar={20}
@@ -259,12 +259,12 @@ export function LeadershipAndMentorsSection({
             </p>
           </div>
 
-          <div className="mt-8 grid gap-6 sm:mt-12 sm:gap-8 lg:grid-cols-[340px_1fr]">
-            {/* Horizontal Swipe Carousel on Phones / Vertical Selector Tabs on Desktop */}
+          <div className="mt-5 grid grid-cols-[106px_1fr] items-start gap-2 min-[390px]:grid-cols-[118px_1fr] sm:mt-12 sm:grid-cols-[220px_1fr] sm:gap-5 lg:grid-cols-[340px_1fr] lg:gap-8">
+            {/* Vertical Selector Tabs on all viewports */}
             <div
               role="tablist"
-              aria-label="BdJSO Mentors"
-              className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-2 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
+              aria-label="BdJSO Secretariat"
+              className="flex min-w-0 flex-col gap-1.5 sm:gap-2.5 lg:gap-3"
             >
               {MENTORS_TABS.map((mentor) => {
                 const active = mentor.id === activeMentor.id;
@@ -275,26 +275,26 @@ export function LeadershipAndMentorsSection({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveMentorId(mentor.id)}
-                    className={`group flex min-w-[210px] shrink-0 cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all active:scale-[0.98] sm:p-4 lg:min-w-0 ${
+                    className={`group flex w-full min-w-0 cursor-pointer items-center justify-between gap-1 rounded-xl border p-2 text-left transition-all active:scale-[0.98] min-[390px]:p-2.5 sm:gap-2.5 sm:rounded-2xl sm:p-3.5 lg:p-4 ${
                       active
-                        ? 'glass glow-border border-primary/50 shadow-md'
+                        ? 'glass glow-border border-primary/50 shadow-sm sm:shadow-md'
                         : 'border-border bg-card/70 hover:border-primary/30 hover:bg-card'
                     }`}
                   >
                     <div className="min-w-0">
                       <div
-                        className={`truncate font-display text-sm font-bold sm:text-base ${
+                        className={`truncate font-display text-[9px] font-bold leading-tight min-[390px]:text-[10px] sm:text-sm lg:text-base ${
                           active ? 'text-primary' : 'text-foreground'
                         }`}
                       >
                         {mentor.name}
                       </div>
-                      <div className="mt-0.5 truncate text-xs text-muted-foreground">
+                      <div className="mt-0.5 truncate text-[7px] leading-tight text-muted-foreground min-[390px]:text-[7.5px] sm:text-[11px] lg:text-xs">
                         {mentor.role}
                       </div>
                     </div>
                     <ArrowRight
-                      className={`h-4 w-4 shrink-0 transition-transform ${
+                      className={`h-2.5 w-2.5 shrink-0 transition-transform sm:h-3.5 sm:w-3.5 lg:h-4 lg:w-4 ${
                         active
                           ? 'translate-x-0.5 text-primary'
                           : 'text-muted-foreground opacity-50 group-hover:translate-x-0.5'
@@ -305,51 +305,57 @@ export function LeadershipAndMentorsSection({
               })}
             </div>
 
-            {/* Active Mentor Spotlight Panel */}
-            <SelectItem key={activeMentor.id} immediate>
-              <div className="glass glow-border grid items-center gap-6 rounded-3xl p-4 sm:gap-7 sm:rounded-[2rem] sm:p-8 sm:grid-cols-12">
-                <div className="overflow-hidden rounded-2xl border border-border bg-muted/20 sm:col-span-5">
+            {/* Active Secretariat Spotlight Panel */}
+            <SelectItem key={activeMentor.id} immediate className="min-w-0">
+              <div className="glass glow-border grid grid-cols-12 items-center gap-2 rounded-2xl p-2 min-[390px]:gap-2.5 min-[390px]:p-2.5 sm:gap-5 sm:rounded-3xl sm:p-5 lg:gap-7 lg:rounded-[2rem] lg:p-8">
+                <div className="col-span-5 overflow-hidden rounded-lg border border-border bg-muted/20 sm:rounded-2xl">
                   <GuccImage
                     src={mentorPhotoSrc}
                     fallbackSrc={mentorFallbackSrc}
                     alt={activeMentor.name}
-                    wrapperClassName="aspect-[4/3] sm:aspect-[4/5] w-full"
+                    wrapperClassName="aspect-[4/5] w-full"
                     className="h-full w-full object-cover object-top"
                   />
                 </div>
 
-                <div className="sm:col-span-7">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                <div className="col-span-7 min-w-0">
+                  <span className="block font-mono text-[6px] font-semibold uppercase leading-tight tracking-wider text-primary min-[390px]:text-[6.5px] sm:text-[9.5px] sm:tracking-[0.14em] lg:text-[11px] lg:tracking-[0.16em]">
                     {activeMentor.affiliation}
                   </span>
-                  <h3 className="mt-2 font-display text-2xl font-bold text-foreground sm:text-3xl">
+                  <h3 className="mt-1 font-display text-[11px] font-bold leading-tight text-foreground min-[390px]:text-xs sm:mt-2 sm:text-xl lg:text-3xl">
                     {activeMentor.name}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-secondary">
+                  <p className="mt-0.5 text-[7.5px] font-medium leading-tight text-secondary min-[390px]:text-[8px] sm:mt-1 sm:text-xs lg:text-sm">
                     {activeMentor.role}
                   </p>
 
-                  <blockquote className="mt-5 border-t border-border/70 pt-4 text-base leading-relaxed text-muted-foreground">
+                  <blockquote className="mt-1.5 border-t border-border/70 pt-1.5 text-[7.5px] leading-snug text-muted-foreground min-[390px]:text-[8px] sm:mt-3.5 sm:pt-3 sm:text-xs sm:leading-relaxed lg:mt-5 lg:pt-4 lg:text-base">
                     “{activeMentor.message}”
                   </blockquote>
 
-                  <div className="mt-7 flex flex-wrap gap-3">
+                  <div className="mt-2 flex flex-wrap gap-1 min-[390px]:gap-1.5 sm:mt-5 sm:gap-2.5 lg:mt-7 lg:gap-3">
                     {execMatch && (
                       <a
                         href={getExecutiveProfileHash(execMatch)}
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:opacity-90"
+                        className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2 py-1 text-[7.5px] font-semibold text-primary-foreground transition-colors hover:opacity-90 min-[390px]:text-[8px] sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[11px] lg:gap-2 lg:px-5 lg:py-2.5 lg:text-xs"
                       >
-                        <Link2 className="h-3.5 w-3.5" />
-                        <span>Open {activeMentor.name.split(' ')[0]}’s Profile</span>
+                        <Link2 className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3 lg:h-3.5 lg:w-3.5" />
+                        <span className="sm:hidden">Profile</span>
+                        <span className="hidden sm:inline">
+                          Open {activeMentor.name.split(' ')[0]}’s Profile
+                        </span>
                       </a>
                     )}
                     <button
                       type="button"
                       onClick={() => onNavigate('executives')}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-border bg-card px-2 py-1 text-[7.5px] font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary min-[390px]:text-[8px] sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[11px] lg:gap-2 lg:px-5 lg:py-2.5 lg:text-xs"
                     >
-                      <Users className="h-3.5 w-3.5" />
-                      <span>Full Executive Directory</span>
+                      <Users className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3 lg:h-3.5 lg:w-3.5" />
+                      <span className="sm:hidden">Directory</span>
+                      <span className="hidden sm:inline">
+                        Full Executive Directory
+                      </span>
                     </button>
                   </div>
                 </div>
