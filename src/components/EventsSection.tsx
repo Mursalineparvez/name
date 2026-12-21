@@ -393,8 +393,8 @@ export function EventsSection({
         </div>
 
         {/* Nationwide 8-Division Regional Network & Online Hubs */}
-        <div className="mt-10 rounded-3xl border border-border bg-card p-4 sm:mt-12 sm:p-8">
-          <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 lg:flex-row lg:items-end">
+        <div className="mt-8 rounded-2xl border border-border bg-card p-3 sm:mt-12 sm:rounded-3xl sm:p-8">
+          <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:pb-5 lg:flex-row lg:items-end">
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                 <MapPin className="h-4 w-4" />
@@ -424,29 +424,29 @@ export function EventsSection({
             )}
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-4 gap-1.5 sm:mt-6 sm:gap-3.5">
             {REGIONAL_HUBS.map((hub) => (
               <div
                 key={hub.id}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-muted/25 p-4"
+                className="flex min-w-0 flex-col justify-between rounded-lg border border-border bg-muted/25 p-1.5 min-[390px]:p-2 sm:rounded-2xl sm:p-4"
               >
                 <div>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h4 className="font-display text-base font-bold text-foreground">
+                  <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
+                    <h4 className="truncate font-display text-[9.5px] font-bold leading-tight text-foreground min-[390px]:text-[10.5px] sm:text-base">
                       {hub.division}
                     </h4>
-                    <span className="font-mono text-[10px] font-semibold text-primary">
+                    <span className="truncate font-mono text-[6.5px] font-semibold text-primary min-[390px]:text-[7.5px] sm:text-[10px]">
                       {hub.divisionBn}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] font-medium text-secondary">
+                  <p className="mt-1 line-clamp-2 text-[7px] font-medium leading-tight text-secondary min-[390px]:text-[7.5px] sm:mt-1.5 sm:line-clamp-none sm:text-[11px] sm:leading-normal">
                     {hub.centers}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-1 line-clamp-3 text-[6.5px] leading-snug text-muted-foreground min-[390px]:text-[7.5px] sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed">
                     {hub.reachNote}
                   </p>
                 </div>
-                <div className="mt-3 border-t border-border/60 pt-2.5 font-mono text-[10px] text-muted-foreground">
+                <div className="mt-1.5 line-clamp-2 border-t border-border/60 pt-1 font-mono text-[6px] leading-tight text-muted-foreground min-[390px]:text-[6.5px] sm:mt-3 sm:line-clamp-none sm:pt-2.5 sm:text-[10px]">
                   {hub.pastPaperCountNote}
                 </div>
               </div>
