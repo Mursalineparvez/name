@@ -339,28 +339,34 @@ export function Footer({
                   </span>
                 </a>
               </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Connected Portals Row */}
-        <div className="flex flex-col gap-1.5 border-t border-border/70 py-3 sm:gap-3 sm:py-5 md:flex-row md:items-center md:justify-between">
-          <span className="shrink-0 text-[11px] font-medium text-muted-foreground sm:text-xs">
-            Official Portals &amp; Channels
-          </span>
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 sm:gap-x-6 sm:gap-y-2">
-            {CONNECTED_PORTALS.map((portal) => (
-              <a
-                key={portal.href}
-                href={portal.href}
-                target="_blank"
-                rel="noreferrer"
-                className="group inline-flex min-h-[28px] items-center gap-0.5 whitespace-nowrap text-[11px] font-medium text-foreground/85 transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-0 sm:gap-1 sm:text-xs"
-              >
-                <span>{portal.label}</span>
-                <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary sm:h-3.5 sm:w-3.5" />
-              </a>
-            ))}
+              {/* Official Portals & Channels tucked cleanly below Contact */}
+              <div className="border-t border-border/60 pt-2 sm:mt-3 sm:pt-3">
+                <p className="mb-1 text-[10px] font-medium text-muted-foreground/85 sm:mb-1.5 sm:text-[11px]">
+                  <span className="sm:hidden">Portals</span>
+                  <span className="hidden sm:inline">
+                    Official Portals &amp; Channels
+                  </span>
+                </p>
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
+                  {CONNECTED_PORTALS.map((portal) => (
+                    <a
+                      key={portal.href}
+                      href={portal.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group inline-flex min-h-[20px] min-w-0 items-center gap-0.5 whitespace-nowrap text-[10px] font-medium text-foreground/85 transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[26px] sm:gap-1 sm:text-xs"
+                    >
+                      <span className="truncate sm:hidden">
+                        {portal.label.replace('Facebook · ', 'FB · ')}
+                      </span>
+                      <span className="hidden sm:inline">{portal.label}</span>
+                      <ArrowUpRight className="h-2.5 w-2.5 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary sm:h-3 sm:w-3" />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
