@@ -6,6 +6,7 @@ import {
   Edit3,
   List,
   Loader2,
+  Lock,
   LogIn,
   LogOut,
   Search,
@@ -17,6 +18,13 @@ import {
   X,
 } from 'lucide-react';
 import type { OlympiadCategory } from '../data/bdjsoData';
+import {
+  CLASS_SUGGESTIONS,
+  detectCategoryFromClass,
+  findDivisionForDistrict,
+  getDistrictsForDivision,
+  getThanasForDistrict,
+} from '../data/bangladeshGeoData';
 import {
   BANGLADESH_DIVISIONS,
   deleteQuizParticipantByAdmin,
@@ -147,8 +155,8 @@ function ParticipantProfileForm({
     initialRecord?.studentClass ?? '',
   );
   const [school, setSchool] = useState(initialRecord?.school ?? '');
-  const [division, setDivision] = useState<BangladeshDivision>(
-    initialRecord?.division ?? 'Dhaka',
+  const [division, setDivision] = useState<BangladeshDivision | ''>(
+    initialRecord?.division ?? '',
   );
   const [district, setDistrict] = useState(initialRecord?.district ?? '');
   const [thana, setThana] = useState(initialRecord?.thana ?? '');
@@ -159,15 +167,61 @@ function ParticipantProfileForm({
   const [avatarUrl, setAvatarUrl] = useState(
     initialRecord?.avatarUrl ?? user.photoURL ?? '',
   );
-  const [category, setCategory] = useState<OlympiadCategory>(
-    initialRecord?.category ?? defaultCategory,
+  const autoDetectedCategory = useMemo(
+    () => detectCategoryFromClass(studentClass),
+    [studentClass],
   );
+  const category: OlympiadCategory =
+    autoDetectedCategory ?? initialRecord?.category ?? defaultCategory;
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const availableDistricts = useMemo(() => {
+    if (!division) return [];
+    const list = getDistrictsForDivision(division);
+    if (district && !list.includes(district) && !findDivisionForDistrict(district)) {
+      return [district, ...list];
+    }
+    return list;
+  }, [division, district]);
+
+  const availableThanas = useMemo(() => {
+    if (!division || !district) return [];
+    const list = getThanasForDistrict(division, district);
+    if (thana && !list.includes(thana)) {
+      return [thana, ...list];
+    }
+    return list;
+  }, [division, district, thana]);
+
+  function handleClassChange(value: string) {
+    setStudentClass(value);
+  }
+
+  function handleDivisionChange(nextDiv: BangladeshDivision | '') {
+    setDivision(nextDiv);
+    setDistrict('');
+    setThana('');
+  }
+
+  function handleDistrictChange(nextDistrict: string) {
+    setDistrict(nextDistrict);
+    setThana('');
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg('');
+    if (!autoDetectedCategory) {
+      setErrorMsg(
+        'Please enter a valid Class (e.g. Class 3–5, Class 6–8, Class 9–11, SSC) to auto-select your category.',
+      );
+      return;
+    }
+    if (!division) {
+      setErrorMsg('Please select your Division.');
+      return;
+    }
     setSaving(true);
     try {
       const payload: SaveQuizParticipantInput = {
@@ -184,7 +238,7 @@ function ParticipantProfileForm({
         school,
         bio,
         avatarUrl,
-        category,
+        category: autoDetectedCategory,
       };
       const saved = await saveMyQuizParticipant(user, payload);
       onSaved(saved);
@@ -309,38 +363,70 @@ function ParticipantProfileForm({
 
         <div>
           <label className="mb-1.5 block text-xs font-semibold text-foreground">
-            Quiz Category <span className="text-rose-500">*</span>
-          </label>
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value as OlympiadCategory)}
-            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
-          >
-            {CATEGORY_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-semibold text-foreground">
             Class <span className="text-rose-500">*</span>
           </label>
           <input
             type="text"
             required
+            list="bdjso-class-suggestions"
             value={studentClass}
-            onChange={(e) => setStudentClass(e.target.value)}
-            placeholder="e.g. Class 8, Class 10, SSC"
+            onChange={(e) => handleClassChange(e.target.value)}
+            placeholder="e.g. Class 4, Class 8, Class 10, SSC"
             minLength={1}
             maxLength={40}
             className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
           />
+          <datalist id="bdjso-class-suggestions">
+            {CLASS_SUGGESTIONS.map((cls) => (
+              <option key={cls} value={cls} />
+            ))}
+          </datalist>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            {autoDetectedCategory ? (
+              <span className="font-semibold text-primary">
+                Auto-selected category: {autoDetectedCategory}
+              </span>
+            ) : (
+              'Type your class (e.g. 5, Class 8, SSC) to auto-select category.'
+            )}
+          </p>
         </div>
 
         <div>
+          <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-foreground">
+            <span>Quiz Category (Auto-selected)</span>
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-primary">
+              <Lock className="h-3 w-3" />
+              Locked
+            </span>
+          </label>
+          <div
+            aria-live="polite"
+            className={`flex min-h-[42px] w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm select-none ${
+              autoDetectedCategory
+                ? 'border-primary/40 bg-primary/8 font-semibold text-foreground'
+                : 'border-border bg-muted/45 text-muted-foreground'
+            }`}
+          >
+            <span>
+              {autoDetectedCategory
+                ? CATEGORY_OPTIONS.find((opt) => opt.value === autoDetectedCategory)
+                    ?.label ?? category
+                : 'Enter Class first (auto-detected)'}
+            </span>
+            <Lock
+              className={`h-3.5 w-3.5 shrink-0 ${
+                autoDetectedCategory ? 'text-primary' : 'text-muted-foreground/70'
+              }`}
+              aria-hidden="true"
+            />
+          </div>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Automatically set from your Class (cannot be changed manually).
+          </p>
+        </div>
+
+        <div className="sm:col-span-2">
           <label className="mb-1.5 block text-xs font-semibold text-foreground">
             School / Institution <span className="text-rose-500">*</span>
           </label>
@@ -357,30 +443,32 @@ function ParticipantProfileForm({
         </div>
       </div>
 
-      {/* Present Address Section: Division, District (Zilla), Thana, Area (Elakar Nam) */}
+      {/* Present Address Section: Strictly English & Strictly Cascading */}
       <div className="space-y-4 rounded-2xl border border-border bg-muted/25 p-4 sm:p-5">
         <div>
           <div className="text-xs font-bold uppercase tracking-wider text-primary">
             Present Address
           </div>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Enter your Division, District (Zilla), Thana / Upazila, and Area /
-            Elakar Nam separately.
+            Select your Division to see its Districts, then select a District to
+            see its Upazilas and Thanas.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-foreground">
-              Division (বিভাগ) <span className="text-rose-500">*</span>
+              Division <span className="text-rose-500">*</span>
             </label>
             <select
+              required
               value={division}
               onChange={(e) =>
-                setDivision(e.target.value as BangladeshDivision)
+                handleDivisionChange(e.target.value as BangladeshDivision | '')
               }
               className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
             >
+              <option value="">Select Division</option>
               {BANGLADESH_DIVISIONS.map((div) => (
                 <option key={div} value={div}>
                   {div}
@@ -391,40 +479,55 @@ function ParticipantProfileForm({
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-foreground">
-              District / Zilla (জেলা) <span className="text-rose-500">*</span>
+              District <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
+            <select
               required
+              disabled={!division}
               value={district}
-              onChange={(e) => setDistrict(e.target.value)}
-              placeholder="e.g. Dhaka, Chattogram, Rajshahi"
-              minLength={2}
-              maxLength={80}
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
-            />
+              onChange={(e) => handleDistrictChange(e.target.value)}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <option value="">
+                {division
+                  ? `Select District (${availableDistricts.length} in ${division})`
+                  : 'Select Division first'}
+              </option>
+              {availableDistricts.map((dist) => (
+                <option key={`${division}-${dist}`} value={dist}>
+                  {dist}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-foreground">
-              Thana / Upazila (থানা) <span className="text-rose-500">*</span>
+              Thana / Upazila <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
+            <select
               required
+              disabled={!district}
               value={thana}
               onChange={(e) => setThana(e.target.value)}
-              placeholder="e.g. Mirpur, Dhanmondi, Kotwali"
-              minLength={2}
-              maxLength={80}
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
-            />
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <option value="">
+                {district
+                  ? `Select Thana / Upazila (${availableThanas.length} in ${district})`
+                  : 'Select District first'}
+              </option>
+              {availableThanas.map((t) => (
+                <option key={`${district}-${t}`} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-foreground">
-              Area / Elakar Nam (এলাকার নাম){' '}
-              <span className="text-rose-500">*</span>
+              Area <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -526,9 +629,9 @@ export function ParticipantProfileShowTable({
     },
     { label: 'Class', value: record.studentClass || '—' },
     { label: 'School / Institution', value: record.school || '—' },
-    { label: 'Area (Elakar Nam)', value: record.areaName || '—' },
+    { label: 'Area', value: record.areaName || '—' },
     { label: 'Thana / Upazila', value: record.thana || '—' },
-    { label: 'District (Zilla)', value: record.district || '—' },
+    { label: 'District', value: record.district || '—' },
     { label: 'Division', value: record.division || '—' },
     { label: 'Present Address', value: record.address || '—' },
     { label: 'Bio', value: record.bio || '—' },
@@ -727,7 +830,7 @@ export function QuizAccountSetupCard({
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             Every Weekly & Monthly Quiz participant needs a verified BdJSO profile
             with Class, School, and separate Present Address (Area, Thana,
-            District/Zilla, Division).
+            District, Division).
           </p>
         </div>
 

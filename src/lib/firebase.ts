@@ -29,6 +29,7 @@ import firebaseConfig from '../../firebase-applet-config.json';
 import type { ExecutiveGroup, ExecutivePerson } from '../data/executivesData';
 import type { YearlyStageType } from '../data/bdjsoYearlyBlogData';
 import type { OlympiadCategory, QuizTrack } from '../data/bdjsoData';
+import { detectCategoryFromClass } from '../data/bangladeshGeoData';
 
 const app = initializeApp(firebaseConfig);
 const configuredDbId = (firebaseConfig as { firestoreDatabaseId?: string })
@@ -1288,10 +1289,13 @@ export async function saveMyQuizParticipant(
   const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
   const gender: QuizGender =
     input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
-  const category: OlympiadCategory =
-    input.category === 'Primary' || input.category === 'Secondary'
-      ? input.category
-      : 'Junior';
+  const derivedCategory = detectCategoryFromClass(cleanStudentClass);
+  if (!derivedCategory) {
+    throw new Error(
+      'Please enter a valid Class (e.g. Class 3–5 for Primary, Class 6–8 for Junior, Class 9–11 or SSC for Secondary) so your category can be auto-selected.',
+    );
+  }
+  const category: OlympiadCategory = derivedCategory;
 
   if (!/^[a-zA-Z0-9_.\-]{3,32}$/.test(cleanUsername)) {
     throw new Error(
