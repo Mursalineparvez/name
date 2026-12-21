@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
 import {
   Calendar,
   CalendarDays,
@@ -6,7 +7,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Loader2,
   RotateCcw,
+  ShieldAlert,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -15,17 +19,28 @@ import {
   type OlympiadCategory,
   type QuizTrack,
 } from '../data/bdjsoData';
+import {
+  checkIsAdminUser,
+  fetchMyQuizAttempts,
+  fetchMyQuizParticipant,
+  recordMyQuizAttempt,
+  recordQuizLoginBump,
+  resetMyQuizAttempts,
+  subscribeAuthState,
+  type QuizParticipantRecord,
+} from '../lib/firebase';
 import { SectionEyebrow } from './MotionPrimitives';
+import {
+  ParticipantAvatarBox,
+  QuizAccountModal,
+  QuizAccountSetupCard,
+  type AccountModalTab,
+} from './QuizAccountPanel';
 
 type SubjectFilter = 'All' | Discipline;
 type LevelFilter = 'All' | OlympiadCategory;
 type ArenaMode = 'practice' | 'timed';
 
-interface SavedQuizStats {
-  answeredIds: Record<string, number>;
-}
-
-const STORAGE_KEY = 'bdjso_quiz_progress_v1';
 const TIMED_SECONDS = 300;
 
 const TRACK_META: Record<
@@ -72,25 +87,102 @@ export function QuizArena({
   const [secondsLeft, setSecondsLeft] = useState(TIMED_SECONDS);
   const [timerRunning, setTimerRunning] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [stats, setStats] = useState<SavedQuizStats>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        return JSON.parse(raw) as SavedQuizStats;
-      }
-    } catch {
-      // Ignore storage errors
-    }
-    return { answeredIds: {} };
-  });
+
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [participant, setParticipant] = useState<QuizParticipantRecord | null>(
+    null,
+  );
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [syncError, setSyncError] = useState('');
+  const [savingAnswer, setSavingAnswer] = useState(false);
+  const [answeredIds, setAnsweredIds] = useState<Record<string, number>>({});
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalTab, setModalTab] = useState<AccountModalTab>('profile');
+
+  const sessionBumpedUids = useRef<Set<string>>(new Set());
+  const appliedInitialCategoryRef = useRef(false);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [stats]);
+    const unsub = subscribeAuthState((user) => {
+      setAuthUser(user);
+      if (!user) {
+        setParticipant(null);
+        setIsAdmin(false);
+        setAnsweredIds({});
+        setAccountLoading(false);
+        setSyncError('');
+        appliedInitialCategoryRef.current = false;
+        return;
+      }
+
+      let active = true;
+      setAccountLoading(true);
+      setSyncError('');
+
+      Promise.all([
+        fetchMyQuizParticipant(user),
+        checkIsAdminUser(user),
+      ])
+        .then(async ([profile, adminFlag]) => {
+          if (!active) return;
+          setIsAdmin(adminFlag);
+
+          if (!profile) {
+            setParticipant(null);
+            setAnsweredIds({});
+            return;
+          }
+
+          let currentProfile = profile;
+          if (
+            profile.status === 'active' &&
+            !sessionBumpedUids.current.has(user.uid)
+          ) {
+            sessionBumpedUids.current.add(user.uid);
+            const bumped = await recordQuizLoginBump(
+              user.uid,
+              profile.loginCount,
+            );
+            if (active && bumped) {
+              currentProfile = bumped;
+            }
+          }
+
+          if (!active) return;
+          setParticipant(currentProfile);
+
+          if (presetNonce === 0 && !appliedInitialCategoryRef.current) {
+            setLevel(currentProfile.category);
+            appliedInitialCategoryRef.current = true;
+          }
+
+          const attempts = await fetchMyQuizAttempts(user.uid);
+          if (!active) return;
+          const map: Record<string, number> = {};
+          for (const att of attempts) {
+            map[att.questionId] = att.selectedIndex;
+          }
+          setAnsweredIds(map);
+        })
+        .catch(() => {
+          if (!active) return;
+          setSyncError(
+            'Unable to verify your quiz account right now. Please refresh or try again.',
+          );
+        })
+        .finally(() => {
+          if (active) setAccountLoading(false);
+        });
+
+      return () => {
+        active = false;
+      };
+    });
+
+    return () => unsub();
+  }, [presetNonce]);
 
   useEffect(() => {
     if (mode !== 'timed' || !timerRunning) return;
@@ -131,16 +223,16 @@ export function QuizArena({
   }, [track, subject, level]);
 
   const activeQuestion = filteredQuestions[currentIndex] ?? null;
-  const totalAttempted = Object.keys(stats.answeredIds).length;
+  const totalAttempted = Object.keys(answeredIds).length;
   const totalCorrect = useMemo(() => {
-    return Object.entries(stats.answeredIds).reduce((acc, [qId, choice]) => {
+    return Object.entries(answeredIds).reduce((acc, [qId, choice]) => {
       const found = QUIZ_QUESTIONS.find((item) => item.id === qId);
       return found && found.correctIndex === choice ? acc + 1 : acc;
     }, 0);
-  }, [stats.answeredIds]);
+  }, [answeredIds]);
 
   const selectedOption = activeQuestion
-    ? stats.answeredIds[activeQuestion.id]
+    ? answeredIds[activeQuestion.id]
     : undefined;
   const isAnswered = selectedOption !== undefined;
   const isCorrect =
@@ -148,25 +240,100 @@ export function QuizArena({
     activeQuestion !== null &&
     selectedOption === activeQuestion.correctIndex;
   const isTimeExpired = mode === 'timed' && secondsLeft === 0;
+  const isBlocked = participant?.status === 'blocked';
+  const isUnlocked = Boolean(authUser && participant && !isBlocked);
 
-  function handleSelectOption(optionIdx: number) {
-    if (!activeQuestion || isAnswered || isTimeExpired) return;
+  async function handleSelectOption(optionIdx: number) {
+    if (
+      !activeQuestion ||
+      isAnswered ||
+      isTimeExpired ||
+      !isUnlocked ||
+      !authUser ||
+      !participant ||
+      savingAnswer
+    ) {
+      return;
+    }
+
     if (mode === 'timed' && !timerRunning) {
       setTimerRunning(true);
     }
-    setStats((prev) => ({
-      answeredIds: {
-        ...prev.answeredIds,
-        [activeQuestion.id]: optionIdx,
+
+    const questionCorrect = optionIdx === activeQuestion.correctIndex;
+    const prevAnswered = answeredIds;
+    const nextAnswered = {
+      ...prevAnswered,
+      [activeQuestion.id]: optionIdx,
+    };
+    const nextAttemptedCount = Object.keys(nextAnswered).length;
+    const nextCorrectCount = Object.entries(nextAnswered).reduce(
+      (acc, [qId, choice]) => {
+        const found = QUIZ_QUESTIONS.find((item) => item.id === qId);
+        return found && found.correctIndex === choice ? acc + 1 : acc;
       },
-    }));
+      0,
+    );
+
+    setSyncError('');
+    setSavingAnswer(true);
+    setAnsweredIds(nextAnswered);
+
+    try {
+      await recordMyQuizAttempt({
+        uid: authUser.uid,
+        questionId: activeQuestion.id,
+        track: activeQuestion.track,
+        category: activeQuestion.category,
+        selectedIndex: optionIdx,
+        isCorrect: questionCorrect,
+        nextTotalAttempted: nextAttemptedCount,
+        nextTotalCorrect: nextCorrectCount,
+      });
+      setParticipant((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalAttempted: nextAttemptedCount,
+              totalCorrect: nextCorrectCount,
+              updatedAtMs: Date.now(),
+            }
+          : prev,
+      );
+    } catch {
+      setAnsweredIds(prevAnswered);
+      setSyncError('Could not save your answer. Please try again.');
+    } finally {
+      setSavingAnswer(false);
+    }
   }
 
-  function handleResetProgress() {
-    setStats({ answeredIds: {} });
-    setCurrentIndex(0);
-    setSecondsLeft(TIMED_SECONDS);
-    setTimerRunning(false);
+  async function handleResetProgress() {
+    if (!authUser || !participant || isBlocked || savingAnswer) return;
+    const prevIds = Object.keys(answeredIds);
+    setSyncError('');
+    setSavingAnswer(true);
+    try {
+      await resetMyQuizAttempts(authUser.uid, prevIds);
+      setAnsweredIds({});
+      setParticipant((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalAttempted: 0,
+              totalCorrect: 0,
+              updatedAtMs: Date.now(),
+            }
+          : prev,
+      );
+      setCurrentIndex(0);
+      setSecondsLeft(TIMED_SECONDS);
+      setTimerRunning(false);
+    } catch {
+      setSyncError('Could not reset quiz progress. Please try again.');
+    } finally {
+      setSavingAnswer(false);
+    }
   }
 
   function handleSwitchMode(nextMode: ArenaMode) {
@@ -177,6 +344,9 @@ export function QuizArena({
 
   const subjects: SubjectFilter[] = ['All', 'Physics', 'Chemistry', 'Biology'];
   const levels: LevelFilter[] = ['All', 'Primary', 'Junior', 'Secondary'];
+
+  const fallbackDefaultCategory: OlympiadCategory =
+    presetCategory === 'All' ? 'Junior' : presetCategory;
 
   return (
     <section
@@ -230,17 +400,82 @@ export function QuizArena({
                 {totalCorrect} Correct
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handleResetProgress}
-              title="Reset quiz progress"
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset</span>
-            </button>
+            {isUnlocked && (
+              <button
+                type="button"
+                disabled={savingAnswer || totalAttempted === 0}
+                onClick={() => void handleResetProgress()}
+                title="Reset quiz progress"
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-45 whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
           </div>
         </div>
+
+        {/* Verified Participant Account Header Strip */}
+        {authUser && participant && (
+          <div className="mt-6 flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <ParticipantAvatarBox
+                avatarUrl={participant.avatarUrl}
+                name={participant.name}
+                size="md"
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="truncate font-display text-sm font-bold text-foreground sm:text-base">
+                    {participant.name}
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-primary">
+                    #{participant.username}
+                  </span>
+                  <span
+                    className={`rounded px-2 py-0.5 text-[10px] font-bold text-white ${
+                      participant.status === 'active'
+                        ? 'bg-emerald-600'
+                        : 'bg-rose-600'
+                    }`}
+                  >
+                    {participant.status === 'active' ? 'Confirmed' : 'Blocked'}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                  {participant.category} Category · {participant.mobile} ·{' '}
+                  {participant.email}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setModalTab('profile');
+                  setModalOpen(true);
+                }}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50"
+              >
+                <span>My Quiz Account</span>
+              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalTab('admin');
+                    setModalOpen(true);
+                  }}
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  <span>Admin: Quiz Users</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Quiz Track Selector: Weekly Quiz & Monthly Quiz (Each with 3 Categories) */}
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -364,8 +599,61 @@ export function QuizArena({
           </div>
         </div>
 
-        {/* Active Quiz Card */}
-        {activeQuestion ? (
+        {syncError && (
+          <div
+            role="alert"
+            className="mt-4 rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-600 dark:text-rose-400"
+          >
+            {syncError}
+          </div>
+        )}
+
+        {/* Gate: Loading -> Account Setup -> Blocked Notice -> Active Quiz Card */}
+        {accountLoading ? (
+          <div className="glass glow-border mt-6 flex items-center justify-center rounded-3xl p-14 text-sm text-muted-foreground">
+            <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-primary" />
+            <span>Checking your BdJSO Quiz Participant account...</span>
+          </div>
+        ) : !authUser || !participant ? (
+          <QuizAccountSetupCard
+            user={authUser}
+            defaultCategory={fallbackDefaultCategory}
+            onSignedIn={(signedUser) => {
+              setAuthUser(signedUser);
+            }}
+            onSaved={(savedProfile) => {
+              sessionBumpedUids.current.add(savedProfile.uid);
+              setParticipant(savedProfile);
+              if (presetNonce === 0) {
+                setLevel(savedProfile.category);
+              }
+            }}
+          />
+        ) : isBlocked ? (
+          <div className="glass glow-border mt-6 rounded-3xl p-8 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-500">
+              <ShieldAlert className="h-6 w-6" />
+            </div>
+            <h3 className="mt-4 font-display text-lg font-bold text-foreground">
+              Quiz Account Blocked
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              Your participant account (#{participant.username}) is currently
+              blocked by an administrator. Contact the BdJSO coordination team or
+              inspect your account status below.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setModalTab('profile');
+                setModalOpen(true);
+              }}
+              className="mt-5 inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-border bg-card px-5 py-2 text-xs font-semibold text-foreground hover:border-primary/40"
+            >
+              View Account Details
+            </button>
+          </div>
+        ) : activeQuestion ? (
           <div className="glass glow-border mt-6 rounded-3xl p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
@@ -390,7 +678,7 @@ export function QuizArena({
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 {filteredQuestions.map((item, idx) => {
-                  const ans = stats.answeredIds[item.id];
+                  const ans = answeredIds[item.id];
                   const isCur = idx === currentIndex;
                   const right = ans !== undefined && ans === item.correctIndex;
                   const wrong = ans !== undefined && ans !== item.correctIndex;
@@ -469,10 +757,10 @@ export function QuizArena({
                   <button
                     key={opt}
                     type="button"
-                    disabled={isAnswered || isTimeExpired}
-                    onClick={() => handleSelectOption(idx)}
+                    disabled={isAnswered || isTimeExpired || savingAnswer}
+                    onClick={() => void handleSelectOption(idx)}
                     className={`flex min-h-[54px] items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left text-sm transition-colors duration-150 ${
-                      isAnswered || isTimeExpired
+                      isAnswered || isTimeExpired || savingAnswer
                         ? 'cursor-default'
                         : 'cursor-pointer'
                     } ${stateClasses}`}
@@ -564,6 +852,18 @@ export function QuizArena({
           </div>
         )}
       </div>
+
+      {authUser && participant && (
+        <QuizAccountModal
+          open={modalOpen}
+          initialTab={modalTab}
+          user={authUser}
+          participant={participant}
+          isAdmin={isAdmin}
+          onClose={() => setModalOpen(false)}
+          onParticipantUpdated={(updated) => setParticipant(updated)}
+        />
+      )}
     </section>
   );
 }

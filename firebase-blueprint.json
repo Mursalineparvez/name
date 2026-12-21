@@ -584,6 +584,197 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "QuizParticipant": {
+      "title": "QuizParticipant",
+      "description": "Verified student participant account required before entering Weekly or Monthly BdJSO quizzes.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID (matches document ID).",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Participant handle or numeric BdJSO Online ID (e.g. 600032).",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_.\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full participant name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email address.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "mobile": {
+          "type": "string",
+          "description": "Participant mobile number (e.g. 8801XXXXXXXXX).",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female", "Other"],
+          "description": "Participant gender selection."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Date of birth in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "address": {
+          "type": "string",
+          "description": "Present residential or district address.",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "bio": {
+          "type": "string",
+          "description": "Optional class, school, or science bio.",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "Optional HTTPS avatar image URL.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Primary", "Junior", "Secondary"],
+          "description": "Participant BdJSO competition category."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Participant"],
+          "description": "Account role within the Quiz Arena."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "blocked"],
+          "description": "Moderation status controlled by admins."
+        },
+        "confirmed": {
+          "type": "boolean",
+          "description": "Whether the account email is verified."
+        },
+        "loginCount": {
+          "type": "integer",
+          "description": "Total recorded Quiz Arena sign-in sessions."
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest login session."
+        },
+        "totalAttempted": {
+          "type": "integer",
+          "description": "Total answered quiz questions."
+        },
+        "totalCorrect": {
+          "type": "integer",
+          "description": "Total correctly answered quiz questions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Account creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile or stats update server timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "name",
+        "email",
+        "mobile",
+        "gender",
+        "dateOfBirth",
+        "address",
+        "bio",
+        "avatarUrl",
+        "category",
+        "role",
+        "status",
+        "confirmed",
+        "loginCount",
+        "lastLoginAt",
+        "totalAttempted",
+        "totalCorrect",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Single answered question record belonging to a quiz participant.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "Quiz question identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Owner participant UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "track": {
+          "type": "string",
+          "enum": ["weekly", "monthly"],
+          "description": "Quiz track containing the question."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Primary", "Junior", "Secondary"],
+          "description": "Competition category of the question."
+        },
+        "selectedIndex": {
+          "type": "integer",
+          "description": "Chosen option index (0-3)."
+        },
+        "isCorrect": {
+          "type": "boolean",
+          "description": "Whether the selected option matched the answer."
+        },
+        "answeredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when answered."
+        }
+      },
+      "required": [
+        "questionId",
+        "uid",
+        "track",
+        "category",
+        "selectedIndex",
+        "isCorrect",
+        "answeredAt"
+      ]
     }
   },
   "firestore": {
@@ -610,6 +801,14 @@
     "/blogDispatches/{dispatchId}": {
       "schema": { "$ref": "#/entities/BlogDispatch" },
       "description": "Public chronological BdJSO event dispatches and Drive photo links managed by verified admins."
+    },
+    "/quizParticipants/{uid}": {
+      "schema": { "$ref": "#/entities/QuizParticipant" },
+      "description": "Private verified quiz participant profile records, readable/editable by the owner or admins."
+    },
+    "/quizParticipants/{uid}/attempts/{questionId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Private per-question quiz responses owned by an active quiz participant."
     }
   }
 }

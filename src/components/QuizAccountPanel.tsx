@@ -1,0 +1,1050 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import type { User } from 'firebase/auth';
+import {
+  Ban,
+  CheckCircle2,
+  Edit3,
+  List,
+  Loader2,
+  LogIn,
+  LogOut,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  User as UserIcon,
+  UserCheck,
+  X,
+} from 'lucide-react';
+import type { OlympiadCategory } from '../data/bdjsoData';
+import {
+  deleteQuizParticipantByAdmin,
+  fetchAllQuizParticipantsForAdmin,
+  saveMyQuizParticipant,
+  signInWithGoogle,
+  signOutAccount,
+  suggestParticipantUsername,
+  updateQuizParticipantStatusByAdmin,
+  type QuizGender,
+  type QuizParticipantRecord,
+  type SaveQuizParticipantInput,
+} from '../lib/firebase';
+
+const CATEGORY_OPTIONS: { value: OlympiadCategory; label: string }[] = [
+  { value: 'Primary', label: 'Primary (Class 3–5)' },
+  { value: 'Junior', label: 'Junior (Class 6–8)' },
+  { value: 'Secondary', label: 'Secondary (Class 9–11 & SSC)' },
+];
+
+function extractReadableError(err: unknown): string {
+  if (!(err instanceof Error)) return 'Something went wrong. Please try again.';
+  try {
+    const parsed = JSON.parse(err.message) as { error?: string };
+    if (parsed && typeof parsed.error === 'string' && parsed.error) {
+      if (parsed.error.includes('PERMISSION_DENIED')) {
+        return 'Permission denied while accessing your quiz account.';
+      }
+      return parsed.error;
+    }
+  } catch {
+    // Plain error string
+  }
+  return err.message;
+}
+
+function formatDateTime(ms: number): string {
+  if (!ms) return '—';
+  try {
+    return new Date(ms).toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return '—';
+  }
+}
+
+export function ParticipantAvatarBox({
+  avatarUrl,
+  name,
+  size = 'lg',
+}: {
+  avatarUrl: string;
+  name: string;
+  size?: 'sm' | 'md' | 'lg';
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const dimClass =
+    size === 'sm'
+      ? 'h-9 w-9 rounded-lg'
+      : size === 'md'
+        ? 'h-12 w-12 rounded-xl'
+        : 'h-28 w-28 rounded-xl';
+  const iconClass =
+    size === 'sm' ? 'h-4 w-4' : size === 'md' ? 'h-6 w-6' : 'h-14 w-14';
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [avatarUrl]);
+
+  if (avatarUrl && !imgFailed) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={name || 'Participant avatar'}
+        onError={() => setImgFailed(true)}
+        className={`${dimClass} shrink-0 border border-border object-cover shadow-xs`}
+      />
+    );
+  }
+
+  return (
+    <div
+      className={`${dimClass} flex shrink-0 items-center justify-center border border-sky-500/30 bg-linear-to-br from-sky-500 to-blue-600 text-white shadow-xs`}
+      aria-hidden="true"
+    >
+      <UserIcon className={iconClass} />
+    </div>
+  );
+}
+
+interface ParticipantFormProps {
+  user: User;
+  initialRecord?: QuizParticipantRecord | null;
+  defaultCategory?: OlympiadCategory;
+  submitLabel: string;
+  onSaved: (saved: QuizParticipantRecord) => void;
+  onCancel?: () => void;
+}
+
+function ParticipantProfileForm({
+  user,
+  initialRecord,
+  defaultCategory = 'Junior',
+  submitLabel,
+  onSaved,
+  onCancel,
+}: ParticipantFormProps) {
+  const [username, setUsername] = useState(
+    initialRecord?.username ?? suggestParticipantUsername(user.uid),
+  );
+  const [name, setName] = useState(
+    initialRecord?.name ?? user.displayName ?? '',
+  );
+  const [mobile, setMobile] = useState(initialRecord?.mobile ?? '');
+  const [gender, setGender] = useState<QuizGender>(
+    initialRecord?.gender ?? 'Male',
+  );
+  const [dateOfBirth, setDateOfBirth] = useState(
+    initialRecord?.dateOfBirth ?? '',
+  );
+  const [address, setAddress] = useState(initialRecord?.address ?? '');
+  const [bio, setBio] = useState(initialRecord?.bio ?? '');
+  const [avatarUrl, setAvatarUrl] = useState(
+    initialRecord?.avatarUrl ?? user.photoURL ?? '',
+  );
+  const [category, setCategory] = useState<OlympiadCategory>(
+    initialRecord?.category ?? defaultCategory,
+  );
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setErrorMsg('');
+    setSaving(true);
+    try {
+      const payload: SaveQuizParticipantInput = {
+        username,
+        name,
+        mobile,
+        gender,
+        dateOfBirth,
+        address,
+        bio,
+        avatarUrl,
+        category,
+      };
+      const saved = await saveMyQuizParticipant(user, payload);
+      onSaved(saved);
+    } catch (err) {
+      setErrorMsg(extractReadableError(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-600 dark:text-rose-400"
+        >
+          {errorMsg}
+        </div>
+      )}
+
+      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center">
+        <ParticipantAvatarBox avatarUrl={avatarUrl.trim()} name={name} size="lg" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <label className="block text-xs font-semibold text-foreground">
+            Avatar Photo URL (Optional)
+          </label>
+          <input
+            type="url"
+            value={avatarUrl}
+            onChange={(e) => setAvatarUrl(e.target.value)}
+            placeholder="https://example.com/photo.jpg (or leave blank for default icon)"
+            maxLength={500}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+          />
+          <p className="text-[11px] text-muted-foreground">
+            Signed in as verified email:{' '}
+            <span className="font-mono font-semibold text-foreground">
+              {user.email}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            Username / Participant ID <span className="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="e.g. 600032"
+            minLength={3}
+            maxLength={32}
+            pattern="^[a-zA-Z0-9_.\-]+$"
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-primary focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            Full Name <span className="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Md. Mursaline Parvez"
+            minLength={2}
+            maxLength={100}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            Mobile Number <span className="text-rose-500">*</span>
+          </label>
+          <input
+            type="tel"
+            required
+            value={mobile}
+            onChange={(e) => setMobile(e.target.value)}
+            placeholder="e.g. 8801XXXXXXXXX"
+            minLength={6}
+            maxLength={24}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-primary focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            Gender <span className="text-rose-500">*</span>
+          </label>
+          <select
+            value={gender}
+            onChange={(e) => setGender(e.target.value as QuizGender)}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+          >
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            Date Of Birth <span className="text-rose-500">*</span>
+          </label>
+          <input
+            type="date"
+            required
+            value={dateOfBirth}
+            onChange={(e) => setDateOfBirth(e.target.value)}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-primary focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            Quiz Category <span className="text-rose-500">*</span>
+          </label>
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value as OlympiadCategory)}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+          >
+            {CATEGORY_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-xs font-semibold text-foreground">
+          Address <span className="text-rose-500">*</span>
+        </label>
+        <input
+          type="text"
+          required
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder="Present Address / District (e.g. Dhaka, Bangladesh)"
+          minLength={3}
+          maxLength={240}
+          className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1.5 block text-xs font-semibold text-foreground">
+          Bio (School / Class / Science Interest)
+        </label>
+        <textarea
+          rows={2}
+          value={bio}
+          onChange={(e) => setBio(e.target.value)}
+          placeholder="Optional — e.g. Class 8, Dhaka Residential Model College"
+          maxLength={400}
+          className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="inline-flex min-h-[40px] cursor-pointer items-center rounded-full border border-border bg-card px-5 py-2 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            Cancel
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={saving}
+          className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {saving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <UserCheck className="h-4 w-4" />
+          )}
+          <span>{saving ? 'Saving Account...' : submitLabel}</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export function ParticipantProfileShowTable({
+  record,
+  isAdminView = false,
+  onToggleStatus,
+  onDelete,
+  busyUid,
+}: {
+  record: QuizParticipantRecord;
+  isAdminView?: boolean;
+  onToggleStatus?: (rec: QuizParticipantRecord) => void;
+  onDelete?: (rec: QuizParticipantRecord) => void;
+  busyUid?: string | null;
+}) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const busy = busyUid === record.uid;
+
+  useEffect(() => {
+    setConfirmDelete(false);
+  }, [record.uid]);
+
+  const rows: { label: string; value: React.ReactNode }[] = [
+    {
+      label: 'Avatar',
+      value: (
+        <ParticipantAvatarBox
+          avatarUrl={record.avatarUrl}
+          name={record.name}
+          size="lg"
+        />
+      ),
+    },
+    {
+      label: 'Username',
+      value: <span className="font-mono font-semibold">{record.username}</span>,
+    },
+    { label: 'Name', value: <span className="font-medium">{record.name}</span> },
+    { label: 'Email', value: record.email },
+    { label: 'Mobile', value: <span className="font-mono">{record.mobile}</span> },
+    { label: 'Gender', value: record.gender },
+    {
+      label: 'Date Of Birth',
+      value: <span className="font-mono">{record.dateOfBirth}</span>,
+    },
+    { label: 'Address', value: record.address || '—' },
+    { label: 'Bio', value: record.bio || '—' },
+    {
+      label: 'Quiz Category',
+      value: (
+        <span className="font-semibold text-primary">
+          {CATEGORY_OPTIONS.find((c) => c.value === record.category)?.label ??
+            record.category}
+        </span>
+      ),
+    },
+    {
+      label: 'Login Count',
+      value: <span className="font-mono tabular-nums">{record.loginCount}</span>,
+    },
+    {
+      label: 'Last Login',
+      value: (
+        <span className="font-mono text-xs">{formatDateTime(record.lastLoginAtMs)}</span>
+      ),
+    },
+    {
+      label: 'Quiz Score',
+      value: (
+        <span className="font-mono text-xs font-semibold tabular-nums text-primary">
+          {record.totalCorrect} correct / {record.totalAttempted} solved
+        </span>
+      ),
+    },
+    {
+      label: 'Status',
+      value:
+        record.status === 'active' ? (
+          <span className="inline-flex items-center rounded-md bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+            Status: Active
+          </span>
+        ) : (
+          <span className="inline-flex items-center rounded-md bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+            Status: Blocked
+          </span>
+        ),
+    },
+    {
+      label: 'Confirmed',
+      value: record.confirmed ? (
+        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <ShieldCheck className="h-3 w-3" />
+          Confirmed
+        </span>
+      ) : (
+        <span className="inline-flex items-center rounded-md bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          Not Confirmed
+        </span>
+      ),
+    },
+    { label: 'Roles', value: `• ${record.role}` },
+    {
+      label: 'Created At',
+      value: (
+        <span className="font-mono text-xs">
+          {formatDateTime(record.createdAtMs)}
+        </span>
+      ),
+    },
+    {
+      label: 'Updated At',
+      value: (
+        <span className="font-mono text-xs">
+          {formatDateTime(record.updatedAtMs)}
+        </span>
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <table className="w-full border-collapse text-left text-xs sm:text-sm">
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.label} className="border-b border-border last:border-b-0">
+                <th className="w-36 bg-muted/35 px-4 py-3 align-top font-semibold text-foreground sm:w-48">
+                  {row.label}
+                </th>
+                <td className="px-4 py-3 text-muted-foreground break-words">
+                  {row.value}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {isAdminView && onToggleStatus && onDelete && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onToggleStatus(record)}
+            className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 ${
+              record.status === 'active' ? 'bg-rose-600' : 'bg-emerald-600'
+            }`}
+          >
+            {busy ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : record.status === 'active' ? (
+              <Ban className="h-3.5 w-3.5" />
+            ) : (
+              <CheckCircle2 className="h-3.5 w-3.5" />
+            )}
+            <span>{record.status === 'active' ? 'Block' : 'Activate'}</span>
+          </button>
+
+          {!confirmDelete ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirmDelete(true)}
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Delete</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5">
+              <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                Confirm delete?
+              </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onDelete(record)}
+                className="cursor-pointer rounded bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white"
+              >
+                Yes, Delete
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="cursor-pointer rounded border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function QuizAccountSetupCard({
+  user,
+  defaultCategory,
+  onSignedIn,
+  onSaved,
+}: {
+  user: User | null;
+  defaultCategory: OlympiadCategory;
+  onSignedIn: (user: User) => void;
+  onSaved: (record: QuizParticipantRecord) => void;
+}) {
+  const [signingIn, setSigningIn] = useState(false);
+  const [authError, setAuthError] = useState('');
+
+  async function handleGoogleLogin() {
+    setAuthError('');
+    setSigningIn(true);
+    try {
+      const signedUser = await signInWithGoogle();
+      onSignedIn(signedUser);
+    } catch (err) {
+      setAuthError(extractReadableError(err));
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  return (
+    <div className="glass glow-border mt-6 rounded-3xl p-6 sm:p-8">
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
+        <div>
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+            Participant Account Required
+          </span>
+          <h3 className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl">
+            {user
+              ? 'Complete Your BdJSO Quiz Account Profile'
+              : 'Open a BdJSO Quiz Account to Participate'}
+          </h3>
+          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
+            Every Weekly & Monthly Quiz participant needs a verified BdJSO profile
+            with Avatar, Username, Name, Email, Mobile, Gender, Date Of Birth,
+            Address, and Bio.
+          </p>
+        </div>
+
+        {user && (
+          <button
+            type="button"
+            onClick={() => void signOutAccount()}
+            className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-full border border-border px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            <span>Switch Account</span>
+          </button>
+        )}
+      </div>
+
+      {!user ? (
+        <div className="mt-6 flex flex-col items-start justify-between gap-6 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center">
+          <div className="space-y-2">
+            <h4 className="font-display text-base font-bold text-foreground">
+              Step 1: Verify Your Email with Google
+            </h4>
+            <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              Sign in with Google to confirm your email address, then fill out
+              your official participant profile card to unlock all Weekly &amp;
+              Monthly quizzes across Primary, Junior, and Secondary categories.
+            </p>
+          </div>
+          <div className="shrink-0 space-y-2">
+            <button
+              type="button"
+              disabled={signingIn}
+              onClick={() => void handleGoogleLogin()}
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
+            >
+              {signingIn ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <LogIn className="h-4 w-4" />
+              )}
+              <span>{signingIn ? 'Connecting...' : 'Sign In & Open Account'}</span>
+            </button>
+            {authError && (
+              <p className="text-xs font-medium text-rose-500">{authError}</p>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6">
+          <ParticipantProfileForm
+            user={user}
+            defaultCategory={defaultCategory}
+            submitLabel="Create Quiz Account & Enter Quiz"
+            onSaved={onSaved}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export type AccountModalTab = 'profile' | 'edit' | 'admin';
+
+export function QuizAccountModal({
+  open,
+  initialTab,
+  user,
+  participant,
+  isAdmin,
+  onClose,
+  onParticipantUpdated,
+}: {
+  open: boolean;
+  initialTab: AccountModalTab;
+  user: User;
+  participant: QuizParticipantRecord;
+  isAdmin: boolean;
+  onClose: () => void;
+  onParticipantUpdated: (next: QuizParticipantRecord) => void;
+}) {
+  const [tab, setTab] = useState<AccountModalTab>(initialTab);
+  const [adminUsers, setAdminUsers] = useState<QuizParticipantRecord[]>([]);
+  const [selectedAdminUser, setSelectedAdminUser] =
+    useState<QuizParticipantRecord | null>(null);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [busyUid, setBusyUid] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      setTab(initialTab);
+      setSelectedAdminUser(null);
+      setAdminError('');
+    }
+  }, [open, initialTab]);
+
+  useEffect(() => {
+    if (!open || !isAdmin || tab !== 'admin') return;
+    let active = true;
+    setAdminLoading(true);
+    setAdminError('');
+    fetchAllQuizParticipantsForAdmin()
+      .then((list) => {
+        if (!active) return;
+        setAdminUsers(list);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setAdminError(extractReadableError(err));
+      })
+      .finally(() => {
+        if (active) setAdminLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, isAdmin, tab]);
+
+  const filteredUsers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return adminUsers;
+    return adminUsers.filter(
+      (u) =>
+        u.name.toLowerCase().includes(q) ||
+        u.username.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.mobile.toLowerCase().includes(q),
+    );
+  }, [adminUsers, searchQuery]);
+
+  async function handleAdminToggleStatus(target: QuizParticipantRecord) {
+    const nextStatus = target.status === 'active' ? 'blocked' : 'active';
+    setBusyUid(target.uid);
+    setAdminError('');
+    try {
+      await updateQuizParticipantStatusByAdmin(target.uid, nextStatus);
+      const updated: QuizParticipantRecord = {
+        ...target,
+        status: nextStatus,
+        updatedAtMs: Date.now(),
+      };
+      setAdminUsers((prev) =>
+        prev.map((item) => (item.uid === target.uid ? updated : item)),
+      );
+      setSelectedAdminUser((prev) =>
+        prev && prev.uid === target.uid ? updated : prev,
+      );
+      if (target.uid === participant.uid) {
+        onParticipantUpdated(updated);
+      }
+    } catch (err) {
+      setAdminError(extractReadableError(err));
+    } finally {
+      setBusyUid(null);
+    }
+  }
+
+  async function handleAdminDelete(target: QuizParticipantRecord) {
+    setBusyUid(target.uid);
+    setAdminError('');
+    try {
+      await deleteQuizParticipantByAdmin(target.uid);
+      setAdminUsers((prev) => prev.filter((item) => item.uid !== target.uid));
+      setSelectedAdminUser(null);
+    } catch (err) {
+      setAdminError(extractReadableError(err));
+    } finally {
+      setBusyUid(null);
+    }
+  }
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs sm:p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quiz Participant Account"
+    >
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl">
+        {/* Top bar matching BdJSO Online Users Show style */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="truncate font-display text-base font-bold text-foreground sm:text-lg">
+                {tab === 'admin' && selectedAdminUser
+                  ? `${selectedAdminUser.name} | ${selectedAdminUser.username}`
+                  : tab === 'admin'
+                    ? 'Quiz Participants Directory'
+                    : `${participant.name} | ${participant.username}`}
+              </h3>
+              <span className="text-xs font-medium text-muted-foreground">
+                {tab === 'edit'
+                  ? 'Edit Profile'
+                  : tab === 'admin' && !selectedAdminUser
+                    ? 'Users List'
+                    : 'Users Show'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedAdminUser(null);
+                setTab('profile');
+              }}
+              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                tab === 'profile'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'border border-border bg-background text-foreground hover:border-primary/40'
+              }`}
+            >
+              <UserIcon className="h-3.5 w-3.5" />
+              <span>Profile</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={participant.status === 'blocked'}
+              onClick={() => setTab('edit')}
+              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                tab === 'edit'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'border border-border bg-background text-foreground hover:border-primary/40'
+              }`}
+            >
+              <Edit3 className="h-3.5 w-3.5" />
+              <span>Edit</span>
+            </button>
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedAdminUser(null);
+                  setTab('admin');
+                }}
+                className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  tab === 'admin'
+                    ? 'bg-indigo-600 text-white'
+                    : 'border border-border bg-background text-foreground hover:border-indigo-500/40'
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+                <span>Admin Users</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                void signOutAccount();
+                onClose();
+              }}
+              title="Sign out"
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-rose-500/40 hover:text-rose-500"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close modal"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Modal Body */}
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+          {tab === 'profile' && (
+            <div className="space-y-4">
+              {participant.status === 'blocked' && (
+                <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-600 dark:text-rose-400">
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    This quiz account has been blocked by an administrator.
+                    Submissions and profile edits are disabled.
+                  </span>
+                </div>
+              )}
+              <ParticipantProfileShowTable record={participant} />
+            </div>
+          )}
+
+          {tab === 'edit' && (
+            <ParticipantProfileForm
+              user={user}
+              initialRecord={participant}
+              submitLabel="Save Changes"
+              onSaved={(updated) => {
+                onParticipantUpdated(updated);
+                setTab('profile');
+              }}
+              onCancel={() => setTab('profile')}
+            />
+          )}
+
+          {tab === 'admin' && isAdmin && (
+            <div className="space-y-4">
+              {adminError && (
+                <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-600 dark:text-rose-400">
+                  {adminError}
+                </div>
+              )}
+
+              {selectedAdminUser ? (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedAdminUser(null)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40"
+                    >
+                      <List className="h-3.5 w-3.5" />
+                      <span>Back to Users List</span>
+                    </button>
+                  </div>
+                  <ParticipantProfileShowTable
+                    record={selectedAdminUser}
+                    isAdminView
+                    busyUid={busyUid}
+                    onToggleStatus={(rec) => void handleAdminToggleStatus(rec)}
+                    onDelete={(rec) => void handleAdminDelete(rec)}
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="relative flex-1">
+                      <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search by name, username, email, or mobile..."
+                        className="w-full rounded-xl border border-border bg-card py-2 pr-4 pl-10 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
+                      />
+                    </div>
+                    <div className="font-mono text-xs text-muted-foreground">
+                      {filteredUsers.length} participant
+                      {filteredUsers.length === 1 ? '' : 's'}
+                    </div>
+                  </div>
+
+                  {adminLoading ? (
+                    <div className="flex items-center justify-center py-12 text-xs text-muted-foreground">
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
+                      <span>Loading registered quiz participants...</span>
+                    </div>
+                  ) : filteredUsers.length === 0 ? (
+                    <div className="rounded-2xl border border-border bg-card p-8 text-center text-xs text-muted-foreground">
+                      No matching quiz participant accounts found.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+                      <table className="w-full border-collapse text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+                            <th className="px-4 py-3 font-semibold">Participant</th>
+                            <th className="px-4 py-3 font-semibold">Username</th>
+                            <th className="px-4 py-3 font-semibold">Mobile</th>
+                            <th className="px-4 py-3 font-semibold">Category</th>
+                            <th className="px-4 py-3 font-semibold">Score</th>
+                            <th className="px-4 py-3 font-semibold">Status</th>
+                            <th className="px-4 py-3 text-right font-semibold">
+                              Action
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredUsers.map((item) => (
+                            <tr
+                              key={item.uid}
+                              className="border-b border-border last:border-b-0 hover:bg-muted/25"
+                            >
+                              <td className="px-4 py-3">
+                                <div className="flex items-center gap-2.5">
+                                  <ParticipantAvatarBox
+                                    avatarUrl={item.avatarUrl}
+                                    name={item.name}
+                                    size="sm"
+                                  />
+                                  <div className="min-w-0">
+                                    <div className="truncate font-semibold text-foreground">
+                                      {item.name}
+                                    </div>
+                                    <div className="truncate text-[11px] text-muted-foreground">
+                                      {item.email}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-4 py-3 font-mono font-medium text-foreground">
+                                {item.username}
+                              </td>
+                              <td className="px-4 py-3 font-mono text-muted-foreground">
+                                {item.mobile}
+                              </td>
+                              <td className="px-4 py-3 text-foreground">
+                                {item.category}
+                              </td>
+                              <td className="px-4 py-3 font-mono tabular-nums text-primary">
+                                {item.totalCorrect}/{item.totalAttempted}
+                              </td>
+                              <td className="px-4 py-3">
+                                <span
+                                  className={`inline-flex rounded px-2 py-0.5 text-[10px] font-bold text-white ${
+                                    item.status === 'active'
+                                      ? 'bg-indigo-600'
+                                      : 'bg-rose-600'
+                                  }`}
+                                >
+                                  {item.status === 'active' ? 'Active' : 'Blocked'}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedAdminUser(item)}
+                                  className="cursor-pointer rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
+                                >
+                                  Users Show
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -28,6 +28,7 @@ import {
 import firebaseConfig from '../../firebase-applet-config.json';
 import type { ExecutiveGroup, ExecutivePerson } from '../data/executivesData';
 import type { YearlyStageType } from '../data/bdjsoYearlyBlogData';
+import type { OlympiadCategory, QuizTrack } from '../data/bdjsoData';
 
 const app = initializeApp(firebaseConfig);
 const configuredDbId = (firebaseConfig as { firestoreDatabaseId?: string })
@@ -1091,4 +1092,381 @@ export async function deleteBlogDispatch(dispatchId: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+export type QuizParticipantStatus = 'active' | 'blocked';
+export type QuizGender = 'Male' | 'Female' | 'Other';
+
+export interface QuizParticipantRecord {
+  uid: string;
+  username: string;
+  name: string;
+  email: string;
+  mobile: string;
+  gender: QuizGender;
+  dateOfBirth: string;
+  address: string;
+  bio: string;
+  avatarUrl: string;
+  category: OlympiadCategory;
+  role: 'Participant';
+  status: QuizParticipantStatus;
+  confirmed: boolean;
+  loginCount: number;
+  lastLoginAtMs: number;
+  totalAttempted: number;
+  totalCorrect: number;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+export interface SaveQuizParticipantInput {
+  username: string;
+  name: string;
+  mobile: string;
+  gender: QuizGender;
+  dateOfBirth: string;
+  address: string;
+  bio: string;
+  avatarUrl: string;
+  category: OlympiadCategory;
+}
+
+export interface QuizAttemptRecord {
+  questionId: string;
+  uid: string;
+  track: QuizTrack;
+  category: OlympiadCategory;
+  selectedIndex: number;
+  isCorrect: boolean;
+  answeredAtMs: number;
+}
+
+export function suggestParticipantUsername(uid: string): string {
+  let hash = 0;
+  for (let i = 0; i < uid.length; i += 1) {
+    hash = (hash * 31 + uid.charCodeAt(i)) % 10000;
+  }
+  return `60${String(hash).padStart(4, '0')}`;
+}
+
+function mapQuizParticipantDoc(
+  uid: string,
+  data: Record<string, unknown>,
+): QuizParticipantRecord {
+  const rawGender = String(data.gender ?? 'Male');
+  const gender: QuizGender =
+    rawGender === 'Female' || rawGender === 'Other' ? rawGender : 'Male';
+  const rawCategory = String(data.category ?? 'Junior');
+  const category: OlympiadCategory =
+    rawCategory === 'Primary' || rawCategory === 'Secondary'
+      ? rawCategory
+      : 'Junior';
+  const rawStatus = String(data.status ?? 'active');
+  const status: QuizParticipantStatus =
+    rawStatus === 'blocked' ? 'blocked' : 'active';
+
+  return {
+    uid: String(data.uid ?? uid),
+    username: String(data.username ?? suggestParticipantUsername(uid)),
+    name: String(data.name ?? ''),
+    email: String(data.email ?? ''),
+    mobile: String(data.mobile ?? ''),
+    gender,
+    dateOfBirth: String(data.dateOfBirth ?? ''),
+    address: String(data.address ?? ''),
+    bio: String(data.bio ?? ''),
+    avatarUrl: String(data.avatarUrl ?? ''),
+    category,
+    role: 'Participant',
+    status,
+    confirmed: Boolean(data.confirmed ?? true),
+    loginCount: Math.max(1, Number(data.loginCount ?? 1)),
+    lastLoginAtMs: toTimestampMs(data.lastLoginAt),
+    totalAttempted: Math.max(0, Number(data.totalAttempted ?? 0)),
+    totalCorrect: Math.max(0, Number(data.totalCorrect ?? 0)),
+    createdAtMs: toTimestampMs(data.createdAt),
+    updatedAtMs: toTimestampMs(data.updatedAt),
+  };
+}
+
+export async function fetchMyQuizParticipant(
+  user: User,
+): Promise<QuizParticipantRecord | null> {
+  const path = `quizParticipants/${user.uid}`;
+  try {
+    const snap = await getDoc(doc(db, 'quizParticipants', user.uid));
+    if (!snap.exists()) return null;
+    return mapQuizParticipantDoc(snap.id, snap.data());
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function saveMyQuizParticipant(
+  user: User,
+  input: SaveQuizParticipantInput,
+): Promise<QuizParticipantRecord> {
+  if (!user.emailVerified || !user.email) {
+    throw new Error('Please sign in with a verified Google account first.');
+  }
+
+  const cleanUsername = input.username.trim().slice(0, 32);
+  const cleanName = input.name.trim().slice(0, 100);
+  const cleanMobile = input.mobile.trim().slice(0, 24);
+  const cleanDob = input.dateOfBirth.trim().slice(0, 10);
+  const cleanAddress = input.address.trim().slice(0, 240);
+  const cleanBio = input.bio.trim().slice(0, 400);
+  const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
+  const gender: QuizGender =
+    input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
+  const category: OlympiadCategory =
+    input.category === 'Primary' || input.category === 'Secondary'
+      ? input.category
+      : 'Junior';
+
+  if (!/^[a-zA-Z0-9_.\-]{3,32}$/.test(cleanUsername)) {
+    throw new Error(
+      'Username must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.',
+    );
+  }
+  if (cleanName.length < 2) {
+    throw new Error('Full Name must be at least 2 characters.');
+  }
+  if (cleanMobile.length < 6) {
+    throw new Error('Please enter a valid mobile number (at least 6 characters).');
+  }
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(cleanDob)) {
+    throw new Error('Please select your valid Date Of Birth.');
+  }
+  if (cleanAddress.length < 3) {
+    throw new Error('Please enter your present address (at least 3 characters).');
+  }
+  if (input.avatarUrl.trim() && !cleanAvatarUrl) {
+    throw new Error('Avatar URL must start with https:// (or leave blank).');
+  }
+
+  const docRef = doc(db, 'quizParticipants', user.uid);
+  const path = `quizParticipants/${user.uid}`;
+
+  try {
+    const existing = await getDoc(docRef);
+    if (existing.exists()) {
+      if (existing.data().status === 'blocked') {
+        throw new Error(
+          'Your quiz account is currently blocked by an administrator and cannot be modified.',
+        );
+      }
+      await updateDoc(docRef, {
+        username: cleanUsername,
+        name: cleanName,
+        mobile: cleanMobile,
+        gender,
+        dateOfBirth: cleanDob,
+        address: cleanAddress,
+        bio: cleanBio,
+        avatarUrl: cleanAvatarUrl,
+        category,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(docRef, {
+        uid: user.uid,
+        username: cleanUsername,
+        name: cleanName,
+        email: user.email,
+        mobile: cleanMobile,
+        gender,
+        dateOfBirth: cleanDob,
+        address: cleanAddress,
+        bio: cleanBio,
+        avatarUrl: cleanAvatarUrl,
+        category,
+        role: 'Participant',
+        status: 'active',
+        confirmed: true,
+        loginCount: 1,
+        lastLoginAt: serverTimestamp(),
+        totalAttempted: 0,
+        totalCorrect: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    const refreshed = await getDoc(docRef);
+    if (!refreshed.exists()) {
+      throw new Error('Failed to load saved quiz participant account.');
+    }
+    return mapQuizParticipantDoc(refreshed.id, refreshed.data());
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function recordQuizLoginBump(
+  uid: string,
+  currentLoginCount: number,
+): Promise<QuizParticipantRecord | null> {
+  const docRef = doc(db, 'quizParticipants', uid);
+  try {
+    await updateDoc(docRef, {
+      loginCount: currentLoginCount + 1,
+      lastLoginAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    const refreshed = await getDoc(docRef);
+    return refreshed.exists()
+      ? mapQuizParticipantDoc(refreshed.id, refreshed.data())
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchMyQuizAttempts(
+  uid: string,
+): Promise<QuizAttemptRecord[]> {
+  const path = `quizParticipants/${uid}/attempts`;
+  try {
+    const q = query(
+      collection(db, 'quizParticipants', uid, 'attempts'),
+      limit(200),
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((docSnap) => {
+      const d = docSnap.data();
+      const rawTrack = String(d.track ?? 'weekly');
+      const track: QuizTrack = rawTrack === 'monthly' ? 'monthly' : 'weekly';
+      const rawCat = String(d.category ?? 'Junior');
+      const category: OlympiadCategory =
+        rawCat === 'Primary' || rawCat === 'Secondary' ? rawCat : 'Junior';
+      return {
+        questionId: String(d.questionId ?? docSnap.id),
+        uid: String(d.uid ?? uid),
+        track,
+        category,
+        selectedIndex: Math.min(3, Math.max(0, Number(d.selectedIndex ?? 0))),
+        isCorrect: Boolean(d.isCorrect),
+        answeredAtMs: toTimestampMs(d.answeredAt),
+      };
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function recordMyQuizAttempt(params: {
+  uid: string;
+  questionId: string;
+  track: QuizTrack;
+  category: OlympiadCategory;
+  selectedIndex: number;
+  isCorrect: boolean;
+  nextTotalAttempted: number;
+  nextTotalCorrect: number;
+}): Promise<void> {
+  const cleanQId = sanitizeOptionalDocId(params.questionId);
+  if (!cleanQId) throw new Error('Invalid quiz question identifier.');
+
+  const path = `quizParticipants/${params.uid}/attempts/${cleanQId}`;
+  try {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'quizParticipants', params.uid, 'attempts', cleanQId), {
+      questionId: cleanQId,
+      uid: params.uid,
+      track: params.track,
+      category: params.category,
+      selectedIndex: Math.min(3, Math.max(0, Math.round(params.selectedIndex))),
+      isCorrect: Boolean(params.isCorrect),
+      answeredAt: serverTimestamp(),
+    });
+    batch.update(doc(db, 'quizParticipants', params.uid), {
+      totalAttempted: Math.max(0, Math.round(params.nextTotalAttempted)),
+      totalCorrect: Math.min(
+        Math.max(0, Math.round(params.nextTotalAttempted)),
+        Math.max(0, Math.round(params.nextTotalCorrect)),
+      ),
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function resetMyQuizAttempts(
+  uid: string,
+  questionIds: string[],
+): Promise<void> {
+  const path = `quizParticipants/${uid}`;
+  try {
+    const batch = writeBatch(db);
+    for (const qId of questionIds.slice(0, 200)) {
+      const cleanQId = sanitizeOptionalDocId(qId);
+      if (cleanQId) {
+        batch.delete(doc(db, 'quizParticipants', uid, 'attempts', cleanQId));
+      }
+    }
+    batch.update(doc(db, 'quizParticipants', uid), {
+      totalAttempted: 0,
+      totalCorrect: 0,
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function fetchAllQuizParticipantsForAdmin(): Promise<
+  QuizParticipantRecord[]
+> {
+  const path = 'quizParticipants';
+  try {
+    const q = query(
+      collection(db, path),
+      orderBy('createdAt', 'desc'),
+      limit(100),
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map((docSnap) =>
+      mapQuizParticipantDoc(docSnap.id, docSnap.data()),
+    );
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function updateQuizParticipantStatusByAdmin(
+  uid: string,
+  status: QuizParticipantStatus,
+): Promise<void> {
+  const path = `quizParticipants/${uid}`;
+  try {
+    await updateDoc(doc(db, 'quizParticipants', uid), {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteQuizParticipantByAdmin(uid: string): Promise<void> {
+  const path = `quizParticipants/${uid}`;
+  try {
+    const attemptsSnap = await getDocs(
+      query(collection(db, 'quizParticipants', uid, 'attempts'), limit(200)),
+    );
+    const batch = writeBatch(db);
+    for (const attemptDoc of attemptsSnap.docs) {
+      batch.delete(attemptDoc.ref);
+    }
+    batch.delete(doc(db, 'quizParticipants', uid));
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 
