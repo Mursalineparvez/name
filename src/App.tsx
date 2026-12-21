@@ -38,7 +38,11 @@ import {
 } from './components/ResultsAndIjsoSections';
 import { SearchPaletteModal } from './components/SearchPaletteModal';
 import { SponsorsSection } from './components/SponsorsSection';
-import type { PageRoute } from './data/bdjsoData';
+import type {
+  OlympiadCategory,
+  PageRoute,
+  QuizTrack,
+} from './data/bdjsoData';
 import {
   DEFAULT_HERO_BANNER_CONFIG,
   isRegistrationCurrentlyActive,
@@ -75,6 +79,11 @@ export default function App() {
     readRouteFromHash(),
   );
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [quizPreset, setQuizPreset] = useState<{
+    track: QuizTrack;
+    category: OlympiadCategory | 'All';
+    nonce: number;
+  }>({ track: 'weekly', category: 'All', nonce: 0 });
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return localStorage.getItem(THEME_STORAGE_KEY) !== 'light';
@@ -174,6 +183,15 @@ export default function App() {
     }
   }
 
+  function handleSelectQuiz(track: QuizTrack, category?: OlympiadCategory) {
+    setQuizPreset((prev) => ({
+      track,
+      category: category ?? 'All',
+      nonce: prev.nonce + 1,
+    }));
+    navigateTo('quiz-arena');
+  }
+
   function handleSaveRecord(record: RegistrationRecord | null) {
     setRegistrationRecord(record);
     try {
@@ -220,6 +238,7 @@ export default function App() {
           activeRoute={activeRoute}
           activeSection={activeSection}
           onNavigate={navigateTo}
+          onSelectQuiz={handleSelectQuiz}
           onOpenSearch={() => setSearchOpen(true)}
           isDark={isDark}
           onToggleTheme={() => setIsDark((prev) => !prev)}
@@ -321,11 +340,21 @@ export default function App() {
                   <PastPapersSection
                     onOpenPayment={() => openPaymentModal('books-bundle')}
                   />
-                  <QuizArena />
+                  <QuizArena
+                    presetTrack={quizPreset.track}
+                    presetCategory={quizPreset.category}
+                    presetNonce={quizPreset.nonce}
+                  />
                 </>
               )}
 
-              {activeRoute === 'quiz-arena' && <QuizArena />}
+              {activeRoute === 'quiz-arena' && (
+                <QuizArena
+                  presetTrack={quizPreset.track}
+                  presetCategory={quizPreset.category}
+                  presetNonce={quizPreset.nonce}
+                />
+              )}
 
               {activeRoute === 'blog' && <BlogSection />}
 

@@ -13,8 +13,11 @@ export type PageRoute =
   | 'payment'
   | 'contact';
 
+export type QuizTrack = 'weekly' | 'monthly';
+
 export interface QuizQuestion {
   id: string;
+  track: QuizTrack;
   discipline: Discipline;
   category: OlympiadCategory;
   yearTag: string;
@@ -1169,6 +1172,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'phy-1',
+    track: 'weekly',
     discipline: 'Physics',
     category: 'Secondary',
     yearTag: 'BdJSO National',
@@ -1181,6 +1185,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'chem-1',
+    track: 'weekly',
     discipline: 'Chemistry',
     category: 'Secondary',
     yearTag: 'BdJSO Camp',
@@ -1198,6 +1203,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'bio-1',
+    track: 'weekly',
     discipline: 'Biology',
     category: 'Secondary',
     yearTag: 'BdJSO Regional',
@@ -1215,6 +1221,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'phy-2',
+    track: 'weekly',
     discipline: 'Physics',
     category: 'Junior',
     yearTag: 'BdJSO Regional',
@@ -1232,6 +1239,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'chem-2',
+    track: 'weekly',
     discipline: 'Chemistry',
     category: 'Junior',
     yearTag: 'BdJSO National',
@@ -1249,6 +1257,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'bio-2',
+    track: 'weekly',
     discipline: 'Biology',
     category: 'Junior',
     yearTag: 'BdJSO Regional',
@@ -1266,6 +1275,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'phy-3',
+    track: 'weekly',
     discipline: 'Physics',
     category: 'Primary',
     yearTag: 'BdJSO Primary',
@@ -1283,6 +1293,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'bio-3',
+    track: 'weekly',
     discipline: 'Biology',
     category: 'Primary',
     yearTag: 'BdJSO Primary',
@@ -1299,7 +1310,129 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       'Tidal mudflats in the Sundarbans are waterlogged and hypoxic. Pneumatophores rise above the mud with lenticel pores so the root cells can obtain oxygen directly from the atmosphere for cellular respiration.',
   },
   {
+    id: 'chem-4',
+    track: 'weekly',
+    discipline: 'Chemistry',
+    category: 'Primary',
+    yearTag: 'BdJSO Primary',
+    prompt:
+      'A student dissolves two teaspoons of table salt in a glass of water until no salt crystals are visible. Why can the clear solution still conduct electricity much better than pure water?',
+    options: [
+      'Salt turns into liquid metal inside water',
+      'Dissolved Na+ and Cl- ions move freely and carry electric charge',
+      'Pure water boils and releases hydrogen gas',
+      'Salt molecules block light and push electrons faster',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Pure water has very few free ions. When table salt (NaCl) dissolves, it separates into positively charged sodium ions (Na+) and negatively charged chloride ions (Cl-) that move freely to conduct electric current.',
+  },
+  {
+    id: 'phy-m-p1',
+    track: 'monthly',
+    discipline: 'Physics',
+    category: 'Primary',
+    yearTag: 'Monthly Primary',
+    prompt:
+      'A torch shines directly onto an opaque wooden ball placed in front of a white wall. What happens to the size of the ball’s shadow on the wall if you move the ball closer to the torch?',
+    options: [
+      'The shadow becomes smaller and sharper',
+      'The shadow becomes larger on the wall',
+      'The shadow disappears completely',
+      'The shadow stays the exact same size',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Light travels in straight lines. Moving the opaque ball closer to the light source blocks a wider cone of light rays, casting a larger shadow on the wall.',
+  },
+  {
+    id: 'chem-m-p1',
+    track: 'monthly',
+    discipline: 'Chemistry',
+    category: 'Primary',
+    yearTag: 'Monthly Primary',
+    prompt:
+      'Why does a sealed empty plastic bottle partially crumple inward when placed inside a freezer for a few hours?',
+    options: [
+      'Plastic absorbs cold water vapor from the freezer',
+      'Cooling causes the trapped air inside to contract and lower its pressure',
+      'Cold temperatures destroy oxygen molecules inside the bottle',
+      'The freezer removes air through the plastic cap automatically',
+    ],
+    correctIndex: 1,
+    explanation:
+      'When the trapped air inside cools, gas molecules move slower and exert less outward pressure against the walls, so higher outside air pressure pushes the bottle inward.',
+  },
+  {
+    id: 'bio-m-p1',
+    track: 'monthly',
+    discipline: 'Biology',
+    category: 'Primary',
+    yearTag: 'Monthly Primary',
+    prompt:
+      'Why do healthy green plant leaves mostly appear green under daylight?',
+    options: [
+      'Chlorophyll absorbs green light and turns it into starch',
+      'Chlorophyll reflects green wavelengths while absorbing red and blue light',
+      'Plant veins pump green sap from soil nutrients',
+      'Sunlight contains only green rays during daytime',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Chlorophyll pigments absorb red and blue wavelengths of sunlight to power photosynthesis and reflect green wavelengths back to our eyes.',
+  },
+  {
+    id: 'phy-m-j1',
+    track: 'monthly',
+    discipline: 'Physics',
+    category: 'Junior',
+    yearTag: 'Monthly Junior',
+    prompt:
+      'A solid metal sphere weighs 5.0 N in air and 3.8 N when fully submerged in pure water. What is the upward buoyant force acting on the sphere?',
+    options: ['1.2 N', '3.8 N', '5.0 N', '8.8 N'],
+    correctIndex: 0,
+    explanation:
+      'By Archimedes’ principle, the apparent loss of weight in fluid equals the upward buoyant force: F_b = 5.0 N − 3.8 N = 1.2 N.',
+  },
+  {
+    id: 'chem-m-j1',
+    track: 'monthly',
+    discipline: 'Chemistry',
+    category: 'Junior',
+    yearTag: 'Monthly Junior',
+    prompt:
+      'Which statement best explains why sprinkling common salt (NaCl) on icy roads helps melt ice below 0 °C?',
+    options: [
+      'Salt reacts explosively with ice to release heat',
+      'Dissolved ions lower the freezing point of water (freezing-point depression)',
+      'Salt turns ice directly into water vapor without melting',
+      'Sodium ions raise the melting point of ice above 10 °C',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Dissolved Na+ and Cl- ions interfere with water molecules forming an ice crystal lattice, lowering water’s freezing point so ice melts even below 0 °C.',
+  },
+  {
+    id: 'bio-m-j1',
+    track: 'monthly',
+    discipline: 'Biology',
+    category: 'Junior',
+    yearTag: 'Monthly Junior',
+    prompt:
+      'Which blood vessel carries freshly oxygenated blood from the lungs directly into the left atrium of the human heart?',
+    options: [
+      'Pulmonary artery',
+      'Pulmonary vein',
+      'Superior vena cava',
+      'Aorta',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Unlike systemic veins, the pulmonary veins carry oxygenated blood from the lungs back into the left atrium so it can be pumped to the body.',
+  },
+  {
     id: 'chem-3',
+    track: 'monthly',
     discipline: 'Chemistry',
     category: 'Secondary',
     yearTag: 'IJSO Experimental',
@@ -1317,6 +1450,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'phy-4',
+    track: 'monthly',
     discipline: 'Physics',
     category: 'Secondary',
     yearTag: 'BdJSO National',
@@ -1334,6 +1468,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     id: 'bio-4',
+    track: 'monthly',
     discipline: 'Biology',
     category: 'Secondary',
     yearTag: 'IJSO Experimental',
@@ -1348,23 +1483,6 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'Lower pH (higher H+ concentration) and elevated CO2 stabilize the tense (T) state of hemoglobin, shifting the oxygen dissociation curve to the right. This lowers O2 affinity in metabolically active tissues so hemoglobin unloads more oxygen precisely where it is needed.',
-  },
-  {
-    id: 'chem-4',
-    discipline: 'Chemistry',
-    category: 'Primary',
-    yearTag: 'BdJSO Primary',
-    prompt:
-      'A student dissolves two teaspoons of table salt in a glass of water until no salt crystals are visible. Why can the clear solution still conduct electricity much better than pure water?',
-    options: [
-      'Salt turns into liquid metal inside water',
-      'Dissolved Na+ and Cl- ions move freely and carry electric charge',
-      'Pure water boils and releases hydrogen gas',
-      'Salt molecules block light and push electrons faster',
-    ],
-    correctIndex: 1,
-    explanation:
-      'Pure water has very few free ions. When table salt (NaCl) dissolves, it separates into positively charged sodium ions (Na+) and negatively charged chloride ions (Cl-) that move freely to conduct electric current.',
   },
 ];
 

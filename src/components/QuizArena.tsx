@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Calendar,
+  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -11,6 +13,7 @@ import {
   QUIZ_QUESTIONS,
   type Discipline,
   type OlympiadCategory,
+  type QuizTrack,
 } from '../data/bdjsoData';
 import { SectionEyebrow } from './MotionPrimitives';
 
@@ -25,15 +28,46 @@ interface SavedQuizStats {
 const STORAGE_KEY = 'bdjso_quiz_progress_v1';
 const TIMED_SECONDS = 300;
 
+const TRACK_META: Record<
+  QuizTrack,
+  { title: string; subtitle: string; badge: string }
+> = {
+  weekly: {
+    title: 'Weekly Quiz',
+    subtitle: 'Friday Science Challenge · Concept Drills Across All 3 Categories',
+    badge: 'Weekly Track',
+  },
+  monthly: {
+    title: 'Monthly Quiz',
+    subtitle: 'Monthly Olympiad Grand Mock · Deeper Multi-Concept Problems',
+    badge: 'Monthly Track',
+  },
+};
+
+const CATEGORY_SUBTITLE: Record<OlympiadCategory, string> = {
+  Primary: 'Class 3–5',
+  Junior: 'Class 6–8',
+  Secondary: 'Class 9–11 & SSC',
+};
+
 function formatCountdown(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export function QuizArena() {
+export function QuizArena({
+  presetTrack = 'weekly',
+  presetCategory = 'All',
+  presetNonce = 0,
+}: {
+  presetTrack?: QuizTrack;
+  presetCategory?: LevelFilter;
+  presetNonce?: number;
+}) {
+  const [track, setTrack] = useState<QuizTrack>(presetTrack);
   const [subject, setSubject] = useState<SubjectFilter>('All');
-  const [level, setLevel] = useState<LevelFilter>('All');
+  const [level, setLevel] = useState<LevelFilter>(presetCategory);
   const [mode, setMode] = useState<ArenaMode>('practice');
   const [secondsLeft, setSecondsLeft] = useState(TIMED_SECONDS);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -70,17 +104,31 @@ export function QuizArena() {
     return () => window.clearInterval(timer);
   }, [mode, timerRunning, secondsLeft]);
 
+  useEffect(() => {
+    if (presetNonce > 0) {
+      setTrack(presetTrack);
+      setLevel(presetCategory);
+      setSubject('All');
+      setCurrentIndex(0);
+    }
+  }, [presetNonce, presetTrack, presetCategory]);
+
+  const trackQuestions = useMemo(
+    () => QUIZ_QUESTIONS.filter((q) => q.track === track),
+    [track],
+  );
+
   const filteredQuestions = useMemo(() => {
-    return QUIZ_QUESTIONS.filter((q) => {
+    return trackQuestions.filter((q) => {
       const matchSubject = subject === 'All' || q.discipline === subject;
       const matchLevel = level === 'All' || q.category === level;
       return matchSubject && matchLevel;
     });
-  }, [subject, level]);
+  }, [trackQuestions, subject, level]);
 
   useEffect(() => {
     setCurrentIndex(0);
-  }, [subject, level]);
+  }, [track, subject, level]);
 
   const activeQuestion = filteredQuestions[currentIndex] ?? null;
   const totalAttempted = Object.keys(stats.answeredIds).length;
@@ -194,18 +242,93 @@ export function QuizArena() {
           </div>
         </div>
 
-        {/* Filter & Mode Toolbar */}
-        <div className="mt-8 flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 lg:flex-row lg:items-center">
+        {/* Quiz Track Selector: Weekly Quiz & Monthly Quiz (Each with 3 Categories) */}
+        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {(['weekly', 'monthly'] as QuizTrack[]).map((trk) => {
+            const active = track === trk;
+            const meta = TRACK_META[trk];
+            const count = QUIZ_QUESTIONS.filter((q) => q.track === trk).length;
+            const TrackIcon = trk === 'weekly' ? Calendar : CalendarDays;
+            return (
+              <button
+                key={trk}
+                type="button"
+                onClick={() => setTrack(trk)}
+                className={`flex cursor-pointer items-center justify-between gap-4 rounded-2xl border p-4 text-left transition-all sm:p-5 ${
+                  active
+                    ? 'border-primary/60 bg-primary/10 shadow-sm ring-1 ring-primary/25'
+                    : 'border-border bg-card hover:border-primary/35 hover:bg-muted/40'
+                }`}
+              >
+                <div className="flex min-w-0 items-start gap-3.5">
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                      active
+                        ? 'border-primary/40 bg-primary text-primary-foreground'
+                        : 'border-border bg-muted text-muted-foreground'
+                    }`}
+                  >
+                    <TrackIcon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-display text-base font-bold text-foreground sm:text-lg">
+                        {meta.title}
+                      </span>
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+                        3 Categories
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {meta.subtitle}
+                    </p>
+                  </div>
+                </div>
+                <div className="shrink-0 text-right font-mono text-xs font-bold tabular-nums text-foreground">
+                  {count} Qs
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 3 Categories (Primary, Junior, Secondary) + Subject & Mode Toolbar */}
+        <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 lg:flex-row lg:items-center">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-wrap items-center gap-1 rounded-full bg-muted p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-xl bg-muted p-1">
+              {levels.map((lvl) => {
+                const count =
+                  lvl === 'All'
+                    ? trackQuestions.length
+                    : trackQuestions.filter((q) => q.category === lvl).length;
+                return (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setLevel(lvl)}
+                    className={`min-h-[34px] cursor-pointer rounded-lg px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      level === lvl
+                        ? 'bg-primary font-semibold text-primary-foreground shadow-sm'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {lvl === 'All'
+                      ? `All 3 Categories (${count})`
+                      : `${lvl} · ${CATEGORY_SUBTITLE[lvl]} (${count})`}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 rounded-xl bg-muted p-1">
               {subjects.map((sub) => (
                 <button
                   key={sub}
                   type="button"
                   onClick={() => setSubject(sub)}
-                  className={`min-h-[34px] cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[34px] cursor-pointer rounded-lg px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     subject === sub
-                      ? 'bg-primary font-semibold text-primary-foreground'
+                      ? 'bg-card font-semibold text-primary shadow-sm'
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -213,30 +336,13 @@ export function QuizArena() {
                 </button>
               ))}
             </div>
-
-            <div className="flex flex-wrap items-center gap-1 rounded-full bg-muted p-1">
-              {levels.map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setLevel(lvl)}
-                  className={`min-h-[34px] cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    level === lvl
-                      ? 'bg-card font-semibold text-primary shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {lvl === 'All' ? 'All Categories' : lvl}
-                </button>
-              ))}
-            </div>
           </div>
 
-          <div className="flex items-center gap-1 self-start rounded-full bg-muted p-1 lg:self-auto">
+          <div className="flex items-center gap-1 self-start rounded-xl bg-muted p-1 lg:self-auto">
             <button
               type="button"
               onClick={() => handleSwitchMode('practice')}
-              className={`min-h-[34px] cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[34px] cursor-pointer rounded-lg px-3.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 mode === 'practice'
                   ? 'bg-card font-semibold text-primary shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
@@ -247,7 +353,7 @@ export function QuizArena() {
             <button
               type="button"
               onClick={() => handleSwitchMode('timed')}
-              className={`min-h-[34px] cursor-pointer rounded-full px-3.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`min-h-[34px] cursor-pointer rounded-lg px-3.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 mode === 'timed'
                   ? 'bg-primary font-semibold text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -263,7 +369,11 @@ export function QuizArena() {
           <div className="glass glow-border mt-6 rounded-3xl p-6 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
               <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
-                <span className="font-semibold text-primary">
+                <span className="font-bold uppercase text-primary">
+                  {TRACK_META[track].title}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="font-semibold text-foreground">
                   {activeQuestion.discipline}
                 </span>
                 <span aria-hidden="true">·</span>

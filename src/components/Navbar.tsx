@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
   BookOpen,
+  Calendar,
+  CalendarDays,
+  ChevronDown,
   Home,
   Menu,
   Moon,
@@ -13,12 +16,18 @@ import {
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { BDJSO_MEDIA, type PageRoute } from '../data/bdjsoData';
+import {
+  BDJSO_MEDIA,
+  type OlympiadCategory,
+  type PageRoute,
+  type QuizTrack,
+} from '../data/bdjsoData';
 
 interface NavbarProps {
   activeRoute: PageRoute;
   activeSection?: string | null;
   onNavigate: (route: PageRoute, sectionId?: string) => void;
+  onSelectQuiz?: (track: QuizTrack, category?: OlympiadCategory) => void;
   onOpenSearch: () => void;
   isDark: boolean;
   onToggleTheme: () => void;
@@ -29,6 +38,7 @@ interface MenuItem {
   label: string;
   route: PageRoute;
   sectionId?: string;
+  hasDropdown?: boolean;
 }
 
 const MENU_ITEMS: MenuItem[] = [
@@ -36,6 +46,7 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'about', label: 'About', route: 'home', sectionId: 'about' },
   { id: 'announcement', label: 'Announcement', route: 'events' },
   { id: 'preparation', label: 'Preparation', route: 'preparation' },
+  { id: 'quiz', label: 'Quiz', route: 'quiz-arena', hasDropdown: true },
   { id: 'executive', label: 'Executive', route: 'executives' },
   { id: 'result', label: 'Result', route: 'result' },
   { id: 'blog', label: 'Blog', route: 'blog' },
@@ -43,18 +54,27 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'ijso', label: 'IJSO', route: 'ijso' },
 ];
 
+const QUIZ_CATEGORIES: { id: OlympiadCategory; sub: string }[] = [
+  { id: 'Primary', sub: 'Class 3–5' },
+  { id: 'Junior', sub: 'Class 6–8' },
+  { id: 'Secondary', sub: 'Class 9–11' },
+];
+
 export function Navbar({
   activeRoute,
   activeSection,
   onNavigate,
+  onSelectQuiz,
   onOpenSearch,
   isDark,
   onToggleTheme,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [quizMenuOpen, setQuizMenuOpen] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [logoError, setLogoError] = useState(false);
+  const quizMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function onScroll() {
@@ -66,19 +86,48 @@ export function Navbar({
   }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen && !quizMenuOpen) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
+        setQuizMenuOpen(false);
+      }
+    }
+    function onMouseDown(e: MouseEvent) {
+      if (
+        quizMenuOpen &&
+        quizMenuRef.current &&
+        !quizMenuRef.current.contains(e.target as Node)
+      ) {
+        setQuizMenuOpen(false);
       }
     }
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
+    window.addEventListener('mousedown', onMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('mousedown', onMouseDown);
+    };
+  }, [mobileMenuOpen, quizMenuOpen]);
 
   function handleMenuClick(item: MenuItem) {
+    if (item.hasDropdown) {
+      setQuizMenuOpen((prev) => !prev);
+      return;
+    }
+    setQuizMenuOpen(false);
     setMobileMenuOpen(false);
     onNavigate(item.route, item.sectionId);
+  }
+
+  function handleQuizChoice(track: QuizTrack, category?: OlympiadCategory) {
+    setQuizMenuOpen(false);
+    setMobileMenuOpen(false);
+    if (onSelectQuiz) {
+      onSelectQuiz(track, category);
+    } else {
+      onNavigate('quiz-arena');
+    }
   }
 
   function isItemActive(item: MenuItem): boolean {
@@ -142,7 +191,7 @@ export function Navbar({
           </div>
         </button>
 
-        {/* Creative Glass Morphing Track for All 9 Menu Links */}
+        {/* Creative Glass Morphing Track for All 10 Menu Links (including Quiz Dropdown) */}
         <nav
           aria-label="Primary Navigation"
           onMouseLeave={() => setHoveredId(null)}
@@ -151,13 +200,152 @@ export function Navbar({
           {MENU_ITEMS.map((item) => {
             const active = isItemActive(item);
             const highlighted = hoveredId ? hoveredId === item.id : active;
+
+            if (item.hasDropdown) {
+              return (
+                <div
+                  key={item.id}
+                  ref={quizMenuRef}
+                  className="relative"
+                  onMouseEnter={() => {
+                    setHoveredId(item.id);
+                    setQuizMenuOpen(true);
+                  }}
+                  onMouseLeave={() => setQuizMenuOpen(false)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={quizMenuOpen}
+                    aria-haspopup="true"
+                    onClick={() => handleMenuClick(item)}
+                    className={`relative flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors xl:px-2.5 xl:text-[13px] ${
+                      active || quizMenuOpen
+                        ? 'font-semibold text-primary'
+                        : 'text-foreground/80 hover:text-foreground'
+                    }`}
+                  >
+                    {highlighted && (
+                      <motion.span
+                        layoutId="navbar-hover-backdrop"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className={`absolute inset-0 rounded-lg ${
+                          active
+                            ? 'bg-primary/12 ring-1 ring-primary/30'
+                            : 'bg-background/75'
+                        }`}
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                    <ChevronDown
+                      className={`relative z-10 h-3 w-3 transition-transform duration-200 ${
+                        quizMenuOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                    {active && (
+                      <motion.span
+                        layoutId="navbar-active-tracer"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-x-2 -bottom-0.5 z-10 h-[2px] rounded-full bg-gradient-to-r from-primary via-bright to-secondary shadow-[0_0_8px_hsl(var(--primary)/0.75)]"
+                      />
+                    )}
+                  </button>
+
+                  {quizMenuOpen && (
+                    <div className="absolute left-1/2 top-full z-50 w-[330px] -translate-x-1/2 pt-2">
+                      <div className="glass glow-border rounded-2xl border border-border/90 bg-card/95 p-3 shadow-2xl backdrop-blur-xl">
+                        <div className="mb-2 flex items-center justify-between px-1">
+                          <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
+                            Quiz Tracks · 3 Categories Each
+                          </span>
+                          <Sparkles className="h-3.5 w-3.5 text-primary" />
+                        </div>
+
+                        <div className="space-y-2.5">
+                          {/* Option 1: Weekly Quiz + 3 Categories */}
+                          <div className="rounded-xl border border-border/80 bg-background/70 p-2.5">
+                            <button
+                              type="button"
+                              onClick={() => handleQuizChoice('weekly')}
+                              className="group flex w-full cursor-pointer items-center justify-between gap-2 text-left"
+                            >
+                              <div className="flex items-center gap-2">
+                                <Calendar className="h-4 w-4 text-primary" />
+                                <span className="font-display text-sm font-bold text-foreground transition-colors group-hover:text-primary">
+                                  Weekly Quiz
+                                </span>
+                              </div>
+                              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                            </button>
+                            <div className="mt-2 grid grid-cols-3 gap-1.5">
+                              {QUIZ_CATEGORIES.map((cat) => (
+                                <button
+                                  key={`weekly-${cat.id}`}
+                                  type="button"
+                                  onClick={() => handleQuizChoice('weekly', cat.id)}
+                                  className="cursor-pointer rounded-lg border border-border/80 bg-card px-2 py-1.5 text-center transition-colors hover:border-primary/50 hover:bg-primary/10"
+                                >
+                                  <span className="block text-[11px] font-semibold text-foreground">
+                                    {cat.id}
+                                  </span>
+                                  <span className="block font-mono text-[9px] text-muted-foreground">
+                                    {cat.sub}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Option 2: Monthly Quiz + 3 Categories */}
+                          <div className="rounded-xl border border-border/80 bg-background/70 p-2.5">
+                            <button
+                              type="button"
+                              onClick={() => handleQuizChoice('monthly')}
+                              className="group flex w-full cursor-pointer items-center justify-between gap-2 text-left"
+                            >
+                              <div className="flex items-center gap-2">
+                                <CalendarDays className="h-4 w-4 text-secondary" />
+                                <span className="font-display text-sm font-bold text-foreground transition-colors group-hover:text-primary">
+                                  Monthly Quiz
+                                </span>
+                              </div>
+                              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+                            </button>
+                            <div className="mt-2 grid grid-cols-3 gap-1.5">
+                              {QUIZ_CATEGORIES.map((cat) => (
+                                <button
+                                  key={`monthly-${cat.id}`}
+                                  type="button"
+                                  onClick={() => handleQuizChoice('monthly', cat.id)}
+                                  className="cursor-pointer rounded-lg border border-border/80 bg-card px-2 py-1.5 text-center transition-colors hover:border-primary/50 hover:bg-primary/10"
+                                >
+                                  <span className="block text-[11px] font-semibold text-foreground">
+                                    {cat.id}
+                                  </span>
+                                  <span className="block font-mono text-[9px] text-muted-foreground">
+                                    {cat.sub}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleMenuClick(item)}
-                onMouseEnter={() => setHoveredId(item.id)}
-                className={`relative cursor-pointer rounded-lg px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors xl:px-3 ${
+                onMouseEnter={() => {
+                  setHoveredId(item.id);
+                  setQuizMenuOpen(false);
+                }}
+                className={`relative cursor-pointer rounded-lg px-2 py-1.5 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors xl:px-2.5 xl:text-[13px] ${
                   active
                     ? 'font-semibold text-primary'
                     : 'text-foreground/80 hover:text-foreground'
@@ -179,7 +367,7 @@ export function Navbar({
                   <motion.span
                     layoutId="navbar-active-tracer"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-x-2.5 -bottom-0.5 z-10 h-[2px] rounded-full bg-gradient-to-r from-primary via-bright to-secondary shadow-[0_0_8px_hsl(var(--primary)/0.75)]"
+                    className="absolute inset-x-2 -bottom-0.5 z-10 h-[2px] rounded-full bg-gradient-to-r from-primary via-bright to-secondary shadow-[0_0_8px_hsl(var(--primary)/0.75)]"
                   />
                 )}
               </button>
@@ -240,7 +428,7 @@ export function Navbar({
           className="pointer-events-auto glass glow-border mx-auto mt-2 max-h-[75dvh] max-w-7xl overflow-y-auto rounded-2xl p-3 shadow-2xl lg:hidden"
         >
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {MENU_ITEMS.map((item) => {
+            {MENU_ITEMS.filter((item) => !item.hasDropdown).map((item) => {
               const active = isItemActive(item);
               return (
                 <button
@@ -259,25 +447,70 @@ export function Navbar({
               );
             })}
           </div>
-          <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-border/70 pt-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onNavigate('quiz-arena');
-              }}
-              className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary/12 px-3 py-2 text-xs font-semibold text-primary active:scale-[0.98]"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Quiz Arena</span>
-            </button>
+
+          {/* Mobile Quiz Options: Weekly Quiz & Monthly Quiz with 3 Categories */}
+          <div className="mt-2.5 space-y-2 border-t border-border/70 pt-2.5">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="rounded-xl border border-border/80 bg-card/60 p-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleQuizChoice('weekly')}
+                  className="flex w-full cursor-pointer items-center justify-between text-left"
+                >
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-primary">
+                    <Calendar className="h-3.5 w-3.5" />
+                    Weekly Quiz
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-primary" />
+                </button>
+                <div className="mt-2 grid grid-cols-3 gap-1">
+                  {QUIZ_CATEGORIES.map((cat) => (
+                    <button
+                      key={`mob-w-${cat.id}`}
+                      type="button"
+                      onClick={() => handleQuizChoice('weekly', cat.id)}
+                      className="cursor-pointer rounded-lg border border-border/70 bg-background/70 py-1.5 text-[11px] font-semibold text-foreground hover:border-primary/50"
+                    >
+                      {cat.id}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-border/80 bg-card/60 p-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleQuizChoice('monthly')}
+                  className="flex w-full cursor-pointer items-center justify-between text-left"
+                >
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-secondary">
+                    <CalendarDays className="h-3.5 w-3.5" />
+                    Monthly Quiz
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-secondary" />
+                </button>
+                <div className="mt-2 grid grid-cols-3 gap-1">
+                  {QUIZ_CATEGORIES.map((cat) => (
+                    <button
+                      key={`mob-m-${cat.id}`}
+                      type="button"
+                      onClick={() => handleQuizChoice('monthly', cat.id)}
+                      className="cursor-pointer rounded-lg border border-border/70 bg-background/70 py-1.5 text-[11px] font-semibold text-foreground hover:border-primary/50"
+                    >
+                      {cat.id}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onNavigate('contact');
               }}
-              className="flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 py-2 text-xs font-semibold text-foreground active:scale-[0.98]"
+              className="flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 py-2 text-xs font-semibold text-foreground active:scale-[0.98]"
             >
               <span>Contact Desk</span>
             </button>
