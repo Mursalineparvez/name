@@ -302,68 +302,70 @@ export function Footer({
             </ul>
           </div>
 
-          {/* Column 4: Secretariat Contact */}
+          {/* Column 4: Portals & Contact */}
           <div className="min-w-0">
             <h3 className="truncate border-b border-border/70 pb-1.5 font-display text-[11px] font-semibold tracking-tight text-foreground sm:pb-2.5 sm:text-sm">
-              <span className="sm:hidden">Contact</span>
-              <span className="hidden sm:inline">Secretariat Contact</span>
+              <span className="sm:hidden">Portals</span>
+              <span className="hidden sm:inline">
+                Official Portals &amp; Channels
+              </span>
             </h3>
-            <div className="mt-1.5 space-y-1.5 text-[10.5px] text-muted-foreground sm:mt-3 sm:space-y-2.5 sm:text-sm">
-              <div className="flex items-start gap-1.5 leading-snug sm:gap-2.5 sm:leading-relaxed">
-                <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-primary sm:mt-1 sm:h-4 sm:w-4" />
-                <span>
-                  Level 12, Green City Center, 758 Satmasjid Road, Dhaka-1209
-                </span>
+            <div className="mt-1.5 space-y-2 text-[10.5px] text-muted-foreground sm:mt-2.5 sm:space-y-3 sm:text-sm">
+              {/* Portals on top */}
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
+                {CONNECTED_PORTALS.map((portal) => (
+                  <a
+                    key={portal.href}
+                    href={portal.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group inline-flex min-h-[20px] min-w-0 items-center gap-0.5 whitespace-nowrap text-[10px] font-medium text-foreground/85 transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[26px] sm:gap-1 sm:text-xs"
+                  >
+                    <span className="truncate sm:hidden">
+                      {portal.label.replace('Facebook · ', 'FB · ')}
+                    </span>
+                    <span className="hidden sm:inline">{portal.label}</span>
+                    <ArrowUpRight className="h-2.5 w-2.5 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary sm:h-3 sm:w-3" />
+                  </a>
+                ))}
               </div>
 
-              <div className="flex flex-col gap-1 pt-0.5 sm:gap-2 sm:pt-1">
-                <a
-                  href="tel:+8801730716522"
-                  className="group flex min-h-[24px] items-center gap-1.5 text-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[34px] sm:gap-2.5 sm:text-muted-foreground"
-                >
-                  <Phone className="h-3 w-3 shrink-0 text-primary sm:h-4 sm:w-4" />
-                  <span className="truncate whitespace-nowrap font-medium tabular-nums sm:hidden">
-                    01730-716522
-                  </span>
-                  <span className="hidden whitespace-nowrap font-normal tabular-nums sm:inline">
-                    +880 1730-716522
-                  </span>
-                </a>
-                <a
-                  href="mailto:info@bdjso.org"
-                  className="group flex min-h-[24px] items-center gap-1.5 text-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[34px] sm:gap-2.5 sm:text-muted-foreground"
-                >
-                  <Mail className="h-3 w-3 shrink-0 text-primary sm:h-4 sm:w-4" />
-                  <span className="truncate font-medium sm:font-normal">
-                    info@bdjso.org
-                  </span>
-                </a>
-              </div>
-
-              {/* Official Portals & Channels tucked cleanly below Contact */}
-              <div className="border-t border-border/60 pt-2 sm:mt-3 sm:pt-3">
-                <p className="mb-1 text-[10px] font-medium text-muted-foreground/85 sm:mb-1.5 sm:text-[11px]">
-                  <span className="sm:hidden">Portals</span>
-                  <span className="hidden sm:inline">
-                    Official Portals &amp; Channels
-                  </span>
+              {/* Contact details below */}
+              <div className="space-y-1.5 border-t border-border/60 pt-2 sm:space-y-2 sm:pt-3">
+                <p className="text-[10px] font-medium text-muted-foreground/85 sm:text-[11px]">
+                  <span className="sm:hidden">Contact</span>
+                  <span className="hidden sm:inline">Secretariat Contact</span>
                 </p>
-                <div className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
-                  {CONNECTED_PORTALS.map((portal) => (
-                    <a
-                      key={portal.href}
-                      href={portal.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group inline-flex min-h-[20px] min-w-0 items-center gap-0.5 whitespace-nowrap text-[10px] font-medium text-foreground/85 transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[26px] sm:gap-1 sm:text-xs"
-                    >
-                      <span className="truncate sm:hidden">
-                        {portal.label.replace('Facebook · ', 'FB · ')}
-                      </span>
-                      <span className="hidden sm:inline">{portal.label}</span>
-                      <ArrowUpRight className="h-2.5 w-2.5 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary sm:h-3 sm:w-3" />
-                    </a>
-                  ))}
+
+                <div className="flex items-start gap-1.5 leading-snug sm:gap-2.5 sm:leading-relaxed">
+                  <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-primary sm:mt-1 sm:h-4 sm:w-4" />
+                  <span>
+                    Level 12, Green City Center, 758 Satmasjid Road, Dhaka-1209
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-1 pt-0.5 sm:gap-1.5">
+                  <a
+                    href="tel:+8801730716522"
+                    className="group flex min-h-[24px] items-center gap-1.5 text-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[30px] sm:gap-2.5 sm:text-muted-foreground"
+                  >
+                    <Phone className="h-3 w-3 shrink-0 text-primary sm:h-4 sm:w-4" />
+                    <span className="truncate whitespace-nowrap font-medium tabular-nums sm:hidden">
+                      01730-716522
+                    </span>
+                    <span className="hidden whitespace-nowrap font-normal tabular-nums sm:inline">
+                      +880 1730-716522
+                    </span>
+                  </a>
+                  <a
+                    href="mailto:info@bdjso.org"
+                    className="group flex min-h-[24px] items-center gap-1.5 text-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[30px] sm:gap-2.5 sm:text-muted-foreground"
+                  >
+                    <Mail className="h-3 w-3 shrink-0 text-primary sm:h-4 sm:w-4" />
+                    <span className="truncate font-medium sm:font-normal">
+                      info@bdjso.org
+                    </span>
+                  </a>
                 </div>
               </div>
             </div>
