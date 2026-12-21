@@ -637,13 +637,57 @@
         },
         "address": {
           "type": "string",
-          "description": "Present residential or district address.",
+          "description": "Combined formatted present address summary.",
           "minLength": 3,
           "maxLength": 240
         },
+        "division": {
+          "type": "string",
+          "enum": [
+            "Dhaka",
+            "Chattogram",
+            "Rajshahi",
+            "Khulna",
+            "Barishal",
+            "Sylhet",
+            "Rangpur",
+            "Mymensingh"
+          ],
+          "description": "Present address Division (বিভাগ)."
+        },
+        "district": {
+          "type": "string",
+          "description": "Present address District / Zilla (জেলা).",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "thana": {
+          "type": "string",
+          "description": "Present address Thana / Upazila (থানা / উপজেলা).",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "areaName": {
+          "type": "string",
+          "description": "Present address Area / Village / Road name (এলাকার নাম).",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "studentClass": {
+          "type": "string",
+          "description": "Student class / grade written separately (e.g. Class 8, SSC).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "school": {
+          "type": "string",
+          "description": "School or institution name written separately.",
+          "minLength": 2,
+          "maxLength": 160
+        },
         "bio": {
           "type": "string",
-          "description": "Optional class, school, or science bio.",
+          "description": "Optional short bio or science interests.",
           "minLength": 0,
           "maxLength": 400
         },
@@ -709,6 +753,12 @@
         "gender",
         "dateOfBirth",
         "address",
+        "division",
+        "district",
+        "thana",
+        "areaName",
+        "studentClass",
+        "school",
         "bio",
         "avatarUrl",
         "category",

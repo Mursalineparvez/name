@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
 import {
   Ban,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { OlympiadCategory } from '../data/bdjsoData';
 import {
+  BANGLADESH_DIVISIONS,
   deleteQuizParticipantByAdmin,
   fetchAllQuizParticipantsForAdmin,
   saveMyQuizParticipant,
@@ -25,6 +26,7 @@ import {
   signOutAccount,
   suggestParticipantUsername,
   updateQuizParticipantStatusByAdmin,
+  type BangladeshDivision,
   type QuizGender,
   type QuizParticipantRecord,
   type SaveQuizParticipantInput,
@@ -141,7 +143,18 @@ function ParticipantProfileForm({
   const [dateOfBirth, setDateOfBirth] = useState(
     initialRecord?.dateOfBirth ?? '',
   );
-  const [address, setAddress] = useState(initialRecord?.address ?? '');
+  const [studentClass, setStudentClass] = useState(
+    initialRecord?.studentClass ?? '',
+  );
+  const [school, setSchool] = useState(initialRecord?.school ?? '');
+  const [division, setDivision] = useState<BangladeshDivision>(
+    initialRecord?.division ?? 'Dhaka',
+  );
+  const [district, setDistrict] = useState(initialRecord?.district ?? '');
+  const [thana, setThana] = useState(initialRecord?.thana ?? '');
+  const [areaName, setAreaName] = useState(
+    initialRecord?.areaName || initialRecord?.address || '',
+  );
   const [bio, setBio] = useState(initialRecord?.bio ?? '');
   const [avatarUrl, setAvatarUrl] = useState(
     initialRecord?.avatarUrl ?? user.photoURL ?? '',
@@ -163,7 +176,12 @@ function ParticipantProfileForm({
         mobile,
         gender,
         dateOfBirth,
-        address,
+        division,
+        district,
+        thana,
+        areaName,
+        studentClass,
+        school,
         bio,
         avatarUrl,
         category,
@@ -305,33 +323,132 @@ function ParticipantProfileForm({
             ))}
           </select>
         </div>
+
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            Class <span className="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            required
+            value={studentClass}
+            onChange={(e) => setStudentClass(e.target.value)}
+            placeholder="e.g. Class 8, Class 10, SSC"
+            minLength={1}
+            maxLength={40}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            School / Institution <span className="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            required
+            value={school}
+            onChange={(e) => setSchool(e.target.value)}
+            placeholder="e.g. Dhaka Residential Model College"
+            minLength={2}
+            maxLength={160}
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+          />
+        </div>
+      </div>
+
+      {/* Present Address Section: Division, District (Zilla), Thana, Area (Elakar Nam) */}
+      <div className="space-y-4 rounded-2xl border border-border bg-muted/25 p-4 sm:p-5">
+        <div>
+          <div className="text-xs font-bold uppercase tracking-wider text-primary">
+            Present Address
+          </div>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            Enter your Division, District (Zilla), Thana / Upazila, and Area /
+            Elakar Nam separately.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              Division (বিভাগ) <span className="text-rose-500">*</span>
+            </label>
+            <select
+              value={division}
+              onChange={(e) =>
+                setDivision(e.target.value as BangladeshDivision)
+              }
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            >
+              {BANGLADESH_DIVISIONS.map((div) => (
+                <option key={div} value={div}>
+                  {div}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              District / Zilla (জেলা) <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              placeholder="e.g. Dhaka, Chattogram, Rajshahi"
+              minLength={2}
+              maxLength={80}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              Thana / Upazila (থানা) <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              value={thana}
+              onChange={(e) => setThana(e.target.value)}
+              placeholder="e.g. Mirpur, Dhanmondi, Kotwali"
+              minLength={2}
+              maxLength={80}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              Area / Elakar Nam (এলাকার নাম){' '}
+              <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              value={areaName}
+              onChange={(e) => setAreaName(e.target.value)}
+              placeholder="e.g. Mirpur-10, Block C, Road 4"
+              minLength={2}
+              maxLength={160}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+        </div>
       </div>
 
       <div>
         <label className="mb-1.5 block text-xs font-semibold text-foreground">
-          Address <span className="text-rose-500">*</span>
-        </label>
-        <input
-          type="text"
-          required
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          placeholder="Present Address / District (e.g. Dhaka, Bangladesh)"
-          minLength={3}
-          maxLength={240}
-          className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
-        />
-      </div>
-
-      <div>
-        <label className="mb-1.5 block text-xs font-semibold text-foreground">
-          Bio (School / Class / Science Interest)
+          Bio (Short Science Interest / Note)
         </label>
         <textarea
           rows={2}
           value={bio}
           onChange={(e) => setBio(e.target.value)}
-          placeholder="Optional — e.g. Class 8, Dhaka Residential Model College"
+          placeholder="Optional — e.g. Passionate about Physics & Astronomy"
           maxLength={400}
           className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
         />
@@ -384,7 +501,7 @@ export function ParticipantProfileShowTable({
     setConfirmDelete(false);
   }, [record.uid]);
 
-  const rows: { label: string; value: React.ReactNode }[] = [
+  const rows: { label: string; value: ReactNode }[] = [
     {
       label: 'Avatar',
       value: (
@@ -407,7 +524,13 @@ export function ParticipantProfileShowTable({
       label: 'Date Of Birth',
       value: <span className="font-mono">{record.dateOfBirth}</span>,
     },
-    { label: 'Address', value: record.address || '—' },
+    { label: 'Class', value: record.studentClass || '—' },
+    { label: 'School / Institution', value: record.school || '—' },
+    { label: 'Area (Elakar Nam)', value: record.areaName || '—' },
+    { label: 'Thana / Upazila', value: record.thana || '—' },
+    { label: 'District (Zilla)', value: record.district || '—' },
+    { label: 'Division', value: record.division || '—' },
+    { label: 'Present Address', value: record.address || '—' },
     { label: 'Bio', value: record.bio || '—' },
     {
       label: 'Quiz Category',
@@ -560,11 +683,13 @@ export function ParticipantProfileShowTable({
 
 export function QuizAccountSetupCard({
   user,
+  existingRecord = null,
   defaultCategory,
   onSignedIn,
   onSaved,
 }: {
   user: User | null;
+  existingRecord?: QuizParticipantRecord | null;
   defaultCategory: OlympiadCategory;
   onSignedIn: (user: User) => void;
   onSaved: (record: QuizParticipantRecord) => void;
@@ -593,14 +718,16 @@ export function QuizAccountSetupCard({
             Participant Account Required
           </span>
           <h3 className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl">
-            {user
-              ? 'Complete Your BdJSO Quiz Account Profile'
-              : 'Open a BdJSO Quiz Account to Participate'}
+            {existingRecord
+              ? 'Update Required Quiz Profile Details'
+              : user
+                ? 'Complete Your BdJSO Quiz Account Profile'
+                : 'Open a BdJSO Quiz Account to Participate'}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             Every Weekly & Monthly Quiz participant needs a verified BdJSO profile
-            with Avatar, Username, Name, Email, Mobile, Gender, Date Of Birth,
-            Address, and Bio.
+            with Class, School, and separate Present Address (Area, Thana,
+            District/Zilla, Division).
           </p>
         </div>
 
@@ -624,8 +751,9 @@ export function QuizAccountSetupCard({
             </h4>
             <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
               Sign in with Google to confirm your email address, then fill out
-              your official participant profile card to unlock all Weekly &amp;
-              Monthly quizzes across Primary, Junior, and Secondary categories.
+              your Class, School, Present Address (Area, Thana, District,
+              Division), and profile details to unlock Weekly &amp; Monthly
+              quizzes.
             </p>
           </div>
           <div className="shrink-0 space-y-2">
@@ -651,8 +779,13 @@ export function QuizAccountSetupCard({
         <div className="mt-6">
           <ParticipantProfileForm
             user={user}
+            initialRecord={existingRecord}
             defaultCategory={defaultCategory}
-            submitLabel="Create Quiz Account & Enter Quiz"
+            submitLabel={
+              existingRecord
+                ? 'Save Details & Enter Quiz'
+                : 'Create Quiz Account & Enter Quiz'
+            }
             onSaved={onSaved}
           />
         </div>
@@ -727,7 +860,12 @@ export function QuizAccountModal({
         u.name.toLowerCase().includes(q) ||
         u.username.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
-        u.mobile.toLowerCase().includes(q),
+        u.mobile.toLowerCase().includes(q) ||
+        u.school.toLowerCase().includes(q) ||
+        u.studentClass.toLowerCase().includes(q) ||
+        u.district.toLowerCase().includes(q) ||
+        u.thana.toLowerCase().includes(q) ||
+        u.division.toLowerCase().includes(q),
     );
   }, [adminUsers, searchQuery]);
 
@@ -969,8 +1107,8 @@ export function QuizAccountModal({
                           <tr className="border-b border-border bg-muted/40 text-muted-foreground">
                             <th className="px-4 py-3 font-semibold">Participant</th>
                             <th className="px-4 py-3 font-semibold">Username</th>
-                            <th className="px-4 py-3 font-semibold">Mobile</th>
-                            <th className="px-4 py-3 font-semibold">Category</th>
+                            <th className="px-4 py-3 font-semibold">Class &amp; School</th>
+                            <th className="px-4 py-3 font-semibold">Location</th>
                             <th className="px-4 py-3 font-semibold">Score</th>
                             <th className="px-4 py-3 font-semibold">Status</th>
                             <th className="px-4 py-3 text-right font-semibold">
@@ -996,7 +1134,7 @@ export function QuizAccountModal({
                                       {item.name}
                                     </div>
                                     <div className="truncate text-[11px] text-muted-foreground">
-                                      {item.email}
+                                      {item.email} · {item.mobile}
                                     </div>
                                   </div>
                                 </div>
@@ -1004,11 +1142,21 @@ export function QuizAccountModal({
                               <td className="px-4 py-3 font-mono font-medium text-foreground">
                                 {item.username}
                               </td>
-                              <td className="px-4 py-3 font-mono text-muted-foreground">
-                                {item.mobile}
-                              </td>
                               <td className="px-4 py-3 text-foreground">
-                                {item.category}
+                                <div className="font-medium">
+                                  {item.studentClass || item.category}
+                                </div>
+                                <div className="truncate text-[11px] text-muted-foreground">
+                                  {item.school || '—'}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3 text-muted-foreground">
+                                <div>
+                                  {item.district
+                                    ? `${item.thana ? `${item.thana}, ` : ''}${item.district}`
+                                    : item.address || '—'}
+                                </div>
+                                <div className="text-[11px]">{item.division}</div>
                               </td>
                               <td className="px-4 py-3 font-mono tabular-nums text-primary">
                                 {item.totalCorrect}/{item.totalAttempted}

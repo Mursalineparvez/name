@@ -1096,6 +1096,19 @@ export async function deleteBlogDispatch(dispatchId: string): Promise<void> {
 export type QuizParticipantStatus = 'active' | 'blocked';
 export type QuizGender = 'Male' | 'Female' | 'Other';
 
+export const BANGLADESH_DIVISIONS = [
+  'Dhaka',
+  'Chattogram',
+  'Rajshahi',
+  'Khulna',
+  'Barishal',
+  'Sylhet',
+  'Rangpur',
+  'Mymensingh',
+] as const;
+
+export type BangladeshDivision = (typeof BANGLADESH_DIVISIONS)[number];
+
 export interface QuizParticipantRecord {
   uid: string;
   username: string;
@@ -1105,6 +1118,12 @@ export interface QuizParticipantRecord {
   gender: QuizGender;
   dateOfBirth: string;
   address: string;
+  division: BangladeshDivision;
+  district: string;
+  thana: string;
+  areaName: string;
+  studentClass: string;
+  school: string;
   bio: string;
   avatarUrl: string;
   category: OlympiadCategory;
@@ -1125,10 +1144,29 @@ export interface SaveQuizParticipantInput {
   mobile: string;
   gender: QuizGender;
   dateOfBirth: string;
-  address: string;
+  division: BangladeshDivision;
+  district: string;
+  thana: string;
+  areaName: string;
+  studentClass: string;
+  school: string;
   bio: string;
   avatarUrl: string;
   category: OlympiadCategory;
+}
+
+export function hasCompleteQuizParticipantProfile(
+  record: QuizParticipantRecord | null,
+): boolean {
+  if (!record) return false;
+  return (
+    record.studentClass.trim().length >= 1 &&
+    record.school.trim().length >= 2 &&
+    record.district.trim().length >= 2 &&
+    record.thana.trim().length >= 2 &&
+    record.areaName.trim().length >= 2 &&
+    BANGLADESH_DIVISIONS.includes(record.division)
+  );
 }
 
 export interface QuizAttemptRecord {
@@ -1149,6 +1187,14 @@ export function suggestParticipantUsername(uid: string): string {
   return `60${String(hash).padStart(4, '0')}`;
 }
 
+function normalizeBangladeshDivision(raw: unknown): BangladeshDivision {
+  const val = String(raw ?? '').trim();
+  const matched = BANGLADESH_DIVISIONS.find(
+    (div) => div.toLowerCase() === val.toLowerCase(),
+  );
+  return matched ?? 'Dhaka';
+}
+
 function mapQuizParticipantDoc(
   uid: string,
   data: Record<string, unknown>,
@@ -1165,6 +1211,14 @@ function mapQuizParticipantDoc(
   const status: QuizParticipantStatus =
     rawStatus === 'blocked' ? 'blocked' : 'active';
 
+  const division = normalizeBangladeshDivision(data.division);
+  const district = String(data.district ?? '');
+  const thana = String(data.thana ?? '');
+  const areaName = String(data.areaName ?? '');
+  const combinedAddress =
+    String(data.address ?? '').trim() ||
+    [areaName, thana, district, division].filter(Boolean).join(', ');
+
   return {
     uid: String(data.uid ?? uid),
     username: String(data.username ?? suggestParticipantUsername(uid)),
@@ -1173,7 +1227,13 @@ function mapQuizParticipantDoc(
     mobile: String(data.mobile ?? ''),
     gender,
     dateOfBirth: String(data.dateOfBirth ?? ''),
-    address: String(data.address ?? ''),
+    address: combinedAddress,
+    division,
+    district,
+    thana,
+    areaName,
+    studentClass: String(data.studentClass ?? ''),
+    school: String(data.school ?? ''),
     bio: String(data.bio ?? ''),
     avatarUrl: String(data.avatarUrl ?? ''),
     category,
@@ -1214,7 +1274,16 @@ export async function saveMyQuizParticipant(
   const cleanName = input.name.trim().slice(0, 100);
   const cleanMobile = input.mobile.trim().slice(0, 24);
   const cleanDob = input.dateOfBirth.trim().slice(0, 10);
-  const cleanAddress = input.address.trim().slice(0, 240);
+  const cleanDivision = normalizeBangladeshDivision(input.division);
+  const cleanDistrict = input.district.trim().slice(0, 80);
+  const cleanThana = input.thana.trim().slice(0, 80);
+  const cleanAreaName = input.areaName.trim().slice(0, 160);
+  const cleanStudentClass = input.studentClass.trim().slice(0, 40);
+  const cleanSchool = input.school.trim().slice(0, 160);
+  const cleanAddress = [cleanAreaName, cleanThana, cleanDistrict, cleanDivision]
+    .filter(Boolean)
+    .join(', ')
+    .slice(0, 240);
   const cleanBio = input.bio.trim().slice(0, 400);
   const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
   const gender: QuizGender =
@@ -1238,8 +1307,20 @@ export async function saveMyQuizParticipant(
   if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(cleanDob)) {
     throw new Error('Please select your valid Date Of Birth.');
   }
-  if (cleanAddress.length < 3) {
-    throw new Error('Please enter your present address (at least 3 characters).');
+  if (cleanStudentClass.length < 1) {
+    throw new Error('Please enter your Class (e.g. Class 8, Class 10, SSC).');
+  }
+  if (cleanSchool.length < 2) {
+    throw new Error('Please enter your School / Institution name.');
+  }
+  if (cleanDistrict.length < 2) {
+    throw new Error('Please enter your District / Zilla.');
+  }
+  if (cleanThana.length < 2) {
+    throw new Error('Please enter your Thana / Upazila.');
+  }
+  if (cleanAreaName.length < 2) {
+    throw new Error('Please enter your Area / Village / Road name.');
   }
   if (input.avatarUrl.trim() && !cleanAvatarUrl) {
     throw new Error('Avatar URL must start with https:// (or leave blank).');
@@ -1263,6 +1344,12 @@ export async function saveMyQuizParticipant(
         gender,
         dateOfBirth: cleanDob,
         address: cleanAddress,
+        division: cleanDivision,
+        district: cleanDistrict,
+        thana: cleanThana,
+        areaName: cleanAreaName,
+        studentClass: cleanStudentClass,
+        school: cleanSchool,
         bio: cleanBio,
         avatarUrl: cleanAvatarUrl,
         category,
@@ -1278,6 +1365,12 @@ export async function saveMyQuizParticipant(
         gender,
         dateOfBirth: cleanDob,
         address: cleanAddress,
+        division: cleanDivision,
+        district: cleanDistrict,
+        thana: cleanThana,
+        areaName: cleanAreaName,
+        studentClass: cleanStudentClass,
+        school: cleanSchool,
         bio: cleanBio,
         avatarUrl: cleanAvatarUrl,
         category,

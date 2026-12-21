@@ -23,6 +23,7 @@ import {
   checkIsAdminUser,
   fetchMyQuizAttempts,
   fetchMyQuizParticipant,
+  hasCompleteQuizParticipantProfile,
   recordMyQuizAttempt,
   recordQuizLoginBump,
   resetMyQuizAttempts,
@@ -138,6 +139,7 @@ export function QuizArena({
           let currentProfile = profile;
           if (
             profile.status === 'active' &&
+            hasCompleteQuizParticipantProfile(profile) &&
             !sessionBumpedUids.current.has(user.uid)
           ) {
             sessionBumpedUids.current.add(user.uid);
@@ -241,7 +243,10 @@ export function QuizArena({
     selectedOption === activeQuestion.correctIndex;
   const isTimeExpired = mode === 'timed' && secondsLeft === 0;
   const isBlocked = participant?.status === 'blocked';
-  const isUnlocked = Boolean(authUser && participant && !isBlocked);
+  const hasCompleteProfile = hasCompleteQuizParticipantProfile(participant);
+  const isUnlocked = Boolean(
+    authUser && participant && hasCompleteProfile && !isBlocked,
+  );
 
   async function handleSelectOption(optionIdx: number) {
     if (
@@ -443,8 +448,13 @@ export function QuizArena({
                   </span>
                 </div>
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                  {participant.category} Category · {participant.mobile} ·{' '}
-                  {participant.email}
+                  {participant.studentClass
+                    ? `${participant.studentClass} · ${participant.school}`
+                    : `${participant.category} Category`}{' '}
+                  ·{' '}
+                  {participant.thana && participant.district
+                    ? `${participant.thana}, ${participant.district}`
+                    : participant.mobile}
                 </p>
               </div>
             </div>
@@ -608,15 +618,16 @@ export function QuizArena({
           </div>
         )}
 
-        {/* Gate: Loading -> Account Setup -> Blocked Notice -> Active Quiz Card */}
+        {/* Gate: Loading -> Account Setup / Complete Profile -> Blocked Notice -> Active Quiz Card */}
         {accountLoading ? (
           <div className="glass glow-border mt-6 flex items-center justify-center rounded-3xl p-14 text-sm text-muted-foreground">
             <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-primary" />
             <span>Checking your BdJSO Quiz Participant account...</span>
           </div>
-        ) : !authUser || !participant ? (
+        ) : !authUser || !participant || !hasCompleteProfile ? (
           <QuizAccountSetupCard
             user={authUser}
+            existingRecord={participant}
             defaultCategory={fallbackDefaultCategory}
             onSignedIn={(signedUser) => {
               setAuthUser(signedUser);

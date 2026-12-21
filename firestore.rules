@@ -527,6 +527,19 @@ service cloud.firestore {
       return val is string && val in ['weekly', 'monthly'];
     }
 
+    function isValidBangladeshDivision(val) {
+      return val is string && val in [
+        'Dhaka',
+        'Chattogram',
+        'Rajshahi',
+        'Khulna',
+        'Barishal',
+        'Sylhet',
+        'Rangpur',
+        'Mymensingh'
+      ];
+    }
+
     function isValidQuizParticipant(data) {
       return data.keys().hasAll([
         'uid',
@@ -537,6 +550,12 @@ service cloud.firestore {
         'gender',
         'dateOfBirth',
         'address',
+        'division',
+        'district',
+        'thana',
+        'areaName',
+        'studentClass',
+        'school',
         'bio',
         'avatarUrl',
         'category',
@@ -559,6 +578,12 @@ service cloud.firestore {
         'gender',
         'dateOfBirth',
         'address',
+        'division',
+        'district',
+        'thana',
+        'areaName',
+        'studentClass',
+        'school',
         'bio',
         'avatarUrl',
         'category',
@@ -585,6 +610,12 @@ service cloud.firestore {
       && data.dateOfBirth.size() == 10
       && data.dateOfBirth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
       && data.address is string && data.address.size() >= 3 && data.address.size() <= 240
+      && isValidBangladeshDivision(data.division)
+      && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+      && data.thana is string && data.thana.size() >= 2 && data.thana.size() <= 80
+      && data.areaName is string && data.areaName.size() >= 2 && data.areaName.size() <= 160
+      && data.studentClass is string && data.studentClass.size() >= 1 && data.studentClass.size() <= 40
+      && data.school is string && data.school.size() >= 2 && data.school.size() <= 160
       && data.bio is string && data.bio.size() <= 400
       && isValidOptionalHttpsUrl(data.avatarUrl)
       && isValidQuizCategory(data.category)
@@ -689,6 +720,12 @@ service cloud.firestore {
               'gender',
               'dateOfBirth',
               'address',
+              'division',
+              'district',
+              'thana',
+              'areaName',
+              'studentClass',
+              'school',
               'bio',
               'avatarUrl',
               'category',
