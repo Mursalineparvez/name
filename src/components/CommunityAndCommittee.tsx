@@ -147,25 +147,25 @@ export function LeadershipAndMentorsSection({
   return (
     <>
       {/* SECTION 03: LEADERSHIP (GUCC Orbiting Dashed Circle + Portrait Frame + Giant Quote + WriteText) */}
-      <section className="relative overflow-hidden border-b border-border bg-background py-12 sm:py-20 lg:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden border-b border-border bg-background py-8 sm:py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
           <SectionEyebrow number="03" label="Leadership" />
 
-          <div className="mt-8 grid items-center gap-8 sm:mt-10 sm:gap-14 lg:grid-cols-12">
+          <div className="mt-5 grid grid-cols-12 items-center gap-3 sm:mt-10 sm:gap-10 lg:gap-14">
             {/* Orbital Frame + Portrait wrapped in GUCC SelectItem */}
-            <div className="relative flex justify-center lg:col-span-5">
-              <div className="relative w-full max-w-[320px] sm:max-w-[380px]">
+            <div className="relative col-span-5 flex justify-center">
+              <div className="relative w-full max-w-[160px] sm:max-w-[320px] lg:max-w-[380px]">
                 {/* Spinning 40s Dashed Orbital Circle with Orbiting Dot */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-2.5 rounded-full border border-dashed border-primary/35 animate-[spin_40s_linear_infinite] sm:-inset-6"
+                  className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-primary/35 animate-[spin_40s_linear_infinite] sm:-inset-6"
                 >
-                  <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-secondary shadow-[0_0_12px_hsl(var(--secondary))]" />
+                  <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-secondary shadow-[0_0_10px_hsl(var(--secondary))] sm:-top-1.5 sm:h-3 sm:w-3 sm:shadow-[0_0_12px_hsl(var(--secondary))]" />
                 </div>
 
                 <SelectItem>
-                  <div className="relative rounded-[2rem] bg-gradient-to-br from-primary/50 via-border to-secondary/40 p-[2px] shadow-2xl">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-[calc(2rem-2px)] bg-card">
+                  <div className="relative rounded-2xl bg-gradient-to-br from-primary/50 via-border to-secondary/40 p-[1.5px] shadow-xl sm:rounded-[2rem] sm:p-[2px] sm:shadow-2xl">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-[calc(1rem-1.5px)] bg-card sm:rounded-[calc(2rem-2px)]">
                       <GuccImage
                         src={LEADERSHIP_SPOTLIGHT.imageUrl}
                         fallbackSrc={LEADERSHIP_SPOTLIGHT.fallbackImage}
@@ -174,14 +174,14 @@ export function LeadershipAndMentorsSection({
                         className="h-full w-full object-cover"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-                      <div className="absolute bottom-5 left-5 right-5 text-white">
-                        <span className="inline-block rounded-full bg-primary/90 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">
+                      <div className="absolute bottom-2 left-2 right-2 text-white sm:bottom-5 sm:left-5 sm:right-5">
+                        <span className="inline-block max-w-full truncate rounded-full bg-primary/90 px-1.5 py-0.5 font-mono text-[6px] font-semibold uppercase tracking-wide text-primary-foreground sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-wider">
                           IJSO Country Coordinator
                         </span>
-                        <h3 className="mt-2 font-display text-xl font-bold">
+                        <h3 className="mt-1 font-display text-[10px] font-bold leading-tight min-[390px]:text-[11px] sm:mt-2 sm:text-xl">
                           {LEADERSHIP_SPOTLIGHT.name}
                         </h3>
-                        <p className="text-xs text-white/80">
+                        <p className="mt-0.5 line-clamp-2 text-[7px] leading-tight text-white/80 min-[390px]:text-[7.5px] sm:line-clamp-none sm:text-xs">
                           {LEADERSHIP_SPOTLIGHT.role}
                         </p>
                       </div>
@@ -190,7 +190,7 @@ export function LeadershipAndMentorsSection({
                 </SelectItem>
 
                 {/* Floating Glass Overlay Pill */}
-                <div className="glass glow-border absolute -bottom-5 -right-2 hidden rounded-2xl px-4 py-3 sm:block">
+                <div className="glass glow-border absolute -bottom-5 -right-2 hidden rounded-2xl px-4 py-3 md:block">
                   <div className="font-mono text-[10px] uppercase tracking-wider text-primary">
                     Global Track Record
                   </div>
@@ -202,23 +202,23 @@ export function LeadershipAndMentorsSection({
             </div>
 
             {/* Giant Gradient Quote & WriteText Context */}
-            <FadeInUp delay={0.1} className="lg:col-span-7">
+            <FadeInUp delay={0.1} className="col-span-7 min-w-0">
               <div
                 aria-hidden="true"
-                className="font-display text-7xl font-black leading-none text-gradient select-none sm:text-8xl"
+                className="font-display text-3xl font-black leading-none text-gradient select-none sm:text-7xl lg:text-8xl"
               >
                 “
               </div>
-              <blockquote className="-mt-4 font-display text-2xl font-bold leading-snug tracking-tight text-foreground sm:text-3xl">
+              <blockquote className="-mt-1.5 font-display text-[10px] font-bold leading-snug tracking-tight text-foreground min-[390px]:text-[11px] sm:-mt-4 sm:text-2xl lg:text-3xl">
                 <WriteText text={LEADERSHIP_SPOTLIGHT.quote} msPerChar={16} />
               </blockquote>
 
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
-                <div>
-                  <div className="font-display text-lg font-bold text-foreground">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 sm:mt-8 sm:gap-4 sm:pt-6">
+                <div className="min-w-0">
+                  <div className="font-display text-[10px] font-bold leading-tight text-foreground min-[390px]:text-[11px] sm:text-lg">
                     {LEADERSHIP_SPOTLIGHT.name}
                   </div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="mt-0.5 text-[7.5px] leading-tight text-muted-foreground min-[390px]:text-[8px] sm:text-sm">
                     {LEADERSHIP_SPOTLIGHT.role} ·{' '}
                     {LEADERSHIP_SPOTLIGHT.organization}
                   </div>
@@ -226,10 +226,13 @@ export function LeadershipAndMentorsSection({
                 <button
                   type="button"
                   onClick={() => onNavigate('executives')}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[8.5px] font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:gap-2 sm:px-5 sm:py-2.5 sm:text-xs"
                 >
-                  <span>Explore Academic Committee</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span className="sm:hidden">Committee</span>
+                  <span className="hidden sm:inline">
+                    Explore Academic Committee
+                  </span>
+                  <ArrowRight className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />
                 </button>
               </div>
             </FadeInUp>
