@@ -45,9 +45,9 @@ const QUICK_LINKS: ReadonlyArray<{
 
 const CONNECTED_PORTALS = [
   { href: 'https://bdjso.org/', label: 'bdjso.org' },
-  { href: 'https://online.bdjso.org/', label: 'online.bdjso.org' },
   { href: 'https://spsb.org', label: 'spsb.org' },
   { href: 'https://maslab.org/', label: 'maslab.org' },
+  { href: 'https://online.bdjso.org/', label: 'online.bdjso.org' },
   { href: 'https://www.facebook.com/bdjso', label: 'Facebook · BdJSO' },
   { href: 'https://www.facebook.com/SPSBZone', label: 'Facebook · SPSB' },
   { href: 'https://www.facebook.com/MASLabbd', label: 'Facebook · MASLab' },
