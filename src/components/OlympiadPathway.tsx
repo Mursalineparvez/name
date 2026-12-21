@@ -522,37 +522,37 @@ export function OlympiadPathway({
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-4 lg:grid-cols-3">
                 {SPSB_ECOSYSTEM_PROGRAMS.map((prog) => (
-                  <SelectItem key={prog.id}>
-                    <div className="lift flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-5">
+                  <SelectItem key={prog.id} className="h-full min-w-0">
+                    <div className="lift flex h-full min-w-0 flex-col justify-between rounded-xl border border-border bg-card p-2.5 min-[390px]:p-3 sm:rounded-2xl sm:p-5">
                       <div>
-                        <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2.5">
-                          <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                        <div className="flex flex-col gap-0.5 border-b border-border/60 pb-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:pb-2.5">
+                          <span className="truncate font-mono text-[8px] font-bold uppercase tracking-wider text-primary min-[390px]:text-[8.5px] sm:text-[10px]">
                             {prog.tag}
                           </span>
-                          <span className="font-mono text-[10px] text-muted-foreground">
+                          <span className="truncate font-mono text-[7.5px] text-muted-foreground min-[390px]:text-[8px] sm:text-[10px]">
                             {prog.founded}
                           </span>
                         </div>
-                        <h4 className="mt-3.5 font-display text-lg font-bold text-foreground">
+                        <h4 className="mt-2 font-display text-xs font-bold leading-snug text-foreground min-[390px]:text-[13px] sm:mt-3.5 sm:text-lg">
                           {prog.title}
                         </h4>
-                        <p className="font-mono text-[11px] text-secondary">
+                        <p className="mt-0.5 font-mono text-[9px] leading-tight text-secondary min-[390px]:text-[9.5px] sm:text-[11px]">
                           {prog.titleBn}
                         </p>
-                        <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+                        <p className="mt-1.5 text-[9.5px] leading-snug text-muted-foreground min-[390px]:text-[10px] sm:mt-2.5 sm:text-xs sm:leading-relaxed">
                           {prog.summary}
                         </p>
-                        <ul className="mt-3 space-y-1.5 border-t border-border/60 pt-3">
+                        <ul className="mt-2 space-y-1 border-t border-border/60 pt-2 sm:mt-3 sm:space-y-1.5 sm:pt-3">
                           {prog.highlights.map((hl) => (
                             <li
                               key={hl}
-                              className="flex items-start gap-2 text-[11.5px] text-foreground"
+                              className="flex items-start gap-1.5 text-[9px] leading-snug text-foreground min-[390px]:text-[9.5px] sm:gap-2 sm:text-[11.5px]"
                             >
                               <span
                                 aria-hidden="true"
-                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                                className="mt-1 h-1 w-1 shrink-0 rounded-full bg-primary sm:mt-1.5 sm:h-1.5 sm:w-1.5"
                               />
                               <span>{hl}</span>
                             </li>
@@ -560,24 +560,24 @@ export function OlympiadPathway({
                         </ul>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3">
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1 border-t border-border/60 pt-2 sm:mt-4 sm:pt-3">
                         <a
                           href={prog.sourceUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                          className="inline-flex min-w-0 items-center gap-0.5 font-mono text-[8.5px] text-muted-foreground hover:text-primary min-[390px]:text-[9px] sm:gap-1 sm:text-[11px]"
                         >
-                          <span>{prog.sourceLabel}</span>
-                          <ExternalLink className="h-3 w-3" />
+                          <span className="truncate">{prog.sourceLabel}</span>
+                          <ExternalLink className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3" />
                         </a>
                         {onNavigate && (
                           <button
                             type="button"
                             onClick={() => onNavigate(prog.targetRoute)}
-                            className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-primary hover:underline"
+                            className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 text-[9.5px] font-bold text-primary hover:underline min-[390px]:text-[10px] sm:gap-1 sm:text-xs"
                           >
                             <span>{prog.ctaLabel}</span>
-                            <ArrowRight className="h-3 w-3" />
+                            <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                           </button>
                         )}
                       </div>
