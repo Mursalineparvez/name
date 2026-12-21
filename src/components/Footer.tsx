@@ -165,18 +165,6 @@ export function Footer({
                 Science, Bangladesh (SPSB) and the Bangladesh Freedom Foundation
                 (BFF) since 2015.
               </p>
-
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-muted-foreground sm:mt-4 sm:gap-x-2.5 sm:text-xs">
-                <span>Est. 2015</span>
-                <span aria-hidden="true" className="text-border">
-                  ·
-                </span>
-                <span>Physics, Chemistry &amp; Biology</span>
-                <span aria-hidden="true" className="text-border">
-                  ·
-                </span>
-                <span>64 Districts</span>
-              </div>
             </div>
           </div>
 
