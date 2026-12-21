@@ -598,10 +598,10 @@ export function BlogSection({
 
         {compact ? (
           /* Compact Homepage Preview */
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-10 sm:gap-6 md:grid-cols-3">
             {visibleCompactArticles.map((post) => (
-              <SelectItem key={post.id}>
-                <div className="group lift flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card">
+              <SelectItem key={post.id} className="h-full min-w-0">
+                <div className="group lift flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card sm:rounded-2xl">
                   <div className="relative aspect-video overflow-hidden">
                     <GuccImage
                       src={post.imageUrl}
@@ -611,43 +611,48 @@ export function BlogSection({
                       className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                    <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[11px] font-semibold text-white/95">
-                      <span className="uppercase tracking-wider">
+                    <div className="pointer-events-none absolute bottom-1.5 left-2 right-2 flex items-center justify-between gap-1 font-mono text-[6.5px] font-semibold text-white/95 min-[390px]:text-[7.5px] sm:bottom-3 sm:left-4 sm:right-4 sm:text-[11px]">
+                      <span className="truncate uppercase tracking-wider">
                         {post.topic}
                       </span>
-                      <span>{post.date}</span>
+                      <span className="shrink-0 whitespace-nowrap">
+                        {post.date}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="flex flex-1 flex-col justify-between p-6">
+                  <div className="flex flex-1 flex-col justify-between p-2.5 min-[390px]:p-3 sm:p-6">
                     <div>
-                      <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                        <span>{post.author}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 text-primary">
-                          <Clock className="h-3 w-3" />
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[7.5px] text-muted-foreground min-[390px]:text-[8.5px] sm:gap-2 sm:text-[11px]">
+                        <span className="truncate">{post.author}</span>
+                        <span aria-hidden="true" className="hidden sm:inline">
+                          ·
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-0.5 text-primary sm:gap-1">
+                          <Clock className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                           {post.readTime}
                         </span>
                       </div>
-                      <h3 className="mt-2.5 font-display text-lg font-bold leading-snug text-foreground">
+                      <h3 className="mt-1.5 line-clamp-2 font-display text-[11px] font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-2.5 sm:line-clamp-none sm:text-lg">
                         {post.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                      <p className="mt-1 line-clamp-3 text-[9px] leading-snug text-muted-foreground min-[390px]:text-[9.5px] sm:mt-2 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
                         {post.excerpt}
                       </p>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-3.5">
-                      <span className="text-xs text-muted-foreground">
+                    <div className="mt-2.5 flex items-center justify-between gap-1 border-t border-border/70 pt-2 sm:mt-5 sm:pt-3.5">
+                      <span className="truncate text-[8px] text-muted-foreground min-[390px]:text-[8.5px] sm:text-xs">
                         {post.authorRole}
                       </span>
                       <button
                         type="button"
                         onClick={() => setActiveArticle(post)}
-                        className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                        className="inline-flex min-h-[26px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap text-[9.5px] font-bold text-primary hover:underline min-[390px]:text-[10px] sm:min-h-[44px] sm:gap-1.5 sm:text-xs"
                       >
-                        <BookOpen className="h-3.5 w-3.5" />
-                        <span>Read Story</span>
+                        <BookOpen className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />
+                        <span>Read</span>
+                        <span className="hidden sm:inline">Story</span>
                       </button>
                     </div>
                   </div>
