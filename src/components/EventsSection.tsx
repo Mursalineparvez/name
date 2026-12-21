@@ -146,10 +146,14 @@ export function EventsSection({
         </div>
 
         {/* Featured 2026 Highlights Cards */}
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-12 sm:gap-6 lg:grid-cols-3">
           {visibleEvents.map((evt, idx) => (
-            <SelectItem key={`${filter}-${evt.id}`} immediate={!compact && idx < 3}>
-              <div className="group lift flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card">
+            <SelectItem
+              key={`${filter}-${evt.id}`}
+              immediate={!compact && idx < 3}
+              className="h-full min-w-0"
+            >
+              <div className="group lift flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card sm:rounded-3xl">
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <GuccImage
                     src={evt.imageUrl}
@@ -159,45 +163,50 @@ export function EventsSection({
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                  <div className="absolute left-4 top-4">
+                  <div className="absolute left-1.5 top-1.5 sm:left-4 sm:top-4">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider backdrop-blur-md ${
+                      className={`inline-flex max-w-full items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[6.5px] font-bold uppercase tracking-wide backdrop-blur-md min-[390px]:text-[7px] sm:gap-1.5 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-wider ${
                         evt.status === 'Upcoming'
                           ? 'bg-secondary text-secondary-foreground'
                           : 'bg-black/70 text-white'
                       }`}
                     >
                       <span>{evt.status}</span>
-                      <span aria-hidden="true" className="opacity-60">
+                      <span
+                        aria-hidden="true"
+                        className="hidden opacity-60 sm:inline"
+                      >
                         ·
                       </span>
-                      <span className="font-medium">{evt.type}</span>
+                      <span className="hidden font-medium sm:inline">
+                        {evt.type}
+                      </span>
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-6">
+                <div className="flex flex-1 flex-col justify-between p-2.5 min-[390px]:p-3 sm:p-6">
                   <div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-primary">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {evt.date}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[8px] text-primary min-[390px]:text-[8.5px] sm:gap-x-4 sm:gap-y-1 sm:text-[11px]">
+                      <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
+                        <Calendar className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
+                        <span className="truncate">{evt.date}</span>
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                        <MapPin className="h-3.5 w-3.5 text-secondary" />
-                        {evt.location}
+                      <span className="inline-flex min-w-0 items-center gap-1 text-muted-foreground sm:gap-1.5">
+                        <MapPin className="h-2.5 w-2.5 shrink-0 text-secondary sm:h-3.5 sm:w-3.5" />
+                        <span className="truncate">{evt.location}</span>
                       </span>
                     </div>
 
-                    <h3 className="mt-3 font-display text-lg font-bold leading-snug text-foreground">
+                    <h3 className="mt-1.5 line-clamp-2 font-display text-[11px] font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-3 sm:line-clamp-none sm:text-lg">
                       {evt.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-1 line-clamp-3 text-[9px] leading-snug text-muted-foreground min-[390px]:text-[9.5px] sm:mt-2.5 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
                       {evt.summary}
                     </p>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-border/70 pt-4">
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-border/70 pt-2 sm:mt-6 sm:pt-4">
                     <button
                       type="button"
                       onClick={() =>
@@ -205,38 +214,46 @@ export function EventsSection({
                           prev?.id === evt.id ? null : evt,
                         )
                       }
-                      className="cursor-pointer text-xs font-semibold text-primary hover:underline"
+                      className="cursor-pointer whitespace-nowrap text-[9px] font-semibold text-primary hover:underline min-[390px]:text-[10px] sm:text-xs"
                     >
                       {selectedEvent?.id === evt.id
                         ? 'Hide Highlights'
-                        : 'View Highlights'}
+                        : 'Highlights'}
                     </button>
                     {isRegistrationActive ? (
                       <button
                         type="button"
                         onClick={onOpenRegister}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-[9px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
                       >
                         <span>Register</span>
-                        <ArrowRight className="h-3 w-3" />
+                        <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                       </button>
                     ) : (
                       onNavigate && (
-                        <FallbackActionButton
-                          label={fallbackLabel}
-                          target={fallbackTarget}
-                          onNavigate={onNavigate}
-                          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
-                        />
+                        <>
+                          <FallbackActionButton
+                            label="Results"
+                            target={fallbackTarget}
+                            onNavigate={onNavigate}
+                            className="group inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full bg-primary/10 px-2 py-1 text-[9px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:hidden"
+                          />
+                          <FallbackActionButton
+                            label={fallbackLabel}
+                            target={fallbackTarget}
+                            onNavigate={onNavigate}
+                            className="group hidden cursor-pointer items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:inline-flex"
+                          />
+                        </>
                       )
                     )}
                   </div>
 
                   {selectedEvent?.id === evt.id && (
-                    <ul className="mt-4 space-y-2 rounded-2xl border border-border bg-muted/50 p-4 text-xs text-foreground">
+                    <ul className="mt-2.5 space-y-1 rounded-lg border border-border bg-muted/50 p-2 text-[9px] leading-snug text-foreground sm:mt-4 sm:space-y-2 sm:rounded-2xl sm:p-4 sm:text-xs">
                       {evt.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
+                        <li key={h} className="flex items-start gap-1.5 sm:gap-2">
+                          <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-secondary sm:mt-1.5 sm:h-1.5 sm:w-1.5" />
                           <span>{h}</span>
                         </li>
                       ))}
@@ -286,41 +303,44 @@ export function EventsSection({
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-4">
             {filteredAnnouncements.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-muted/25 p-5"
+                className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-muted/25 p-2.5 min-[390px]:p-3 sm:rounded-2xl sm:p-5"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full bg-primary/12 px-3 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                  <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
+                    <span className="max-w-full truncate rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[7px] font-bold uppercase tracking-wide text-primary min-[390px]:text-[7.5px] sm:px-3 sm:text-[10px] sm:tracking-wider">
                       {item.tag}
                     </span>
-                    <span className="font-mono text-[11px] text-muted-foreground">
+                    <span className="font-mono text-[8px] text-muted-foreground min-[390px]:text-[8.5px] sm:text-[11px]">
                       {item.date}
                     </span>
                   </div>
-                  <h4 className="mt-3 font-display text-base font-bold text-foreground">
+                  <h4 className="mt-2 line-clamp-2 font-display text-[11px] font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-3 sm:line-clamp-none sm:text-base">
                     {item.title}
                   </h4>
-                  <p className="mt-1 font-mono text-[11px] text-secondary">
+                  <p className="mt-0.5 truncate font-mono text-[8px] text-secondary min-[390px]:text-[8.5px] sm:mt-1 sm:whitespace-normal sm:text-[11px]">
                     {item.location}
                   </p>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-1 line-clamp-3 text-[9px] leading-snug text-muted-foreground min-[390px]:text-[9.5px] sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed">
                     {item.summary}
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-border/60 pt-3">
+                <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-border/60 pt-2 sm:mt-4 sm:gap-2 sm:pt-3">
                   {item.ctaType === 'results' && onNavigate && (
                     <button
                       type="button"
                       onClick={() => onNavigate('result')}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[9px] font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-[9.5px] sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
                     >
-                      <span>View Results Table</span>
-                      <ArrowRight className="h-3 w-3" />
+                      <span className="sm:hidden">Results</span>
+                      <span className="hidden sm:inline">
+                        View Results Table
+                      </span>
+                      <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                     </button>
                   )}
                   {item.ctaType === 'register' && (
@@ -328,19 +348,28 @@ export function EventsSection({
                       <button
                         type="button"
                         onClick={onOpenRegister}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
+                        className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[9px] font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-[9.5px] sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
                       >
-                        <span>Register Free</span>
-                        <ArrowRight className="h-3 w-3" />
+                        <span className="sm:hidden">Register</span>
+                        <span className="hidden sm:inline">Register Free</span>
+                        <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                       </button>
                     ) : (
                       onNavigate && (
-                        <FallbackActionButton
-                          label={fallbackLabel}
-                          target={fallbackTarget}
-                          onNavigate={onNavigate}
-                          className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
-                        />
+                        <>
+                          <FallbackActionButton
+                            label="Results"
+                            target={fallbackTarget}
+                            onNavigate={onNavigate}
+                            className="group inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[9px] font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-[9.5px] sm:hidden"
+                          />
+                          <FallbackActionButton
+                            label={fallbackLabel}
+                            target={fallbackTarget}
+                            onNavigate={onNavigate}
+                            className="group hidden cursor-pointer items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 sm:inline-flex"
+                          />
+                        </>
                       )
                     )
                   )}
@@ -348,10 +377,13 @@ export function EventsSection({
                     <button
                       type="button"
                       onClick={() => onNavigate('events')}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40"
+                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 text-[9px] font-semibold text-foreground hover:border-primary/40 min-[390px]:text-[9.5px] sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
                     >
-                      <span>Open Event Archive</span>
-                      <ArrowRight className="h-3 w-3" />
+                      <span className="sm:hidden">Archive</span>
+                      <span className="hidden sm:inline">
+                        Open Event Archive
+                      </span>
+                      <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                     </button>
                   )}
                 </div>
