@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
 import {
+  ArrowRight,
   Ban,
   CheckCircle2,
   Edit3,
@@ -17,6 +18,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import quizTracksImg from '../assets/images/quiz_science_tracks_1797846552017.jpg';
 import type { OlympiadCategory } from '../data/bdjsoData';
 import {
   CLASS_SUGGESTIONS,
@@ -838,73 +840,184 @@ export function QuizAccountSetupCard({
     }
   }
 
+  const step = !user ? 1 : 2;
+  const [tracksImgFailed, setTracksImgFailed] = useState(false);
+
   return (
-    <div className="glass glow-border mt-6 rounded-3xl p-6 sm:p-8">
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-center">
+    <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
+      {/* Guided 2-Step Header */}
+      <div className="flex flex-col justify-between gap-4 border-b border-border bg-muted/30 px-5 py-5 sm:flex-row sm:items-center sm:px-8">
         <div>
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
-            Participant Account Required
-          </span>
-          <h3 className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+            <span>Participant Registration</span>
+            <span aria-hidden="true" className="text-muted-foreground">·</span>
+            <span className="text-muted-foreground">Step {step} of 2</span>
+          </div>
+          <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {existingRecord
               ? 'Update Required Quiz Profile Details'
               : user
-                ? 'Complete Your BdJSO Quiz Account Profile'
-                : 'Open a BdJSO Quiz Account to Participate'}
+                ? 'Complete Your BdJSO Quiz Profile'
+                : 'Open a BdJSO Quiz Account to Begin'}
           </h3>
-          <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            Every Weekly & Monthly Quiz participant needs a verified BdJSO profile
-            with Class, School, and separate Present Address (Area, Thana,
-            District, Division).
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            Verified participants receive an auto-assigned 8-digit Participant ID
+            and full access to Weekly &amp; Monthly Olympiad quizzes with saved progress.
           </p>
         </div>
 
-        {user && (
-          <button
-            type="button"
-            onClick={() => void signOutAccount()}
-            className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-full border border-border px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>Switch Account</span>
-          </button>
-        )}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
+          <div className="flex items-center gap-3 font-mono text-[11px]">
+            <span
+              className={`inline-flex items-center gap-1.5 font-semibold ${
+                step >= 1 ? 'text-primary' : 'text-muted-foreground'
+              }`}
+            >
+              {user ? (
+                <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
+              ) : (
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-primary bg-primary text-[10px] font-bold text-primary-foreground">
+                  1
+                </span>
+              )}
+              <span>Email</span>
+            </span>
+            <ArrowRight className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
+            <span
+              className={`inline-flex items-center gap-1.5 font-semibold ${
+                step === 2 ? 'text-primary' : 'text-muted-foreground'
+              }`}
+            >
+              <span
+                className={`inline-flex h-4 w-4 items-center justify-center rounded-full border text-[10px] font-bold ${
+                  step === 2
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-background text-muted-foreground'
+                }`}
+              >
+                2
+              </span>
+              <span>Profile</span>
+            </span>
+          </div>
+
+          {user && (
+            <button
+              type="button"
+              onClick={() => void signOutAccount()}
+              className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Switch</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {!user ? (
-        <div className="mt-6 flex flex-col items-start justify-between gap-6 rounded-2xl border border-border bg-card p-6 sm:flex-row sm:items-center">
-          <div className="space-y-2">
-            <h4 className="font-display text-base font-bold text-foreground">
-              Step 1: Verify Your Email with Google
-            </h4>
-            <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Sign in with Google to confirm your email address, then fill out
-              your Class, School, Present Address (Area, Thana, District,
-              Division), and profile details to unlock Weekly &amp; Monthly
-              quizzes.
-            </p>
+        <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
+          {/* Editorial Science Showcase */}
+          <div className="relative min-h-[240px] overflow-hidden bg-slate-900 lg:col-span-5 lg:min-h-[320px]">
+            {!tracksImgFailed ? (
+              <img
+                src={quizTracksImg}
+                alt="Science olympiad instruments: optical lens, brass divider, quartz crystal, and fern leaf"
+                referrerPolicy="no-referrer"
+                onError={() => setTracksImgFailed(true)}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900" />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-300">
+                Physics · Chemistry · Biology
+              </p>
+              <p className="mt-1.5 font-display text-lg font-bold leading-snug text-balance">
+                Built for curious students from Class 3 to Class 11 &amp; SSC
+              </p>
+              <p className="mt-1 text-xs text-white/75">
+                Primary, Junior &amp; Secondary tracks with instant Olympiad explanations.
+              </p>
+            </div>
           </div>
-          <div className="shrink-0 space-y-2">
-            <button
-              type="button"
-              disabled={signingIn}
-              onClick={() => void handleGoogleLogin()}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              {signingIn ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <LogIn className="h-4 w-4" />
-              )}
-              <span>{signingIn ? 'Connecting...' : 'Sign In & Open Account'}</span>
-            </button>
+
+          {/* Crisp Google Sign-In Gate */}
+          <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-7">
+            <div className="space-y-4">
+              <h4 className="font-display text-lg font-bold text-foreground sm:text-xl">
+                Verify your email with Google to unlock the arena
+              </h4>
+              <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                Sign in once, add your school and district details, and start
+                solving Weekly &amp; Monthly science challenges immediately.
+              </p>
+
+              <div className="grid grid-cols-1 gap-3 border-y border-border py-4 sm:grid-cols-3">
+                <div>
+                  <div className="font-mono text-xs font-bold text-primary">01</div>
+                  <div className="mt-1 text-xs font-semibold text-foreground">
+                    8-Digit Participant ID
+                  </div>
+                  <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                    Auto-generated unique student serial for every quiz record.
+                  </div>
+                </div>
+                <div>
+                  <div className="font-mono text-xs font-bold text-primary">02</div>
+                  <div className="mt-1 text-xs font-semibold text-foreground">
+                    Saved Progress
+                  </div>
+                  <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                    Track accuracy across Physics, Chemistry &amp; Biology anytime.
+                  </div>
+                </div>
+                <div>
+                  <div className="font-mono text-xs font-bold text-primary">03</div>
+                  <div className="mt-1 text-xs font-semibold text-foreground">
+                    Timed &amp; Study Modes
+                  </div>
+                  <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                    Practice calmly with solutions or race the 5-minute sprint clock.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <button
+                type="button"
+                disabled={signingIn}
+                onClick={() => void handleGoogleLogin()}
+                className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-150 hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
+              >
+                {signingIn ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogIn className="h-4 w-4" />
+                )}
+                <span>
+                  {signingIn ? 'Connecting to Google...' : 'Continue with Google'}
+                </span>
+              </button>
+              <span className="text-[11px] text-muted-foreground">
+                Free registration · Takes under 1 minute
+              </span>
+            </div>
+
             {authError && (
-              <p className="text-xs font-medium text-rose-500">{authError}</p>
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400"
+              >
+                {authError}
+              </div>
             )}
           </div>
         </div>
       ) : (
-        <div className="mt-6">
+        <div className="p-5 sm:p-8">
           <ParticipantProfileForm
             user={user}
             initialRecord={existingRecord}

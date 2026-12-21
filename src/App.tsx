@@ -336,16 +336,9 @@ export default function App() {
               )}
 
               {activeRoute === 'preparation' && (
-                <>
-                  <PastPapersSection
-                    onOpenPayment={() => openPaymentModal('books-bundle')}
-                  />
-                  <QuizArena
-                    presetTrack={quizPreset.track}
-                    presetCategory={quizPreset.category}
-                    presetNonce={quizPreset.nonce}
-                  />
-                </>
+                <PastPapersSection
+                  onOpenPayment={() => openPaymentModal('books-bundle')}
+                />
               )}
 
               {activeRoute === 'quiz-arena' && (
