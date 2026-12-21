@@ -302,7 +302,7 @@ export function Footer({
             </ul>
           </div>
 
-          {/* Column 4: Portals & Contact */}
+          {/* Column 4: Official Portals & Channels */}
           <div className="min-w-0">
             <h3 className="truncate border-b border-border/70 pb-1.5 font-display text-[11px] font-semibold tracking-tight text-foreground sm:pb-2.5 sm:text-sm">
               <span className="sm:hidden">Portals</span>
@@ -310,66 +310,69 @@ export function Footer({
                 Official Portals &amp; Channels
               </span>
             </h3>
-            <div className="mt-1.5 space-y-2 text-[10.5px] text-muted-foreground sm:mt-2.5 sm:space-y-3 sm:text-sm">
-              {/* Portals on top */}
-              <div className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
-                {CONNECTED_PORTALS.map((portal) => (
+            <ul className="mt-1 space-y-0.5 text-[11px] sm:mt-1 sm:space-y-0 sm:divide-y sm:divide-border/50 sm:text-sm">
+              {CONNECTED_PORTALS.map((portal) => (
+                <li key={portal.href}>
                   <a
-                    key={portal.href}
                     href={portal.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="group inline-flex min-h-[20px] min-w-0 items-center gap-0.5 whitespace-nowrap text-[10px] font-medium text-foreground/85 transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[26px] sm:gap-1 sm:text-xs"
+                    className="group flex min-h-[26px] min-w-0 items-center justify-between gap-1 py-0.5 text-muted-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[42px] sm:gap-2 sm:py-2"
                   >
                     <span className="truncate sm:hidden">
                       {portal.label.replace('Facebook · ', 'FB · ')}
                     </span>
-                    <span className="hidden sm:inline">{portal.label}</span>
-                    <ArrowUpRight className="h-2.5 w-2.5 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary sm:h-3 sm:w-3" />
-                  </a>
-                ))}
-              </div>
-
-              {/* Contact details below */}
-              <div className="space-y-1.5 border-t border-border/60 pt-2 sm:space-y-2 sm:pt-3">
-                <p className="text-[10px] font-medium text-muted-foreground/85 sm:text-[11px]">
-                  <span className="sm:hidden">Contact</span>
-                  <span className="hidden sm:inline">Secretariat Contact</span>
-                </p>
-
-                <div className="flex items-start gap-1.5 leading-snug sm:gap-2.5 sm:leading-relaxed">
-                  <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-primary sm:mt-1 sm:h-4 sm:w-4" />
-                  <span>
-                    Level 12, Green City Center, 758 Satmasjid Road, Dhaka-1209
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-1 pt-0.5 sm:gap-1.5">
-                  <a
-                    href="tel:+8801730716522"
-                    className="group flex min-h-[24px] items-center gap-1.5 text-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[30px] sm:gap-2.5 sm:text-muted-foreground"
-                  >
-                    <Phone className="h-3 w-3 shrink-0 text-primary sm:h-4 sm:w-4" />
-                    <span className="truncate whitespace-nowrap font-medium tabular-nums sm:hidden">
-                      01730-716522
+                    <span className="hidden truncate sm:inline">
+                      {portal.label}
                     </span>
-                    <span className="hidden whitespace-nowrap font-normal tabular-nums sm:inline">
-                      +880 1730-716522
-                    </span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground/70 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary sm:h-3.5 sm:w-3.5" />
                   </a>
-                  <a
-                    href="mailto:info@bdjso.org"
-                    className="group flex min-h-[24px] items-center gap-1.5 text-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:min-h-[30px] sm:gap-2.5 sm:text-muted-foreground"
-                  >
-                    <Mail className="h-3 w-3 shrink-0 text-primary sm:h-4 sm:w-4" />
-                    <span className="truncate font-medium sm:font-normal">
-                      info@bdjso.org
-                    </span>
-                  </a>
-                </div>
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
           </div>
+        </div>
+
+        {/* Single-Line Secretariat Contact Strip */}
+        <div
+          aria-label="Secretariat Contact"
+          className="flex items-center justify-between gap-2 overflow-hidden border-t border-border/70 py-2.5 text-[10px] text-muted-foreground sm:justify-start sm:gap-x-6 sm:py-3.5 sm:text-xs"
+        >
+          <span
+            title="Level 12, Green City Center, 758 Satmasjid Road, Dhaka-1209"
+            className="inline-flex min-w-0 items-center gap-1 whitespace-nowrap sm:gap-1.5"
+          >
+            <MapPin className="h-3 w-3 shrink-0 text-primary sm:h-3.5 sm:w-3.5" />
+            <span className="truncate sm:hidden">Satmasjid Rd, Dhaka-1209</span>
+            <span className="hidden truncate sm:inline">
+              Level 12, Green City Center, 758 Satmasjid Road, Dhaka-1209
+            </span>
+          </span>
+
+          <span aria-hidden="true" className="shrink-0 text-border">
+            ·
+          </span>
+
+          <a
+            href="tel:+8801730716522"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-medium text-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary tabular-nums sm:gap-1.5 sm:font-normal sm:text-muted-foreground"
+          >
+            <Phone className="h-3 w-3 shrink-0 text-primary sm:h-3.5 sm:w-3.5" />
+            <span className="sm:hidden">01730-716522</span>
+            <span className="hidden sm:inline">+880 1730-716522</span>
+          </a>
+
+          <span aria-hidden="true" className="shrink-0 text-border">
+            ·
+          </span>
+
+          <a
+            href="mailto:info@bdjso.org"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-medium text-foreground transition-colors duration-150 hover:text-primary focus-visible:outline-none focus-visible:text-primary sm:gap-1.5 sm:font-normal sm:text-muted-foreground"
+          >
+            <Mail className="h-3 w-3 shrink-0 text-primary sm:h-3.5 sm:w-3.5" />
+            <span>info@bdjso.org</span>
+          </a>
         </div>
 
         {/* Bottom Copyright Bar */}
