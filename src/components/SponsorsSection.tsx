@@ -57,32 +57,32 @@ export function SponsorsSection({
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3.5 sm:mt-12 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
+        <div className="mt-6 grid grid-cols-4 gap-1.5 sm:mt-12 sm:gap-4 lg:grid-cols-6">
           {PARTNER_LOGOS.map((partner) => (
-            <SelectItem key={partner.id}>
+            <SelectItem key={partner.id} className="h-full min-w-0">
               <a
                 href={partner.websiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Visit ${partner.name} official website`}
-                className="group lift flex h-full cursor-pointer flex-col items-center justify-between rounded-2xl border border-border bg-card p-3.5 text-center transition-colors hover:border-primary/45 sm:p-4"
+                className="group lift flex h-full min-w-0 cursor-pointer flex-col items-center justify-between rounded-xl border border-border bg-card p-1.5 text-center transition-colors hover:border-primary/45 sm:rounded-2xl sm:p-4"
               >
-                <div className="flex h-20 w-full items-center justify-center rounded-xl border border-border/50 bg-white p-3">
+                <div className="flex h-11 w-full items-center justify-center rounded-lg border border-border/50 bg-white p-1.5 sm:h-20 sm:rounded-xl sm:p-3">
                   <GuccImage
                     src={partner.logoUrl}
                     alt={partner.name}
                     showShimmer={false}
-                    wrapperClassName="flex h-14 w-full items-center justify-center"
-                    className="max-h-14 max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    wrapperClassName="flex h-8 w-full items-center justify-center sm:h-14"
+                    className="max-h-8 max-w-full object-contain transition-transform duration-300 group-hover:scale-105 sm:max-h-14"
                   />
                 </div>
-                <div className="mt-3 flex flex-col items-center">
-                  <div className="line-clamp-2 text-xs font-bold leading-snug text-foreground transition-colors group-hover:text-primary">
+                <div className="mt-1.5 flex w-full min-w-0 flex-col items-center sm:mt-3">
+                  <div className="line-clamp-2 text-[8.5px] font-bold leading-tight text-foreground transition-colors group-hover:text-primary min-[390px]:text-[9.5px] sm:text-xs sm:leading-snug">
                     {partner.name}
                   </div>
-                  <div className="mt-1.5 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground transition-colors group-hover:text-primary">
-                    <span>{partner.role}</span>
-                    <ExternalLink className="h-2.5 w-2.5 opacity-60 transition-opacity group-hover:opacity-100" />
+                  <div className="mt-0.5 inline-flex max-w-full items-center gap-0.5 font-mono text-[6.5px] uppercase tracking-wide text-muted-foreground transition-colors group-hover:text-primary min-[390px]:text-[7px] sm:mt-1.5 sm:gap-1 sm:text-[10px] sm:tracking-wider">
+                    <span className="truncate">{partner.role}</span>
+                    <ExternalLink className="h-2 w-2 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 sm:h-2.5 sm:w-2.5" />
                   </div>
                 </div>
               </a>
