@@ -435,21 +435,21 @@ export function OlympiadPathway({
               )}
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid grid-cols-3 gap-1.5 sm:mt-6 sm:gap-3 lg:gap-4">
               {ABOUT_LEGACY_TIMELINE.map((milestone) => (
                 <div
                   key={milestone.year}
-                  className="lift rounded-2xl border border-border bg-card p-5"
+                  className="lift flex min-w-0 flex-col rounded-xl border border-border bg-card p-2 min-[390px]:p-2.5 sm:rounded-2xl sm:p-5"
                 >
-                  <div className="flex items-baseline justify-between gap-3 border-b border-border/60 pb-2.5">
-                    <span className="font-mono text-sm font-bold tabular-nums text-primary">
+                  <div className="flex flex-col gap-0.5 border-b border-border/60 pb-1.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3 sm:pb-2.5">
+                    <span className="font-mono text-[11px] font-bold tabular-nums text-primary min-[390px]:text-xs sm:text-sm">
                       {milestone.year}
                     </span>
-                    <span className="text-xs font-semibold text-foreground">
+                    <span className="text-[8.5px] font-semibold leading-tight text-foreground min-[390px]:text-[9.5px] sm:text-right sm:text-xs">
                       {milestone.title}
                     </span>
                   </div>
-                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-1.5 text-[7.5px] leading-snug text-muted-foreground min-[390px]:text-[8.5px] sm:mt-3 sm:text-xs sm:leading-relaxed">
                     {milestone.description}
                   </p>
                 </div>
