@@ -190,6 +190,250 @@ function CircularProgressRing({
   );
 }
 
+function QuizQuestionDiagram({ questionId }: { questionId: string }) {
+  switch (questionId) {
+    case 'bdjso25-chem-p4':
+      return (
+        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 360 190" className="w-full h-auto" role="img" aria-label="Diagram of an atom showing protons and neutrons in the central nucleus and electrons in orbits">
+            <circle cx="170" cy="95" r="76" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
+            <circle cx="170" cy="95" r="46" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
+            {/* Nucleus */}
+            <circle cx="163" cy="90" r="10" fill="#6366f1" />
+            <circle cx="178" cy="88" r="10" fill="#22c55e" />
+            <circle cx="172" cy="102" r="10" fill="#6366f1" />
+            <circle cx="160" cy="102" r="9" fill="#94a3b8" />
+            {/* Electrons */}
+            <circle cx="170" cy="49" r="4.5" fill="#dc2626" />
+            <circle cx="170" cy="141" r="4.5" fill="#dc2626" />
+            <circle cx="94" cy="95" r="4.5" fill="#dc2626" />
+            {/* Labels & leader lines */}
+            <line x1="178" y1="88" x2="255" y2="28" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1" />
+            <text x="260" y="30" className="fill-foreground text-[12px] font-semibold">Proton</text>
+            <line x1="176" y1="103" x2="255" y2="162" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1" />
+            <text x="260" y="166" className="fill-foreground text-[12px] font-semibold">Neutron</text>
+            <line x1="94" y1="95" x2="55" y2="62" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1" />
+            <text x="14" y="56" className="fill-foreground text-[12px] font-semibold">Electron</text>
+            <text x="12" y="138" className="fill-muted-foreground text-[12px] font-bold">Nucleus</text>
+          </svg>
+        </figure>
+      );
+
+    case 'bdjso25-chem-j1':
+      return (
+        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 360 190" className="w-full h-auto" role="img" aria-label="Reaction rate versus time graph showing forward curve A, reverse curve B, and equilibrium point C">
+            <line x1="56" y1="20" x2="56" y2="152" stroke="currentColor" strokeWidth="1.5" />
+            <line x1="46" y1="144" x2="328" y2="144" stroke="currentColor" strokeWidth="1.5" />
+            <polyline points="52,26 56,19 60,26" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <polyline points="321,140 328,144 321,148" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M 60 32 Q 130 78 215 86 L 315 86" fill="none" stroke="#0284c7" strokeWidth="2.2" />
+            <path d="M 56 144 Q 130 96 215 86" fill="none" stroke="#16a34a" strokeWidth="2.2" />
+            <circle cx="215" cy="86" r="3.5" fill="#dc2626" />
+            <text x="98" y="50" className="fill-foreground text-[12px] font-bold">A</text>
+            <text x="118" y="126" className="fill-foreground text-[12px] font-bold">B</text>
+            <text x="211" y="76" className="fill-rose-600 text-[12px] font-bold">C</text>
+            <text x="255" y="76" className="fill-foreground text-[12px] font-bold">D</text>
+            <text x="295" y="76" className="fill-foreground text-[12px] font-bold">E</text>
+            <text x="175" y="168" className="fill-muted-foreground text-[11px] font-medium">Time</text>
+            <text x="16" y="135" transform="rotate(-90 16 135)" className="fill-muted-foreground text-[11px] font-medium">Rate of reaction</text>
+          </svg>
+        </figure>
+      );
+
+    case 'bdjso25-chem-s2':
+      return (
+        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 360 205" className="w-full h-auto" role="img" aria-label="P-V diagram showing isobaric expansion from A to B at 10 Pa and expansion to C">
+            <text x="160" y="18" className="fill-foreground text-[12px] font-bold">P-V Diagram</text>
+            <line x1="60" y1="28" x2="60" y2="165" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.4" />
+            <line x1="60" y1="165" x2="330" y2="165" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.4" />
+            {/* Grid */}
+            <line x1="60" y1="52" x2="325" y2="52" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
+            <line x1="60" y1="118" x2="325" y2="118" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
+            <line x1="95" y1="28" x2="95" y2="165" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
+            <line x1="205" y1="28" x2="205" y2="165" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
+            <line x1="285" y1="28" x2="285" y2="165" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
+            {/* Curve A -> B -> C */}
+            <polyline points="95,52 205,52 285,118" fill="none" stroke="#0f172a" strokeWidth="2.2" className="dark:stroke-sky-400" />
+            <circle cx="95" cy="52" r="4" fill="#16a34a" />
+            <circle cx="205" cy="52" r="4" fill="#16a34a" />
+            <circle cx="285" cy="118" r="4" fill="#16a34a" />
+            <text x="90" y="42" className="fill-foreground text-[12px] font-bold">A</text>
+            <text x="200" y="42" className="fill-foreground text-[12px] font-bold">B</text>
+            <text x="292" y="114" className="fill-foreground text-[12px] font-bold">C</text>
+            <text x="36" y="56" className="fill-muted-foreground text-[11px]">10</text>
+            <text x="42" y="122" className="fill-muted-foreground text-[11px]">4</text>
+            <text x="42" y="168" className="fill-muted-foreground text-[11px]">0</text>
+            <text x="91" y="180" className="fill-muted-foreground text-[11px]">2</text>
+            <text x="201" y="180" className="fill-muted-foreground text-[11px]">8</text>
+            <text x="278" y="180" className="fill-muted-foreground text-[11px]">12</text>
+            <text x="165" y="196" className="fill-muted-foreground text-[11px] font-medium">Volume (m³)</text>
+            <text x="20" y="125" transform="rotate(-90 20 125)" className="fill-muted-foreground text-[11px] font-medium">Pressure (Pa)</text>
+          </svg>
+        </figure>
+      );
+
+    case 'bdjso25-bio-j4':
+      return (
+        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 360 165" className="w-full h-auto" role="img" aria-label="Genetic cross diagram showing Mother Tt and Father Tt separating into T and t gametes">
+            <text x="64" y="22" className="fill-foreground text-[12px] font-bold">Mother</text>
+            <rect x="46" y="30" width="76" height="32" rx="8" fill="#fbcfe8" stroke="#db2777" strokeWidth="1.6" />
+            <text x="74" y="50" className="fill-slate-900 text-[13px] font-bold">T t</text>
+            <line x1="70" y1="68" x2="48" y2="105" stroke="currentColor" strokeWidth="1.8" />
+            <line x1="98" y1="68" x2="120" y2="105" stroke="currentColor" strokeWidth="1.8" />
+            <ellipse cx="44" cy="128" rx="22" ry="15" fill="#f9a8d4" stroke="#db2777" strokeWidth="1.4" />
+            <text x="39" y="133" className="fill-slate-900 text-[13px] font-bold">T</text>
+            <ellipse cx="124" cy="128" rx="22" ry="15" fill="#f9a8d4" stroke="#db2777" strokeWidth="1.4" />
+            <text x="120" y="133" className="fill-slate-900 text-[13px] font-bold">t</text>
+
+            <text x="250" y="22" className="fill-foreground text-[12px] font-bold">Father</text>
+            <rect x="232" y="30" width="76" height="32" rx="8" fill="#bae6fd" stroke="#0284c7" strokeWidth="1.6" />
+            <text x="260" y="50" className="fill-slate-900 text-[13px] font-bold">T t</text>
+            <line x1="256" y1="68" x2="234" y2="105" stroke="currentColor" strokeWidth="1.8" />
+            <line x1="284" y1="68" x2="306" y2="105" stroke="currentColor" strokeWidth="1.8" />
+            <ellipse cx="230" cy="128" rx="22" ry="15" fill="#7dd3fc" stroke="#0284c7" strokeWidth="1.4" />
+            <text x="225" y="133" className="fill-slate-900 text-[13px] font-bold">T</text>
+            <ellipse cx="310" cy="128" rx="22" ry="15" fill="#7dd3fc" stroke="#0284c7" strokeWidth="1.4" />
+            <text x="306" y="133" className="fill-slate-900 text-[13px] font-bold">t</text>
+          </svg>
+        </figure>
+      );
+
+    case 'bdjso25-bio-s4':
+      return (
+        <figure className="mt-4 max-w-lg rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 420 175" className="w-full h-auto" role="img" aria-label="Comparison diagram of a Eukaryotic cell with nucleus and mitochondria alongside a Prokaryotic cell with nucleoid, ribosomes, and flagellum">
+            {/* Eukaryotic cell */}
+            <text x="58" y="18" className="fill-foreground text-[11px] font-bold">Eukaryotic Cell</text>
+            <circle cx="96" cy="95" r="56" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2.5" />
+            <circle cx="90" cy="96" r="24" fill="#c7d2fe" stroke="#4f46e5" strokeWidth="1.6" />
+            <circle cx="88" cy="96" r="9" fill="#4338ca" />
+            <ellipse cx="122" cy="64" rx="11" ry="6" transform="rotate(-25 122 64)" fill="#fca5a5" stroke="#dc2626" strokeWidth="1.2" />
+            <circle cx="124" cy="122" r="2.2" fill="#0f766e" />
+            <circle cx="64" cy="64" r="2.2" fill="#0f766e" />
+            <circle cx="56" cy="118" r="2.2" fill="#0f766e" />
+            <text x="12" y="42" className="fill-muted-foreground text-[10px] font-medium">Nucleus</text>
+            <text x="115" y="42" className="fill-muted-foreground text-[10px] font-medium">Mitochondria</text>
+            <text x="112" y="164" className="fill-muted-foreground text-[10px] font-medium">Ribosomes</text>
+
+            {/* Prokaryotic cell */}
+            <text x="242" y="18" className="fill-foreground text-[11px] font-bold">Prokaryotic Cell</text>
+            <rect x="215" y="64" width="112" height="58" rx="28" fill="#dcfce7" stroke="#16a34a" strokeWidth="3" />
+            <path d="M 245 92 Q 260 80 272 95 T 296 90" fill="none" stroke="#1d4ed8" strokeWidth="2.2" />
+            <path d="M 327 92 C 345 78 360 108 380 86 C 392 75 402 92 412 85" fill="none" stroke="#334155" strokeWidth="2" />
+            <circle cx="236" cy="82" r="2.2" fill="#0f766e" />
+            <circle cx="304" cy="108" r="2.2" fill="#0f766e" />
+            <circle cx="268" cy="110" r="2.2" fill="#0f766e" />
+            <text x="220" y="52" className="fill-muted-foreground text-[10px] font-medium">Nucleoid</text>
+            <text x="292" y="52" className="fill-muted-foreground text-[10px] font-medium">Capsule / Wall</text>
+            <text x="348" y="118" className="fill-muted-foreground text-[10px] font-medium">Flagellum</text>
+          </svg>
+        </figure>
+      );
+
+    case 'bdjso25-phy-p3':
+      return (
+        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 360 175" className="w-full h-auto" role="img" aria-label="Simple electrical circuit with battery, open switch, and light bulb">
+            {/* Wires */}
+            <polyline points="80,72 80,45 142,45" fill="none" stroke="currentColor" strokeWidth="2" />
+            <polyline points="198,45 270,45 270,58" fill="none" stroke="currentColor" strokeWidth="2" />
+            <polyline points="270,96 270,145 80,145 80,126" fill="none" stroke="currentColor" strokeWidth="2" />
+            {/* Battery */}
+            <rect x="64" y="72" width="32" height="54" rx="4" fill="#e2e8f0" stroke="#475569" strokeWidth="1.8" />
+            <rect x="74" y="66" width="12" height="6" rx="1" fill="#475569" />
+            <text x="102" y="84" className="fill-foreground text-[12px] font-bold">+</text>
+            <text x="102" y="122" className="fill-foreground text-[12px] font-bold">−</text>
+            <text x="104" y="104" className="fill-muted-foreground text-[11px] font-medium">Battery</text>
+            {/* Open Switch */}
+            <circle cx="145" cy="45" r="3.5" fill="#d97706" />
+            <circle cx="195" cy="45" r="3.5" fill="#d97706" />
+            <line x1="145" y1="45" x2="190" y2="26" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
+            <text x="148" y="20" className="fill-muted-foreground text-[11px] font-semibold">Switch (Off)</text>
+            {/* Bulb */}
+            <circle cx="270" cy="64" r="18" fill="#fef3c7" stroke="#d97706" strokeWidth="1.8" />
+            <path d="M 264 68 Q 270 54 276 68" fill="none" stroke="#92400e" strokeWidth="1.6" />
+            <rect x="262" y="81" width="16" height="14" rx="2" fill="#94a3b8" stroke="#475569" strokeWidth="1.4" />
+          </svg>
+        </figure>
+      );
+
+    case 'bdjso25-phy-j4':
+      return (
+        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 360 175" className="w-full h-auto" role="img" aria-label="Pulley diagram with blocks P and Q on a horizontal table connected to hanging block R">
+            {/* Table */}
+            <polyline points="20,76 260,76 260,118" fill="none" stroke="currentColor" strokeWidth="2" />
+            {/* Hatching */}
+            <line x1="30" y1="76" x2="22" y2="86" stroke="currentColor" strokeOpacity="0.4" />
+            <line x1="55" y1="76" x2="47" y2="86" stroke="currentColor" strokeOpacity="0.4" />
+            <line x1="80" y1="76" x2="72" y2="86" stroke="currentColor" strokeOpacity="0.4" />
+            <line x1="150" y1="76" x2="142" y2="86" stroke="currentColor" strokeOpacity="0.4" />
+            <line x1="220" y1="76" x2="212" y2="86" stroke="currentColor" strokeOpacity="0.4" />
+            {/* Blocks P and Q */}
+            <rect x="44" y="46" width="44" height="30" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
+            <text x="61" y="66" className="fill-slate-900 text-[12px] font-bold">P</text>
+            <rect x="148" y="46" width="44" height="30" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
+            <text x="165" y="66" className="fill-slate-900 text-[12px] font-bold">Q</text>
+            {/* Strings & pulley */}
+            <line x1="88" y1="61" x2="148" y2="61" stroke="currentColor" strokeWidth="1.6" />
+            <text x="113" y="54" className="fill-muted-foreground text-[11px] font-semibold">A</text>
+            <line x1="192" y1="61" x2="275" y2="61" stroke="currentColor" strokeWidth="1.6" />
+            <text x="225" y="54" className="fill-muted-foreground text-[11px] font-semibold">B</text>
+            <circle cx="275" cy="74" r="14" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <line x1="289" y1="74" x2="289" y2="122" stroke="currentColor" strokeWidth="1.6" />
+            {/* Hanging block R */}
+            <rect x="268" y="122" width="42" height="32" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
+            <text x="284" y="142" className="fill-slate-900 text-[12px] font-bold">R</text>
+          </svg>
+        </figure>
+      );
+
+    case 'bdjso25-phy-s3':
+      return (
+        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 360 180" className="w-full h-auto" role="img" aria-label="Position-time graph showing rays Q and P starting from origin O, with Q steeper than P">
+            <line x1="64" y1="22" x2="64" y2="146" stroke="currentColor" strokeWidth="1.6" />
+            <line x1="64" y1="146" x2="310" y2="146" stroke="currentColor" strokeWidth="1.6" />
+            <polyline points="60,28 64,21 68,28" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <polyline points="304,142 311,146 304,150" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <line x1="64" y1="146" x2="255" y2="38" stroke="#0284c7" strokeWidth="2.2" />
+            <line x1="64" y1="146" x2="265" y2="106" stroke="#16a34a" strokeWidth="2.2" />
+            <text x="48" y="28" className="fill-foreground text-[12px] italic font-bold">x</text>
+            <text x="314" y="150" className="fill-foreground text-[12px] italic font-bold">t</text>
+            <text x="46" y="160" className="fill-muted-foreground text-[12px] font-bold">O</text>
+            <text x="262" y="42" className="fill-foreground text-[13px] font-bold">Q</text>
+            <text x="272" y="110" className="fill-foreground text-[13px] font-bold">P</text>
+          </svg>
+        </figure>
+      );
+
+    case 'bdjso25-phy-s4':
+      return (
+        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+          <svg viewBox="0 0 360 175" className="w-full h-auto" role="img" aria-label="Rolling disc of radius R on horizontal surface with point A at the top">
+            <line x1="70" y1="142" x2="290" y2="142" stroke="currentColor" strokeWidth="1.6" />
+            <circle cx="180" cy="88" r="54" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <circle cx="180" cy="88" r="3.5" fill="currentColor" />
+            <line x1="180" y1="88" x2="128" y2="103" stroke="currentColor" strokeWidth="1.2" />
+            <text x="148" y="115" className="fill-foreground text-[12px] italic font-bold">R</text>
+            <circle cx="180" cy="34" r="4" fill="#dc2626" />
+            <text x="176" y="24" className="fill-foreground text-[13px] italic font-bold">A</text>
+            <circle cx="180" cy="142" r="3.5" fill="currentColor" />
+            {/* Rotation arrow */}
+            <path d="M 148 28 Q 118 42 110 74" fill="none" stroke="#0284c7" strokeWidth="1.6" />
+            <polyline points="106,68 110,75 116,69" fill="none" stroke="#0284c7" strokeWidth="1.6" />
+          </svg>
+        </figure>
+      );
+
+    default:
+      return null;
+  }
+}
+
 function SampleQuestionPreview({
   question,
   trackTitle,
@@ -222,9 +466,11 @@ function SampleQuestionPreview({
       </div>
 
       <div className="p-5 sm:p-7">
-        <p className="max-w-3xl font-display text-base font-bold leading-relaxed text-foreground text-balance sm:text-lg">
+        <p className="max-w-3xl whitespace-pre-line font-display text-base font-bold leading-relaxed text-foreground text-balance sm:text-lg">
           {question.prompt}
         </p>
+
+        <QuizQuestionDiagram questionId={question.id} />
 
         <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {question.options.map((opt, idx) => (
@@ -1827,9 +2073,11 @@ export function QuizArena({
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                       >
-                        <h2 className="max-w-3xl font-display text-lg font-bold leading-snug text-foreground text-balance sm:text-[1.4rem] sm:leading-[1.4]">
+                        <h2 className="max-w-3xl whitespace-pre-line font-display text-lg font-bold leading-snug text-foreground text-balance sm:text-[1.4rem] sm:leading-[1.4]">
                           {activeQuestion.prompt}
                         </h2>
+
+                        <QuizQuestionDiagram questionId={activeQuestion.id} />
 
                         <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
                           {activeQuestion.options.map((opt, idx) => {

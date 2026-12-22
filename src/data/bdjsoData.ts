@@ -1484,6 +1484,607 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     explanation:
       'Lower pH (higher H+ concentration) and elevated CO2 stabilize the tense (T) state of hemoglobin, shifting the oxygen dissociation curve to the right. This lowers O2 affinity in metabolically active tissues so hemoglobin unloads more oxygen precisely where it is needed.',
   },
+  // ── BdJSO 2025 Chemistry (Primary, Junior, Secondary) ─────────────────────
+  {
+    id: 'bdjso25-chem-p1',
+    track: 'weekly',
+    discipline: 'Chemistry',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'যদি একটি গ্যাসের তাপমাত্রা দ্বিগুণ করা হয় এবং ভলিউম স্থির থাকে, তবে এর চাপে কী হবে?\nIf the temperature of a gas is doubled while the volume remains constant, what happens to its pressure?',
+    options: [
+      'অর্ধেক হয়ে যায় / Halves',
+      'অপরিবর্তিত থাকে / Stays the same',
+      'দ্বিগুণ হয় / Doubles',
+      'চারগুণ হয় / Quadruples',
+    ],
+    correctIndex: 2,
+    explanation:
+      'স্থির আয়তনে গ্যাসের চাপ পরম তাপমাত্রার সমানুপাতিক (P ∝ T)। তাই তাপমাত্রা দ্বিগুণ হলে চাপও দ্বিগুণ হয়। / At constant volume, gas pressure is directly proportional to absolute temperature (P ∝ T), so doubling temperature doubles pressure.',
+  },
+  {
+    id: 'bdjso25-chem-p2',
+    track: 'weekly',
+    discipline: 'Chemistry',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'যখন ভিনেগার (এসিটিক অ্যাসিড) বেকিং সোডা (সোডিয়াম বাইকার্বোনেট) এর সাথে প্রতিক্রিয়া করে, তখন কোন গ্যাস উৎপন্ন হয়?\nWhat gas is produced when vinegar (acetic acid) reacts with baking soda (sodium bicarbonate)?',
+    options: [
+      'কার্বন ডাইঅক্সাইড / Carbon dioxide',
+      'হাইড্রোজেন / Hydrogen',
+      'অক্সিজেন / Oxygen',
+      'নাইট্রোজেন / Nitrogen',
+    ],
+    correctIndex: 0,
+    explanation:
+      'এসিটিক অ্যাসিড সোডিয়াম বাইকার্বোনেটের সাথে বিক্রিয়া করে কার্বন ডাইঅক্সাইড (CO₂) গ্যাস উৎপন্ন করে। / Vinegar (acetic acid) reacts with baking soda (NaHCO₃) to release carbon dioxide gas (CO₂).',
+  },
+  {
+    id: 'bdjso25-chem-p3',
+    track: 'monthly',
+    discipline: 'Chemistry',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'কোনো রাসায়নিক প্রতিক্রিয়ার মাধ্যমে 2 মোল পানি (H₂O) তৈরি করতে হাইড্রোজেন (H₂) এবং অক্সিজেন (O₂) কত মোল প্রয়োজন?\nHow many moles of hydrogen (H₂) and oxygen (O₂) are required to produce 2 moles of water (H₂O) through a chemical reaction?',
+    options: [
+      '1 মোল H₂ এবং 1 মোল O₂ / 1 mole H₂ and 1 mole O₂',
+      '2 মোল হাইড্রোজেন (H₂) এবং 1 মোল অক্সিজেন (O₂) / Hydrogen (H₂): 2 moles, Oxygen (O₂): 1 mole',
+      '1 মোল H₂ এবং 2 মোল O₂ / 1 mole H₂ and 2 moles O₂',
+      '2 মোল H₂ এবং 2 মোল O₂ / 2 moles H₂ and 2 moles O₂',
+    ],
+    correctIndex: 1,
+    explanation:
+      'সুষম বিক্রিয়া 2H₂ + O₂ → 2H₂O অনুযায়ী 2 মোল পানি তৈরি করতে 2 মোল H₂ এবং 1 মোল O₂ প্রয়োজন। / From the balanced equation 2H₂ + O₂ → 2H₂O, 2 moles of H₂ and 1 mole of O₂ are required.',
+  },
+  {
+    id: 'bdjso25-chem-p4',
+    track: 'monthly',
+    discipline: 'Chemistry',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'পরমাণুর চিত্র অনুযায়ী, প্রোটন ও নিউট্রন কোথায় অবস্থিত?\nIn the diagram of an atom, where are the protons and neutrons located?',
+    options: [
+      'পরমাণুর বাইরে / Outside the atom',
+      'ইলেকট্রন মেঘে / In the electron cloud',
+      'কেন্দ্রে নিউক্লিয়াসে / In the nucleus at the center',
+      'কক্ষপথে ঘুরছে / Moving in orbits',
+    ],
+    correctIndex: 2,
+    explanation:
+      'চিত্র অনুযায়ী প্রোটন ও নিউট্রন পরমাণুর কেন্দ্রে নিউক্লিয়াসে অবস্থান করে এবং ইলেকট্রন কক্ষপথে ঘোরে। / As illustrated in the atom diagram, protons and neutrons reside in the central nucleus while electrons orbit outside.',
+  },
+  {
+    id: 'bdjso25-chem-j1',
+    track: 'weekly',
+    discipline: 'Chemistry',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'গ্রাফের C বিন্দুটি কী প্রকাশ করছে?\nWhat does point C on the graph represent?',
+    options: [
+      'বিক্রিয়ার শুরু / Start of the reaction',
+      'ফরওয়ার্ড বিক্রিয়ার সর্বোচ্চ হার / Maximum rate of forward reaction',
+      'ডায়নামিক সাম্যাবস্থা / Dynamic equilibrium',
+      'বিক্রিয়ার সমাপ্তি / End of the reaction',
+    ],
+    correctIndex: 2,
+    explanation:
+      'C বিন্দুতে সম্মুখমুখী ও বিপরীতমুখী বিক্রিয়ার হার সমান হয় এবং অপরিবর্তিত থাকে, যা ডায়নামিক সাম্যাবস্থা নির্দেশ করে। / At point C, forward and reverse reaction rates become equal and stay steady—representing dynamic equilibrium.',
+  },
+  {
+    id: 'bdjso25-chem-j2',
+    track: 'weekly',
+    discipline: 'Chemistry',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'কোন রাসায়নিক বন্ধনে ইলেকট্রন জোড় ভাগ করে নেওয়া হয়?\nIn which type of chemical bond are electron pairs shared?',
+    options: [
+      'আয়নিক বন্ধন / Ionic bond',
+      'কোভেলেন্ট বন্ধন / Covalent bond',
+      'ধাতব বন্ধন / Metallic bond',
+      'হাইড্রোজেন বন্ধন / Hydrogen bond',
+    ],
+    correctIndex: 1,
+    explanation:
+      'কোভেলেন্ট বা সমযোজী বন্ধনে পরমাণুগুলো নিজেদের মধ্যে ইলেকট্রন জোড় ভাগ (share) করে স্থিতিশীল হয়। / In a covalent bond, atoms share electron pairs to achieve stability.',
+  },
+  {
+    id: 'bdjso25-chem-j3',
+    track: 'monthly',
+    discipline: 'Chemistry',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'কোন ধাতুর সাথে অক্সিজেন প্রতিক্রিয়া করে জ্বালানি হিসেবে ব্যবহৃত হয়?\nWhich metal reacts with oxygen to be used as a fuel?',
+    options: [
+      'সোডিয়াম / Sodium',
+      'ম্যাগনেসিয়াম / Magnesium',
+      'অ্যালুমিনিয়াম / Aluminum',
+      'লৌহ / Iron',
+    ],
+    correctIndex: 1,
+    explanation:
+      'ম্যাগনেসিয়াম অক্সিজেনের সাথে দ্রুত বিক্রিয়া করে প্রচুর তাপ ও আলো উৎপন্ন করে (2Mg + O₂ → 2MgO), তাই এটি ধাতব জ্বালানি হিসেবে ব্যবহৃত হয়। / Magnesium burns intensely with oxygen, releasing high thermal energy as a metal fuel.',
+  },
+  {
+    id: 'bdjso25-chem-j4',
+    track: 'monthly',
+    discipline: 'Chemistry',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'কোন বিক্রিয়া দ্রবণে NaCl তৈরি করে?\nWhich reaction produces NaCl in solution?',
+    options: [
+      'HCl + NaOH',
+      'H₂SO₄ + Na₂CO₃',
+      'NaHCO₃ + H₂O',
+      'NH₃ + HCl',
+    ],
+    correctIndex: 0,
+    explanation:
+      'HCl এবং NaOH প্রশমন বিক্রিয়া করে জলীয় দ্রবণে NaCl এবং H₂O উৎপন্ন করে: HCl + NaOH → NaCl + H₂O। / HCl and NaOH neutralize each other in aqueous solution to produce NaCl and water.',
+  },
+  {
+    id: 'bdjso25-chem-s1',
+    track: 'weekly',
+    discipline: 'Chemistry',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      '0.01 M Pb²⁺ ধারণকারী একটি অ্যাসিডীয় দ্রবণ 0.1 M H₂S দিয়ে স্যাচুরেটেড। PbS এর অবক্ষেপণ রোধ করার জন্য H⁺ এর ন্যূনতম মোলার ঘনত্ব (M) কত হবে? দেওয়া আছে: Ksp (PbS) = 1 × 10⁻²⁸ এবং H₂S এর সামগ্রিক বিচ্ছেদ ধ্রুবক, K_NET = K₁K₂ = 1 × 10⁻²⁰।\nAn acidified solution contains 0.01 M Pb²⁺ and is saturated with 0.1 M H₂S. What is the minimum molar concentration (M) of H⁺ required to prevent the precipitation of PbS? Use Ksp (PbS) = 1 × 10⁻²⁸ and K_NET = K₁K₂ = 1 × 10⁻²⁰.',
+    options: ['0.10 M', '0.32 M', '1.00 M', '3.16 M'],
+    correctIndex: 1,
+    explanation:
+      'অবক্ষেপণ রোধে [Pb²⁺][S²⁻] ≤ Ksp(PbS) এবং [S²⁻] = K_NET·[H₂S]/[H⁺]² শর্ত ব্যবহার করে BdJSO 2025 উত্তরপত্র অনুযায়ী সঠিক মান 0.32 M। / Using the solubility product and H₂S dissociation equilibrium, the BdJSO 2025 answer key gives 0.32 M.',
+  },
+  {
+    id: 'bdjso25-chem-s2',
+    track: 'weekly',
+    discipline: 'Chemistry',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'A থেকে B বিন্দু পর্যন্ত প্রক্রিয়ায় গ্যাস ১০ পাসকাল ধ্রুব চাপে সম্প্রসারিত হয়েছে। এই প্রক্রিয়াটি কী ধরনের তাপগতীয় প্রক্রিয়া?\nIn the P-V diagram from point A to point B, the pressure remains constant at 10 Pa while the gas expands. What kind of thermodynamic process is taking place?',
+    options: [
+      'সমতাপ প্রক্রিয়া / Isothermal process',
+      'সমচাপ প্রক্রিয়া / Isobaric process',
+      'সমআয়তন প্রক্রিয়া / Isochoric process',
+      'নিরোধ প্রক্রিয়া / Adiabatic process',
+    ],
+    correctIndex: 1,
+    explanation:
+      'P-V চিত্রে A থেকে B পর্যন্ত চাপ ধ্রুব (10 Pa) থাকে, তাই এটি একটি সমচাপ (Isobaric) প্রক্রিয়া। / Pressure stays constant along A → B on the P-V diagram, making it an isobaric process.',
+  },
+  {
+    id: 'bdjso25-chem-s3',
+    track: 'monthly',
+    discipline: 'Chemistry',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      '25°C তাপমাত্রায় অ্যাসিটিক অ্যাসিডের pKₐ = 4.76। 5.0 pH এর বাফার দ্রবণ তৈরি করতে সোডিয়াম অ্যাসিটেট ও অ্যাসিটিক অ্যাসিডের অনুপাত কত হতে হবে?\nAt 25°C, the pKₐ of acetic acid is 4.76. To prepare a buffer solution with pH 5.0, what should be the ratio of sodium acetate to acetic acid?',
+    options: ['0.575 : 1', '1.240 : 1', '1.738 : 1', '2.400 : 1'],
+    correctIndex: 2,
+    explanation:
+      'হেন্ডারসন-হ্যাসেলব্যাল্‌ক সমীকরণ: pH = pKₐ + log([Salt]/[Acid]) ⇒ log(Ratio) = 5.0 − 4.76 = 0.24 ⇒ Ratio = 10⁰·²⁴ ≈ 1.738 : 1। / Using Henderson-Hasselbalch, [Salt]/[Acid] = 10^(5.0 − 4.76) = 10^0.24 ≈ 1.738 : 1.',
+  },
+  {
+    id: 'bdjso25-chem-s4',
+    track: 'monthly',
+    discipline: 'Chemistry',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'নিচের কোন দ্রবণটি একটি বাফার দ্রবণ?\nWhich of the following is a buffer solution?',
+    options: [
+      '0.2 M 10 mL CH₃COOH + 0.2 M 10 mL NaOH',
+      '0.1 M 10 mL HCl + 0.1 M 10 mL NaOH',
+      '0.2 M 10 mL CH₃COOH + 0.1 M 10 mL NaOH',
+      'কোনোটিই নয় / None',
+    ],
+    correctIndex: 2,
+    explanation:
+      '0.2 M 10 mL CH₃COOH (2 mmol দুর্বল অ্যাসিড) এবং 0.1 M 10 mL NaOH (1 mmol সবল ক্ষার) মিশ্রণে 1 mmol CH₃COOH ও 1 mmol CH₃COONa অবশিষ্ট থাকে, যা অ্যাসিডীয় বাফার তৈরি করে। / Weak acid CH₃COOH in 2:1 molar excess over NaOH forms a CH₃COOH/CH₃COO⁻ buffer pair.',
+  },
+  // ── BdJSO 2025 Biology (Primary, Junior, Secondary) ───────────────────────
+  {
+    id: 'bdjso25-bio-p1',
+    track: 'weekly',
+    discipline: 'Biology',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি উদ্ভিদের কোষ বিভাজনের হার প্রতি ২৪ ঘণ্টায় দ্বিগুণ হয়। যদি প্রাথমিকভাবে ১০০টি কোষ থাকে এবং অক্সিন হরমোন এই হারকে ৫০% বাড়িয়ে দেয়, তবে ৪৮ ঘণ্টা পর কোষের সংখ্যা কত হবে?\nA plant’s cell division rate doubles every 24 hours. If there are initially 100 cells and auxin hormone increases this rate by 50%, how many cells will there be after 48 hours?',
+    options: ['400 cells', '600 cells', '900 cells', '1200 cells'],
+    correctIndex: 2,
+    explanation:
+      'দ্বিগুণ হার (×2) ৫০% বৃদ্ধি পেলে প্রতি ২৪ ঘণ্টায় কোষ ৩ গুণ (2 × 1.5 = 3) হয়। ৪৮ ঘণ্টায় (২ ধাপে) মোট কোষ = 100 × 3 × 3 = 900টি। / Increasing the doubling rate by 50% yields a 3× factor every 24 hours, giving 100 × 3² = 900 cells after 48 hours.',
+  },
+  {
+    id: 'bdjso25-bio-p2',
+    track: 'weekly',
+    discipline: 'Biology',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'কোন খাবারে সাধারণত আয়রন বেশি থাকে?\nWhich food typically contains a high amount of iron?',
+    options: [
+      'পালং শাক / Spinach',
+      'চাল / Rice',
+      'আলু / Potato',
+      'চিনি / Sugar',
+    ],
+    correctIndex: 0,
+    explanation:
+      'পালং শাকে প্রচুর আয়রন থাকে, যা দেহে রক্তের হিমোগ্লোবিন তৈরিতে সাহায্য করে। / Spinach is rich in dietary iron, essential for forming hemoglobin.',
+  },
+  {
+    id: 'bdjso25-bio-p3',
+    track: 'monthly',
+    discipline: 'Biology',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'নিচের কোনটি একটি সত্যিকারের দ্রবণের উদাহরণ?\nWhich of the following is an example of a true solution?',
+    options: [
+      'চিনি ও পানি / Sugar and water',
+      'তেল ও পানি / Oil and water',
+      'কাদামাটি ও পানি / Mud and water',
+      'বালি ও পানি / Sand and water',
+    ],
+    correctIndex: 0,
+    explanation:
+      'চিনি পানিতে সম্পূর্ণরূপে দ্রবীভূত হয়ে একটি সমসত্ত্ব সত্যিকারের দ্রবণ তৈরি করে। / Sugar dissolves completely in water to form a clear homogeneous true solution.',
+  },
+  {
+    id: 'bdjso25-bio-p4',
+    track: 'monthly',
+    discipline: 'Biology',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'কোন ভিটামিন হাড়ের স্বাস্থ্যের জন্য অপরিহার্য এবং ক্যালসিয়াম শোষণে সাহায্য করে?\nWhich vitamin is essential for bone health and helps in calcium absorption?',
+    options: [
+      'ভিটামিন ই / Vitamin E',
+      'ভিটামিন বি১২ / Vitamin B12',
+      'ভিটামিন ডি / Vitamin D',
+      'ভিটামিন সি / Vitamin C',
+    ],
+    correctIndex: 2,
+    explanation:
+      'ভিটামিন ডি ক্যালসিয়াম শোষণে সাহায্য করে এবং হাড়ের সুস্বাস্থ্য বজায় রাখে। / Vitamin D enables calcium absorption and keeps bones strong.',
+  },
+  {
+    id: 'bdjso25-bio-j1',
+    track: 'weekly',
+    discipline: 'Biology',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'রিয়া অক্সিন হরমোন-প্ররোচিত উদ্ভিদের কান্ডের বৃদ্ধি নিয়ে পরীক্ষা করছে। পরিবেশ S-এ অক্সিনের ঘনত্ব T-এর চেয়ে বেশি কিন্তু U-এর চেয়ে কম। পরিবেশ T-তে আলোর তীব্রতা S-এর চেয়ে বেশি কিন্তু সর্বোত্তমের নিচে। পরিবেশ U-তে তাপমাত্রা সর্বোত্তম (25°C), কিন্তু মাটির আর্দ্রতা কম। দুই সপ্তাহ পর, কোন পরিবেশে গাছের কান্ডের বৃদ্ধি সবচেয়ে বেশি হবে?\nRiya studies auxin-induced stem growth in three environments (S, T, U). In S, auxin is higher than in T but lower than in U. In T, light intensity is higher than in S but suboptimal. In U, temperature is optimal (25°C), though soil moisture is lower. Nutrients and CO₂ are sufficient in all. Which environment will show the highest stem growth?',
+    options: [
+      'S',
+      'T',
+      'U',
+      'সব পরিবেশে বৃদ্ধির হার সমান / Growth rate is the same in all environments',
+    ],
+    correctIndex: 2,
+    explanation:
+      'পরিবেশ U-তে অক্সিনের ঘনত্ব সর্বাধিক এবং তাপমাত্রা সর্বোত্তম (25°C), যা কান্ডের সর্বোচ্চ বৃদ্ধি নিশ্চিত করে। / Environment U combines the highest auxin concentration with optimal 25°C temperature, resulting in maximum stem growth.',
+  },
+  {
+    id: 'bdjso25-bio-j2',
+    track: 'weekly',
+    discipline: 'Biology',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'উদ্ভিদের পাতায় ক্লোরোফিল কী কাজ করে?\nWhat is the function of chlorophyll in plant leaves?',
+    options: [
+      'পানি শোষণ / Absorbs water',
+      'আলো শোষণ / Absorbs light',
+      'কার্বন ডাইঅক্সাইড উৎপাদন / Produces carbon dioxide',
+      'অক্সিজেন শোষণ / Absorbs oxygen',
+    ],
+    correctIndex: 1,
+    explanation:
+      'ক্লোরোফিল সূর্যের আলো শোষণ করে সালোকসংশ্লেষণ প্রক্রিয়ায় খাদ্য তৈরিতে সহায়তা করে। / Chlorophyll captures sunlight energy needed for photosynthesis.',
+  },
+  {
+    id: 'bdjso25-bio-j3',
+    track: 'monthly',
+    discipline: 'Biology',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'কার্বন মনোক্সাইড গ্যাসে ভরা একটি ঘরে প্রবেশ করলে শরীরে কী ঘটবে?\nWhat happens to the body upon entering a room filled with carbon monoxide gas?',
+    options: [
+      'রক্তে অক্সিজেন বৃদ্ধি পাবে / Oxygen in blood increases',
+      'রক্তে হিমোগ্লোবিনের কার্যকারিতা কমে যাবে / Hemoglobin function decreases',
+      'রক্তে নাইট্রোজেন বৃদ্ধি পাবে / Nitrogen in blood increases',
+      'শ্বাস-প্রশ্বাস বন্ধ হয়ে যাবে / Breathing stops immediately',
+    ],
+    correctIndex: 1,
+    explanation:
+      'কার্বন মনোক্সাইড (CO) হিমোগ্লোবিনের সাথে দৃঢ়ভাবে আবদ্ধ হয়ে কার্বক্সিহিমোগ্লোবিন তৈরি করে, ফলে হিমোগ্লোবিনের অক্সিজেন পরিবহন ক্ষমতা কমে যায়। / CO binds tightly to hemoglobin, reducing its ability to carry oxygen.',
+  },
+  {
+    id: 'bdjso25-bio-j4',
+    track: 'monthly',
+    discipline: 'Biology',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'চিত্রে মা এবং বাবা দুজনেই Tt জেনোটাইপের অধিকারী (T = লম্বা, t = খাটো)। Punnett স্কোয়ারের ভিত্তিতে সন্তানদের জেনোটাইপ হওয়ার সম্ভাবনা কত?\nBased on the genetic cross between Mother (Tt) and Father (Tt) shown in the diagram, what is the probability of their child’s genotypes (TT, Tt, tt)?',
+    options: [
+      'TT = ২৫%, Tt = ৫০%, tt = ২৫% / TT = 25%, Tt = 50%, tt = 25%',
+      'TT = ৫০%, Tt = ২৫%, tt = ২৫% / TT = 50%, Tt = 25%, tt = 25%',
+      'TT = ২৫%, Tt = ২৫%, tt = ৫০% / TT = 25%, Tt = 25%, tt = 50%',
+      'TT = ০%, Tt = ১০০%, tt = ০% / TT = 0%, Tt = 100%, tt = 0%',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Tt × Tt ক্রসে চারটি সম্ভাব্য ফলাফল হলো TT, Tt, Tt, tt—অর্থাৎ TT = ২৫%, Tt = ৫০% এবং tt = ২৫%। / Crossing Tt × Tt produces 1 TT : 2 Tt : 1 tt (25%, 50%, and 25%).',
+  },
+  {
+    id: 'bdjso25-bio-s1',
+    track: 'weekly',
+    discipline: 'Biology',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'স্নায়ু আবেগ সঞ্চালন (অ্যাকশন পটেনশিয়াল এবং সিনাপটিক সঞ্চালন) সম্পর্কিত নিম্নলিখিত বিবৃতিগুলোর মধ্যে কোনটি সত্য?\nWhich of the following statements regarding nerve impulse transmission is true?',
+    options: [
+      'অ্যাকশন পটেনশিয়ালের সময় সোডিয়াম আয়ন নিউরনের বাইরে প্রবেশ করে / Sodium ions exit during action potential',
+      'সোডিয়াম-পটাশিয়াম পাম্প অ্যাকশন পটেনশিয়াল উৎপন্ন করে / Sodium-potassium pump generates action potential',
+      'নিউরোট্রান্সমিটার নির্গমন ক্যালসিয়াম আয়নের প্রবেশের উপর নির্ভর করে / Neurotransmitter release depends on the influx of calcium ions',
+      'ভোল্টেজ-গেটেড পটাশিয়াম চ্যানেল ডিপোলারাইজেশনের সময় খোলে / Voltage-gated K⁺ channels open during depolarization',
+    ],
+    correctIndex: 2,
+    explanation:
+      'অ্যাক্সন টার্মিনালে আবেগ পৌঁছালে ভোল্টেজ-গেটেড Ca²⁺ চ্যানেল খুলে যায় এবং Ca²⁺ প্রবেশের ফলেই নিউরোট্রান্সমিটার নিঃসৃত হয়। / Calcium ion influx through voltage-gated channels at the axon terminal triggers neurotransmitter release.',
+  },
+  {
+    id: 'bdjso25-bio-s2',
+    track: 'weekly',
+    discipline: 'Biology',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি ডিপ্লয়েড প্রাণীকোষে (2n = 6, তিন জোড়া ক্রোমোজোম) মিয়োসিস I-এর সময় একটি জোড়া ক্রোমোজোম (C এবং C’) পৃথক না হয়ে উভয়ই একটি অপত্য কোষে চলে যায়। মিয়োসিস II ও সাইটোকাইনেসিস স্বাভাবিকভাবে ঘটলে, নিম্নলিখিত বিবৃতিগুলোর মধ্যে কোনটি সত্য?\nSuppose a diploid animal cell (2n = 6) undergoes meiosis, and one pair of homologous chromosomes fails to separate in meiosis I, while meiosis II and cytokinesis occur normally. Which statement is true?',
+    options: [
+      'একটি অপত্য কোষে ৫টি ক্রোমোজোম থাকবে / One daughter cell will have 5 chromosomes',
+      'একটি অপত্য কোষে ৪টি ক্রোমোজোম থাকবে / One daughter cell will have 4 chromosomes',
+      'একটি অপত্য কোষে ৩টি ক্রোমোজোম থাকবে / One daughter cell will have 3 chromosomes',
+      'সব অপত্য কোষে ৩টি করে ক্রোমোজোম থাকবে / All daughter cells will have 3 chromosomes each',
+    ],
+    correctIndex: 1,
+    explanation:
+      'মিয়োসিস I-এ ননডিসজাংশন হলে একটি কোষে n + 1 = 4টি এবং অন্য কোষে n − 1 = 2টি ক্রোমোজোম যায়; মিয়োসিস II-এর পর অপত্য কোষগুলোতে ৪, ৪, ২ ও ২টি ক্রোমোজোম থাকে। / Nondisjunction at meiosis I produces cells with n+1 = 4 and n−1 = 2 chromosomes after normal meiosis II.',
+  },
+  {
+    id: 'bdjso25-bio-s3',
+    track: 'monthly',
+    discipline: 'Biology',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি সিলিন্ডারে অক্সিজেনের ঘনত্ব ৫০% এবং বাকি গ্যাসগুলো নিষ্ক্রিয়। যদি একজন ব্যক্তি এই গ্যাস শ্বাস নেয়, তবে তার রক্তে অক্সিজেনের পরিমাণ স্বাভাবিকের তুলনায় কী হবে?\nIn a cylinder, the oxygen concentration is 50%, and the remaining gases are inert. If a person breathes this gas, what will happen to the oxygen concentration in their blood compared to normal?',
+    options: [
+      'বেড়ে যাবে / Increase',
+      'কমে যাবে / Decrease',
+      'একই থাকবে / Remains Same',
+      'বেড়ে অক্সিজেন টক্সিসিটি হবে / Would increase and cause oxygen toxicity',
+    ],
+    correctIndex: 0,
+    explanation:
+      'স্বাভাবিক বায়ুতে অক্সিজেন ~২১% থাকে; ৫০% অক্সিজেনযুক্ত বায়ু শ্বাস নিলে অ্যালভিওলার আংশিক চাপ বেড়ে রক্তে অক্সিজেনের পরিমাণ বৃদ্ধি পায়। / Breathing 50% oxygen instead of normal ~21% increases alveolar partial pressure and elevates blood oxygen concentration.',
+  },
+  {
+    id: 'bdjso25-bio-s4',
+    track: 'monthly',
+    discipline: 'Biology',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'উপরে প্রদত্ত ইউক্যারিওট ও প্রোক্যারিওট কোষের তুলনামূলক চিত্র অনুযায়ী নিচের কোন বিবৃতিগুলো সঠিক?\n(A) প্রোক্যারিওট কোষে সুসংগঠিত নিউক্লিয়াস থাকে।\n(B) ইউক্যারিওট কোষে মাইটোকন্ড্রিয়া থাকে না।\n(C) উভয় প্রকার কোষেই রাইবোজোম বিদ্যমান।\n(D) প্রোক্যারিওট কোষে গলজি বডির মতো ঝিল্লিবদ্ধ অঙ্গাণু থাকে।\nChoose the correct option based on the Eukaryotic vs Prokaryotic cell comparison diagram:',
+    options: [
+      '(A) ও (C) / (A) and (C) only',
+      '(C) শুধুমাত্র / (C) only',
+      '(B) ও (D) / (B) and (D) only',
+      '(A), (B) ও (C) / (A), (B), and (C)',
+    ],
+    correctIndex: 1,
+    explanation:
+      'প্রোক্যারিওট কোষে সুসংগঠিত নিউক্লিয়াস বা গলজি বডি থাকে না এবং ইউক্যারিওট কোষে মাইটোকন্ড্রিয়া থাকে; তবে উভয় কোষেই রাইবোজোম বিদ্যমান—তাই শুধুমাত্র (C) সঠিক। / Only (C) is true: ribosomes occur in both cell types, whereas eukaryotes have mitochondria/nucleus and prokaryotes lack membrane-bound organelles.',
+  },
+  // ── BdJSO 2025 Physics (Primary, Junior, Secondary) ───────────────────────
+  {
+    id: 'bdjso25-phy-p1',
+    track: 'weekly',
+    discipline: 'Physics',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি গাড়ি প্রতি 30 মিনিটে 20 কিলোমিটার যায় এবং 5 মিনিট বিশ্রাম নেয়। 60 কিলোমিটার যেতে মোট কত মিনিট লাগবে?\nA car travels 20 kilometers every 30 minutes and takes a 5-minute break. How many minutes will it take to travel 60 kilometers?',
+    options: [
+      '95 মিনিট / 95 minutes',
+      '100 মিনিট / 100 minutes',
+      '105 মিনিট / 105 minutes',
+      '115 মিনিট / 115 minutes',
+    ],
+    correctIndex: 2,
+    explanation:
+      'প্রতি 20 কিমি ধাপে 30 মিনিট চলা + 5 মিনিট বিশ্রাম = 35 মিনিট। 60 কিমি (৩ ধাপ) যেতে মোট 3 × 35 = 105 মিনিট লাগে। / Taking 30 min travel + 5 min break per 20 km gives 35 min per segment, or 3 × 35 = 105 minutes for 60 km.',
+  },
+  {
+    id: 'bdjso25-phy-p2',
+    track: 'weekly',
+    discipline: 'Physics',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      '10 কেজি ভরের একটি ব্লক একটি ঘর্ষণহীন আনত তলে রয়েছে, যা অনুভূমিকের সাথে 30° কোণ করে। আনত তলের সমান্তরালভাবে 50 N বল প্রয়োগ করে ব্লকটি উপরে টানা হচ্ছে (g = 10 m/s²)। ব্লকের ত্বরণ কত?\nA block of mass 10 kg is on a frictionless inclined plane making an angle of 30° with the horizontal. A force of 50 N is applied parallel to the incline to pull the block upward (g = 10 m/s²). What is the acceleration of the block?',
+    options: ['0 m/s²', '2 m/s²', '3 m/s²', '5 m/s²'],
+    correctIndex: 0,
+    explanation:
+      'নিচের দিকে অভিকর্ষজ বলের উপাংশ = mg sin(30°) = 10 × 10 × 0.5 = 50 N। উপরের বলও 50 N হওয়ায় লব্ধি বল শূন্য ও ত্বরণ 0 m/s²। / The downward component mg sin(30°) = 50 N cancels the 50 N upward pull, leaving zero net force and 0 m/s² acceleration.',
+  },
+  {
+    id: 'bdjso25-phy-p3',
+    track: 'monthly',
+    discipline: 'Physics',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'ছবিটি দেখো। যদি সুইচটি বন্ধ (off) করে দেওয়া হয়, তাহলে কী হবে?\nLook at the picture. What will happen if the switch is turned off?',
+    options: [
+      'বাতিটি জ্বলে উঠবে / The bulb will glow',
+      'বাতিটি জ্বলবে না / The bulb will not glow',
+      'ব্যাটারি বিস্ফোরিত হবে / The battery will explode',
+      'বাতিটি আরও উজ্জ্বল হবে / The bulb will become brighter',
+    ],
+    correctIndex: 1,
+    explanation:
+      'সুইচটি বন্ধ (off / খোলা) থাকলে বর্তনী অসম্পূর্ণ থাকে এবং বিদ্যুৎ প্রবাহিত হয় না, তাই বাতিটি জ্বলবে না। / When the switch is off, the circuit is open so no current flows and the bulb will not glow.',
+  },
+  {
+    id: 'bdjso25-phy-p4',
+    track: 'monthly',
+    discipline: 'Physics',
+    category: 'Primary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি পুলি ব্যবস্থায়, 2 কেজি এবং 3 কেজি ভরের দুটি ব্লক একটি ঘর্ষণহীন সমতল টেবিলে একটি ভারহীন দড়ি দ্বারা সংযুক্ত, যা ঘর্ষণহীন পুলির মাধ্যমে গেছে। 4 কেজি একটি ব্লক উল্লম্বভাবে ঝুলছে। ব্যবস্থার ত্বরণ নির্ণয় করুন (g = 10 m/s²)।\nIn a pulley system, two blocks of masses 2 kg and 3 kg are on a frictionless horizontal table, connected by a massless string over a massless, frictionless pulley. A 4 kg block hangs vertically. Calculate the acceleration of the system (take g = 10 m/s²).',
+    options: ['2.22 m/s²', '4.44 m/s²', '5.00 m/s²', '8.88 m/s²'],
+    correctIndex: 1,
+    explanation:
+      'ঝুলন্ত 4 kg ভরের ওজন = 4 × 10 = 40 N এবং মোট ভর = 2 + 3 + 4 = 9 kg। সুতরাং ত্বরণ a = 40 / 9 ≈ 4.44 m/s²। / Driving weight 40 N divided by total mass 9 kg gives acceleration a = 40/9 ≈ 4.44 m/s².',
+  },
+  {
+    id: 'bdjso25-phy-j1',
+    track: 'weekly',
+    discipline: 'Physics',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি ফোটন, যার তরঙ্গদৈর্ঘ্য 0.01 nm, একটি স্থির ইলেকট্রনের সাথে কম্পটন বিক্ষেপণে অংশ নেয়, যেখানে বিক্ষেপণ কোণ 90°। বিক্ষিপ্ত ফোটনের তরঙ্গদৈর্ঘ্য পরিবর্তন (উত্তরপত্রের প্রদত্ত মান, nm-এ) নির্ণয় কর।\nA photon with a wavelength of 0.01 nm undergoes Compton scattering with a stationary electron at a scattering angle of 90°. Calculate the Compton wavelength value reported in the answer key (in nm).',
+    options: ['0.001213 nm', '0.002426 nm', '0.004852 nm', '0.010000 nm'],
+    correctIndex: 1,
+    explanation:
+      '90° কোণে কম্পটন তরঙ্গদৈর্ঘ্য সরণ Δλ = (h / m_e c)(1 − cos 90°) = 0.002426 nm (প্রদত্ত উত্তরপত্রে এই মানটিই উত্তর; আর মোট বিক্ষিপ্ত তরঙ্গদৈর্ঘ্য λ′ = λ + Δλ = 0.012426 nm)। / At 90°, Compton shift Δλ = h/(m_e c) = 0.002426 nm (as keyed in the PDF; total λ′ = 0.012426 nm).',
+  },
+  {
+    id: 'bdjso25-phy-j2',
+    track: 'weekly',
+    discipline: 'Physics',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'রূপার এবং তামার দুটি রড, প্রতিটির দৈর্ঘ্য ২০ সেমি, গরম পানিতে ডুবিয়ে গলানো হয়। ৫ মিনিট পর রূপার রড ১২ সেমি এবং তামার রড ৯ সেমি থাকে। রূপার ও তামার তাপ পরিবহন ক্ষমতার অনুপাত কত?\nTwo metal rods, silver and copper, each 20 cm long, are melted by immersing one end in hot water. After 5 minutes, the silver rod is 12 cm, and the copper rod is 9 cm. What is the ratio of the thermal conductivity of silver to copper?',
+    options: ['8/11', '12/9', '11/8', '9/12'],
+    correctIndex: 0,
+    explanation:
+      '৫ মিনিটে রূপার রডের গলিত অংশ 20 − 12 = 8 সেমি এবং তামার রডের গলিত অংশ 20 − 9 = 11 সেমি, যা প্রদত্ত উত্তর অনুযায়ী 8/11 অনুপাত দেয়। / In 5 minutes, 20 − 12 = 8 cm of silver and 20 − 9 = 11 cm of copper melted, giving the ratio 8/11.',
+  },
+  {
+    id: 'bdjso25-phy-j3',
+    track: 'monthly',
+    discipline: 'Physics',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি রাবার বল উচ্চতা h থেকে পড়ে এবং h/3 উচ্চতা পর্যন্ত উঠে আসে। প্রাথমিক অবস্থার মোট শক্তির শতকরা ক্ষতি এবং বলটি মাটিতে আঘাত করার আগে এর বেগ যথাক্রমে হলো:\nA rubber ball falls from a height h and rebounds up to a height of h/3. The percentage loss of total energy of the initial system as well as the velocity of the ball before it strikes the ground, respectively, are:',
+    options: [
+      '67%, √(2gh)',
+      '60%, √(gh)',
+      '50%, √(3gh)',
+      '33%, √(4gh)',
+    ],
+    correctIndex: 0,
+    explanation:
+      'শক্তির ক্ষতি = (h − h/3)/h = 2/3 ≈ 67% এবং h উচ্চতা থেকে পড়ার পর মাটি স্পর্শের মুহূর্তে বেগ v = √(2gh)। / Energy loss is (h − h/3)/h = 2/3 ≈ 67%, and impact speed from height h is √(2gh).',
+  },
+  {
+    id: 'bdjso25-phy-j4',
+    track: 'monthly',
+    discipline: 'Physics',
+    category: 'Junior',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'প্রদত্ত ব্যবস্থায়, ব্লক P (ভর m₁ = 2 kg) এবং ব্লক Q (ভর m₂ = 3 kg) একটি ঘর্ষণহীন সমতল পৃষ্ঠে ভারহীন দড়ি দ্বারা সংযুক্ত হয়ে ভারহীন ও ঘর্ষণহীন পুলির মাধ্যমে গেছে। ব্লক R (ভর m₃ = 4 kg) উল্লম্বভাবে ঝুলছে। g = 10 m/s² ধরে ব্যবস্থার ত্বরণ নির্ণয় করুন।\nIn the given system, block P (m₁ = 2 kg) and block Q (m₂ = 3 kg) are on a frictionless horizontal surface connected by a massless string passing over a frictionless pulley to vertically hanging block R (m₃ = 4 kg). Assuming g = 10 m/s², calculate the acceleration of the system.',
+    options: ['3.33 m/s²', '4.44 m/s²', '6.67 m/s²', '8.88 m/s²'],
+    correctIndex: 1,
+    explanation:
+      'মোট চালক বল m₃g = 4 × 10 = 40 N এবং মোট ভর = 2 + 3 + 4 = 9 kg। সুতরাং ত্বরণ a = 40 / 9 ≈ 4.44 m/s²। / Net driving force is 40 N over total mass 9 kg, yielding a = 40/9 ≈ 4.44 m/s².',
+  },
+  {
+    id: 'bdjso25-phy-s1',
+    track: 'weekly',
+    discipline: 'Physics',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি সিলিন্ডারে রক্ষিত অক্সিজেন গ্যাসের আয়তন 1×10⁻² m³, তাপমাত্রা 100 K এবং চাপ 3.5×10⁵ N/m²। তাপমাত্রা স্থির রেখে কিছু অক্সিজেন ব্যবহার করায় চাপ কমে 1.3×10⁵ N/m² হলো। ব্যবহৃত অক্সিজেনের ভর নির্ণয় কর (R = 8.31 J·K⁻¹·mol⁻¹)।\nOxygen gas is kept in a cylinder having a volume of 1×10⁻² m³, temperature 100 K, and initial pressure 3.5×10⁵ N/m². Some oxygen is used at constant temperature, decreasing pressure to 1.3×10⁵ N/m². Find the mass of oxygen used (R = 8.31 J·K⁻¹·mol⁻¹).',
+    options: [
+      '0.0424 kg (≈ 42.4 g)',
+      '0.0848 kg (≈ 84.8 g)',
+      '0.1320 kg (≈ 132.0 g)',
+      '0.2200 kg (≈ 220.0 g)',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Δn = (ΔP·V)/(R·T) = (2.2×10⁵ × 10⁻²)/(8.31 × 100) ≈ 2.65 mol। অক্সিজেন (O₂) এর মোলার ভর 32 g/mol হওয়ায় ব্যবহৃত ভর ≈ 84.8 g = 0.0848 kg। / From Δn = ΔP·V/(R·T) ≈ 2.65 mol of O₂ (32 g/mol), used mass ≈ 84.8 g (0.0848 kg).',
+  },
+  {
+    id: 'bdjso25-phy-s2',
+    track: 'weekly',
+    discipline: 'Physics',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      '0.05 mm পুরু কাগজকে পরাবিদ্যুৎ (dielectric) হিসেবে ব্যবহার করে 1 μF ধারকত্বের একটি সমান্তরাল পাত ধারক তৈরি করা হলো। এর জন্য 0.2 m ব্যাসের গোলাকার ধাতব চাকতি কতটি প্রয়োজন হবে? (কাগজের পরাবৈদ্যুতিক ধ্রুবক k = 4, ε₀ = 8.9 × 10⁻¹² C²/N·m²)\nA parallel plate capacitor of capacitance 1 μF is made using paper of thickness 0.05 mm as the dielectric. How many circular metal plates of diameter 0.2 m are required? (k = 4, ε₀ = 8.9 × 10⁻¹² C²/(N·m²))',
+    options: ['N = 43', 'N = 64', 'N = 86', 'N = 128'],
+    correctIndex: 2,
+    explanation:
+      'প্রদত্ত পুরুত্ব 0.05 mm, ব্যাস 0.2 m ও k = 4 মানের জন্য BdJSO 2025 উত্তরপত্র অনুযায়ী প্রয়োজনীয় ধাতব চাকতির সংখ্যা N = 86। / With thickness 0.05 mm, diameter 0.2 m, and k = 4, the BdJSO 2025 answer key gives N = 86 plates.',
+  },
+  {
+    id: 'bdjso25-phy-s3',
+    track: 'monthly',
+    discipline: 'Physics',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'দুইজন সাইকেল আরোহী P এবং Q পার্ক থেকে বাড়ি ফেরার অবস্থান-সময় গ্রাফ নিচে দেখানো হয়েছে।\n(A) P পার্কের কাছাকাছি থাকে\n(B) Q, P এর চেয়ে কম সময়ে বাড়ি পৌঁছায়\n(C) Q, P এর চেয়ে দ্রুত চলে\n(D) P, Q এর চেয়ে দ্রুত চলে\n(E) Q পার্ক থেকে দূরে থাকে\nThe position-time graphs for two cyclists P and Q returning from the park to their homes are shown. Choose the correct option:',
+    options: [
+      '(A), (B) এবং (D) / (A), (B), and (D) only',
+      '(A), (C) এবং (E) / (A), (C), and (E) only',
+      '(B), (C) এবং (E) / (B), (C), and (E) only',
+      '(A) এবং (C) / (A) and (C) only',
+    ],
+    correctIndex: 1,
+    explanation:
+      'অবস্থান-সময় গ্রাফে Q-এর ঢাল বেশি (দ্রুত চলে — C) এবং Q বেশি দূরত্ব অতিক্রম করে (দূরে থাকে — E, অর্থাৎ P কাছে থাকে — A)। তাই (A), (C) এবং (E) সঠিক। / Cyclist Q has a steeper slope (faster speed, C) and reaches a farther position (E, while P is closer, A).',
+  },
+  {
+    id: 'bdjso25-phy-s4',
+    track: 'monthly',
+    discipline: 'Physics',
+    category: 'Secondary',
+    yearTag: 'BdJSO 2025',
+    prompt:
+      'একটি চাকতি (disc) একটি অনুভূমিক পৃষ্ঠে স্লিপ ছাড়াই গড়াচ্ছে। চাকতির ব্যাসার্ধ R। প্রাথমিকভাবে বিন্দু A চাকতির সর্বোচ্চ স্থানে অবস্থিত। যখন চাকতিটি অর্ধেক ঘূর্ণন সম্পন্ন করে, তখন বিন্দু A এর প্রাথমিক অবস্থান থেকে সরণ (displacement) কত হবে?\nA disc is rolling without slipping on a horizontal surface with radius R. Initially, point A is at the topmost point. When the disc completes half of its rotation, what is the displacement of point A from its initial position?',
+    options: ['2R', 'πR', 'R√(π² + 2)', 'R√(π² + 4)'],
+    correctIndex: 3,
+    explanation:
+      'স্লিপ ছাড়া অর্ধেক ঘূর্ণনে কেন্দ্র πR দূরত্ব সামনে যায় এবং বিন্দু A সর্বোচ্চ স্থান (2R) থেকে ভূমিতে নেমে আসে; তাই সরণ = √((πR)² + (2R)²) = R√(π² + 4)। / In half a roll without slipping, A advances horizontally by πR and drops by 2R, giving displacement √((πR)² + (2R)²) = R√(π² + 4).',
+  },
 ];
 
 export const PAST_PAPERS: PastPaperItem[] = [
