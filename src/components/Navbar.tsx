@@ -37,6 +37,7 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'announcement', label: 'Announcement', route: 'events' },
   { id: 'preparation', label: 'Preparation', route: 'preparation' },
   { id: 'quiz', label: 'Quiz', route: 'quiz-arena' },
+  { id: 'portal', label: 'Portal', route: 'portal' },
   { id: 'executive', label: 'Executive', route: 'executives' },
   { id: 'result', label: 'Result', route: 'result' },
   { id: 'blog', label: 'Blog', route: 'blog' },

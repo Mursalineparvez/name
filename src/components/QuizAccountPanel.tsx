@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import type { User } from 'firebase/auth';
 import {
   AlertTriangle,
@@ -13,6 +21,8 @@ import {
   Eye,
   EyeOff,
   GraduationCap,
+  ImagePlus,
+  KeyRound,
   Languages,
   List,
   Loader2,
@@ -48,6 +58,7 @@ import {
   getDistrictsForDivision,
   getThanasForDistrict,
 } from '../data/bangladeshGeoData';
+import { compressAvatarImageFile } from '../lib/avatarUpload';
 import {
   captureParticipationTelemetry,
   prefetchParticipationTelemetry,
@@ -61,12 +72,16 @@ import {
   fetchLatestTelemetryForStaffUsers,
   fetchMyQuizAttempts,
   fetchParticipantTelemetryForStaff,
+  formatFirebaseAuthError,
   getCachedGmailAccessToken,
   getDhakaYearMonthCode,
   getPermissionsForRole,
   markQuizAttemptByStaff,
   previewNextQuizParticipantId,
+  registerParticipantWithEmailAndPassword,
   saveMyQuizParticipant,
+  sendParticipantPasswordReset,
+  signInParticipantWithEmailAndPassword,
   signInWithGoogle,
   signInWithGoogleForGmail,
   signOutAccount,
@@ -183,6 +198,7 @@ export interface ParticipantFormProps {
   isManagerEdit?: boolean;
   submitLabel: string;
   onSignedIn?: (user: User) => void;
+  onSwitchToLogin?: () => void;
   onSaved: (saved: QuizParticipantRecord, signedUser?: User) => void;
   onCancel?: () => void;
 }
@@ -194,6 +210,7 @@ export function ParticipantProfileForm({
   isManagerEdit = false,
   submitLabel,
   onSignedIn,
+  onSwitchToLogin,
   onSaved,
   onCancel,
 }: ParticipantFormProps) {
@@ -225,6 +242,14 @@ export function ParticipantProfileForm({
       active = false;
     };
   }, [initialRecord?.username]);
+
+  const [email, setEmail] = useState(
+    initialRecord?.email ?? (isManagerEdit ? '' : user?.email ?? ''),
+  );
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [name, setName] = useState(
     initialRecord?.name ?? (isManagerEdit ? '' : user?.displayName ?? ''),
@@ -261,10 +286,16 @@ export function ParticipantProfileForm({
   const [avatarUrl, setAvatarUrl] = useState(
     initialRecord?.avatarUrl ?? (isManagerEdit ? '' : user?.photoURL ?? ''),
   );
+  const [showUrlOption, setShowUrlOption] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Fill Google name / photo only if user has not entered anything yet
+  // Fill user email / name / photo only if user has not entered anything yet
   useEffect(() => {
     if (isManagerEdit || !user) return;
+    if (user.email) {
+      setEmail((prev) => (prev.trim() ? prev : user.email ?? ''));
+    }
     if (user.displayName) {
       setName((prev) => (prev.trim() ? prev : user.displayName ?? ''));
     }
@@ -281,8 +312,12 @@ export function ParticipantProfileForm({
     ? manualCategory
     : autoDetectedCategory ?? initialRecord?.category ?? defaultCategory;
   const [saving, setSaving] = useState(false);
-  const [signingInGoogle, setSigningInGoogle] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const needsNewEmailAccount = !isManagerEdit && !user;
+  const passwordsMismatch =
+    needsNewEmailAccount &&
+    confirmPassword.length > 0 &&
+    password !== confirmPassword;
 
   const availableDistricts = useMemo(() => {
     if (!division) return [];
@@ -321,22 +356,41 @@ export function ParticipantProfileForm({
     setThana('');
   }
 
-  async function handleQuickGoogleConnect() {
+  async function handleAvatarFileChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
     setErrorMsg('');
-    setSigningInGoogle(true);
+    setUploadingPhoto(true);
     try {
-      const signed = await signInWithGoogle();
-      onSignedIn?.(signed);
+      const dataUrl = await compressAvatarImageFile(file);
+      setAvatarUrl(dataUrl);
     } catch (err) {
       setErrorMsg(extractReadableError(err));
     } finally {
-      setSigningInGoogle(false);
+      setUploadingPhoto(false);
     }
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg('');
+
+    if (needsNewEmailAccount) {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setErrorMsg('Please enter a valid email address for your account.');
+        return;
+      }
+      if (password.length < 6) {
+        setErrorMsg('Password must be at least 6 characters.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setErrorMsg('Password and Confirm Password do not match.');
+        return;
+      }
+    }
 
     if (name.trim().length < 2) {
       setErrorMsg('Full Name must be at least 2 characters.');
@@ -373,7 +427,11 @@ export function ParticipantProfileForm({
     try {
       let activeUser = user;
       if (!isManagerEdit && !activeUser) {
-        activeUser = await signInWithGoogle();
+        activeUser = await registerParticipantWithEmailAndPassword({
+          email: email.trim().toLowerCase(),
+          password,
+          displayName: name.trim(),
+        });
         onSignedIn?.(activeUser);
       }
 
@@ -422,68 +480,221 @@ export function ParticipantProfileForm({
         </div>
       )}
 
-      {/* Avatar + Google Verification Row */}
+      {/* Profile Picture Upload & Account Status */}
       <div className="flex flex-col gap-4 rounded-2xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center">
         <ParticipantAvatarBox avatarUrl={avatarUrl.trim()} name={name} size="lg" />
-        <div className="min-w-0 flex-1 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/80 px-3 py-2">
-            {isManagerEdit && initialRecord ? (
-              <div className="text-xs text-muted-foreground">
-                Editing account email:{' '}
-                <span className="font-mono font-semibold text-foreground">
-                  {initialRecord.email}
-                </span>
+        <div className="min-w-0 flex-1 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold text-foreground">
+                Profile Photo (Upload Picture)
               </div>
-            ) : user ? (
-              <div className="flex flex-wrap items-center gap-2 text-xs">
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                Upload your photo directly from phone or computer (auto-resized).
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(e) => void handleAvatarFileChange(e)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={uploadingPhoto || saving}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95 disabled:opacity-60"
+              >
+                {uploadingPhoto ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <ImagePlus className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {uploadingPhoto
+                    ? 'Processing...'
+                    : avatarUrl
+                      ? 'Change Photo'
+                      : 'Upload Photo'}
+                </span>
+              </button>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  disabled={uploadingPhoto || saving}
+                  onClick={() => setAvatarUrl('')}
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:border-rose-500/40 hover:text-rose-500"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Remove</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowUrlOption((prev) => !prev)}
+                className="cursor-pointer text-[11px] font-semibold text-primary hover:underline"
+              >
+                {showUrlOption ? 'Hide URL' : 'Or use image URL'}
+              </button>
+            </div>
+          </div>
+
+          {showUrlOption && (
+            <input
+              type="url"
+              value={avatarUrl.startsWith('data:image/') ? '' : avatarUrl}
+              onChange={(e) => setAvatarUrl(e.target.value)}
+              placeholder="https://example.com/photo.jpg"
+              maxLength={500}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            />
+          )}
+
+          {isManagerEdit && initialRecord ? (
+            <div className="rounded-xl border border-border bg-background/80 px-3 py-2 text-xs text-muted-foreground">
+              Editing participant account email:{' '}
+              <span className="font-mono font-semibold text-foreground">
+                {initialRecord.email}
+              </span>
+            </div>
+          ) : user ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/80 px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-muted-foreground">Verified Google Email:</span>
+                <span className="text-muted-foreground">Account Email:</span>
                 <span className="font-mono font-semibold text-foreground">
                   {user.email}
                 </span>
               </div>
-            ) : (
-              <div className="flex w-full flex-wrap items-center justify-between gap-2">
-                <div className="text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">
-                    Google Email Verification:
-                  </span>{' '}
-                  Sign in now or automatically when you submit this form.
-                </div>
-                <button
-                  type="button"
-                  disabled={signingInGoogle || saving}
-                  onClick={() => void handleQuickGoogleConnect()}
-                  className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95 disabled:opacity-60"
-                >
-                  {signingInGoogle ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <LogIn className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {signingInGoogle ? 'Connecting...' : 'Continue with Google'}
-                  </span>
-                </button>
-              </div>
+              <span className="font-mono text-[10px] font-bold uppercase text-primary">
+                {initialRecord?.role ?? 'Participant'}
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Email + Password + Confirm Password Credentials (New Participant Registration) */}
+      {needsNewEmailAccount && (
+        <div className="space-y-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <KeyRound className="h-4 w-4 text-primary" />
+              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                Account Login Credentials (Participant Only)
+              </span>
+            </div>
+            {onSwitchToLogin && (
+              <button
+                type="button"
+                onClick={onSwitchToLogin}
+                className="cursor-pointer text-xs font-semibold text-primary hover:underline"
+              >
+                Already registered? Login instead
+              </button>
             )}
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-foreground">
-              Avatar Photo URL (Optional)
-            </label>
-            <input
-              type="url"
-              value={avatarUrl}
-              onChange={(e) => setAvatarUrl(e.target.value)}
-              placeholder="https://example.com/photo.jpg (or leave blank for default icon)"
-              maxLength={500}
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-3 md:col-span-1">
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Your Email Address <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@example.com"
+                maxLength={120}
+                className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Password <span className="text-rose-500">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Min 6 characters"
+                  className="w-full rounded-xl border border-border bg-background py-2.5 pr-10 pl-3.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute inset-y-0 right-0 flex w-9 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Confirm Password <span className="text-rose-500">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter password"
+                  className={`w-full rounded-xl border bg-background py-2.5 pr-10 pl-3.5 text-sm text-foreground focus:outline-none ${
+                    passwordsMismatch
+                      ? 'border-rose-500 focus:border-rose-500'
+                      : 'border-border focus:border-primary'
+                  }`}
+                />
+                <button
+                  type="button"
+                  aria-label={
+                    showConfirmPassword
+                      ? 'Hide confirm password'
+                      : 'Show confirm password'
+                  }
+                  onClick={() => setShowConfirmPassword((v) => !v)}
+                  className="absolute inset-y-0 right-0 flex w-9 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {passwordsMismatch && (
+                <p className="mt-1 text-[11px] font-medium text-rose-500">
+                  Passwords do not match.
+                </p>
+              )}
+            </div>
           </div>
+
+          <p className="text-[11px] text-muted-foreground">
+            Every account registers as a{' '}
+            <strong className="text-foreground">Participant</strong>. Admins can
+            later promote registered Participants to Moderator or Manager.
+          </p>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
@@ -1086,15 +1297,16 @@ export function ParticipantProfileShowTable({
         ),
     },
     {
-      label: 'Confirmed',
+      label: 'Account Status',
       value: record.confirmed ? (
         <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
           <ShieldCheck className="h-3 w-3" />
-          Confirmed
+          Email Verified
         </span>
       ) : (
-        <span className="inline-flex items-center rounded-md bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
-          Not Confirmed
+        <span className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <CheckCircle2 className="h-3 w-3" />
+          Registered Active
         </span>
       ),
     },
@@ -1283,6 +1495,192 @@ export function ParticipantProfileShowTable({
   );
 }
 
+export function ParticipantLoginForm({
+  onSignedIn,
+  onSwitchToRegister,
+}: {
+  onSignedIn?: (user: User) => void;
+  onSwitchToRegister?: () => void;
+}) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
+
+  async function handleEmailLogin(e: FormEvent) {
+    e.preventDefault();
+    setErrorMsg('');
+    setInfoMsg('');
+    setLoggingIn(true);
+    try {
+      const signed = await signInParticipantWithEmailAndPassword({
+        email,
+        password,
+      });
+      onSignedIn?.(signed);
+    } catch (err) {
+      setErrorMsg(extractReadableError(err));
+    } finally {
+      setLoggingIn(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    setErrorMsg('');
+    setInfoMsg('');
+    setResetLoading(true);
+    try {
+      await sendParticipantPasswordReset(email);
+      setInfoMsg(
+        `Password reset link sent to ${email.trim().toLowerCase()}. Please check your inbox or spam folder.`,
+      );
+    } catch (err) {
+      setErrorMsg(extractReadableError(err));
+    } finally {
+      setResetLoading(false);
+    }
+  }
+
+  async function handleGoogleLogin() {
+    setErrorMsg('');
+    setInfoMsg('');
+    setGoogleLoading(true);
+    try {
+      const signed = await signInWithGoogle();
+      onSignedIn?.(signed);
+    } catch (err) {
+      setErrorMsg(formatFirebaseAuthError(err));
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-600 dark:text-rose-400"
+        >
+          {errorMsg}
+        </div>
+      )}
+      {infoMsg && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{infoMsg}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleEmailLogin} className="space-y-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              Registered Email <span className="text-rose-500">*</span>
+            </label>
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="student@example.com"
+              maxLength={120}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              Password <span className="text-rose-500">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full rounded-xl border border-border bg-background py-2.5 pr-10 pl-3.5 text-sm text-foreground focus:border-primary focus:outline-none"
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute inset-y-0 right-0 flex w-9 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={resetLoading || loggingIn}
+            onClick={() => void handleForgotPassword()}
+            className="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-primary disabled:opacity-50"
+          >
+            {resetLoading ? 'Sending reset link...' : 'Forgot Password?'}
+          </button>
+
+          <button
+            type="submit"
+            disabled={loggingIn || googleLoading}
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-95 disabled:opacity-60"
+          >
+            {loggingIn ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <LogIn className="h-4 w-4" />
+            )}
+            <span>{loggingIn ? 'Logging in...' : 'Login to My Portal'}</span>
+          </button>
+        </div>
+      </form>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <button
+          type="button"
+          disabled={googleLoading || loggingIn}
+          onClick={() => void handleGoogleLogin()}
+          className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:border-primary/40 disabled:opacity-60"
+        >
+          {googleLoading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+          ) : (
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+          )}
+          <span>Admin / Google Account Sign-In</span>
+        </button>
+
+        {onSwitchToRegister && (
+          <button
+            type="button"
+            onClick={onSwitchToRegister}
+            className="cursor-pointer text-xs font-semibold text-primary hover:underline"
+          >
+            New Participant? Register now →
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function QuizAccountSetupCard({
   user,
   existingRecord = null,
@@ -1296,123 +1694,136 @@ export function QuizAccountSetupCard({
   onSignedIn: (user: User) => void;
   onSaved: (record: QuizParticipantRecord, signedUser?: User) => void;
 }) {
-  const step = !user ? 1 : 2;
+  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
+  const activeMode = user ? 'register' : authMode;
 
   return (
     <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
-      {/* Guided Full Registration Header */}
+      {/* Guided Registration / Login Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-border bg-muted/30 px-5 py-5 sm:flex-row sm:items-center sm:px-8">
         <div>
           <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-            <span>Full Participant Registration Form</span>
-            <span aria-hidden="true" className="text-muted-foreground">·</span>
-            <span className="text-muted-foreground">Step {step} of 2</span>
+            <span>
+              {activeMode === 'login'
+                ? 'Participant & Portal Login'
+                : 'Full Participant Registration'}
+            </span>
+            <span aria-hidden="true" className="text-muted-foreground">
+              ·
+            </span>
+            <span className="text-muted-foreground">
+              {user
+                ? 'Complete Profile'
+                : activeMode === 'login'
+                  ? 'Email & Password'
+                  : 'All Users Start as Participant'}
+            </span>
           </div>
           <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {existingRecord
               ? 'Update Required Quiz Profile Details'
-              : 'Register for BdJSO Quiz & Olympiad Portal'}
+              : activeMode === 'login'
+                ? 'Sign In to Your Personal BdJSO Portal'
+                : 'Register for Your Personal BdJSO Portal & Quiz'}
           </h3>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Fill out the complete student registration form below. Verified{' '}
-            <span className="font-semibold text-foreground">Participant</span>{' '}
-            accounts automatically receive an 8-digit ID, category-locked quizzes
-            in Bangla or English, and a permanent registration record.
+            {activeMode === 'login'
+              ? 'Enter your registered email and password to open your individual portal, overview dashboard, and category quizzes.'
+              : 'Register with your email, password, and photo to create your individual Participant portal with an 8-digit ID, overview analytics, and category-locked quizzes.'}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
-          <div className="flex items-center gap-3 font-mono text-[11px]">
-            <span
-              className={`inline-flex items-center gap-1.5 font-semibold ${
-                step >= 1 ? 'text-primary' : 'text-muted-foreground'
-              }`}
-            >
-              {user ? (
-                <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
-              ) : (
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-primary bg-primary text-[10px] font-bold text-primary-foreground">
-                  1
-                </span>
-              )}
-              <span>Google Email</span>
-            </span>
-            <ArrowRight className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
-            <span
-              className={`inline-flex items-center gap-1.5 font-semibold ${
-                step === 2 ? 'text-primary' : 'text-muted-foreground'
-              }`}
-            >
-              <span
-                className={`inline-flex h-4 w-4 items-center justify-center rounded-full border text-[10px] font-bold ${
-                  step === 2
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-background text-muted-foreground'
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          {!user ? (
+            <div className="inline-flex rounded-xl border border-border bg-background p-1">
+              <button
+                type="button"
+                onClick={() => setAuthMode('register')}
+                className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  authMode === 'register'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                2
-              </span>
-              <span>Full Form</span>
-            </span>
-          </div>
-
-          {user && (
+                Register
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthMode('login')}
+                className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  authMode === 'login'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Login
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
               onClick={() => void signOutAccount()}
               className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Switch</span>
+              <span>Switch Account</span>
             </button>
           )}
         </div>
       </div>
 
-      {!user && (
+      {activeMode === 'register' && !user && (
         <div className="grid grid-cols-1 gap-3 border-b border-border bg-muted/15 px-5 py-3.5 sm:grid-cols-3 sm:px-8">
           <div>
             <div className="font-mono text-[11px] font-bold text-primary">
-              01 · Auto 8-Digit ID
+              01 · Own Email &amp; Password
             </div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">
-              Unique monthly YYMM serial generated automatically on save.
+              Register with your own email, password &amp; photo; log in anytime.
             </div>
           </div>
           <div>
             <div className="font-mono text-[11px] font-bold text-primary">
-              02 · Auto Category &amp; Language
+              02 · Separate Personal Portal
             </div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">
-              Questions match your Class category &amp; Bangla/English preference.
+              Get your individual portal (#ID) showing overview, quizzes &amp; results.
             </div>
           </div>
           <div>
             <div className="font-mono text-[11px] font-bold text-primary">
-              03 · Saved Cloud Record
+              03 · Participant First Rule
             </div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">
-              Complete info synced securely for quizzes, moderation &amp; email updates.
+              Everyone registers as Participant first; Admin promotes staff afterwards.
             </div>
           </div>
         </div>
       )}
 
       <div className="p-5 sm:p-8">
-        <ParticipantProfileForm
-          user={user}
-          initialRecord={existingRecord}
-          defaultCategory={defaultCategory}
-          submitLabel={
-            existingRecord
-              ? 'Save Details & Enter Quiz'
-              : user
-                ? 'Complete Registration & Enter Quiz'
-                : 'Verify Google & Complete Registration'
-          }
-          onSignedIn={onSignedIn}
-          onSaved={onSaved}
-        />
+        {activeMode === 'login' && !user ? (
+          <ParticipantLoginForm
+            onSignedIn={onSignedIn}
+            onSwitchToRegister={() => setAuthMode('register')}
+          />
+        ) : (
+          <ParticipantProfileForm
+            user={user}
+            initialRecord={existingRecord}
+            defaultCategory={defaultCategory}
+            submitLabel={
+              existingRecord
+                ? 'Save Details & Enter'
+                : user
+                  ? 'Complete Registration & Enter'
+                  : 'Create Participant Account & Enter'
+            }
+            onSignedIn={onSignedIn}
+            onSwitchToLogin={() => setAuthMode('login')}
+            onSaved={onSaved}
+          />
+        )}
       </div>
     </div>
   );

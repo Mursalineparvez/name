@@ -5,6 +5,7 @@ import {
   Check,
   Edit3,
   ExternalLink,
+  LayoutDashboard,
   Loader2,
   LogOut,
   X,
@@ -17,6 +18,7 @@ import {
   type QuizParticipantRecord,
 } from '../lib/firebase';
 import {
+  ParticipantLoginForm,
   ParticipantProfileForm,
   ParticipantProfileShowTable,
 } from './QuizAccountPanel';
@@ -87,6 +89,7 @@ interface RegistrationModalProps {
     signedUser?: User,
   ) => void;
   onOpenQuizArena?: () => void;
+  onOpenPortal?: () => void;
   onOpenPayment?: () => void;
 }
 
@@ -99,13 +102,16 @@ export function RegistrationModal({
   onAuthUserChanged,
   onQuizParticipantSaved,
   onOpenQuizArena,
+  onOpenPortal,
   onOpenPayment,
 }: RegistrationModalProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
 
   useEffect(() => {
     if (!open) {
       setIsEditing(false);
+      setAuthMode('register');
     }
   }, [open]);
 
@@ -113,6 +119,7 @@ export function RegistrationModal({
 
   const isComplete = hasCompleteQuizParticipantProfile(quizParticipant);
   const showSavedSlip = Boolean(quizParticipant && isComplete && !isEditing);
+  const activeMode = authUser || isEditing ? 'register' : authMode;
 
   return (
     <div
@@ -136,8 +143,10 @@ export function RegistrationModal({
               className="mt-1 font-display text-xl font-bold text-foreground sm:text-2xl"
             >
               {showSavedSlip
-                ? 'Participant Registration & Cloud Profile Slip'
-                : 'Full Student Registration Form'}
+                ? 'Participant Registration & Personal Portal Slip'
+                : activeMode === 'login'
+                  ? 'Login to Your BdJSO Participant Portal'
+                  : 'Full Student Registration Form'}
             </h2>
           </div>
           <button
@@ -209,6 +218,16 @@ export function RegistrationModal({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {onOpenPortal && (
+                  <button
+                    type="button"
+                    onClick={onOpenPortal}
+                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-xs hover:opacity-95"
+                  >
+                    <LayoutDashboard className="h-3.5 w-3.5" />
+                    <span>Open My Portal</span>
+                  </button>
+                )}
                 {onOpenQuizArena && (
                   <button
                     type="button"
@@ -240,34 +259,79 @@ export function RegistrationModal({
           </div>
         ) : (
           <div className="mt-5 space-y-4">
-            <div className="rounded-2xl border border-border bg-muted/25 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-              Complete all student fields below—including auto 8-digit ID,
-              Class &amp; locked Olympiad category, School Medium, Bangla/English
-              question language, present address (Division, District, Thana,
-              Area), and bio. All details sync directly to the BdJSO database.
-            </div>
+            {!authUser && !isEditing && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-muted/25 px-4 py-2.5">
+                <span className="text-xs font-medium text-muted-foreground">
+                  {activeMode === 'register'
+                    ? 'Register as Participant with your email, password & profile photo.'
+                    : 'Sign in with your registered email & password.'}
+                </span>
+                <div className="inline-flex rounded-xl border border-border bg-background p-1">
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('register')}
+                    className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold ${
+                      authMode === 'register'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    Register
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode('login')}
+                    className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold ${
+                      authMode === 'login'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    Login
+                  </button>
+                </div>
+              </div>
+            )}
 
-            <ParticipantProfileForm
-              user={authUser}
-              initialRecord={quizParticipant}
-              submitLabel={
-                quizParticipant
-                  ? 'Update Registration Details'
-                  : authUser
-                    ? 'Complete Full Registration'
-                    : 'Verify Google & Register'
-              }
-              onSignedIn={(signed) => onAuthUserChanged(signed)}
-              onSaved={(saved, signed) => {
-                setIsEditing(false);
-                onQuizParticipantSaved(saved, signed);
-              }}
-              onCancel={
-                quizParticipant && isComplete
-                  ? () => setIsEditing(false)
-                  : onClose
-              }
-            />
+            {activeMode === 'login' ? (
+              <ParticipantLoginForm
+                onSignedIn={(signed) => onAuthUserChanged(signed)}
+                onSwitchToRegister={() => setAuthMode('register')}
+              />
+            ) : (
+              <>
+                <div className="rounded-2xl border border-border bg-muted/25 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+                  Every user registers as a{' '}
+                  <strong className="text-foreground">Participant</strong> first.
+                  Complete all student fields below—auto 8-digit ID, Class &amp;
+                  locked category, Bangla/English question language, present
+                  address, and profile photo—to unlock your individual portal.
+                </div>
+
+                <ParticipantProfileForm
+                  user={authUser}
+                  initialRecord={quizParticipant}
+                  submitLabel={
+                    quizParticipant
+                      ? 'Update Registration Details'
+                      : authUser
+                        ? 'Complete Full Registration'
+                        : 'Register as Participant'
+                  }
+                  onSignedIn={(signed) => onAuthUserChanged(signed)}
+                  onSwitchToLogin={() => setAuthMode('login')}
+                  onSaved={(saved, signed) => {
+                    setIsEditing(false);
+                    onQuizParticipantSaved(saved, signed);
+                  }}
+                  onCancel={
+                    quizParticipant && isComplete
+                      ? () => setIsEditing(false)
+                      : onClose
+                  }
+                />
+              </>
+            )}
           </div>
         )}
       </div>

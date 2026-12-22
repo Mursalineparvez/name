@@ -16,6 +16,7 @@ import {
   EyeOff,
   FlaskConical,
   Languages,
+  LayoutDashboard,
   Loader2,
   Lock,
   MessageSquareText,
@@ -488,10 +489,12 @@ export function QuizArena({
   presetTrack = 'weekly',
   presetCategory = 'All',
   presetNonce = 0,
+  onOpenPortal,
 }: {
   presetTrack?: QuizTrack;
   presetCategory?: LevelFilter;
   presetNonce?: number;
+  onOpenPortal?: () => void;
 }) {
   const [track, setTrack] = useState<QuizTrack>(presetTrack);
   const [subject, setSubject] = useState<SubjectFilter>('All');
@@ -1233,6 +1236,16 @@ export function QuizArena({
 
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
+                    {onOpenPortal && (
+                      <button
+                        type="button"
+                        onClick={onOpenPortal}
+                        className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground whitespace-nowrap"
+                      >
+                        <LayoutDashboard className="h-3.5 w-3.5" />
+                        <span>My Portal</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {

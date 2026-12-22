@@ -665,7 +665,7 @@
         "email": {
           "type": "string",
           "format": "email",
-          "description": "Verified Google account email address.",
+          "description": "Account email address provided during participant registration.",
           "minLength": 3,
           "maxLength": 120
         },
@@ -745,9 +745,9 @@
         },
         "avatarUrl": {
           "type": "string",
-          "description": "Optional HTTPS avatar image URL.",
+          "description": "Optional HTTPS avatar image URL, asset path, or compressed image data URI.",
           "minLength": 0,
-          "maxLength": 500
+          "maxLength": 350000
         },
         "category": {
           "type": "string",

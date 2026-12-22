@@ -1,10 +1,15 @@
 import { initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
+  createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
   type User,
 } from 'firebase/auth';
 import {
@@ -195,6 +200,24 @@ function sanitizeSafeHttpsUrl(raw: string): string {
   return /^https:\/\/.+/i.test(trimmed) ? trimmed : '';
 }
 
+function sanitizeSafeAvatarUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (
+    /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed) &&
+    trimmed.length <= 350000
+  ) {
+    return trimmed;
+  }
+  if (/^\/assets\/.+/i.test(trimmed) && trimmed.length <= 500) {
+    return trimmed;
+  }
+  if (/^https:\/\/.+/i.test(trimmed) && trimmed.length <= 500) {
+    return trimmed;
+  }
+  return '';
+}
+
 function toTimestampMs(val: unknown): number {
   if (
     val &&
@@ -205,6 +228,107 @@ function toTimestampMs(val: unknown): number {
     return (val as { toMillis: () => number }).toMillis();
   }
   return Date.now();
+}
+
+export function formatFirebaseAuthError(err: unknown): string {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const code = String((err as { code?: string }).code ?? '');
+    if (code === 'auth/operation-not-allowed') {
+      return 'Email & Password authentication is not enabled yet in Firebase Console. Please enable Authentication -> Sign-in method -> Email/Password first.';
+    }
+    if (code === 'auth/email-already-in-use') {
+      return 'An account with this email is already registered. Switch to Login to sign in with your password.';
+    }
+    if (
+      code === 'auth/invalid-credential' ||
+      code === 'auth/wrong-password' ||
+      code === 'auth/user-not-found'
+    ) {
+      return 'Incorrect email or password. Please check your credentials and try again.';
+    }
+    if (code === 'auth/weak-password') {
+      return 'Password is too weak. Use at least 6 characters.';
+    }
+    if (code === 'auth/invalid-email') {
+      return 'Please enter a valid email address.';
+    }
+    if (code === 'auth/too-many-requests') {
+      return 'Too many attempts. Please wait a moment and try again.';
+    }
+    if (code === 'auth/popup-closed-by-user') {
+      return 'Sign-in window was closed before finishing.';
+    }
+  }
+  return err instanceof Error ? err.message : 'Authentication failed. Please try again.';
+}
+
+export async function registerParticipantWithEmailAndPassword(params: {
+  email: string;
+  password: string;
+  displayName?: string;
+}): Promise<User> {
+  const cleanEmail = params.email.trim().toLowerCase().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please enter a valid email address.');
+  }
+  if (params.password.length < 6) {
+    throw new Error('Password must be at least 6 characters.');
+  }
+
+  try {
+    const cred = await createUserWithEmailAndPassword(
+      auth,
+      cleanEmail,
+      params.password,
+    );
+    const cleanName = (params.displayName ?? '').trim().slice(0, 100);
+    if (cleanName) {
+      await updateProfile(cred.user, { displayName: cleanName }).catch(() => {
+        // Non-fatal profile name sync
+      });
+    }
+    void sendEmailVerification(cred.user).catch(() => {
+      // Non-fatal background verification email
+    });
+    return cred.user;
+  } catch (err) {
+    throw new Error(formatFirebaseAuthError(err));
+  }
+}
+
+export async function signInParticipantWithEmailAndPassword(params: {
+  email: string;
+  password: string;
+}): Promise<User> {
+  const cleanEmail = params.email.trim().toLowerCase().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please enter a valid email address.');
+  }
+  if (!params.password) {
+    throw new Error('Please enter your password.');
+  }
+  try {
+    const cred = await signInWithEmailAndPassword(
+      auth,
+      cleanEmail,
+      params.password,
+    );
+    return cred.user;
+  } catch (err) {
+    throw new Error(formatFirebaseAuthError(err));
+  }
+}
+
+export async function sendParticipantPasswordReset(email: string): Promise<void> {
+  const cleanEmail = email.trim().toLowerCase().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Enter your registered email address first to receive a reset link.');
+  }
+  try {
+    await sendPasswordResetEmail(auth, cleanEmail);
+  } catch (err) {
+    throw new Error(formatFirebaseAuthError(err));
+  }
 }
 
 export async function signInWithGoogle(): Promise<User> {
@@ -351,9 +475,12 @@ export function getPermissionsForRole(role: StaffRole | null): StaffPermissions 
 export async function getUserStaffRole(
   user: User | null,
 ): Promise<StaffRole | null> {
-  if (!user || !user.emailVerified) return null;
+  if (!user) return null;
   const emailLower = (user.email ?? '').trim().toLowerCase();
-  if (emailLower === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
+  if (
+    user.emailVerified &&
+    emailLower === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+  ) {
     return 'admin';
   }
 
@@ -361,7 +488,7 @@ export async function getUserStaffRole(
     const adminRef = doc(db, 'admins', user.uid);
     const adminSnap = await getDoc(adminRef);
 
-    if (emailLower) {
+    if (user.emailVerified && emailLower) {
       try {
         const inviteRef = doc(db, 'staffInvites', emailLower);
         const inviteSnap = await getDoc(inviteRef);
@@ -467,80 +594,67 @@ export async function assignStaffRole(
     email: string;
     role: StaffRole;
   },
-): Promise<{ mode: 'direct' | 'invite'; email: string; role: StaffRole }> {
-  if (!adminUser.emailVerified || !adminUser.email) {
-    throw new Error('Verified Admin session required to assign roles.');
+): Promise<{ mode: 'direct'; email: string; role: StaffRole }> {
+  if (!adminUser || !adminUser.email) {
+    throw new Error('Admin session required to assign roles.');
   }
   const emailLower = params.email.trim().toLowerCase().slice(0, 120);
   if (!emailLower || !emailLower.includes('@') || emailLower.length < 3) {
-    throw new Error('Please enter a valid Google email address.');
+    throw new Error('Please enter a valid account email address.');
   }
   if (emailLower === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
     throw new Error('The primary bootstrapped Admin account cannot be modified.');
   }
 
   const targetUid = sanitizeOptionalDocId(params.uid);
-  const role: StaffRole = normalizeStaffRole(params.role);
-
-  if (targetUid) {
-    const path = `admins/${targetUid}`;
-    try {
-      const adminRef = doc(db, 'admins', targetUid);
-      const existing = await getDoc(adminRef);
-      const inviteRef = doc(db, 'staffInvites', emailLower);
-      const existingInvite = await getDoc(inviteRef);
-      const batch = writeBatch(db);
-      if (existing.exists()) {
-        batch.update(adminRef, {
-          email: emailLower,
-          role,
-          addedBy: adminUser.uid,
-          updatedAt: serverTimestamp(),
-        });
-      } else {
-        batch.set(adminRef, {
-          uid: targetUid,
-          email: emailLower,
-          role,
-          addedBy: adminUser.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
-      if (existingInvite.exists()) {
-        batch.delete(inviteRef);
-      }
-      await batch.commit();
-      return { mode: 'direct', email: emailLower, role };
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, path);
-    }
+  if (!targetUid) {
+    throw new Error(
+      'This user must register as a Participant first before an Admin can assign a Manager or Moderator role.',
+    );
   }
 
-  const invitePath = `staffInvites/${emailLower}`;
+  const role: StaffRole = normalizeStaffRole(params.role);
+  const path = `admins/${targetUid}`;
   try {
+    const participantSnap = await getDoc(doc(db, 'quizParticipants', targetUid));
+    if (!participantSnap.exists()) {
+      throw new Error(
+        'This user has not registered as a Participant yet. Every user must register as a Participant before role assignment.',
+      );
+    }
+
+    const adminRef = doc(db, 'admins', targetUid);
+    const existing = await getDoc(adminRef);
     const inviteRef = doc(db, 'staffInvites', emailLower);
-    const existing = await getDoc(inviteRef);
+    const existingInvite = await getDoc(inviteRef);
+    const batch = writeBatch(db);
     if (existing.exists()) {
-      await updateDoc(inviteRef, {
-        role,
-        addedBy: adminUser.uid,
-        addedByEmail: adminUser.email.slice(0, 120),
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      await setDoc(inviteRef, {
+      batch.update(adminRef, {
         email: emailLower,
         role,
         addedBy: adminUser.uid,
-        addedByEmail: adminUser.email.slice(0, 120),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(adminRef, {
+        uid: targetUid,
+        email: emailLower,
+        role,
+        addedBy: adminUser.uid,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
     }
-    return { mode: 'invite', email: emailLower, role };
+    if (existingInvite.exists()) {
+      batch.delete(inviteRef);
+    }
+    await batch.commit();
+    return { mode: 'direct', email: emailLower, role };
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, invitePath);
+    if (error instanceof Error && !error.message.startsWith('{')) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 
@@ -585,8 +699,8 @@ export async function submitTeamApplication(
   user: User,
   input: SubmitTeamApplicationInput,
 ): Promise<string> {
-  if (!user.emailVerified) {
-    throw new Error('Please sign in with a verified Google account before submitting.');
+  if (!user) {
+    throw new Error('Please sign in before submitting your application.');
   }
 
   const appId = `app_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -1276,8 +1390,8 @@ export async function saveBlogDispatch(
   adminUser: User,
   input: SaveBlogDispatchInput,
 ): Promise<string> {
-  if (!adminUser.emailVerified) {
-    throw new Error('Verified Google admin session required.');
+  if (!adminUser) {
+    throw new Error('Staff session required.');
   }
 
   const rawDate = input.eventDate.trim().slice(0, 10);
@@ -1671,10 +1785,11 @@ export async function saveMyQuizParticipant(
   user: User,
   input: SaveQuizParticipantInput,
 ): Promise<QuizParticipantRecord> {
-  if (!user.emailVerified || !user.email) {
-    throw new Error('Please sign in with a verified Google account first.');
+  if (!user || !user.email) {
+    throw new Error('Please provide your account email and sign in first.');
   }
 
+  const cleanEmail = user.email.trim().toLowerCase().slice(0, 120);
   const cleanName = input.name.trim().slice(0, 100);
   const cleanMobile = input.mobile.trim().slice(0, 24);
   const cleanDob = input.dateOfBirth.trim().slice(0, 10);
@@ -1689,7 +1804,7 @@ export async function saveMyQuizParticipant(
     .join(', ')
     .slice(0, 240);
   const cleanBio = input.bio.trim().slice(0, 400);
-  const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
+  const cleanAvatarUrl = sanitizeSafeAvatarUrl(input.avatarUrl);
   const gender: QuizGender =
     input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
   const medium = normalizeQuizMedium(input.medium);
@@ -1727,7 +1842,9 @@ export async function saveMyQuizParticipant(
     throw new Error('Please enter your Area.');
   }
   if (input.avatarUrl.trim() && !cleanAvatarUrl) {
-    throw new Error('Avatar URL must start with https:// (or leave blank).');
+    throw new Error(
+      'Profile photo must be a valid uploaded image or an https:// image URL.',
+    );
   }
 
   const docRef = doc(db, 'quizParticipants', user.uid);
@@ -1759,6 +1876,7 @@ export async function saveMyQuizParticipant(
         category,
         medium,
         questionLanguage,
+        confirmed: Boolean(user.emailVerified || existing.data().confirmed),
         updatedAt: serverTimestamp(),
       });
     } else {
@@ -1800,7 +1918,7 @@ export async function saveMyQuizParticipant(
           uid: user.uid,
           username: assignedId,
           name: cleanName,
-          email: user.email,
+          email: cleanEmail,
           mobile: cleanMobile,
           gender,
           dateOfBirth: cleanDob,
@@ -1818,7 +1936,7 @@ export async function saveMyQuizParticipant(
           questionLanguage,
           role: 'Participant',
           status: 'active',
-          confirmed: true,
+          confirmed: Boolean(user.emailVerified),
           loginCount: 1,
           lastLoginAt: serverTimestamp(),
           totalAttempted: 0,
@@ -2260,7 +2378,7 @@ export async function updateQuizParticipantInfoByManager(
     .join(', ')
     .slice(0, 240);
   const cleanBio = input.bio.trim().slice(0, 400);
-  const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
+  const cleanAvatarUrl = sanitizeSafeAvatarUrl(input.avatarUrl);
   const gender: QuizGender =
     input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
   const medium = normalizeQuizMedium(input.medium);
@@ -2289,7 +2407,9 @@ export async function updateQuizParticipantInfoByManager(
     throw new Error('District, Thana / Upazila, and Area must be completed.');
   }
   if (input.avatarUrl.trim() && !cleanAvatarUrl) {
-    throw new Error('Avatar URL must start with https:// (or leave blank).');
+    throw new Error(
+      'Profile photo must be an uploaded image or start with https:// (or leave blank).',
+    );
   }
 
   const docRef = doc(db, 'quizParticipants', uid);
@@ -2429,8 +2549,8 @@ export async function approveQuizParticipantResultByStaff(params: {
   resultApprovedAt: string;
   resultApprovedByEmail: string;
 }> {
-  if (!params.staffUser.emailVerified || !params.staffUser.email) {
-    throw new Error('Verified Admin, Manager, or Moderator session required.');
+  if (!params.staffUser || !params.staffUser.email) {
+    throw new Error('Admin, Manager, or Moderator session required.');
   }
   const path = `quizParticipants/${params.participantUid}`;
   const approvedAt = params.approved ? new Date().toISOString().slice(0, 40) : '';
@@ -2570,8 +2690,8 @@ export async function saveQuizSettings(
   adminUser: User,
   input: SaveQuizSettingsInput,
 ): Promise<QuizSettingsRecord> {
-  if (!adminUser.emailVerified || !adminUser.email) {
-    throw new Error('Verified admin account required to update quiz settings.');
+  if (!adminUser || !adminUser.email) {
+    throw new Error('Staff session required to update quiz settings.');
   }
 
   const durationMinutes = Math.min(
@@ -2711,8 +2831,8 @@ export async function saveCustomQuizQuestion(
   adminUser: User,
   input: SaveQuizQuestionInput,
 ): Promise<CustomQuizQuestionRecord> {
-  if (!adminUser.emailVerified) {
-    throw new Error('Verified admin account required to manage quiz questions.');
+  if (!adminUser) {
+    throw new Error('Staff session required to manage quiz questions.');
   }
 
   const prompt = input.prompt.trim().slice(0, 1000);

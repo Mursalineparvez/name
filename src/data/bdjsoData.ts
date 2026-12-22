@@ -5,6 +5,7 @@ export type PageRoute =
   | 'events'
   | 'preparation'
   | 'quiz-arena'
+  | 'portal'
   | 'blog'
   | 'executives'
   | 'result'

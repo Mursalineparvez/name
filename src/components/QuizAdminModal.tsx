@@ -39,7 +39,6 @@ import {
   type StaffInviteRecord,
   type StaffMemberRecord,
   type StaffPermissions,
-  type StaffRole,
 } from '../lib/firebase';
 
 export type QuizAdminTab = 'settings' | 'questions' | 'roles';
@@ -398,17 +397,24 @@ export function QuizAdminModal({
         );
         await loadRoleDirectory();
       } else {
+        const isRegisteredParticipant = Boolean(
+          matchedParticipant ||
+            (resolvedUid && knownParticipants.some((p) => p.uid === resolvedUid)),
+        );
+        if (!isRegisteredParticipant || !resolvedUid) {
+          throw new Error(
+            `No registered Participant found for "${normalizedEmail}". Every user must register as a Participant first before Admin can assign a Manager, Moderator, or Admin role.`,
+          );
+        }
         const result = await assignStaffRole(adminUser, {
-          uid: resolvedUid || undefined,
-          email: normalizedEmail,
+          uid: resolvedUid,
+          email: matchedParticipant?.email || normalizedEmail,
           role: roleSelection,
         });
         setRoleEmailInput('');
         setRoleUidInput('');
         setRolesSuccess(
-          result.mode === 'direct'
-            ? `Assigned "${ROLE_META[result.role].label}" role directly to ${result.email}.`
-            : `Saved "${ROLE_META[result.role].label}" invite for ${result.email}. It activates automatically when they sign in with Google.`,
+          `Assigned "${ROLE_META[result.role].label}" role to registered participant ${result.email}.`,
         );
         await loadRoleDirectory();
       }
@@ -1181,15 +1187,22 @@ export function QuizAdminModal({
                 onSubmit={(e) => void handleAssignRoleSubmit(e)}
                 className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
               >
-                <div className="flex items-center gap-2 font-display text-sm font-bold text-foreground">
-                  <UserPlus className="h-4 w-4 text-primary" />
-                  <span>Assign or Update Role by User or Google Email</span>
+                <div>
+                  <div className="flex items-center gap-2 font-display text-sm font-bold text-foreground">
+                    <UserPlus className="h-4 w-4 text-primary" />
+                    <span>Promote Registered Participant to Staff Role</span>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Every user must register as a Participant first. Select a
+                    registered Participant below (or enter their registered
+                    email) to assign Moderator, Manager, or Admin.
+                  </p>
                 </div>
 
                 {knownParticipants.length > 0 && (
                   <div>
                     <label className="mb-1 block text-[11px] font-semibold text-muted-foreground">
-                      Quick Select Registered Participant (Optional)
+                      Select Registered Participant
                     </label>
                     <select
                       value={roleUidInput}
@@ -1204,7 +1217,7 @@ export function QuizAdminModal({
                       className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
                     >
                       <option value="">
-                        — Select a registered participant or type any Gmail below —
+                        — Select a registered Participant (required first) —
                       </option>
                       {knownParticipants.map((p) => (
                         <option key={p.uid} value={p.uid}>
@@ -1218,7 +1231,7 @@ export function QuizAdminModal({
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
                   <div className="sm:col-span-6">
                     <label className="mb-1 block text-xs font-semibold text-foreground">
-                      Google Email Address *
+                      Registered Participant Email *
                     </label>
                     <input
                       type="email"
@@ -1229,7 +1242,7 @@ export function QuizAdminModal({
                         setRoleEmailInput(e.target.value);
                         setRoleUidInput('');
                       }}
-                      placeholder="user@gmail.com"
+                      placeholder="participant@example.com"
                       className="min-h-[40px] w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
                     />
                   </div>

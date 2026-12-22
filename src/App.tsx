@@ -40,10 +40,12 @@ import {
 } from './components/ResultsAndIjsoSections';
 import { SearchPaletteModal } from './components/SearchPaletteModal';
 import { SponsorsSection } from './components/SponsorsSection';
+import { UserPortalSection } from './components/UserPortalSection';
 import type { PageRoute } from './data/bdjsoData';
 import {
   DEFAULT_HERO_BANNER_CONFIG,
   fetchMyQuizParticipant,
+  getPermissionsForRole,
   getUserPermissions,
   hasCompleteQuizParticipantProfile,
   isRegistrationCurrentlyActive,
@@ -51,6 +53,7 @@ import {
   subscribeHeroBannerConfig,
   type HeroBannerConfig,
   type QuizParticipantRecord,
+  type StaffPermissions,
 } from './lib/firebase';
 
 const REG_STORAGE_KEY = 'bdjso_registration_2026_v1';
@@ -62,6 +65,7 @@ const VALID_ROUTES: PageRoute[] = [
   'events',
   'preparation',
   'quiz-arena',
+  'portal',
   'blog',
   'executives',
   'result',
@@ -96,6 +100,9 @@ export default function App() {
     DEFAULT_HERO_BANNER_CONFIG,
   );
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [staffPermissions, setStaffPermissions] = useState<StaffPermissions>(() =>
+    getPermissionsForRole(null),
+  );
   const [canManageBanner, setCanManageBanner] = useState(false);
   const [quizParticipant, setQuizParticipant] =
     useState<QuizParticipantRecord | null>(null);
@@ -132,6 +139,7 @@ export default function App() {
       const reqId = ++authReqId;
       setAuthUser(nextUser);
       if (!nextUser) {
+        setStaffPermissions(getPermissionsForRole(null));
         setCanManageBanner(false);
         setQuizParticipant(null);
         setQuizAccountLoading(false);
@@ -144,6 +152,7 @@ export default function App() {
           fetchMyQuizParticipant(nextUser),
         ]);
         if (reqId !== authReqId) return;
+        setStaffPermissions(perms);
         setCanManageBanner(perms.isManagerOrAdmin);
         setQuizParticipant(profile);
         if (profile && hasCompleteQuizParticipantProfile(profile)) {
@@ -236,7 +245,15 @@ export default function App() {
   function navigateTo(route: PageRoute, sectionId?: string) {
     setActiveRoute(route);
     setActiveSection(sectionId ?? null);
-    window.location.hash = route;
+    if (
+      route === 'portal' &&
+      quizParticipant &&
+      hasCompleteQuizParticipantProfile(quizParticipant)
+    ) {
+      window.location.hash = `portal/${quizParticipant.username}`;
+    } else {
+      window.location.hash = route;
+    }
 
     if (sectionId) {
       setTimeout(() => {
@@ -400,7 +417,28 @@ export default function App() {
                 />
               )}
 
-              {activeRoute === 'quiz-arena' && <QuizArena />}
+              {activeRoute === 'quiz-arena' && (
+                <QuizArena onOpenPortal={() => navigateTo('portal')} />
+              )}
+
+              {activeRoute === 'portal' && (
+                <UserPortalSection
+                  authUser={authUser}
+                  participant={quizParticipant}
+                  accountLoading={quizAccountLoading}
+                  staffPermissions={staffPermissions}
+                  onAuthUserChanged={setAuthUser}
+                  onParticipantUpdated={(saved, signed) => {
+                    if (signed) {
+                      setAuthUser(signed);
+                    }
+                    setQuizAccountLoading(false);
+                    setQuizParticipant(saved);
+                    handleSaveRecord(quizParticipantToRegistrationRecord(saved));
+                  }}
+                  onNavigate={navigateTo}
+                />
+              )}
 
               {activeRoute === 'blog' && <BlogSection />}
 
@@ -485,6 +523,10 @@ export default function App() {
           onOpenQuizArena={() => {
             setRegisterOpen(false);
             navigateTo('quiz-arena');
+          }}
+          onOpenPortal={() => {
+            setRegisterOpen(false);
+            navigateTo('portal');
           }}
           onOpenPayment={() => {
             setRegisterOpen(false);
