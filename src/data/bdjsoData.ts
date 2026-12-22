@@ -14,6 +14,7 @@ export type PageRoute =
   | 'contact';
 
 export type QuizTrack = 'weekly' | 'monthly';
+export type QuestionLanguage = 'Bangla' | 'English';
 
 export interface QuizQuestion {
   id: string;
@@ -25,6 +26,84 @@ export interface QuizQuestion {
   options: [string, string, string, string];
   correctIndex: number;
   explanation: string;
+  promptBn?: string;
+  optionsBn?: [string, string, string, string];
+  explanationBn?: string;
+  promptEn?: string;
+  optionsEn?: [string, string, string, string];
+  explanationEn?: string;
+}
+
+const BANGLA_CHAR_RE = /[\u0980-\u09FF]/;
+const LATIN_CHAR_RE = /[A-Za-z]/;
+
+function extractBilingualLines(raw: string, language: QuestionLanguage): string {
+  const lines = raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length <= 1) return raw;
+  const bnLines = lines.filter((line) => BANGLA_CHAR_RE.test(line));
+  const enLines = lines.filter(
+    (line) => !BANGLA_CHAR_RE.test(line) && LATIN_CHAR_RE.test(line),
+  );
+  if (bnLines.length > 0 && enLines.length > 0) {
+    return language === 'Bangla' ? bnLines.join('\n') : enLines.join('\n');
+  }
+  return raw;
+}
+
+function extractBilingualSlash(raw: string, language: QuestionLanguage): string {
+  const parts = raw.split(' / ');
+  if (parts.length !== 2) return raw;
+  const [left, right] = parts.map((part) => part.trim());
+  const leftHasBn = BANGLA_CHAR_RE.test(left);
+  const rightHasBn = BANGLA_CHAR_RE.test(right);
+  const leftHasEn = LATIN_CHAR_RE.test(left);
+  const rightHasEn = LATIN_CHAR_RE.test(right);
+  if (leftHasBn && !rightHasBn && rightHasEn) {
+    return language === 'Bangla' ? left : right;
+  }
+  if (rightHasBn && !leftHasBn && leftHasEn) {
+    return language === 'Bangla' ? right : left;
+  }
+  return raw;
+}
+
+export function getLocalizedQuizQuestion(
+  question: QuizQuestion,
+  language: QuestionLanguage,
+): QuizQuestion {
+  const prompt =
+    language === 'Bangla'
+      ? question.promptBn ?? extractBilingualLines(question.prompt, 'Bangla')
+      : question.promptEn ?? extractBilingualLines(question.prompt, 'English');
+
+  const options: [string, string, string, string] =
+    language === 'Bangla' && question.optionsBn
+      ? question.optionsBn
+      : language === 'English' && question.optionsEn
+        ? question.optionsEn
+        : [
+            extractBilingualSlash(question.options[0], language),
+            extractBilingualSlash(question.options[1], language),
+            extractBilingualSlash(question.options[2], language),
+            extractBilingualSlash(question.options[3], language),
+          ];
+
+  const explanation =
+    language === 'Bangla'
+      ? question.explanationBn ??
+        extractBilingualSlash(question.explanation, 'Bangla')
+      : question.explanationEn ??
+        extractBilingualSlash(question.explanation, 'English');
+
+  return {
+    ...question,
+    prompt,
+    options,
+    explanation,
+  };
 }
 
 export interface PastPaperItem {
@@ -1178,10 +1257,15 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO National',
     prompt:
       'A ray of light enters a glass prism (n = 1.50) from air at an angle where it emerges perpendicular to the second face. If the prism apex angle is 30 degrees, what is the angle of incidence at the first face?',
+    promptBn:
+      'একটি আলোক রশ্মি বায়ু থেকে কাঁচের প্রিজমে (n = 1.50) এমন কোণে প্রবেশ করে যে এটি দ্বিতীয় তল থেকে লম্বভাবে নির্গত হয়। প্রিজমের শীর্ষ কোণ 30° হলে, প্রথম তলে আপতন কোণ কত?',
     options: ['15.0 degrees', '30.0 degrees', '48.6 degrees', '60.0 degrees'],
+    optionsBn: ['১৫.০ ডিগ্রি', '৩০.০ ডিগ্রি', '৪৮.৬ ডিগ্রি', '৬০.০ ডিগ্রি'],
     correctIndex: 2,
     explanation:
       'Since the ray exits perpendicular to the second face, r2 = 0 degrees. Because apex angle A = r1 + r2, we get r1 = 30 degrees. Applying Snell’s law at the first face: sin(i) = 1.50 * sin(30°) = 0.75, giving i = arcsin(0.75) ≈ 48.6 degrees.',
+    explanationBn:
+      'রশ্মিটি দ্বিতীয় তল দিয়ে লম্বভাবে নির্গত হওয়ায় r₂ = 0°। শীর্ষ কোণ A = r₁ + r₂ হওয়ায় r₁ = 30°। প্রথম তলে স্নেলের সূত্র প্রয়োগ করে পাই: sin(i) = 1.50 × sin(30°) = 0.75 ⇒ i = arcsin(0.75) ≈ 48.6°।',
   },
   {
     id: 'chem-1',
@@ -1191,15 +1275,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO Camp',
     prompt:
       'When 25.0 mL of 0.10 M HCl is mixed with 25.0 mL of 0.10 M NaOH in an insulated coffee-cup calorimeter, the temperature rises by ΔT. If you repeat the experiment using 50.0 mL of each 0.10 M solution, what happens to ΔT (neglecting calorimeter heat capacity)?',
+    promptBn:
+      'একটি তাপ-অন্তরক ক্যালোরিমিটারে 25.0 mL 0.10 M HCl এবং 25.0 mL 0.10 M NaOH মেশালে তাপমাত্রা ΔT পরিমাণ বৃদ্ধি পায়। যদি একই ঘনমাত্রার (0.10 M) উভয় দ্রবণ 50.0 mL করে নিয়ে পরীক্ষাটি পুনরাবৃত্তি করা হয়, তবে ΔT-এর কী পরিবর্তন হবে (ক্যালোরিমিটারের তাপধারকত্ব নগণ্য ধরে)?',
     options: [
       'ΔT doubles because twice the heat is released',
       'ΔT stays the same because both heat and total mass double',
       'ΔT halves because total volume doubles',
       'ΔT increases by a factor of √2',
     ],
+    optionsBn: [
+      'দ্বিগুণ তাপ উৎপন্ন হওয়ায় ΔT দ্বিগুণ হয়',
+      'উৎপন্ন তাপ ও মোট ভর উভয়ই দ্বিগুণ হওয়ায় ΔT অপরিবর্তিত থাকে',
+      'মোট আয়তন দ্বিগুণ হওয়ায় ΔT অর্ধেক হয়ে যায়',
+      'ΔT √2 গুণ বৃদ্ধি পায়',
+    ],
     correctIndex: 1,
     explanation:
       'Doubling both volumes at the same molarity produces twice as many moles of water (2q heat released), while the total solution mass also doubles (2m). Since ΔT = q / (m·c), the factor of 2 cancels and ΔT remains unchanged.',
+    explanationBn:
+      'একই মোলারিটিতে উভয় দ্রবণের আয়তন দ্বিগুণ করলে দ্বিগুণ মোল পানি ও দ্বিগুণ তাপ (2q) উৎপন্ন হয়, কিন্তু দ্রবণের মোট ভরও দ্বিগুণ (2m) হয়। যেহেতু ΔT = q/(m·c), তাই 2 গুণনীয়ক কেটে গিয়ে ΔT অপরিবর্তিত থাকে।',
   },
   {
     id: 'bio-1',
@@ -1209,15 +1303,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO Regional',
     prompt:
       'During vigorous muscle activity under low oxygen availability in human skeletal muscle cells, what is the primary purpose of converting pyruvate into lactate?',
+    promptBn:
+      'তীব্র শারীরিক পরিশ্রমের সময় অক্সিজেনের ঘাটতিতে মানবদেহের কঙ্কাল পেশি কোষে পাইরুভেটকে ল্যাকটেটে রূপান্তর করার প্রধান উদ্দেশ্য কী?',
     options: [
       'To generate extra ATP directly inside mitochondria',
       'To regenerate NAD+ so glycolysis can continue producing ATP',
       'To release carbon dioxide into the bloodstream',
       'To synthesize glycogen directly from glucose-6-phosphate',
     ],
+    optionsBn: [
+      'মাইটোকন্ড্রিয়ার ভেতরে সরাসরি অতিরিক্ত ATP তৈরি করা',
+      'NAD⁺ পুনরুৎপাদন করা যাতে গ্লাইকোলাইসিস প্রক্রিয়া চলমান থেকে ATP তৈরি করতে পারে',
+      'রক্তপ্রবাহে কার্বন ডাইঅক্সাইড নির্গত করা',
+      'গ্লুকোজ-৬-ফসফেট থেকে সরাসরি গ্লাইকোজেন সংশ্লেষ করা',
+    ],
     correctIndex: 1,
     explanation:
       'Pyruvate reduction to lactate oxidizes NADH back to NAD+. Maintaining an adequate supply of NAD+ is essential for glyceraldehyde-3-phosphate dehydrogenase to keep glycolysis running and producing 2 net ATP per glucose.',
+    explanationBn:
+      'পাইরুভেট ল্যাকটেটে বিজারিত হওয়ার সময় NADH জারিত হয়ে পুনরায় NAD⁺ তৈরি হয়। গ্লাইকোলাইসিস চালু রেখে প্রতি গ্লুকোজ থেকে ২টি নিট ATP উৎপাদনের জন্য পর্যাপ্ত NAD⁺ সরবরাহ বজায় রাখা অপরিহার্য।',
   },
   {
     id: 'phy-2',
@@ -1227,15 +1331,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO Regional',
     prompt:
       'An ice cube containing an embedded steel nut floats in a beaker filled to the brim with water at 0 °C. As the ice melts completely (and the nut sinks to the bottom), what happens to the water level?',
+    promptBn:
+      '0 °C তাপমাত্রায় কানায় কানায় পানিপূর্ণ একটি বিকারে ভেতরে একটি ইস্পাতের নাট আটকে থাকা এক টুকরো বরফ ভাসছে। বরফ সম্পূর্ণ গলে গেলে (এবং নাটটি তলায় ডুবে গেলে) পানির উচ্চতার কী হবে?',
     options: [
       'Water overflows out of the beaker',
       'The water level drops',
       'The water level remains exactly at the brim',
       'It rises first and then returns to the brim',
     ],
+    optionsBn: [
+      'বিকার থেকে পানি উপচে পড়ে যাবে',
+      'পানির উচ্চতা নিচে নেমে যাবে',
+      'পানির উচ্চতা ঠিক কানায় কানায় অপরিবর্তিত থাকবে',
+      'প্রথমে বাড়বে এবং পরে আবার কানায় ফিরে আসবে',
+    ],
     correctIndex: 1,
     explanation:
       'While floating, the steel nut displaces a volume of water equal to its weight (more than its own volume since steel is ~7.8x denser than water). Once the ice melts and the nut sinks, it only displaces its own smaller volume, causing the total water level to drop.',
+    explanationBn:
+      'ভাসমান অবস্থায় ইস্পাতের নাটটি তার ওজনের সমান ওজনের পানি অপসারণ করে (যা তার নিজের আয়তনের চেয়ে প্রায় ৭.৮ গুণ বেশি)। বরফ গলে নাটটি ডুবে গেলে সেটি কেবল নিজের আয়তনের সমান পানি অপসারণ করে, ফলে পানির উচ্চতা কমে যায়।',
   },
   {
     id: 'chem-2',
@@ -1245,15 +1359,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO National',
     prompt:
       'Which gas sample at standard temperature and pressure (STP) contains the greatest total number of atoms?',
+    promptBn:
+      'প্রমাণ তাপমাত্রা ও চাপে (STP) নিচের কোন গ্যাসের নমুনায় মোট পরমাণুর সংখ্যা সবচেয়ে বেশি?',
     options: [
       '22.4 L of Helium (He)',
       '11.2 L of Oxygen (O2)',
       '11.2 L of Methane (CH4)',
       '22.4 L of Nitrogen (N2)',
     ],
+    optionsBn: [
+      '22.4 L হিলিয়াম (He)',
+      '11.2 L অক্সিজেন (O₂)',
+      '11.2 L মিথেন (CH₄)',
+      '22.4 L নাইট্রোজেন (N₂)',
+    ],
     correctIndex: 2,
     explanation:
       'At STP, 22.4 L = 1 mol of gas molecules. 22.4 L He = 1 mol atoms; 11.2 L O2 = 0.5 mol × 2 = 1 mol atoms; 22.4 L N2 = 1 mol × 2 = 2 mol atoms; 11.2 L CH4 = 0.5 mol × 5 atoms/molecule = 2.5 mol atoms—the greatest.',
+    explanationBn:
+      'STP-তে 22.4 L = 1 মোল অণু। 22.4 L He = 1 মোল পরমাণু; 11.2 L O₂ = 0.5×2 = 1 মোল; 22.4 L N₂ = 1×2 = 2 মোল; কিন্তু 11.2 L CH₄ = 0.5 মোল × 5 পরমাণু = 2.5 মোল পরমাণু—যা সর্বোচ্চ।',
   },
   {
     id: 'bio-2',
@@ -1263,15 +1387,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO Regional',
     prompt:
       'If a red blood cell (internal solute concentration ≈ 0.9% NaCl) is placed in pure distilled water, what occurs and why?',
+    promptBn:
+      'একটি লোহিত রক্তকণিকাকে (অভ্যন্তরীণ দ্রব ঘনত্ব ≈ 0.9% NaCl) বিশুদ্ধ পাতিত পানিতে রাখলে কী ঘটবে এবং কেন?',
     options: [
       'It shrinks as water moves outward by osmosis',
       'It swells and may burst as water enters by osmosis',
       'It remains unchanged because the membrane blocks water',
       'Salt diffuses into the cell until equilibrium is reached',
     ],
+    optionsBn: [
+      'অভিস্রবণের ফলে পানি বাইরে বেরিয়ে যাওয়ায় এটি সংকুচিত হয়',
+      'অভিস্রবণের ফলে পানি ভেতরে প্রবেশ করায় এটি ফুলে ওঠে এবং ফেটে যেতে পারে',
+      'কোষঝিল্লি পানি প্রবেশে বাধা দেওয়ায় এটি অপরিবর্তিত থাকে',
+      'সাম্যাবস্থায় পৌঁছানো পর্যন্ত লবণ কোষের ভেতরে ব্যাপিত হয়',
+    ],
     correctIndex: 1,
     explanation:
       'Distilled water is hypotonic relative to the cytoplasm. Water moves down its water potential gradient into the cell across the semipermeable membrane; lacking a rigid cell wall, an animal red blood cell swells and undergoes lysis.',
+    explanationBn:
+      'সাইটোপ্লাজমের তুলনায় পাতিত পানি হাইপোটনিক। তাই অর্ধভেদ্য ঝিল্লি ভেদ করে পানি কোষের ভেতরে প্রবেশ করে; দৃঢ় কোষপ্রাচীর না থাকায় প্রাণীকোষটি ফুলে ওঠে ও ফেটে যেতে পারে।',
   },
   {
     id: 'phy-3',
@@ -1281,15 +1415,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO Primary',
     prompt:
       'Two identical spoons sit in a room at 25 °C—one wooden spoon and one steel spoon. When you touch both, the steel spoon feels noticeably colder. Why?',
+    promptBn:
+      '25 °C তাপমাত্রার একটি ঘরে একই রকম দুটি চামচ রাখা আছে—একটি কাঠের এবং একটি স্টিলের। উভয়টি স্পর্শ করলে স্টিলের চামচটি বেশি ঠান্ডা মনে হয় কেন?',
     options: [
       'The steel spoon actually has a lower temperature than the room',
       'Steel conducts heat away from your hand much faster than wood',
       'Wood generates heat internally through friction with air',
       'Steel reflects cold air toward your skin',
     ],
+    optionsBn: [
+      'স্টিলের চামচের তাপমাত্রা ঘরের চেয়ে আসলে কম',
+      'কাঠের তুলনায় স্টিল আমাদের হাত থেকে অনেক দ্রুত তাপ পরিবহন করে সরিয়ে নেয়',
+      'বাতাসের ঘর্ষণে কাঠের ভেতরে তাপ উৎপন্ন হয়',
+      'স্টিল ত্বকের দিকে ঠান্ডা বাতাস প্রতিফলিত করে',
+    ],
     correctIndex: 1,
     explanation:
       'Both spoons are in thermal equilibrium with the room at 25 °C. Because human skin is around 37 °C and steel has much higher thermal conductivity than wood, steel draws heat from your fingers faster, creating the sensation of cold.',
+    explanationBn:
+      'উভয় চামচই 25 °C ঘরের তাপমাত্রায় রয়েছে। মানুষের শরীরের তাপমাত্রা প্রায় 37 °C এবং স্টিলের তাপ পরিবাহিতা কাঠের চেয়ে অনেক বেশি হওয়ায় স্টিল হাত থেকে দ্রুত তাপ শুষে নেয়, ফলে ঠান্ডা অনুভূত হয়।',
   },
   {
     id: 'bio-3',
@@ -1299,15 +1443,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO Primary',
     prompt:
       'Why do mangrove trees like Sundari in the Sundarbans grow vertical breathing roots (pneumatophores) that stick up out of the mud?',
+    promptBn:
+      'সুন্দরবনের সুন্দরী গাছের মতো ম্যানগ্রোভ উদ্ভিদের শ্বাসমূল (pneumatophores) কাদার ভেতর থেকে সোজা উপরের দিকে বের হয়ে থাকে কেন?',
     options: [
       'To collect rainwater directly from fog',
       'To absorb oxygen from the air in waterlogged, oxygen-poor soil',
       'To store extra starch for winter',
       'To trap small fish for nutrients',
     ],
+    optionsBn: [
+      'কুয়াশা থেকে সরাসরি বৃষ্টির পানি সংগ্রহ করতে',
+      'জলাবদ্ধ ও অক্সিজেন-স্বল্প মাটিতে বাতাস থেকে অক্সিজেন শোষণ করতে',
+      'শীতকালের জন্য অতিরিক্ত শ্বেতসার সঞ্চয় করতে',
+      'পুষ্টির জন্য ছোট মাছ আটকাতে',
+    ],
     correctIndex: 1,
     explanation:
       'Tidal mudflats in the Sundarbans are waterlogged and hypoxic. Pneumatophores rise above the mud with lenticel pores so the root cells can obtain oxygen directly from the atmosphere for cellular respiration.',
+    explanationBn:
+      'জোয়ার-ভাটার কারণে সুন্দরবনের মাটি জলাবদ্ধ ও অক্সিজেনশূন্য থাকে। শ্বাসমূল কাদার উপরে উঠে লেন্টিসেলের মাধ্যমে বাতাস থেকে সরাসরি অক্সিজেন গ্রহণ করে শ্বসন চালায়।',
   },
   {
     id: 'chem-4',
@@ -1317,15 +1471,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO Primary',
     prompt:
       'A student dissolves two teaspoons of table salt in a glass of water until no salt crystals are visible. Why can the clear solution still conduct electricity much better than pure water?',
+    promptBn:
+      'একজন শিক্ষার্থী এক গ্লাস পানিতে দুই চামচ খাবার লবণ সম্পূর্ণ গলিয়ে নিল। স্বচ্ছ এই দ্রবণটি বিশুদ্ধ পানির চেয়ে অনেক ভালোভাবে বিদ্যুৎ পরিবহন করতে পারে কেন?',
     options: [
       'Salt turns into liquid metal inside water',
       'Dissolved Na+ and Cl- ions move freely and carry electric charge',
       'Pure water boils and releases hydrogen gas',
       'Salt molecules block light and push electrons faster',
     ],
+    optionsBn: [
+      'লবণ পানির ভেতরে তরল ধাতুতে পরিণত হয়',
+      'দ্রবীভূত Na⁺ এবং Cl⁻ আয়ন মুক্তভাবে চলাচল করে ও তড়িৎ আধান বহন করে',
+      'বিশুদ্ধ পানি ফুটে হাইড্রোজেন গ্যাস নির্গত করে',
+      'লবণের অণু আলো আটকে ইলেকট্রনকে দ্রুত ঠেলে দেয়',
+    ],
     correctIndex: 1,
     explanation:
       'Pure water has very few free ions. When table salt (NaCl) dissolves, it separates into positively charged sodium ions (Na+) and negatively charged chloride ions (Cl-) that move freely to conduct electric current.',
+    explanationBn:
+      'বিশুদ্ধ পানিতে মুক্ত আয়ন খুবই কম থাকে। খাবার লবণ (NaCl) পানিতে দ্রবীভূত হলে ধনাত্মক Na⁺ এবং ঋণাত্মক Cl⁻ আয়নে ভেঙে যায়, যারা মুক্তভাবে চলাচল করে বিদ্যুৎ পরিবহন করে।',
   },
   {
     id: 'phy-m-p1',
@@ -1335,15 +1499,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'Monthly Primary',
     prompt:
       'A torch shines directly onto an opaque wooden ball placed in front of a white wall. What happens to the size of the ball’s shadow on the wall if you move the ball closer to the torch?',
+    promptBn:
+      'একটি সাদা দেয়ালের সামনে রাখা অস্বচ্ছ কাঠের বলের উপর একটি টর্চলাইট দিয়ে আলো ফেলা হচ্ছে। বলটিকে টর্চের আরও কাছে সরালে দেয়ালে বলটির ছায়ার আকারের কী পরিবর্তন হবে?',
     options: [
       'The shadow becomes smaller and sharper',
       'The shadow becomes larger on the wall',
       'The shadow disappears completely',
       'The shadow stays the exact same size',
     ],
+    optionsBn: [
+      'ছায়াটি ছোট ও আরও স্পষ্ট হবে',
+      'দেয়ালে ছায়াটি আরও বড় হবে',
+      'ছায়াটি সম্পূর্ণ অদৃশ্য হয়ে যাবে',
+      'ছায়ার আকার ঠিক একই থাকবে',
+    ],
     correctIndex: 1,
     explanation:
       'Light travels in straight lines. Moving the opaque ball closer to the light source blocks a wider cone of light rays, casting a larger shadow on the wall.',
+    explanationBn:
+      'আলো সরলরেখায় চলে। অস্বচ্ছ বলটিকে আলোর উৎসের কাছে আনলে এটি আলোক রশ্মির আরও প্রশস্ত কোণ আটকে দেয়, ফলে দেয়ালে ছায়া বড় হয়।',
   },
   {
     id: 'chem-m-p1',
@@ -1353,15 +1527,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'Monthly Primary',
     prompt:
       'Why does a sealed empty plastic bottle partially crumple inward when placed inside a freezer for a few hours?',
+    promptBn:
+      'মুখ বন্ধ করা একটি খালি প্লাস্টিকের বোতল কয়েক ঘণ্টা ফ্রিজারে রাখলে ভেতরের দিকে কিছুটা চুপসে যায় কেন?',
     options: [
       'Plastic absorbs cold water vapor from the freezer',
       'Cooling causes the trapped air inside to contract and lower its pressure',
       'Cold temperatures destroy oxygen molecules inside the bottle',
       'The freezer removes air through the plastic cap automatically',
     ],
+    optionsBn: [
+      'প্লাস্টিক ফ্রিজার থেকে ঠান্ডা জলীয় বাষ্প শোষণ করে',
+      'ঠান্ডা হওয়ার ফলে ভেতরের আবদ্ধ বাতাস সংকুচিত হয় এবং চাপ কমে যায়',
+      'ঠান্ডা তাপমাত্রায় বোতলের অক্সিজেন অণু ধ্বংস হয়ে যায়',
+      'ফ্রিজার স্বয়ংক্রিয়ভাবে ঢাকনার ভেতর দিয়ে বাতাস বের করে দেয়',
+    ],
     correctIndex: 1,
     explanation:
       'When the trapped air inside cools, gas molecules move slower and exert less outward pressure against the walls, so higher outside air pressure pushes the bottle inward.',
+    explanationBn:
+      'বোতলের ভেতরের বাতাস ঠান্ডা হলে গ্যাসীয় অণুর বেগ ও চাপ কমে যায়; ফলে বাইরের বেশি বায়ুচাপ বোতলটিকে ভেতরের দিকে চেপে চুপসে দেয়।',
   },
   {
     id: 'bio-m-p1',
@@ -1371,15 +1555,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'Monthly Primary',
     prompt:
       'Why do healthy green plant leaves mostly appear green under daylight?',
+    promptBn:
+      'দিনের আলোতে সুস্থ সবুজ উদ্ভিদের পাতা প্রধানত সবুজ দেখায় কেন?',
     options: [
       'Chlorophyll absorbs green light and turns it into starch',
       'Chlorophyll reflects green wavelengths while absorbing red and blue light',
       'Plant veins pump green sap from soil nutrients',
       'Sunlight contains only green rays during daytime',
     ],
+    optionsBn: [
+      'ক্লোরোফিল সবুজ আলো শোষণ করে শ্বেতসারে পরিণত করে',
+      'ক্লোরোফিল লাল ও নীল আলো শোষণ করে এবং সবুজ তরঙ্গদৈর্ঘ্যের আলো প্রতিফলিত করে',
+      'উদ্ভিদের শিরা মাটি থেকে সবুজ রস পাম্প করে',
+      'দিনের বেলায় সূর্যালোকে কেবল সবুজ রশ্মি থাকে',
+    ],
     correctIndex: 1,
     explanation:
       'Chlorophyll pigments absorb red and blue wavelengths of sunlight to power photosynthesis and reflect green wavelengths back to our eyes.',
+    explanationBn:
+      'ক্লোরোফিল রঞ্জক সালোকসংশ্লেষণের জন্য সূর্যালোকের লাল ও নীল আলো শোষণ করে এবং সবুজ আলো প্রতিফলিত করে আমাদের চোখে পাঠায়।',
   },
   {
     id: 'phy-m-j1',
@@ -1389,10 +1583,15 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'Monthly Junior',
     prompt:
       'A solid metal sphere weighs 5.0 N in air and 3.8 N when fully submerged in pure water. What is the upward buoyant force acting on the sphere?',
+    promptBn:
+      'একটি নিরেট ধাতব গোলকের ওজন বাতাসে 5.0 N এবং বিশুদ্ধ পানিতে সম্পূর্ণ নিমজ্জিত অবস্থায় 3.8 N। গোলকটির উপর ক্রিয়াশীল ঊর্ধ্বমুখী প্লবতা বল কত?',
     options: ['1.2 N', '3.8 N', '5.0 N', '8.8 N'],
+    optionsBn: ['1.2 N', '3.8 N', '5.0 N', '8.8 N'],
     correctIndex: 0,
     explanation:
       'By Archimedes’ principle, the apparent loss of weight in fluid equals the upward buoyant force: F_b = 5.0 N − 3.8 N = 1.2 N.',
+    explanationBn:
+      'আর্কিমিডিসের নীতি অনুযায়ী, তরলে বস্তুর আপাত ওজন হ্রাস ঊর্ধ্বমুখী প্লবতা বলের সমান: F_b = 5.0 N − 3.8 N = 1.2 N।',
   },
   {
     id: 'chem-m-j1',
@@ -1402,15 +1601,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'Monthly Junior',
     prompt:
       'Which statement best explains why sprinkling common salt (NaCl) on icy roads helps melt ice below 0 °C?',
+    promptBn:
+      '0 °C-এর নিচেও বরফাচ্ছন্ন রাস্তায় খাবার লবণ (NaCl) ছিটিয়ে দিলে বরফ গলতে সাহায্য করে কেন?',
     options: [
       'Salt reacts explosively with ice to release heat',
       'Dissolved ions lower the freezing point of water (freezing-point depression)',
       'Salt turns ice directly into water vapor without melting',
       'Sodium ions raise the melting point of ice above 10 °C',
     ],
+    optionsBn: [
+      'লবণ বরফের সাথে বিস্ফোরক বিক্রিয়া করে তাপ উৎপন্ন করে',
+      'দ্রবীভূত আয়নসমূহ পানির হিমাঙ্ক কমিয়ে দেয় (হিমাঙ্ক অবনমন)',
+      'লবণ বরফকে না গলিয়ে সরাসরি জলীয় বাষ্পে পরিণত করে',
+      'সোডিয়াম আয়ন বরফের গলনাঙ্ক 10 °C-এর উপরে উঠিয়ে দেয়',
+    ],
     correctIndex: 1,
     explanation:
       'Dissolved Na+ and Cl- ions interfere with water molecules forming an ice crystal lattice, lowering water’s freezing point so ice melts even below 0 °C.',
+    explanationBn:
+      'দ্রবীভূত Na⁺ ও Cl⁻ আয়ন পানির অণুগুলোর বরফ স্ফটিক গঠনে বাধা দেয়, ফলে পানির হিমাঙ্ক 0 °C-এর নিচে নেমে যায় এবং বরফ গলে যায়।',
   },
   {
     id: 'bio-m-j1',
@@ -1420,15 +1629,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'Monthly Junior',
     prompt:
       'Which blood vessel carries freshly oxygenated blood from the lungs directly into the left atrium of the human heart?',
+    promptBn:
+      'মানবদেহে কোন রক্তনালী ফুসফুস থেকে অক্সিজেনসমৃদ্ধ রক্ত সরাসরি হৃদপিণ্ডের বাম অলিন্দে নিয়ে আসে?',
     options: [
       'Pulmonary artery',
       'Pulmonary vein',
       'Superior vena cava',
       'Aorta',
     ],
+    optionsBn: [
+      'পালমোনারি ধমনী (ফুসফুসীয় ধমনী)',
+      'পালমোনারি শিরা (ফুসফুসীয় শিরা)',
+      'ঊর্ধ্ব মহাশিরা (Superior vena cava)',
+      'মহাধমনী (Aorta)',
+    ],
     correctIndex: 1,
     explanation:
       'Unlike systemic veins, the pulmonary veins carry oxygenated blood from the lungs back into the left atrium so it can be pumped to the body.',
+    explanationBn:
+      'সাধারণ শিরার ব্যতিক্রম হিসেবে পালমোনারি (ফুসফুসীয়) শিরা ফুসফুস থেকে অক্সিজেনযুক্ত রক্ত হৃদপিণ্ডের বাম অলিন্দে বহন করে আনে।',
   },
   {
     id: 'chem-3',
@@ -1438,15 +1657,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'IJSO Experimental',
     prompt:
       'During an acid-base titration at MassLab, a student rinses the burette with distilled water and forgets to rinse it with the 0.10 M NaOH titrant before filling. How does this affect the recorded NaOH volume needed to reach the endpoint?',
+    promptBn:
+      'ম্যাসল্যাবে অ্যাসিড-ক্ষার টাইট্রেশনের সময় একজন শিক্ষার্থী বুরেটটি পাতিত পানি দিয়ে ধোয়ার পর 0.10 M NaOH দ্রবণ দিয়ে রিন্স (ধুয়ে) না করেই পূর্ণ করে ফেলে। এতে শেষবিন্দুতে পৌঁছাতে প্রয়োজনীয় NaOH-এর রেকর্ডকৃত আয়তনে কী প্রভাব পড়বে?',
     options: [
       'The recorded volume is artificially smaller than true',
       'The recorded volume is artificially larger because NaOH was diluted',
       'There is no effect since distilled water has pH 7',
       'The indicator fails to change color at equivalence',
     ],
+    optionsBn: [
+      'রেকর্ডকৃত আয়তন প্রকৃত মানের চেয়ে কম দেখাবে',
+      'NaOH লঘু হয়ে যাওয়ায় রেকর্ডকৃত আয়তন প্রকৃত মানের চেয়ে বেশি দেখাবে',
+      'পাতিত পানির pH 7 হওয়ায় কোনো প্রভাব পড়বে না',
+      'প্রশমন বিন্দুতে নির্দেশক রঙ পরিবর্তন করবে না',
+    ],
     correctIndex: 1,
     explanation:
       'Water droplets clinging inside the burette dilute the NaOH solution slightly below 0.10 M. Because the titrant is now more dilute, a larger volume must be delivered from the burette to supply the exact moles of OH- needed to neutralize the acid.',
+    explanationBn:
+      'বুরেটের ভেতরে লেগে থাকা পানির ফোঁটা NaOH দ্রবণকে কিছুটা লঘু করে দেয়। তাই অ্যাসিড প্রশমনের জন্য নির্দিষ্ট মোল OH⁻ সরবরাহ করতে বুরেট থেকে তুলনামূলক বেশি আয়তন NaOH যোগ করতে হয়।',
   },
   {
     id: 'phy-4',
@@ -1456,15 +1685,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO National',
     prompt:
       'Three identical incandescent bulbs are connected to a 12 V battery: bulbs A and B are wired in parallel, and that pair is connected in series with bulb C. Which bulb glows the brightest?',
+    promptBn:
+      'একই রোধের তিনটি বাল্ব একটি 12 V ব্যাটারির সাথে যুক্ত আছে: A ও B বাল্ব দুটি সমান্তরালে এবং তাদের সাথে C বাল্বটি শ্রেণি সমবায়ে যুক্ত। কোন বাল্বটি সবচেয়ে উজ্জ্বলভাবে জ্বলবে?',
     options: [
       'Bulb A and Bulb B glow brighter than Bulb C',
       'Bulb C glows the brightest',
       'All three bulbs glow with equal brightness',
       'Bulb A glows brightest because it is closest to the positive terminal',
     ],
+    optionsBn: [
+      'A এবং B বাল্ব C-এর চেয়ে বেশি উজ্জ্বলভাবে জ্বলবে',
+      'C বাল্বটি সবচেয়ে উজ্জ্বলভাবে জ্বলবে',
+      'তিনটি বাল্বই সমান উজ্জ্বলতায় জ্বলবে',
+      'ধনাত্মক প্রান্তের কাছে থাকায় A বাল্ব সবচেয়ে উজ্জ্বল হবে',
+    ],
     correctIndex: 1,
     explanation:
       'All total circuit current I passes directly through bulb C, whereas the parallel branch splits that current equally between A and B (I/2 each). Since power P = I²R and all resistances R are equal, bulb C dissipates four times more power than A or B.',
+    explanationBn:
+      'বর্তনীর সম্পূর্ণ তড়িৎপ্রবাহ I সরাসরি C বাল্বের মধ্য দিয়ে যায়, যেখানে সমান্তরাল শাখায় A ও B-তে তা অর্ধেক (I/2) হয়ে ভাগ হয়। যেহেতু ক্ষমতা P = I²R, তাই C বাল্বটি A ও B-এর চেয়ে চার গুণ বেশি ক্ষমতা ব্যয় করে সবচেয়ে উজ্জ্বলভাবে জ্বলবে।',
   },
   {
     id: 'bio-4',
@@ -1474,15 +1713,25 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'IJSO Experimental',
     prompt:
       'In human capillaries of actively exercising leg muscles, local blood pH drops from 7.4 to 7.2 due to dissolved CO2 and lactic acid. According to the Bohr effect, what happens to hemoglobin’s oxygen dissociation curve?',
+    promptBn:
+      'দ্রুত ব্যায়ামের সময় পায়ের পেশির কৈশিকনালীতে CO₂ ও ল্যাকটিক অ্যাসিডের কারণে রক্তের pH 7.4 থেকে কমে 7.2 হয়। বোর প্রভাব (Bohr effect) অনুযায়ী হিমোগ্লোবিনের অক্সিজেন বিয়োজন লেখচিত্রের কী ঘটবে?',
     options: [
       'It shifts left, increasing oxygen binding affinity',
       'It shifts right, releasing more oxygen to active muscle tissue',
       'Hemoglobin denatures permanently above 37 °C',
       'Carbon dioxide binds to the iron atom in heme directly',
     ],
+    optionsBn: [
+      'এটি বাম দিকে সরে যায় এবং অক্সিজেন আসক্তি বৃদ্ধি পায়',
+      'এটি ডান দিকে সরে যায় এবং সক্রিয় পেশিকলায় বেশি অক্সিজেন মুক্ত করে',
+      '37 °C-এর উপরে হিমোগ্লোবিন স্থায়ীভাবে নষ্ট হয়ে যায়',
+      'কার্বন ডাইঅক্সাইড সরাসরি হিমের আয়রন পরমাণুর সাথে যুক্ত হয়',
+    ],
     correctIndex: 1,
     explanation:
       'Lower pH (higher H+ concentration) and elevated CO2 stabilize the tense (T) state of hemoglobin, shifting the oxygen dissociation curve to the right. This lowers O2 affinity in metabolically active tissues so hemoglobin unloads more oxygen precisely where it is needed.',
+    explanationBn:
+      'কম pH (বেশি H⁺) ও বেশি CO₂ হিমোগ্লোবিনের T-অবস্থাকে স্থিতিশীল করে অক্সিজেন বিয়োজন লেখচিত্রকে ডান দিকে সরিয়ে দেয়। ফলে সক্রিয় পেশিকলায় অক্সিজেনের আসক্তি কমে এবং সেখানে বেশি অক্সিজেন সরবরাহ হয়।',
   },
   // ── BdJSO 2025 Chemistry (Primary, Junior, Secondary) ─────────────────────
   {
@@ -1893,6 +2142,10 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO 2025',
     prompt:
       'উপরে প্রদত্ত ইউক্যারিওট ও প্রোক্যারিওট কোষের তুলনামূলক চিত্র অনুযায়ী নিচের কোন বিবৃতিগুলো সঠিক?\n(A) প্রোক্যারিওট কোষে সুসংগঠিত নিউক্লিয়াস থাকে।\n(B) ইউক্যারিওট কোষে মাইটোকন্ড্রিয়া থাকে না।\n(C) উভয় প্রকার কোষেই রাইবোজোম বিদ্যমান।\n(D) প্রোক্যারিওট কোষে গলজি বডির মতো ঝিল্লিবদ্ধ অঙ্গাণু থাকে।\nChoose the correct option based on the Eukaryotic vs Prokaryotic cell comparison diagram:',
+    promptBn:
+      'উপরে প্রদত্ত ইউক্যারিওট ও প্রোক্যারিওট কোষের তুলনামূলক চিত্র অনুযায়ী নিচের কোন বিবৃতিটি সঠিক?\n(A) প্রোক্যারিওট কোষে একটি সুসংগঠিত নিউক্লিয়াস থাকে।\n(B) ইউক্যারিওট কোষে মাইটোকন্ড্রিয়া থাকে না।\n(C) উভয় প্রকার কোষেই রাইবোজোম বিদ্যমান।\n(D) প্রোক্যারিওট কোষে গলজি বডির মতো ঝিল্লিবদ্ধ অঙ্গাণু থাকে।',
+    promptEn:
+      'Which of the following statements is correct based on the Eukaryotic vs Prokaryotic cell comparison diagram?\n(A) Prokaryotic cells have a well-defined nucleus.\n(B) Eukaryotic cells do not contain mitochondria.\n(C) Ribosomes are present in both prokaryotic and eukaryotic cells.\n(D) Prokaryotic cells contain membrane-bound organelles like Golgi bodies.',
     options: [
       '(A) ও (C) / (A) and (C) only',
       '(C) শুধুমাত্র / (C) only',
@@ -2062,6 +2315,10 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     yearTag: 'BdJSO 2025',
     prompt:
       'দুইজন সাইকেল আরোহী P এবং Q পার্ক থেকে বাড়ি ফেরার অবস্থান-সময় গ্রাফ নিচে দেখানো হয়েছে।\n(A) P পার্কের কাছাকাছি থাকে\n(B) Q, P এর চেয়ে কম সময়ে বাড়ি পৌঁছায়\n(C) Q, P এর চেয়ে দ্রুত চলে\n(D) P, Q এর চেয়ে দ্রুত চলে\n(E) Q পার্ক থেকে দূরে থাকে\nThe position-time graphs for two cyclists P and Q returning from the park to their homes are shown. Choose the correct option:',
+    promptBn:
+      'দুইজন সাইকেল আরোহী P এবং Q পার্ক থেকে বাড়ি ফেরার অবস্থান-সময় গ্রাফ চিত্রে দেখানো হয়েছে। নিচের কোন কোন বিবৃতি সঠিক?\n(A) P পার্কের কাছাকাছি থাকে\n(B) Q, P এর চেয়ে কম সময়ে বাড়ি পৌঁছায়\n(C) Q, P এর চেয়ে দ্রুত চলে\n(D) P, Q এর চেয়ে দ্রুত চলে\n(E) Q পার্ক থেকে দূরে থাকে',
+    promptEn:
+      'The position-time graphs for two cyclists P and Q returning from the park to their homes are shown in the figure. Which statements are correct?\n(A) P lives closer to the park\n(B) Q reaches home faster than P\n(C) Q travels faster than P\n(D) P travels faster than Q\n(E) Q lives farther from the park',
     options: [
       '(A), (B) এবং (D) / (A), (B), and (D) only',
       '(A), (C) এবং (E) / (A), (C), and (E) only',

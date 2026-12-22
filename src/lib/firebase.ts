@@ -32,6 +32,7 @@ import type { YearlyStageType } from '../data/bdjsoYearlyBlogData';
 import type {
   Discipline,
   OlympiadCategory,
+  QuestionLanguage,
   QuizQuestion,
   QuizTrack,
 } from '../data/bdjsoData';
@@ -1433,6 +1434,7 @@ export interface QuizParticipantRecord {
   bio: string;
   avatarUrl: string;
   category: OlympiadCategory;
+  questionLanguage: QuestionLanguage;
   role: 'Participant';
   status: QuizParticipantStatus;
   confirmed: boolean;
@@ -1441,6 +1443,9 @@ export interface QuizParticipantRecord {
   totalAttempted: number;
   totalCorrect: number;
   adminRemark: string;
+  resultApproved: boolean;
+  resultApprovedAt: string;
+  resultApprovedByEmail: string;
   createdAtMs: number;
   updatedAtMs: number;
 }
@@ -1460,6 +1465,7 @@ export interface SaveQuizParticipantInput {
   bio: string;
   avatarUrl: string;
   category: OlympiadCategory;
+  questionLanguage: QuestionLanguage;
 }
 
 export function hasCompleteQuizParticipantProfile(
@@ -1536,6 +1542,10 @@ function normalizeBangladeshDivision(raw: unknown): BangladeshDivision {
   return matched ?? 'Dhaka';
 }
 
+function normalizeQuestionLanguage(raw: unknown): QuestionLanguage {
+  return String(raw ?? '').trim() === 'English' ? 'English' : 'Bangla';
+}
+
 function mapQuizParticipantDoc(
   uid: string,
   data: Record<string, unknown>,
@@ -1551,6 +1561,7 @@ function mapQuizParticipantDoc(
   const rawStatus = String(data.status ?? 'active');
   const status: QuizParticipantStatus =
     rawStatus === 'blocked' ? 'blocked' : 'active';
+  const questionLanguage = normalizeQuestionLanguage(data.questionLanguage);
 
   const division = normalizeBangladeshDivision(data.division);
   const district = String(data.district ?? '');
@@ -1578,6 +1589,7 @@ function mapQuizParticipantDoc(
     bio: String(data.bio ?? ''),
     avatarUrl: String(data.avatarUrl ?? ''),
     category,
+    questionLanguage,
     role: 'Participant',
     status,
     confirmed: Boolean(data.confirmed ?? true),
@@ -1586,6 +1598,9 @@ function mapQuizParticipantDoc(
     totalAttempted: Math.max(0, Number(data.totalAttempted ?? 0)),
     totalCorrect: Math.max(0, Number(data.totalCorrect ?? 0)),
     adminRemark: String(data.adminRemark ?? ''),
+    resultApproved: Boolean(data.resultApproved),
+    resultApprovedAt: String(data.resultApprovedAt ?? '').slice(0, 40),
+    resultApprovedByEmail: String(data.resultApprovedByEmail ?? '').slice(0, 120),
     createdAtMs: toTimestampMs(data.createdAt),
     updatedAtMs: toTimestampMs(data.updatedAt),
   };
@@ -1602,6 +1617,26 @@ export async function fetchMyQuizParticipant(
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
   }
+}
+
+export function subscribeMyQuizParticipant(
+  uid: string,
+  onData: (record: QuizParticipantRecord | null) => void,
+): () => void {
+  const ref = doc(db, 'quizParticipants', uid);
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) {
+        onData(null);
+        return;
+      }
+      onData(mapQuizParticipantDoc(snap.id, snap.data()));
+    },
+    () => {
+      // Ignore transient listener disconnect; initial fetch already handled errors
+    },
+  );
 }
 
 export async function saveMyQuizParticipant(
@@ -1629,6 +1664,7 @@ export async function saveMyQuizParticipant(
   const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
   const gender: QuizGender =
     input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
+  const questionLanguage = normalizeQuestionLanguage(input.questionLanguage);
   const derivedCategory = detectCategoryFromClass(cleanStudentClass);
   if (!derivedCategory) {
     throw new Error(
@@ -1691,6 +1727,7 @@ export async function saveMyQuizParticipant(
         bio: cleanBio,
         avatarUrl: cleanAvatarUrl,
         category,
+        questionLanguage,
         updatedAt: serverTimestamp(),
       });
     } else {
@@ -1745,6 +1782,7 @@ export async function saveMyQuizParticipant(
           bio: cleanBio,
           avatarUrl: cleanAvatarUrl,
           category,
+          questionLanguage,
           role: 'Participant',
           status: 'active',
           confirmed: true,
@@ -1752,6 +1790,9 @@ export async function saveMyQuizParticipant(
           lastLoginAt: serverTimestamp(),
           totalAttempted: 0,
           totalCorrect: 0,
+          resultApproved: false,
+          resultApprovedAt: '',
+          resultApprovedByEmail: '',
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
@@ -1973,6 +2014,7 @@ export async function updateQuizParticipantInfoByManager(
   const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
   const gender: QuizGender =
     input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
+  const questionLanguage = normalizeQuestionLanguage(input.questionLanguage);
   const category: OlympiadCategory =
     input.category === 'Primary' || input.category === 'Secondary'
       ? input.category
@@ -2018,6 +2060,7 @@ export async function updateQuizParticipantInfoByManager(
       bio: cleanBio,
       avatarUrl: cleanAvatarUrl,
       category,
+      questionLanguage,
       updatedAt: serverTimestamp(),
     });
     const refreshed = await getDoc(docRef);
@@ -2118,6 +2161,56 @@ export async function updateParticipantScoreByStaff(params: {
   }
   try {
     await updateDoc(doc(db, 'quizParticipants', params.participantUid), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function approveQuizParticipantResultByStaff(params: {
+  staffUser: User;
+  participantUid: string;
+  approved: boolean;
+  adminRemark?: string;
+  totalAttempted?: number;
+  totalCorrect?: number;
+}): Promise<{
+  resultApproved: boolean;
+  resultApprovedAt: string;
+  resultApprovedByEmail: string;
+}> {
+  if (!params.staffUser.emailVerified || !params.staffUser.email) {
+    throw new Error('Verified Admin, Manager, or Moderator session required.');
+  }
+  const path = `quizParticipants/${params.participantUid}`;
+  const approvedAt = params.approved ? new Date().toISOString().slice(0, 40) : '';
+  const approvedByEmail = params.approved
+    ? params.staffUser.email.slice(0, 120)
+    : '';
+  const payload: Record<string, unknown> = {
+    resultApproved: params.approved,
+    resultApprovedAt: approvedAt,
+    resultApprovedByEmail: approvedByEmail,
+    updatedAt: serverTimestamp(),
+  };
+  if (params.adminRemark !== undefined) {
+    payload.adminRemark = params.adminRemark.trim().slice(0, 600);
+  }
+  if (params.totalAttempted !== undefined && params.totalCorrect !== undefined) {
+    const safeAttempted = Math.min(5000, Math.max(0, Math.round(params.totalAttempted)));
+    const safeCorrect = Math.min(
+      safeAttempted,
+      Math.max(0, Math.round(params.totalCorrect)),
+    );
+    payload.totalAttempted = safeAttempted;
+    payload.totalCorrect = safeCorrect;
+  }
+  try {
+    await updateDoc(doc(db, 'quizParticipants', params.participantUid), payload);
+    return {
+      resultApproved: params.approved,
+      resultApprovedAt: approvedAt,
+      resultApprovedByEmail: approvedByEmail,
+    };
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }

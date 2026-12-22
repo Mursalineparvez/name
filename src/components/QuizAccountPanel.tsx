@@ -9,6 +9,9 @@ import {
   ClipboardCheck,
   Edit3,
   ExternalLink,
+  Eye,
+  EyeOff,
+  Languages,
   List,
   Loader2,
   Lock,
@@ -27,7 +30,11 @@ import {
   X,
 } from 'lucide-react';
 import quizTracksImg from '../assets/images/quiz_science_tracks_1797846552017.jpg';
-import type { OlympiadCategory, QuizQuestion } from '../data/bdjsoData';
+import type {
+  OlympiadCategory,
+  QuestionLanguage,
+  QuizQuestion,
+} from '../data/bdjsoData';
 import {
   CLASS_SUGGESTIONS,
   detectCategoryFromClass,
@@ -36,6 +43,7 @@ import {
   getThanasForDistrict,
 } from '../data/bangladeshGeoData';
 import {
+  approveQuizParticipantResultByStaff,
   BANGLADESH_DIVISIONS,
   clearCachedGmailAccessToken,
   deleteQuizParticipantByAdmin,
@@ -206,6 +214,9 @@ function ParticipantProfileForm({
   const [manualCategory, setManualCategory] = useState<OlympiadCategory>(
     initialRecord?.category ?? defaultCategory,
   );
+  const [questionLanguage, setQuestionLanguage] = useState<QuestionLanguage>(
+    initialRecord?.questionLanguage ?? 'Bangla',
+  );
   const [school, setSchool] = useState(initialRecord?.school ?? '');
   const [division, setDivision] = useState<BangladeshDivision | ''>(
     initialRecord?.division ?? '',
@@ -295,6 +306,7 @@ function ParticipantProfileForm({
         bio,
         avatarUrl,
         category: isManagerEdit ? manualCategory : autoDetectedCategory!,
+        questionLanguage,
       };
       const saved =
         isManagerEdit && initialRecord
@@ -527,6 +539,72 @@ function ParticipantProfileForm({
             className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
           />
         </div>
+
+        <div className="sm:col-span-2">
+          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <Languages className="h-3.5 w-3.5 text-primary" />
+            <span>
+              Preferred Question Language (প্রশ্নের ভাষা){' '}
+              <span className="text-rose-500">*</span>
+            </span>
+          </label>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {(
+              [
+                {
+                  value: 'Bangla' as QuestionLanguage,
+                  title: 'Bangla (বাংলা প্রশ্ন)',
+                  desc: 'Questions, options & notes delivered in Bangla',
+                },
+                {
+                  value: 'English' as QuestionLanguage,
+                  title: 'English (English Questions)',
+                  desc: 'Questions, options & notes delivered in English',
+                },
+              ] as const
+            ).map((opt) => {
+              const active = questionLanguage === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setQuestionLanguage(opt.value)}
+                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+                    active
+                      ? 'border-primary bg-primary/8 ring-1 ring-primary/30'
+                      : 'border-border bg-background hover:border-primary/40'
+                  }`}
+                >
+                  <div>
+                    <div
+                      className={`text-xs font-bold sm:text-sm ${
+                        active ? 'text-primary' : 'text-foreground'
+                      }`}
+                    >
+                      {opt.title}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-muted-foreground">
+                      {opt.desc}
+                    </div>
+                  </div>
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-background'
+                    }`}
+                  >
+                    {active && <Check className="h-3 w-3" />}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1.5 text-[11px] text-muted-foreground">
+            The Quiz Arena will automatically deliver questions matching your
+            category and selected language.
+          </p>
+        </div>
       </div>
 
       {/* Present Address Section: Strictly English & Strictly Cascading */}
@@ -699,7 +777,8 @@ export function ParticipantProfileShowTable({
   const [remarkSavedMsg, setRemarkSavedMsg] = useState('');
   const [remarkErrorMsg, setRemarkErrorMsg] = useState('');
   const busy = busyUid === record.uid;
-  const canSeeScore = resultsPublished || isAdminView;
+  const isResultVisible =
+    resultsPublished || Boolean(record.resultApproved) || isAdminView;
 
   useEffect(() => {
     setConfirmDelete(false);
@@ -764,6 +843,19 @@ export function ParticipantProfileShowTable({
       ),
     },
     {
+      label: 'Question Language',
+      value: (
+        <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+          <Languages className="h-3.5 w-3.5 text-primary" />
+          <span>
+            {record.questionLanguage === 'English'
+              ? 'English (English Questions)'
+              : 'Bangla (বাংলা প্রশ্ন)'}
+          </span>
+        </span>
+      ),
+    },
+    {
       label: 'Login Count',
       value: <span className="font-mono tabular-nums">{record.loginCount}</span>,
     },
@@ -775,20 +867,42 @@ export function ParticipantProfileShowTable({
     },
     {
       label: 'Quiz Score',
-      value: canSeeScore ? (
+      value: isResultVisible ? (
         <span className="font-mono text-xs font-semibold tabular-nums text-primary">
           {record.totalCorrect} correct / {record.totalAttempted} solved
         </span>
       ) : (
         <span className="font-mono text-xs font-medium text-muted-foreground">
-          {record.totalAttempted} solved · Result pending publication
+          {record.totalAttempted} solved · Answers saved (pending Admin / Manager / Moderator approval)
         </span>
       ),
+    },
+    {
+      label: 'Result Approval',
+      value:
+        resultsPublished || record.resultApproved ? (
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+              <Eye className="h-3 w-3" />
+              <span>Approved &amp; Visible</span>
+            </span>
+            {record.resultApprovedByEmail && (
+              <span className="font-mono text-[11px] text-muted-foreground">
+                by {record.resultApprovedByEmail}
+              </span>
+            )}
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+            <EyeOff className="h-3 w-3" />
+            <span>Pending Staff Approval</span>
+          </span>
+        ),
     },
     ...(record.adminRemark
       ? [
           {
-            label: 'Staff Remark (মন্তব্য)',
+            label: 'Staff Note / Remark',
             value: (
               <span className="whitespace-pre-wrap text-xs font-medium leading-relaxed text-foreground">
                 {record.adminRemark}
@@ -1290,7 +1404,7 @@ export function QuizAccountModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [busyUid, setBusyUid] = useState<string | null>(null);
 
-  // Quiz Marking / Grading state for selected user
+  // Quiz Marking / Grading & Approval state for selected user
   const [targetAttempts, setTargetAttempts] = useState<QuizAttemptRecord[]>([]);
   const [attemptsLoading, setAttemptsLoading] = useState(false);
   const [gradingQuestionId, setGradingQuestionId] = useState<string | null>(null);
@@ -1298,6 +1412,8 @@ export function QuizAccountModal({
   const [scoreAttemptedDraft, setScoreAttemptedDraft] = useState('0');
   const [scoreCorrectDraft, setScoreCorrectDraft] = useState('0');
   const [savingScoreOverride, setSavingScoreOverride] = useState(false);
+  const [approvalNoteDraft, setApprovalNoteDraft] = useState('');
+  const [approvingResult, setApprovingResult] = useState(false);
 
   // Gmail Email Composer state (Single or Bulk)
   const [gmailToken, setGmailToken] = useState<string | null>(() =>
@@ -1352,12 +1468,14 @@ export function QuizAccountModal({
   useEffect(() => {
     if (!selectedAdminUser || !canUseStaffTab) {
       setTargetAttempts([]);
+      setApprovalNoteDraft('');
       return;
     }
     let active = true;
     setAttemptsLoading(true);
     setScoreAttemptedDraft(String(selectedAdminUser.totalAttempted));
     setScoreCorrectDraft(String(selectedAdminUser.totalCorrect));
+    setApprovalNoteDraft(selectedAdminUser.adminRemark ?? '');
     fetchMyQuizAttempts(selectedAdminUser.uid)
       .then((attempts) => {
         if (!active) return;
@@ -1564,6 +1682,52 @@ export function QuizAccountModal({
       setAdminError(extractReadableError(err));
     } finally {
       setSavingScoreOverride(false);
+    }
+  }
+
+  async function handleApproveUserResult(
+    target: QuizParticipantRecord,
+    approved: boolean,
+  ) {
+    setApprovingResult(true);
+    setAdminError('');
+    setAdminNotice('');
+    const cleanRemark = approvalNoteDraft.trim().slice(0, 600);
+    const attemptedNum = Math.max(0, Math.round(Number(scoreAttemptedDraft) || target.totalAttempted));
+    const correctNum = Math.min(
+      attemptedNum,
+      Math.max(0, Math.round(Number(scoreCorrectDraft) ?? target.totalCorrect)),
+    );
+    try {
+      const res = await approveQuizParticipantResultByStaff({
+        staffUser: user,
+        participantUid: target.uid,
+        approved,
+        adminRemark: cleanRemark,
+        totalAttempted: attemptedNum,
+        totalCorrect: correctNum,
+      });
+      const updatedUser: QuizParticipantRecord = {
+        ...target,
+        totalAttempted: attemptedNum,
+        totalCorrect: correctNum,
+        adminRemark: cleanRemark,
+        resultApproved: res.resultApproved,
+        resultApprovedAt: res.resultApprovedAt,
+        resultApprovedByEmail: res.resultApprovedByEmail,
+        updatedAtMs: Date.now(),
+      };
+      syncUpdatedParticipantRecord(updatedUser);
+      onTargetAttemptsChanged?.(target.uid, targetAttempts, updatedUser);
+      setAdminNotice(
+        approved
+          ? `Approved result for ${target.name} — answers, score & note are now visible on their Quiz Dashboard.`
+          : `Reverted ${target.name}'s result to Pending (hidden until approved again).`,
+      );
+    } catch (err) {
+      setAdminError(extractReadableError(err));
+    } finally {
+      setApprovingResult(false);
     }
   }
 
@@ -1817,23 +1981,50 @@ export function QuizAccountModal({
                   </span>
                 </div>
               )}
-              {resultsPublished && (
+              {(resultsPublished || participant.resultApproved) ? (
                 <div className="rounded-2xl border border-emerald-500/35 bg-emerald-500/8 p-4 text-xs">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                    Official Quiz Result Published
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                      Official Quiz Result Approved &amp; Published
+                    </span>
+                    {participant.resultApprovedByEmail && (
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        Approved by {participant.resultApprovedByEmail}
+                      </span>
+                    )}
                   </div>
                   <div className="mt-1 font-display text-sm font-bold text-foreground">
                     Your Score: {participant.totalCorrect} correct out of{' '}
                     {participant.totalAttempted} solved
                   </div>
+                  {participant.adminRemark && (
+                    <p className="mt-2 whitespace-pre-wrap leading-relaxed text-foreground/90">
+                      <span className="font-semibold">Approval Note (মন্তব্য): </span>
+                      {participant.adminRemark}
+                    </p>
+                  )}
                   {adminGlobalComment && (
-                    <p className="mt-2 whitespace-pre-wrap text-foreground/85 leading-relaxed">
-                      <span className="font-semibold">Staff Comment: </span>
+                    <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-foreground/85">
+                      <span className="font-semibold">Global Notice: </span>
                       {adminGlobalComment}
                     </p>
                   )}
                 </div>
-              )}
+              ) : participant.totalAttempted > 0 ? (
+                <div className="rounded-2xl border border-amber-500/35 bg-amber-500/8 p-4 text-xs">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    Answers Saved — Pending Review
+                  </div>
+                  <div className="mt-1 font-display text-sm font-bold text-foreground">
+                    {participant.totalAttempted} answer
+                    {participant.totalAttempted === 1 ? '' : 's'} submitted safely
+                  </div>
+                  <p className="mt-1 text-muted-foreground">
+                    Scores, right answers, and notes will be revealed once an Admin,
+                    Manager, or Moderator approves your result.
+                  </p>
+                </div>
+              ) : null}
               <ParticipantProfileShowTable
                 record={participant}
                 resultsPublished={resultsPublished}
@@ -1999,32 +2190,134 @@ export function QuizAccountModal({
                   </div>
 
                   {staffDetailView === 'overview' && (
-                    <ParticipantProfileShowTable
-                      record={selectedAdminUser}
-                      isAdminView
-                      canDelete={canDeleteUsers}
-                      resultsPublished={resultsPublished}
-                      busyUid={busyUid}
-                      onToggleStatus={(rec) => void handleAdminToggleStatus(rec)}
-                      onDelete={
-                        canDeleteUsers
-                          ? (rec) => void handleAdminDelete(rec)
-                          : undefined
-                      }
-                      onSaveRemark={(rec, remark) =>
-                        handleAdminSaveRemark(rec, remark)
-                      }
-                      onOpenEditInfo={
-                        canManageInfoAndMail
-                          ? () => setStaffDetailView('edit-info')
-                          : undefined
-                      }
-                      onOpenMailUser={
-                        canManageInfoAndMail
-                          ? () => openSingleMailComposer(selectedAdminUser)
-                          : undefined
-                      }
-                    />
+                    <div className="space-y-4">
+                      {/* Approve Result & Send Note Card (Admin / Manager / Moderator) */}
+                      <div
+                        className={`space-y-3 rounded-2xl border p-4 sm:p-5 ${
+                          selectedAdminUser.resultApproved
+                            ? 'border-emerald-500/45 bg-emerald-500/8'
+                            : 'border-amber-500/45 bg-amber-500/8'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <div className="flex items-center gap-2 text-xs font-bold text-foreground sm:text-sm">
+                              {selectedAdminUser.resultApproved ? (
+                                <Eye className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                              ) : (
+                                <EyeOff className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                              )}
+                              <span>
+                                {selectedAdminUser.resultApproved
+                                  ? 'Result Approved & Visible to Student'
+                                  : 'Result Pending Staff Approval'}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                              Admin, Manager, or Moderator can approve this participant’s
+                              saved quiz answers with an official note.
+                            </p>
+                          </div>
+                          <span className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-xs font-bold text-primary">
+                            {selectedAdminUser.totalCorrect}/
+                            {selectedAdminUser.totalAttempted} solved
+                          </span>
+                        </div>
+
+                        <textarea
+                          rows={2}
+                          maxLength={600}
+                          value={approvalNoteDraft}
+                          onChange={(e) => setApprovalNoteDraft(e.target.value)}
+                          placeholder="Write an approval note / মন্তব্য (optional, shown on participant dashboard)..."
+                          className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
+                        />
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {selectedAdminUser.resultApproved &&
+                            selectedAdminUser.resultApprovedByEmail
+                              ? `Approved by ${selectedAdminUser.resultApprovedByEmail}`
+                              : 'Hidden from student until approved'}
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {selectedAdminUser.resultApproved ? (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={approvingResult}
+                                  onClick={() =>
+                                    void handleApproveUserResult(selectedAdminUser, true)
+                                  }
+                                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
+                                >
+                                  {approvingResult ? (
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  ) : (
+                                    <Save className="h-3.5 w-3.5" />
+                                  )}
+                                  <span>Update Note</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={approvingResult}
+                                  onClick={() =>
+                                    void handleApproveUserResult(selectedAdminUser, false)
+                                  }
+                                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
+                                >
+                                  <EyeOff className="h-3.5 w-3.5" />
+                                  <span>Hide / Revert Pending</span>
+                                </button>
+                              </>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={approvingResult}
+                                onClick={() =>
+                                  void handleApproveUserResult(selectedAdminUser, true)
+                                }
+                                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-xs hover:opacity-90 disabled:opacity-50"
+                              >
+                                {approvingResult ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                )}
+                                <span>Approve Result &amp; Show with Note</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      <ParticipantProfileShowTable
+                        record={selectedAdminUser}
+                        isAdminView
+                        canDelete={canDeleteUsers}
+                        resultsPublished={resultsPublished}
+                        busyUid={busyUid}
+                        onToggleStatus={(rec) => void handleAdminToggleStatus(rec)}
+                        onDelete={
+                          canDeleteUsers
+                            ? (rec) => void handleAdminDelete(rec)
+                            : undefined
+                        }
+                        onSaveRemark={(rec, remark) =>
+                          handleAdminSaveRemark(rec, remark)
+                        }
+                        onOpenEditInfo={
+                          canManageInfoAndMail
+                            ? () => setStaffDetailView('edit-info')
+                            : undefined
+                        }
+                        onOpenMailUser={
+                          canManageInfoAndMail
+                            ? () => openSingleMailComposer(selectedAdminUser)
+                            : undefined
+                        }
+                      />
+                    </div>
                   )}
 
                   {staffDetailView === 'edit-info' && canManageInfoAndMail && (
@@ -2117,6 +2410,70 @@ export function QuizAccountModal({
                             )}
                             <span>Save Score</span>
                           </button>
+                        </div>
+
+                        {/* Approval with Note inside Grading */}
+                        <div className="mt-4 space-y-2.5 border-t border-border pt-4">
+                          <label className="block text-xs font-semibold text-foreground">
+                            Approval Note / মন্তব্য (Shown to {selectedAdminUser.name} when
+                            Approved)
+                          </label>
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <input
+                              type="text"
+                              maxLength={600}
+                              value={approvalNoteDraft}
+                              onChange={(e) => setApprovalNoteDraft(e.target.value)}
+                              placeholder="Write official feedback or note for this participant..."
+                              className="min-h-[40px] flex-1 rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
+                            />
+                            {selectedAdminUser.resultApproved ? (
+                              <div className="flex shrink-0 items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={approvingResult}
+                                  onClick={() =>
+                                    void handleApproveUserResult(selectedAdminUser, true)
+                                  }
+                                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                                >
+                                  {approvingResult ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <Save className="h-4 w-4" />
+                                  )}
+                                  <span>Update Approved</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={approvingResult}
+                                  onClick={() =>
+                                    void handleApproveUserResult(selectedAdminUser, false)
+                                  }
+                                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                                >
+                                  <EyeOff className="h-4 w-4" />
+                                  <span>Hide</span>
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={approvingResult}
+                                onClick={() =>
+                                  void handleApproveUserResult(selectedAdminUser, true)
+                                }
+                                className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+                              >
+                                {approvingResult ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="h-4 w-4" />
+                                )}
+                                <span>Approve Result &amp; Show Note</span>
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </form>
 
@@ -2385,8 +2742,11 @@ export function QuizAccountModal({
                                 {item.username}
                               </td>
                               <td className="px-4 py-3 text-foreground">
-                                <div className="font-medium">
-                                  {item.studentClass || item.category}
+                                <div className="flex flex-wrap items-center gap-1.5 font-medium">
+                                  <span>{item.studentClass || item.category}</span>
+                                  <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-primary">
+                                    {item.questionLanguage === 'English' ? 'EN' : 'BN'}
+                                  </span>
                                 </div>
                                 <div className="truncate text-[11px] text-muted-foreground">
                                   {item.school || '—'}
@@ -2401,7 +2761,22 @@ export function QuizAccountModal({
                                 <div className="text-[11px]">{item.division}</div>
                               </td>
                               <td className="px-4 py-3 font-mono tabular-nums text-primary">
-                                {item.totalCorrect}/{item.totalAttempted}
+                                <div>
+                                  {item.totalCorrect}/{item.totalAttempted}
+                                </div>
+                                <div className="mt-0.5">
+                                  {resultsPublished || item.resultApproved ? (
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                                      <Eye className="h-3 w-3" />
+                                      <span>Approved</span>
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                      <EyeOff className="h-3 w-3" />
+                                      <span>Pending</span>
+                                    </span>
+                                  )}
+                                </div>
                               </td>
                               <td className="px-4 py-3">
                                 <span

@@ -754,6 +754,11 @@
           "enum": ["Primary", "Junior", "Secondary"],
           "description": "Participant BdJSO competition category."
         },
+        "questionLanguage": {
+          "type": "string",
+          "enum": ["Bangla", "English"],
+          "description": "Preferred quiz question language chosen during registration."
+        },
         "role": {
           "type": "string",
           "enum": ["Participant"],
@@ -787,8 +792,22 @@
         },
         "adminRemark": {
           "type": "string",
-          "description": "Optional personal remark/comment written by an administrator for this participant.",
+          "description": "Optional personal remark/approval note written by Admin, Manager, or Moderator for this participant.",
           "maxLength": 600
+        },
+        "resultApproved": {
+          "type": "boolean",
+          "description": "Whether Admin, Manager, or Moderator approved and released quiz answers & score for this participant."
+        },
+        "resultApprovedAt": {
+          "type": "string",
+          "description": "Optional ISO timestamp when staff approved this participant's result.",
+          "maxLength": 40
+        },
+        "resultApprovedByEmail": {
+          "type": "string",
+          "description": "Email of the Admin, Manager, or Moderator who approved this participant's result.",
+          "maxLength": 120
         },
         "createdAt": {
           "type": "string",

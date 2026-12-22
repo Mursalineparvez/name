@@ -674,8 +674,8 @@ export function QuizAdminModal({
                     </div>
                     <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
                       {resultsPublished
-                        ? 'Participants can see right/wrong answers, explanations, exact scores, and your comment directly on their Quiz Dashboard.'
-                        : 'When participants submit an answer, the right answer is NOT shown immediately. Click "Publish Result Now" whenever you are ready to reveal answers and scores.'}
+                        ? 'Global Results are Published: ALL participants can see right/wrong answers, explanations, exact scores, and your official note on their Quiz Dashboard.'
+                        : 'Answers are saved silently without showing right/wrong answers. Admin, Manager, or Moderator can publish globally here OR approve individual participants with a custom note inside Users & Grading.'}
                     </p>
                   </div>
 
@@ -949,15 +949,20 @@ export function QuizAdminModal({
                     Question Prompt <span className="text-rose-500">*</span>
                   </label>
                   <textarea
-                    rows={2}
+                    rows={3}
                     required
                     minLength={5}
                     maxLength={1000}
                     value={qPrompt}
                     onChange={(e) => setQPrompt(e.target.value)}
-                    placeholder="Write the science quiz question here..."
+                    placeholder="Write Bangla on line 1 and English on line 2 (e.g. বাংলা প্রশ্ন\nEnglish question) to auto-deliver by language..."
                     className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
                   />
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Tip: Separate Bangla &amp; English lines in the prompt, and use{' '}
+                    <code className="font-mono text-foreground">Bangla / English</code>{' '}
+                    in options &amp; explanations so participants see their chosen registration language automatically.
+                  </p>
                 </div>
 
                 <div className="space-y-2">

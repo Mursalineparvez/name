@@ -15,6 +15,7 @@ import {
   Eye,
   EyeOff,
   FlaskConical,
+  Languages,
   Loader2,
   Lock,
   MessageSquareText,
@@ -31,9 +32,11 @@ import {
 } from 'lucide-react';
 import quizHeroImg from '../assets/images/quiz_arena_hero_1797846551221.jpg';
 import {
+  getLocalizedQuizQuestion,
   QUIZ_QUESTIONS,
   type Discipline,
   type OlympiadCategory,
+  type QuestionLanguage,
   type QuizQuestion,
   type QuizTrack,
 } from '../data/bdjsoData';
@@ -50,6 +53,7 @@ import {
   resetMyQuizAttempts,
   subscribeAuthState,
   subscribeCustomQuizQuestions,
+  subscribeMyQuizParticipant,
   subscribeQuizSettings,
   type CustomQuizQuestionRecord,
   type QuizAttemptRecord,
@@ -437,9 +441,13 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
 function SampleQuestionPreview({
   question,
   trackTitle,
+  language,
+  onLanguageChange,
 }: {
   question: QuizQuestion;
   trackTitle: string;
+  language: QuestionLanguage;
+  onLanguageChange: (lang: QuestionLanguage) => void;
 }) {
   const meta = DISCIPLINE_META[question.discipline];
   const DisciplineIcon = meta.icon;
@@ -459,9 +467,31 @@ function SampleQuestionPreview({
           <span aria-hidden="true">·</span>
           <span>{question.category}</span>
         </div>
-        <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-muted-foreground">
-          <Lock className="h-3 w-3 text-primary" aria-hidden="true" />
-          <span>Sign in above to answer</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <div
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-0.5"
+            role="group"
+            aria-label="Preview question language"
+          >
+            {(['Bangla', 'English'] as QuestionLanguage[]).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => onLanguageChange(lang)}
+                className={`cursor-pointer rounded-md px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                  language === lang
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {lang}
+              </button>
+            ))}
+          </div>
+          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-muted-foreground">
+            <Lock className="h-3 w-3 text-primary" aria-hidden="true" />
+            <span>Sign in above to answer</span>
+          </div>
         </div>
       </div>
 
@@ -531,6 +561,14 @@ export function QuizArena({
   const [attemptCorrectMap, setAttemptCorrectMap] = useState<
     Record<string, boolean>
   >({});
+  const [attemptNotesMap, setAttemptNotesMap] = useState<
+    Record<string, string>
+  >({});
+  const [guestLanguage, setGuestLanguage] = useState<QuestionLanguage>('Bangla');
+  const [staffLanguagePreview, setStaffLanguagePreview] = useState<
+    'auto' | QuestionLanguage
+  >('auto');
+  const [staffPreviewAnswers, setStaffPreviewAnswers] = useState(false);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState<AccountModalTab>('profile');
@@ -540,6 +578,8 @@ export function QuizArena({
   const sessionBumpedUids = useRef<Set<string>>(new Set());
   const appliedInitialCategoryRef = useRef(false);
   const authRequestIdRef = useRef(0);
+  const participantUnsubRef = useRef<(() => void) | null>(null);
+  const lastAttemptSyncUpdatedAtRef = useRef(0);
 
   useEffect(() => {
     const unsubSettings = subscribeQuizSettings((next) => {
@@ -572,12 +612,17 @@ export function QuizArena({
       authRequestIdRef.current = reqId;
       const isCurrent = () => authRequestIdRef.current === reqId;
 
+      participantUnsubRef.current?.();
+      participantUnsubRef.current = null;
+      lastAttemptSyncUpdatedAtRef.current = 0;
+
       setAuthUser(user);
       if (!user) {
         setParticipant(null);
         setStaffPermissions(getPermissionsForRole(null));
         setAnsweredIds({});
         setAttemptCorrectMap({});
+        setAttemptNotesMap({});
         setAccountLoading(false);
         setSyncError('');
         appliedInitialCategoryRef.current = false;
@@ -596,6 +641,7 @@ export function QuizArena({
             setParticipant(null);
             setAnsweredIds({});
             setAttemptCorrectMap({});
+            setAttemptNotesMap({});
             return;
           }
 
@@ -617,6 +663,7 @@ export function QuizArena({
 
           if (!isCurrent()) return;
           setParticipant(currentProfile);
+          lastAttemptSyncUpdatedAtRef.current = currentProfile.updatedAtMs;
 
           if (presetNonce === 0 && !appliedInitialCategoryRef.current) {
             setLevel(currentProfile.category);
@@ -627,12 +674,48 @@ export function QuizArena({
           if (!isCurrent()) return;
           const map: Record<string, number> = {};
           const correctMap: Record<string, boolean> = {};
+          const notesMap: Record<string, string> = {};
           for (const att of attempts) {
             map[att.questionId] = att.selectedIndex;
             correctMap[att.questionId] = att.isCorrect;
+            if (att.moderatorNote) notesMap[att.questionId] = att.moderatorNote;
           }
           setAnsweredIds(map);
           setAttemptCorrectMap(correctMap);
+          setAttemptNotesMap(notesMap);
+
+          participantUnsubRef.current = subscribeMyQuizParticipant(
+            user.uid,
+            (nextProfile) => {
+              if (!isCurrent() || !nextProfile) return;
+              setParticipant(nextProfile);
+              if (
+                nextProfile.updatedAtMs > lastAttemptSyncUpdatedAtRef.current
+              ) {
+                lastAttemptSyncUpdatedAtRef.current = nextProfile.updatedAtMs;
+                void fetchMyQuizAttempts(user.uid)
+                  .then((latestAttempts) => {
+                    if (!isCurrent()) return;
+                    const nextAns: Record<string, number> = {};
+                    const nextCor: Record<string, boolean> = {};
+                    const nextNotes: Record<string, string> = {};
+                    for (const att of latestAttempts) {
+                      nextAns[att.questionId] = att.selectedIndex;
+                      nextCor[att.questionId] = att.isCorrect;
+                      if (att.moderatorNote) {
+                        nextNotes[att.questionId] = att.moderatorNote;
+                      }
+                    }
+                    setAnsweredIds(nextAns);
+                    setAttemptCorrectMap(nextCor);
+                    setAttemptNotesMap(nextNotes);
+                  })
+                  .catch(() => {
+                    // Silent transient refresh failure
+                  });
+              }
+            },
+          );
         })
         .catch(() => {
           if (!isCurrent()) return;
@@ -647,6 +730,8 @@ export function QuizArena({
 
     return () => {
       authRequestIdRef.current += 1;
+      participantUnsubRef.current?.();
+      participantUnsubRef.current = null;
       unsub();
     };
   }, [presetNonce]);
@@ -672,27 +757,66 @@ export function QuizArena({
     }
   }, [presetNonce, presetTrack, presetCategory]);
 
+  const isQuizStaff = staffPermissions.isQuizStaff;
+  const staffRoleLabel =
+    staffPermissions.role === 'admin'
+      ? 'Admin'
+      : staffPermissions.role === 'manager'
+        ? 'Manager'
+        : staffPermissions.role === 'moderator'
+          ? 'Moderator'
+          : '';
+
+  const isBlocked = participant?.status === 'blocked';
+  const hasCompleteProfile = hasCompleteQuizParticipantProfile(participant);
+  const isUnlocked = Boolean(
+    authUser && participant && hasCompleteProfile && !isBlocked,
+  );
+  const isParticipantLockedToCategory = Boolean(
+    !isQuizStaff && participant && hasCompleteProfile,
+  );
+  const effectiveLevel: LevelFilter =
+    isParticipantLockedToCategory && participant
+      ? participant.category
+      : level;
+  const effectiveLanguage: QuestionLanguage =
+    !authUser || !participant
+      ? guestLanguage
+      : isQuizStaff && staffLanguagePreview !== 'auto'
+        ? staffLanguagePreview
+        : participant.questionLanguage;
+
   const allQuestions = useMemo<QuizQuestion[]>(
     () => [...QUIZ_QUESTIONS, ...customQuestions],
     [customQuestions],
   );
 
+  const scopedQuestions = useMemo<QuizQuestion[]>(() => {
+    if (isParticipantLockedToCategory && participant) {
+      return allQuestions.filter((q) => q.category === participant.category);
+    }
+    return allQuestions;
+  }, [allQuestions, isParticipantLockedToCategory, participant]);
+
   const trackQuestions = useMemo(
-    () => allQuestions.filter((q) => q.track === track),
-    [allQuestions, track],
+    () => scopedQuestions.filter((q) => q.track === track),
+    [scopedQuestions, track],
   );
 
   const filteredQuestions = useMemo(() => {
-    return trackQuestions.filter((q) => {
-      const matchSubject = subject === 'All' || q.discipline === subject;
-      const matchLevel = level === 'All' || q.category === level;
-      return matchSubject && matchLevel;
-    });
-  }, [trackQuestions, subject, level]);
+    return trackQuestions
+      .filter((q) => {
+        const matchSubject = subject === 'All' || q.discipline === subject;
+        const matchLevel =
+          effectiveLevel === 'All' || q.category === effectiveLevel;
+        return matchSubject && matchLevel;
+      })
+      .map((q) => getLocalizedQuizQuestion(q, effectiveLanguage));
+  }, [trackQuestions, subject, effectiveLevel, effectiveLanguage]);
 
   useEffect(() => {
     setCurrentIndex(0);
-  }, [track, subject, level]);
+  }, [track, subject, effectiveLevel]);
 
   const isQuestionCorrect = useCallback(
     (q: QuizQuestion) => {
@@ -709,23 +833,23 @@ export function QuizArena({
   const totalAttempted = useMemo(
     () =>
       Object.keys(answeredIds).filter((id) =>
-        allQuestions.some((item) => item.id === id),
+        scopedQuestions.some((item) => item.id === id),
       ).length,
-    [answeredIds, allQuestions],
+    [answeredIds, scopedQuestions],
   );
   const totalCorrect = useMemo(() => {
-    return allQuestions.reduce((acc, item) => {
+    return scopedQuestions.reduce((acc, item) => {
       return isQuestionCorrect(item) ? acc + 1 : acc;
     }, 0);
-  }, [allQuestions, isQuestionCorrect]);
+  }, [scopedQuestions, isQuestionCorrect]);
 
   const overallAccuracy =
     totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
   const overallMastery = Math.round(
-    (totalCorrect / Math.max(1, allQuestions.length)) * 100,
+    (totalCorrect / Math.max(1, scopedQuestions.length)) * 100,
   );
   const overallSolvedPct = Math.round(
-    (totalAttempted / Math.max(1, allQuestions.length)) * 100,
+    (totalAttempted / Math.max(1, scopedQuestions.length)) * 100,
   );
 
   const filteredSolvedCount = useMemo(
@@ -761,8 +885,13 @@ export function QuizArena({
       solvedPct: number;
     }[] = [];
 
+    const categoriesToShow: OlympiadCategory[] =
+      isParticipantLockedToCategory && participant
+        ? [participant.category]
+        : QUIZ_CATEGORIES;
+
     for (const trk of QUIZ_TRACKS) {
-      for (const cat of QUIZ_CATEGORIES) {
+      for (const cat of categoriesToShow) {
         const subset = allQuestions.filter(
           (q) => q.track === trk && q.category === cat,
         );
@@ -785,7 +914,13 @@ export function QuizArena({
       }
     }
     return sets;
-  }, [allQuestions, answeredIds, isQuestionCorrect]);
+  }, [
+    allQuestions,
+    answeredIds,
+    isParticipantLockedToCategory,
+    isQuestionCorrect,
+    participant,
+  ]);
 
   const participatedQuizCount = useMemo(
     () => quizSetStats.filter((item) => item.participated).length,
@@ -793,25 +928,21 @@ export function QuizArena({
   );
 
   const previewQuestion = useMemo(() => {
-    return filteredQuestions[0] ?? trackQuestions[0] ?? allQuestions[0] ?? null;
-  }, [filteredQuestions, trackQuestions, allQuestions]);
-
-  const isQuizStaff = staffPermissions.isQuizStaff;
-  const staffRoleLabel =
-    staffPermissions.role === 'admin'
-      ? 'Admin'
-      : staffPermissions.role === 'manager'
-        ? 'Manager'
-        : staffPermissions.role === 'moderator'
-          ? 'Moderator'
-          : '';
+    const raw =
+      filteredQuestions[0] ?? trackQuestions[0] ?? scopedQuestions[0] ?? null;
+    return raw ? getLocalizedQuizQuestion(raw, effectiveLanguage) : null;
+  }, [filteredQuestions, trackQuestions, scopedQuestions, effectiveLanguage]);
 
   const windowState = useMemo(
     () => getQuizWindowState(quizSettings, nowMs),
     [quizSettings, nowMs],
   );
   const isWindowLocked = !isQuizStaff && windowState.status !== 'open';
-  const canRevealAnswers = quizSettings.resultsPublished || isQuizStaff;
+  const isResultApprovedForUser = Boolean(
+    quizSettings.resultsPublished || participant?.resultApproved,
+  );
+  const canRevealAnswers =
+    isResultApprovedForUser || (isQuizStaff && staffPreviewAnswers);
 
   const selectedOption = activeQuestion
     ? answeredIds[activeQuestion.id]
@@ -820,11 +951,6 @@ export function QuizArena({
   const isCorrect =
     isAnswered && activeQuestion !== null && isQuestionCorrect(activeQuestion);
   const isTimeExpired = mode === 'timed' && secondsLeft === 0;
-  const isBlocked = participant?.status === 'blocked';
-  const hasCompleteProfile = hasCompleteQuizParticipantProfile(participant);
-  const isUnlocked = Boolean(
-    authUser && participant && hasCompleteProfile && !isBlocked,
-  );
   const isFilteredSetComplete =
     isUnlocked &&
     filteredQuestions.length > 0 &&
@@ -994,6 +1120,7 @@ export function QuizArena({
       await resetMyQuizAttempts(authUser.uid, prevIds);
       setAnsweredIds({});
       setAttemptCorrectMap({});
+      setAttemptNotesMap({});
       setParticipant((prev) =>
         prev
           ? {
@@ -1059,6 +1186,8 @@ export function QuizArena({
                         <span aria-hidden="true">·</span>
                         <span>{participant.category}</span>
                         <span aria-hidden="true">·</span>
+                        <span>{participant.questionLanguage}</span>
+                        <span aria-hidden="true">·</span>
                         {staffRoleLabel ? (
                           <span className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
                             <ShieldCheck className="h-3 w-3" />
@@ -1096,12 +1225,12 @@ export function QuizArena({
                           <>
                             {totalCorrect}
                             <span className="text-xs font-medium text-muted-foreground">
-                              /{allQuestions.length}
+                              /{scopedQuestions.length}
                             </span>
                           </>
                         ) : (
                           <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                            Pending
+                            {totalAttempted > 0 ? 'Saved · Pending' : 'Pending'}
                           </span>
                         )}
                       </div>
@@ -1200,8 +1329,8 @@ export function QuizArena({
 
               {/* Quiz Overview & Per-Quiz Breakdown Card */}
               <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs lg:col-span-8">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
                       <span className="font-semibold uppercase tracking-wider text-primary">
                         Quiz Overview
@@ -1211,7 +1340,12 @@ export function QuizArena({
                         {participatedQuizCount} of {quizSetStats.length}{' '}
                         participated
                       </span>
-                      {isQuizStaff && !quizSettings.resultsPublished && (
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                        <Languages className="h-3 w-3 text-primary" />
+                        <span>{effectiveLanguage}</span>
+                      </span>
+                      {isQuizStaff && !isResultApprovedForUser && (
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
@@ -1223,14 +1357,58 @@ export function QuizArena({
                     </div>
                     <h2 className="mt-1 font-display text-base font-bold text-foreground sm:text-lg">
                       {canRevealAnswers
-                        ? 'Overall Mastery & Score by Quiz'
-                        : 'Participation Summary & Submitted Quizzes'}
+                        ? 'Approved Score & Mastery by Quiz'
+                        : 'Participation Summary & Saved Answers'}
                     </h2>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {canRevealAnswers
-                        ? 'Click any quiz below to jump directly to its questions and review your score.'
-                        : 'Answers are saved securely. Right answers and scores will appear here once published by the admin.'}
+                        ? 'Click any quiz below to review your approved score, explanations, and staff feedback.'
+                        : 'Answers are saved securely. Scores, right answers, and notes will be revealed after approval by Admin, Manager, or Moderator.'}
                     </p>
+
+                    {isQuizStaff && (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setStaffPreviewAnswers((v) => !v)}
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                            staffPreviewAnswers
+                              ? 'border-primary/45 bg-primary/10 text-primary'
+                              : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          {staffPreviewAnswers ? (
+                            <Eye className="h-3 w-3" />
+                          ) : (
+                            <EyeOff className="h-3 w-3" />
+                          )}
+                          <span>
+                            Answer Key Preview: {staffPreviewAnswers ? 'ON' : 'OFF'}
+                          </span>
+                        </button>
+
+                        <div
+                          className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-background p-0.5"
+                          role="group"
+                          aria-label="Staff question language preview"
+                        >
+                          {(['auto', 'Bangla', 'English'] as const).map((opt) => (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setStaffLanguagePreview(opt)}
+                              className={`cursor-pointer rounded-md px-2 py-0.5 font-mono text-[10px] font-bold transition-colors ${
+                                staffLanguagePreview === opt
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              {opt === 'auto' ? 'Auto Lang' : opt}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <CircularProgressRing
@@ -1238,15 +1416,21 @@ export function QuizArena({
                     size={74}
                     stroke={6}
                     label={`${canRevealAnswers ? overallMastery : overallSolvedPct}%`}
-                    sublabel={canRevealAnswers ? 'score' : 'solved'}
+                    sublabel={canRevealAnswers ? 'score' : 'saved'}
                   />
                 </div>
 
                 {/* Per-Quiz Score Grid */}
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                <div
+                  className={`grid gap-2 ${
+                    quizSetStats.length <= 2
+                      ? 'grid-cols-1 sm:grid-cols-2'
+                      : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'
+                  }`}
+                >
                   {quizSetStats.map((item) => {
                     const isActiveSet =
-                      track === item.track && level === item.category;
+                      track === item.track && effectiveLevel === item.category;
                     const progressVal = canRevealAnswers
                       ? item.scorePct
                       : item.solvedPct;
@@ -1256,7 +1440,9 @@ export function QuizArena({
                         type="button"
                         onClick={() => {
                           setTrack(item.track);
-                          setLevel(item.category);
+                          if (!isParticipantLockedToCategory) {
+                            setLevel(item.category);
+                          }
                           setSubject('All');
                         }}
                         className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 ${
@@ -1301,7 +1487,7 @@ export function QuizArena({
                             {item.participated
                               ? canRevealAnswers
                                 ? `${item.attempted}/${item.total} solved`
-                                : 'Pending result'
+                                : 'Pending approval'
                               : 'Not started'}
                           </div>
                           <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
@@ -1360,62 +1546,64 @@ export function QuizArena({
               </div>
             </div>
 
-            {/* Published Result & Admin Comments Banner right on Top User Dashboard */}
-            {(quizSettings.resultsPublished || participant.adminRemark) && (
+            {/* Approved Result & Staff Notes Banner OR Pending Review Banner */}
+            {isResultApprovedForUser ? (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {quizSettings.resultsPublished && (
-                  <div
-                    className={`rounded-2xl border border-emerald-500/40 bg-emerald-500/8 p-4 sm:p-5 ${
-                      participant.adminRemark ? '' : 'md:col-span-2'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                        <Eye className="h-3.5 w-3.5" />
-                        <span>Published Result</span>
-                      </div>
-                      {quizSettings.publishedAt &&
-                        Number.isFinite(Date.parse(quizSettings.publishedAt)) && (
-                          <span className="font-mono text-[11px] text-muted-foreground">
-                            {new Date(quizSettings.publishedAt).toLocaleString()}
-                          </span>
-                        )}
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1">
-                      <span className="font-display text-lg font-bold text-foreground sm:text-xl">
-                        Score: {totalCorrect}/{allQuestions.length} ({overallMastery}%)
-                      </span>
-                      <span className="font-mono text-xs text-muted-foreground">
-                        Accuracy: {totalAttempted > 0 ? `${overallAccuracy}%` : '—'} ·{' '}
-                        {participatedQuizCount} quiz
-                        {participatedQuizCount === 1 ? '' : 'zes'} joined
+                <div
+                  className={`rounded-2xl border border-emerald-500/40 bg-emerald-500/8 p-4 sm:p-5 ${
+                    participant.adminRemark ? '' : 'md:col-span-2'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                      <Eye className="h-3.5 w-3.5" />
+                      <span>
+                        {participant.resultApproved
+                          ? 'Result Approved & Revealed'
+                          : 'Official Results Published'}
                       </span>
                     </div>
-                    {quizSettings.adminComment && (
-                      <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-500/25 bg-background/80 px-3.5 py-2.5 text-xs text-foreground">
-                        <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                        <div>
-                          <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-                            Admin Comment (মন্তব্য):{' '}
-                          </span>
-                          <span className="whitespace-pre-wrap leading-relaxed">
-                            {quizSettings.adminComment}
-                          </span>
-                        </div>
-                      </div>
+                    {(participant.resultApprovedAt || quizSettings.publishedAt) && (
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {new Date(
+                          participant.resultApprovedAt || quizSettings.publishedAt,
+                        ).toLocaleString()}
+                      </span>
                     )}
                   </div>
-                )}
+                  <div className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                    <span className="font-display text-lg font-bold text-foreground sm:text-xl">
+                      Score: {totalCorrect}/{scopedQuestions.length} ({overallMastery}%)
+                    </span>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      Accuracy: {totalAttempted > 0 ? `${overallAccuracy}%` : '—'} ·{' '}
+                      {participatedQuizCount} quiz
+                      {participatedQuizCount === 1 ? '' : 'zes'} joined
+                      {participant.resultApprovedByEmail
+                        ? ` · Approved by ${participant.resultApprovedByEmail}`
+                        : ''}
+                    </span>
+                  </div>
+                  {quizSettings.adminComment && (
+                    <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-500/25 bg-background/80 px-3.5 py-2.5 text-xs text-foreground">
+                      <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                      <div>
+                        <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                          Official Notice (মন্তব্য):{' '}
+                        </span>
+                        <span className="whitespace-pre-wrap leading-relaxed">
+                          {quizSettings.adminComment}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
                 {participant.adminRemark && (
-                  <div
-                    className={`rounded-2xl border border-primary/35 bg-primary/8 p-4 sm:p-5 ${
-                      quizSettings.resultsPublished ? '' : 'md:col-span-2'
-                    }`}
-                  >
+                  <div className="rounded-2xl border border-primary/35 bg-primary/8 p-4 sm:p-5">
                     <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
                       <MessageSquareText className="h-3.5 w-3.5" />
-                      <span>Personal Admin Remark (মন্তব্য)</span>
+                      <span>Staff Approval Note (মন্তব্য)</span>
                     </div>
                     <p className="mt-2 whitespace-pre-wrap text-sm font-medium leading-relaxed text-foreground">
                       {participant.adminRemark}
@@ -1423,7 +1611,27 @@ export function QuizArena({
                   </div>
                 )}
               </div>
-            )}
+            ) : totalAttempted > 0 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/8 px-4 py-3.5 text-xs sm:px-5">
+                <div className="flex items-start gap-2.5">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div>
+                    <div className="font-semibold text-foreground">
+                      Answers Saved ({totalAttempted}/{scopedQuestions.length}) — Waiting
+                      for Staff Approval
+                    </div>
+                    <p className="mt-0.5 text-muted-foreground">
+                      All submitted answers are safely saved. Correct answers,
+                      explanations, scores, and remarks will appear here once an Admin,
+                      Manager, or Moderator approves your result.
+                    </p>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-full border border-amber-500/40 bg-background/80 px-3 py-1 font-mono text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
+                  Pending Review
+                </span>
+              </div>
+            ) : null}
           </div>
         )}
 
@@ -1530,7 +1738,7 @@ export function QuizArena({
                   Question Bank
                 </div>
                 <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                  {allQuestions.length}{' '}
+                  {scopedQuestions.length}{' '}
                   <span className="text-xs font-medium text-muted-foreground">
                     Qs
                   </span>
@@ -1546,7 +1754,7 @@ export function QuizArena({
                 <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
                   {totalAttempted}
                   <span className="text-sm font-medium text-muted-foreground">
-                    /{allQuestions.length}
+                    /{scopedQuestions.length}
                   </span>
                 </div>
               </div>
@@ -1582,7 +1790,7 @@ export function QuizArena({
                       Results
                     </div>
                     <div className="mt-0.5 font-mono text-sm font-bold text-amber-600 dark:text-amber-400 sm:text-base">
-                      Pending
+                      {totalAttempted > 0 ? 'Saved · Pending' : 'Pending'}
                     </div>
                   </div>
 
@@ -1610,7 +1818,7 @@ export function QuizArena({
           {(['weekly', 'monthly'] as QuizTrack[]).map((trk) => {
             const active = track === trk;
             const meta = TRACK_META[trk];
-            const subset = allQuestions.filter((q) => q.track === trk);
+            const subset = scopedQuestions.filter((q) => q.track === trk);
             const solvedCount = subset.filter(
               (q) => answeredIds[q.id] !== undefined,
             ).length;
@@ -1647,7 +1855,11 @@ export function QuizArena({
                           {meta.schedule}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span>3 Categories</span>
+                        <span>
+                          {isParticipantLockedToCategory && participant
+                            ? `${participant.category} Track`
+                            : '3 Categories'}
+                        </span>
                       </div>
                       <div className="mt-0.5 font-display text-base font-bold text-foreground sm:text-lg">
                         {meta.title}
@@ -1686,42 +1898,55 @@ export function QuizArena({
         {/* Clean Filter & Mode Rail */}
         <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-3 sm:p-3.5 lg:flex-row lg:items-center">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-            {/* Category Selector */}
-            <div
-              className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/70 p-1"
-              role="group"
-              aria-label="Filter by category"
-            >
-              {levels.map((lvl) => {
-                const count =
-                  lvl === 'All'
-                    ? trackQuestions.length
-                    : trackQuestions.filter((q) => q.category === lvl).length;
-                const active = level === lvl;
-                return (
-                  <button
-                    key={lvl}
-                    type="button"
-                    title={lvl === 'All' ? 'All 3 Categories' : `${lvl} (${CATEGORY_SUBTITLE[lvl]})`}
-                    onClick={() => setLevel(lvl)}
-                    className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
-                        : 'font-medium text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <span>{lvl === 'All' ? 'All Levels' : lvl}</span>
-                    <span
-                      className={`font-mono text-[10px] tabular-nums ${
-                        active ? 'text-primary-foreground/85' : 'text-muted-foreground'
+            {/* Category Selector (Locked to participant's registered category for non-staff) */}
+            {isParticipantLockedToCategory && participant ? (
+              <div className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-primary/35 bg-primary/8 px-3.5 py-1.5 text-xs">
+                <Lock className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <span className="font-semibold text-foreground">
+                  {participant.category}
+                </span>
+                <span className="text-muted-foreground">·</span>
+                <span className="font-mono text-[11px] font-semibold text-primary">
+                  {participant.questionLanguage}
+                </span>
+              </div>
+            ) : (
+              <div
+                className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/70 p-1"
+                role="group"
+                aria-label="Filter by category"
+              >
+                {levels.map((lvl) => {
+                  const count =
+                    lvl === 'All'
+                      ? trackQuestions.length
+                      : trackQuestions.filter((q) => q.category === lvl).length;
+                  const active = level === lvl;
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      title={lvl === 'All' ? 'All 3 Categories' : `${lvl} (${CATEGORY_SUBTITLE[lvl]})`}
+                      onClick={() => setLevel(lvl)}
+                      className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
+                          : 'font-medium text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span>{lvl === 'All' ? 'All Levels' : lvl}</span>
+                      <span
+                        className={`font-mono text-[10px] tabular-nums ${
+                          active ? 'text-primary-foreground/85' : 'text-muted-foreground'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Subject Selector */}
             <div
@@ -1828,6 +2053,8 @@ export function QuizArena({
               <SampleQuestionPreview
                 question={previewQuestion}
                 trackTitle={TRACK_META[track].title}
+                language={guestLanguage}
+                onLanguageChange={setGuestLanguage}
               />
             )}
           </>
@@ -1881,12 +2108,12 @@ export function QuizArena({
                           : `You finished all ${filteredQuestions.length} questions (${filteredCorrectCount} correct)`
                         : isTimeExpired
                           ? `Time is up — ${totalAttempted} answer${totalAttempted === 1 ? '' : 's'} submitted`
-                          : `All ${filteredQuestions.length} answers submitted`}
+                          : `All ${filteredQuestions.length} answers saved`}
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {canRevealAnswers
-                        ? 'Review explanations below, switch to another track or category, or reset to practice again.'
-                        : 'Your answers are saved. Right answers, explanations, and scores will be shown on your dashboard after the admin publishes the results.'}
+                        ? 'Review explanations below, switch to another track, or reset to practice again.'
+                        : 'All your answers are safely saved. Right answers, explanations, scores, and staff remarks will appear after approval by Admin, Manager, or Moderator.'}
                     </p>
                   </div>
                 </div>
@@ -2055,6 +2282,10 @@ export function QuizArena({
                     <span>{activeQuestion.category}</span>
                     <span aria-hidden="true">·</span>
                     <span>{activeQuestion.yearTag}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono text-[11px] font-semibold text-primary">
+                      {effectiveLanguage}
+                    </span>
                   </div>
                   <div className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
                     Question{' '}
@@ -2242,6 +2473,17 @@ export function QuizArena({
                                     {activeQuestion.explanation}
                                   </p>
                                 )}
+                                {attemptNotesMap[activeQuestion.id] && (
+                                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-primary/25 bg-background/75 px-3.5 py-2 text-xs text-foreground">
+                                    <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                                    <div>
+                                      <span className="font-semibold text-primary">
+                                        Staff / Moderator Note:{' '}
+                                      </span>
+                                      <span>{attemptNotesMap[activeQuestion.id]}</span>
+                                    </div>
+                                  </div>
+                                )}
                               </>
                             ) : (
                               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2249,12 +2491,12 @@ export function QuizArena({
                                   <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                                   <div>
                                     <div className="text-sm font-bold text-foreground">
-                                      Answer Submitted
+                                      Answer Saved
                                     </div>
                                     <p className="mt-0.5 text-xs text-muted-foreground">
-                                      Right answer and explanation are hidden for
-                                      now and will appear after the admin publishes
-                                      the results.
+                                      Your answer is safely saved. Right answers,
+                                      explanations, scores, and notes will be revealed once
+                                      an Admin, Manager, or Moderator approves your result.
                                     </p>
                                   </div>
                                 </div>
@@ -2323,14 +2565,16 @@ export function QuizArena({
                     type="button"
                     onClick={() => {
                       setSubject('All');
-                      setLevel('All');
+                      if (!isParticipantLockedToCategory) {
+                        setLevel('All');
+                      }
                     }}
                     className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground"
                   >
                     Show All Questions
                   </button>
                 </div>
-            )}
+              )}
           </div>
         )}
       </div>
@@ -2357,12 +2601,15 @@ export function QuizArena({
               setParticipant(nextRecord);
               const nextAns: Record<string, number> = {};
               const nextCor: Record<string, boolean> = {};
+              const nextNotes: Record<string, string> = {};
               for (const att of attempts) {
                 nextAns[att.questionId] = att.selectedIndex;
                 nextCor[att.questionId] = att.isCorrect;
+                if (att.moderatorNote) nextNotes[att.questionId] = att.moderatorNote;
               }
               setAnsweredIds(nextAns);
               setAttemptCorrectMap(nextCor);
+              setAttemptNotesMap(nextNotes);
             }
           }}
         />

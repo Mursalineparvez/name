@@ -10,6 +10,7 @@ export interface RegistrationRecord {
   studentClass: string;
   birthYear: number;
   medium: 'Bangla Medium' | 'English Version' | 'English Medium';
+  questionLanguage: 'Bangla' | 'English';
   email: string;
   phone: string;
   category: string;
@@ -46,6 +47,8 @@ export function RegistrationModal({
   const [birthYear, setBirthYear] = useState('2012');
   const [medium, setMedium] =
     useState<RegistrationRecord['medium']>('Bangla Medium');
+  const [questionLanguage, setQuestionLanguage] =
+    useState<'Bangla' | 'English'>('Bangla');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -92,6 +95,7 @@ export function RegistrationModal({
       studentClass,
       birthYear: parsedBirth,
       medium,
+      questionLanguage,
       email: trimmedEmail,
       phone: trimmedPhone,
       category: inferCategory(studentClass),
@@ -199,10 +203,13 @@ export function RegistrationModal({
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">
-                    District &amp; Medium
+                    District, Medium &amp; Question Language
                   </div>
                   <div className="text-foreground">
-                    {existingRecord.district} · {existingRecord.medium}
+                    {existingRecord.district} · {existingRecord.medium} ·{' '}
+                    <span className="font-semibold text-primary">
+                      {existingRecord.questionLanguage ?? 'Bangla'}
+                    </span>
                   </div>
                 </div>
                 <div>
@@ -389,6 +396,33 @@ export function RegistrationModal({
                     }`}
                   >
                     {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-foreground">
+                Preferred Question Language (প্রশ্ন কোন ভাষায় চান?)
+              </span>
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
+                {(
+                  [
+                    { value: 'Bangla', label: 'Bangla (বাংলা প্রশ্ন)' },
+                    { value: 'English', label: 'English (English Questions)' },
+                  ] as const
+                ).map((langOpt) => (
+                  <button
+                    key={langOpt.value}
+                    type="button"
+                    onClick={() => setQuestionLanguage(langOpt.value)}
+                    className={`min-h-[40px] cursor-pointer rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                      questionLanguage === langOpt.value
+                        ? 'border-primary bg-primary/15 text-primary'
+                        : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {langOpt.label}
                   </button>
                 ))}
               </div>

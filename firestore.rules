@@ -680,6 +680,10 @@ service cloud.firestore {
       return val is string && val in ['active', 'blocked'];
     }
 
+    function isValidQuestionLanguage(val) {
+      return val is string && val in ['Bangla', 'English'];
+    }
+
     function isValidQuizTrack(val) {
       return val is string && val in ['weekly', 'monthly'];
     }
@@ -744,6 +748,7 @@ service cloud.firestore {
         'bio',
         'avatarUrl',
         'category',
+        'questionLanguage',
         'role',
         'status',
         'confirmed',
@@ -752,6 +757,9 @@ service cloud.firestore {
         'totalAttempted',
         'totalCorrect',
         'adminRemark',
+        'resultApproved',
+        'resultApprovedAt',
+        'resultApprovedByEmail',
         'createdAt',
         'updatedAt'
       ])
@@ -777,6 +785,7 @@ service cloud.firestore {
       && data.bio is string && data.bio.size() <= 400
       && isValidOptionalHttpsUrl(data.avatarUrl)
       && isValidQuizCategory(data.category)
+      && (!('questionLanguage' in data) || isValidQuestionLanguage(data.questionLanguage))
       && data.role is string && data.role == 'Participant'
       && isValidQuizParticipantStatus(data.status)
       && data.confirmed is bool
@@ -785,6 +794,9 @@ service cloud.firestore {
       && data.totalAttempted is int && data.totalAttempted >= 0 && data.totalAttempted <= 5000
       && data.totalCorrect is int && data.totalCorrect >= 0 && data.totalCorrect <= data.totalAttempted
       && (!('adminRemark' in data) || (data.adminRemark is string && data.adminRemark.size() <= 600))
+      && (!('resultApproved' in data) || data.resultApproved is bool)
+      && (!('resultApprovedAt' in data) || (data.resultApprovedAt is string && data.resultApprovedAt.size() <= 40))
+      && (!('resultApprovedByEmail' in data) || (data.resultApprovedByEmail is string && data.resultApprovedByEmail.size() <= 120))
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
     }
@@ -845,6 +857,9 @@ service cloud.firestore {
         && incoming().totalAttempted == 0
         && incoming().totalCorrect == 0
         && (!('adminRemark' in incoming()) || incoming().adminRemark == '')
+        && (!('resultApproved' in incoming()) || incoming().resultApproved == false)
+        && (!('resultApprovedAt' in incoming()) || incoming().resultApprovedAt == '')
+        && (!('resultApprovedByEmail' in incoming()) || incoming().resultApprovedByEmail == '')
         && incoming().lastLoginAt == request.time
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
@@ -880,8 +895,12 @@ service cloud.firestore {
               'bio',
               'avatarUrl',
               'category',
+              'questionLanguage',
               'status',
               'adminRemark',
+              'resultApproved',
+              'resultApprovedAt',
+              'resultApprovedByEmail',
               'totalAttempted',
               'totalCorrect',
               'updatedAt'
@@ -897,6 +916,9 @@ service cloud.firestore {
               'status',
               'category',
               'adminRemark',
+              'resultApproved',
+              'resultApprovedAt',
+              'resultApprovedByEmail',
               'totalAttempted',
               'totalCorrect',
               'updatedAt'
@@ -929,6 +951,7 @@ service cloud.firestore {
               'bio',
               'avatarUrl',
               'category',
+              'questionLanguage',
               'loginCount',
               'lastLoginAt',
               'totalAttempted',
