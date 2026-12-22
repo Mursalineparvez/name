@@ -29,7 +29,12 @@ import {
 import firebaseConfig from '../../firebase-applet-config.json';
 import type { ExecutiveGroup, ExecutivePerson } from '../data/executivesData';
 import type { YearlyStageType } from '../data/bdjsoYearlyBlogData';
-import type { OlympiadCategory, QuizTrack } from '../data/bdjsoData';
+import type {
+  Discipline,
+  OlympiadCategory,
+  QuizQuestion,
+  QuizTrack,
+} from '../data/bdjsoData';
 import { detectCategoryFromClass } from '../data/bangladeshGeoData';
 
 const app = initializeApp(firebaseConfig);
@@ -1136,6 +1141,7 @@ export interface QuizParticipantRecord {
   lastLoginAtMs: number;
   totalAttempted: number;
   totalCorrect: number;
+  adminRemark: string;
   createdAtMs: number;
   updatedAtMs: number;
 }
@@ -1278,6 +1284,7 @@ function mapQuizParticipantDoc(
     lastLoginAtMs: toTimestampMs(data.lastLoginAt),
     totalAttempted: Math.max(0, Number(data.totalAttempted ?? 0)),
     totalCorrect: Math.max(0, Number(data.totalCorrect ?? 0)),
+    adminRemark: String(data.adminRemark ?? ''),
     createdAtMs: toTimestampMs(data.createdAt),
     updatedAtMs: toTimestampMs(data.updatedAt),
   };
@@ -1625,5 +1632,365 @@ export async function deleteQuizParticipantByAdmin(uid: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+export async function updateQuizParticipantRemarkByAdmin(
+  uid: string,
+  remark: string,
+): Promise<void> {
+  const path = `quizParticipants/${uid}`;
+  const cleanRemark = remark.trim().slice(0, 600);
+  try {
+    await updateDoc(doc(db, 'quizParticipants', uid), {
+      adminRemark: cleanRemark,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export interface QuizSettingsRecord {
+  durationMinutes: number;
+  startsAt: string;
+  endsAt: string;
+  resultsPublished: boolean;
+  publishedAt: string;
+  adminComment: string;
+  updatedByUid: string;
+  updatedByEmail: string;
+  updatedAtMs: number;
+}
+
+export const DEFAULT_QUIZ_SETTINGS: QuizSettingsRecord = {
+  durationMinutes: 5,
+  startsAt: '',
+  endsAt: '',
+  resultsPublished: false,
+  publishedAt: '',
+  adminComment: '',
+  updatedByUid: '',
+  updatedByEmail: '',
+  updatedAtMs: 0,
+};
+
+export interface QuizWindowState {
+  status: 'open' | 'upcoming' | 'ended';
+  startsAtMs: number | null;
+  endsAtMs: number | null;
+}
+
+function parseScheduleMs(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const parsed = Date.parse(trimmed);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function getQuizWindowState(
+  settings: QuizSettingsRecord,
+  nowMs: number = Date.now(),
+): QuizWindowState {
+  const startsAtMs = parseScheduleMs(settings.startsAt);
+  const endsAtMs = parseScheduleMs(settings.endsAt);
+
+  if (startsAtMs !== null && nowMs < startsAtMs) {
+    return { status: 'upcoming', startsAtMs, endsAtMs };
+  }
+  if (endsAtMs !== null && nowMs > endsAtMs) {
+    return { status: 'ended', startsAtMs, endsAtMs };
+  }
+  return { status: 'open', startsAtMs, endsAtMs };
+}
+
+function mapQuizSettingsDoc(data: Record<string, unknown>): QuizSettingsRecord {
+  const rawDuration = Number(data.durationMinutes ?? 5);
+  const durationMinutes = Number.isFinite(rawDuration)
+    ? Math.min(180, Math.max(1, Math.round(rawDuration)))
+    : 5;
+  return {
+    durationMinutes,
+    startsAt: String(data.startsAt ?? '').slice(0, 40),
+    endsAt: String(data.endsAt ?? '').slice(0, 40),
+    resultsPublished: Boolean(data.resultsPublished),
+    publishedAt: String(data.publishedAt ?? '').slice(0, 40),
+    adminComment: String(data.adminComment ?? '').slice(0, 1000),
+    updatedByUid: String(data.updatedByUid ?? ''),
+    updatedByEmail: String(data.updatedByEmail ?? ''),
+    updatedAtMs: toTimestampMs(data.updatedAt),
+  };
+}
+
+export function subscribeQuizSettings(
+  onData: (settings: QuizSettingsRecord) => void,
+): () => void {
+  const ref = doc(db, 'siteConfig', 'quizSettings');
+  return onSnapshot(
+    ref,
+    (snap) => {
+      if (!snap.exists()) {
+        onData(DEFAULT_QUIZ_SETTINGS);
+        return;
+      }
+      onData(mapQuizSettingsDoc(snap.data()));
+    },
+    () => {
+      onData(DEFAULT_QUIZ_SETTINGS);
+    },
+  );
+}
+
+export interface SaveQuizSettingsInput {
+  durationMinutes: number;
+  startsAt: string;
+  endsAt: string;
+  resultsPublished: boolean;
+  publishedAt?: string;
+  adminComment: string;
+}
+
+export async function saveQuizSettings(
+  adminUser: User,
+  input: SaveQuizSettingsInput,
+): Promise<QuizSettingsRecord> {
+  if (!adminUser.emailVerified || !adminUser.email) {
+    throw new Error('Verified admin account required to update quiz settings.');
+  }
+
+  const durationMinutes = Math.min(
+    180,
+    Math.max(1, Math.round(Number(input.durationMinutes) || 5)),
+  );
+  const startsAt = input.startsAt.trim().slice(0, 40);
+  const endsAt = input.endsAt.trim().slice(0, 40);
+  const startsAtMs = parseScheduleMs(startsAt);
+  const endsAtMs = parseScheduleMs(endsAt);
+  if (startsAtMs !== null && endsAtMs !== null && endsAtMs <= startsAtMs) {
+    throw new Error('End time must be after Start time.');
+  }
+
+  const resultsPublished = Boolean(input.resultsPublished);
+  const publishedAt = resultsPublished
+    ? (input.publishedAt?.trim() || new Date().toISOString()).slice(0, 40)
+    : '';
+  const adminComment = input.adminComment.trim().slice(0, 1000);
+
+  const path = 'siteConfig/quizSettings';
+  try {
+    await setDoc(doc(db, 'siteConfig', 'quizSettings'), {
+      durationMinutes,
+      startsAt,
+      endsAt,
+      resultsPublished,
+      publishedAt,
+      adminComment,
+      updatedByUid: adminUser.uid,
+      updatedByEmail: adminUser.email.slice(0, 120),
+      updatedAt: serverTimestamp(),
+    });
+    return {
+      durationMinutes,
+      startsAt,
+      endsAt,
+      resultsPublished,
+      publishedAt,
+      adminComment,
+      updatedByUid: adminUser.uid,
+      updatedByEmail: adminUser.email.slice(0, 120),
+      updatedAtMs: Date.now(),
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export interface CustomQuizQuestionRecord extends QuizQuestion {
+  createdByUid: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+  isCustom: true;
+}
+
+export interface SaveQuizQuestionInput {
+  id?: string;
+  track: QuizTrack;
+  category: OlympiadCategory;
+  discipline: Discipline;
+  yearTag: string;
+  prompt: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+}
+
+function mapQuizQuestionDoc(
+  docId: string,
+  data: Record<string, unknown>,
+): CustomQuizQuestionRecord {
+  const rawTrack = String(data.track ?? 'weekly');
+  const track: QuizTrack = rawTrack === 'monthly' ? 'monthly' : 'weekly';
+  const rawCategory = String(data.category ?? 'Junior');
+  const category: OlympiadCategory =
+    rawCategory === 'Primary' || rawCategory === 'Secondary'
+      ? rawCategory
+      : 'Junior';
+  const rawDiscipline = String(data.discipline ?? 'Physics');
+  const discipline: Discipline =
+    rawDiscipline === 'Chemistry' || rawDiscipline === 'Biology'
+      ? rawDiscipline
+      : 'Physics';
+  const rawOptions = Array.isArray(data.options) ? data.options : [];
+  const options: [string, string, string, string] = [
+    String(rawOptions[0] ?? 'Option A'),
+    String(rawOptions[1] ?? 'Option B'),
+    String(rawOptions[2] ?? 'Option C'),
+    String(rawOptions[3] ?? 'Option D'),
+  ];
+  const rawCorrect = Number(data.correctIndex ?? 0);
+  const correctIndex = Number.isFinite(rawCorrect)
+    ? Math.min(3, Math.max(0, Math.round(rawCorrect)))
+    : 0;
+
+  return {
+    id: String(data.questionId ?? docId),
+    track,
+    category,
+    discipline,
+    yearTag: String(data.yearTag ?? 'Admin Question'),
+    prompt: String(data.prompt ?? ''),
+    options,
+    correctIndex,
+    explanation: String(data.explanation ?? ''),
+    createdByUid: String(data.createdByUid ?? ''),
+    createdAtMs: toTimestampMs(data.createdAt),
+    updatedAtMs: toTimestampMs(data.updatedAt),
+    isCustom: true,
+  };
+}
+
+export function subscribeCustomQuizQuestions(
+  onData: (questions: CustomQuizQuestionRecord[]) => void,
+): () => void {
+  const q = query(
+    collection(db, 'quizQuestions'),
+    orderBy('createdAt', 'asc'),
+    limit(200),
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const list = snap.docs.map((docSnap) =>
+        mapQuizQuestionDoc(docSnap.id, docSnap.data()),
+      );
+      onData(list);
+    },
+    () => {
+      onData([]);
+    },
+  );
+}
+
+export async function saveCustomQuizQuestion(
+  adminUser: User,
+  input: SaveQuizQuestionInput,
+): Promise<CustomQuizQuestionRecord> {
+  if (!adminUser.emailVerified) {
+    throw new Error('Verified admin account required to manage quiz questions.');
+  }
+
+  const prompt = input.prompt.trim().slice(0, 1000);
+  if (prompt.length < 5) {
+    throw new Error('Question prompt must be at least 5 characters.');
+  }
+  const yearTag = (input.yearTag.trim() || 'Admin Quiz').slice(0, 60);
+  const options: [string, string, string, string] = [
+    input.options[0].trim().slice(0, 300),
+    input.options[1].trim().slice(0, 300),
+    input.options[2].trim().slice(0, 300),
+    input.options[3].trim().slice(0, 300),
+  ];
+  if (options.some((opt) => opt.length < 1)) {
+    throw new Error('All 4 answer options are required.');
+  }
+  const correctIndex = Math.min(3, Math.max(0, Math.round(input.correctIndex)));
+  const explanation = input.explanation.trim().slice(0, 1500);
+  const track: QuizTrack = input.track === 'monthly' ? 'monthly' : 'weekly';
+  const category: OlympiadCategory =
+    input.category === 'Primary' || input.category === 'Secondary'
+      ? input.category
+      : 'Junior';
+  const discipline: Discipline =
+    input.discipline === 'Chemistry' || input.discipline === 'Biology'
+      ? input.discipline
+      : 'Physics';
+
+  const existingCleanId = input.id ? sanitizeOptionalDocId(input.id) : '';
+  const questionId =
+    existingCleanId ||
+    `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const ref = doc(db, 'quizQuestions', questionId);
+  const path = `quizQuestions/${questionId}`;
+
+  try {
+    if (existingCleanId) {
+      await updateDoc(ref, {
+        track,
+        category,
+        discipline,
+        yearTag,
+        prompt,
+        options,
+        correctIndex,
+        explanation,
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(ref, {
+        questionId,
+        track,
+        category,
+        discipline,
+        yearTag,
+        prompt,
+        options,
+        correctIndex,
+        explanation,
+        createdByUid: adminUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return {
+      id: questionId,
+      track,
+      category,
+      discipline,
+      yearTag,
+      prompt,
+      options,
+      correctIndex,
+      explanation,
+      createdByUid: adminUser.uid,
+      createdAtMs: Date.now(),
+      updatedAtMs: Date.now(),
+      isCustom: true,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteCustomQuizQuestion(
+  questionId: string,
+): Promise<void> {
+  const cleanId = sanitizeOptionalDocId(questionId);
+  if (!cleanId) throw new Error('Invalid question ID.');
+  const path = `quizQuestions/${cleanId}`;
+  try {
+    await deleteDoc(doc(db, 'quizQuestions', cleanId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
 
 

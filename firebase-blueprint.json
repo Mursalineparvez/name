@@ -733,6 +733,11 @@
           "type": "integer",
           "description": "Total correctly answered quiz questions."
         },
+        "adminRemark": {
+          "type": "string",
+          "description": "Optional personal remark/comment written by an administrator for this participant.",
+          "maxLength": 600
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -849,6 +854,158 @@
         }
       },
       "required": ["period", "lastSeq", "updatedAt"]
+    },
+    "QuizSettings": {
+      "title": "QuizSettings",
+      "description": "Public Quiz Arena configuration controlled by verified administrators: timing, schedule window, result publication toggle, and global comment.",
+      "type": "object",
+      "properties": {
+        "durationMinutes": {
+          "type": "integer",
+          "description": "Countdown timer duration in minutes (1-180)."
+        },
+        "startsAt": {
+          "type": "string",
+          "description": "Optional schedule start datetime string (<= 40 chars).",
+          "maxLength": 40
+        },
+        "endsAt": {
+          "type": "string",
+          "description": "Optional schedule end datetime string (<= 40 chars).",
+          "maxLength": 40
+        },
+        "resultsPublished": {
+          "type": "boolean",
+          "description": "When true, right answers, explanations, and scores are revealed to participants."
+        },
+        "publishedAt": {
+          "type": "string",
+          "description": "Optional ISO timestamp string when results were published.",
+          "maxLength": 40
+        },
+        "adminComment": {
+          "type": "string",
+          "description": "Global admin announcement or remark shown with quiz results.",
+          "maxLength": 1000
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "UID of admin who last updated settings.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "description": "Email of admin who last updated settings.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last settings update."
+        }
+      },
+      "required": [
+        "durationMinutes",
+        "startsAt",
+        "endsAt",
+        "resultsPublished",
+        "publishedAt",
+        "adminComment",
+        "updatedByUid",
+        "updatedByEmail",
+        "updatedAt"
+      ]
+    },
+    "QuizQuestionDoc": {
+      "title": "QuizQuestionDoc",
+      "description": "Admin-managed custom quiz question stored in Firestore and merged into the Quiz Arena bank.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "Unique question document identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "track": {
+          "type": "string",
+          "enum": ["weekly", "monthly"],
+          "description": "Quiz track containing the question."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Primary", "Junior", "Secondary"],
+          "description": "Olympiad category."
+        },
+        "discipline": {
+          "type": "string",
+          "enum": ["Physics", "Chemistry", "Biology"],
+          "description": "Science discipline."
+        },
+        "yearTag": {
+          "type": "string",
+          "description": "Short tag displayed on the question card.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Question statement.",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "options": {
+          "type": "array",
+          "description": "Four multiple-choice option strings.",
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the correct option (0-3)."
+        },
+        "explanation": {
+          "type": "string",
+          "description": "Scientific explanation revealed after admin publishes results.",
+          "maxLength": 1500
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "UID of admin who created the question.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "questionId",
+        "track",
+        "category",
+        "discipline",
+        "yearTag",
+        "prompt",
+        "options",
+        "correctIndex",
+        "explanation",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -887,6 +1044,10 @@
     "/quizCounters/{period}": {
       "schema": { "$ref": "#/entities/QuizIdCounter" },
       "description": "Monthly atomic counters for assigning sequential 8-digit YYMM + 4-digit Participant IDs."
+    },
+    "/quizQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuizQuestionDoc" },
+      "description": "Admin-managed custom quiz questions merged with the built-in Quiz Arena bank."
     }
   }
 }

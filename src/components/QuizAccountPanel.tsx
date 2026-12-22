@@ -10,6 +10,8 @@ import {
   Lock,
   LogIn,
   LogOut,
+  MessageSquareText,
+  Save,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -36,6 +38,7 @@ import {
   saveMyQuizParticipant,
   signInWithGoogle,
   signOutAccount,
+  updateQuizParticipantRemarkByAdmin,
   updateQuizParticipantStatusByAdmin,
   type BangladeshDivision,
   type QuizGender,
@@ -614,22 +617,49 @@ function ParticipantProfileForm({
 export function ParticipantProfileShowTable({
   record,
   isAdminView = false,
+  resultsPublished = false,
   onToggleStatus,
   onDelete,
+  onSaveRemark,
   busyUid,
 }: {
   record: QuizParticipantRecord;
   isAdminView?: boolean;
+  resultsPublished?: boolean;
   onToggleStatus?: (rec: QuizParticipantRecord) => void;
   onDelete?: (rec: QuizParticipantRecord) => void;
+  onSaveRemark?: (rec: QuizParticipantRecord, remark: string) => Promise<void>;
   busyUid?: string | null;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [remarkDraft, setRemarkDraft] = useState(record.adminRemark ?? '');
+  const [savingRemark, setSavingRemark] = useState(false);
+  const [remarkSavedMsg, setRemarkSavedMsg] = useState('');
+  const [remarkErrorMsg, setRemarkErrorMsg] = useState('');
   const busy = busyUid === record.uid;
+  const canSeeScore = resultsPublished || isAdminView;
 
   useEffect(() => {
     setConfirmDelete(false);
-  }, [record.uid]);
+    setRemarkDraft(record.adminRemark ?? '');
+    setRemarkSavedMsg('');
+    setRemarkErrorMsg('');
+  }, [record.uid, record.adminRemark]);
+
+  async function handleSubmitRemark() {
+    if (!onSaveRemark || savingRemark) return;
+    setSavingRemark(true);
+    setRemarkSavedMsg('');
+    setRemarkErrorMsg('');
+    try {
+      await onSaveRemark(record, remarkDraft);
+      setRemarkSavedMsg('Remark saved.');
+    } catch (err) {
+      setRemarkErrorMsg(extractReadableError(err));
+    } finally {
+      setSavingRemark(false);
+    }
+  }
 
   const rows: { label: string; value: ReactNode }[] = [
     {
@@ -683,12 +713,28 @@ export function ParticipantProfileShowTable({
     },
     {
       label: 'Quiz Score',
-      value: (
+      value: canSeeScore ? (
         <span className="font-mono text-xs font-semibold tabular-nums text-primary">
           {record.totalCorrect} correct / {record.totalAttempted} solved
         </span>
+      ) : (
+        <span className="font-mono text-xs font-medium text-muted-foreground">
+          {record.totalAttempted} solved · Result pending publication
+        </span>
       ),
     },
+    ...(record.adminRemark
+      ? [
+          {
+            label: 'Admin Remark (মন্তব্য)',
+            value: (
+              <span className="whitespace-pre-wrap text-xs font-medium leading-relaxed text-foreground">
+                {record.adminRemark}
+              </span>
+            ),
+          },
+        ]
+      : []),
     {
       label: 'Status',
       value:
@@ -752,6 +798,55 @@ export function ParticipantProfileShowTable({
           </tbody>
         </table>
       </div>
+
+      {isAdminView && onSaveRemark && (
+        <div className="space-y-2.5 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <MessageSquareText className="h-4 w-4 text-primary" />
+              <span>Write Admin Remark / মন্তব্য for {record.name}</span>
+            </div>
+            <span className="font-mono text-[10px] text-muted-foreground">
+              {remarkDraft.length}/600
+            </span>
+          </div>
+          <textarea
+            rows={2}
+            maxLength={600}
+            value={remarkDraft}
+            onChange={(e) => {
+              setRemarkDraft(e.target.value);
+              if (remarkSavedMsg) setRemarkSavedMsg('');
+            }}
+            placeholder="Write a personal comment or feedback shown on this participant's dashboard..."
+            className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`text-[11px] font-medium ${
+                remarkErrorMsg
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-emerald-700 dark:text-emerald-400'
+              }`}
+            >
+              {remarkErrorMsg || remarkSavedMsg}
+            </span>
+            <button
+              type="button"
+              disabled={savingRemark || busy}
+              onClick={() => void handleSubmitRemark()}
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              {savingRemark ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Save className="h-3.5 w-3.5" />
+              )}
+              <span>Save Remark</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {isAdminView && onToggleStatus && onDelete && (
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -1043,6 +1138,8 @@ export function QuizAccountModal({
   user,
   participant,
   isAdmin,
+  resultsPublished = false,
+  adminGlobalComment = '',
   onClose,
   onParticipantUpdated,
 }: {
@@ -1051,6 +1148,8 @@ export function QuizAccountModal({
   user: User;
   participant: QuizParticipantRecord;
   isAdmin: boolean;
+  resultsPublished?: boolean;
+  adminGlobalComment?: string;
   onClose: () => void;
   onParticipantUpdated: (next: QuizParticipantRecord) => void;
 }) {
@@ -1146,6 +1245,37 @@ export function QuizAccountModal({
       setSelectedAdminUser(null);
     } catch (err) {
       setAdminError(extractReadableError(err));
+    } finally {
+      setBusyUid(null);
+    }
+  }
+
+  async function handleAdminSaveRemark(
+    target: QuizParticipantRecord,
+    remark: string,
+  ) {
+    setBusyUid(target.uid);
+    setAdminError('');
+    const cleanRemark = remark.trim().slice(0, 600);
+    try {
+      await updateQuizParticipantRemarkByAdmin(target.uid, cleanRemark);
+      const updated: QuizParticipantRecord = {
+        ...target,
+        adminRemark: cleanRemark,
+        updatedAtMs: Date.now(),
+      };
+      setAdminUsers((prev) =>
+        prev.map((item) => (item.uid === target.uid ? updated : item)),
+      );
+      setSelectedAdminUser((prev) =>
+        prev && prev.uid === target.uid ? updated : prev,
+      );
+      if (target.uid === participant.uid) {
+        onParticipantUpdated(updated);
+      }
+    } catch (err) {
+      setAdminError(extractReadableError(err));
+      throw err;
     } finally {
       setBusyUid(null);
     }
@@ -1268,7 +1398,27 @@ export function QuizAccountModal({
                   </span>
                 </div>
               )}
-              <ParticipantProfileShowTable record={participant} />
+              {resultsPublished && (
+                <div className="rounded-2xl border border-emerald-500/35 bg-emerald-500/8 p-4 text-xs">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    Official Quiz Result Published
+                  </div>
+                  <div className="mt-1 font-display text-sm font-bold text-foreground">
+                    Your Score: {participant.totalCorrect} correct out of{' '}
+                    {participant.totalAttempted} solved
+                  </div>
+                  {adminGlobalComment && (
+                    <p className="mt-2 whitespace-pre-wrap text-foreground/85 leading-relaxed">
+                      <span className="font-semibold">Admin Comment: </span>
+                      {adminGlobalComment}
+                    </p>
+                  )}
+                </div>
+              )}
+              <ParticipantProfileShowTable
+                record={participant}
+                resultsPublished={resultsPublished}
+              />
             </div>
           )}
 
@@ -1308,9 +1458,13 @@ export function QuizAccountModal({
                   <ParticipantProfileShowTable
                     record={selectedAdminUser}
                     isAdminView
+                    resultsPublished={resultsPublished}
                     busyUid={busyUid}
                     onToggleStatus={(rec) => void handleAdminToggleStatus(rec)}
                     onDelete={(rec) => void handleAdminDelete(rec)}
+                    onSaveRemark={(rec, remark) =>
+                      handleAdminSaveRemark(rec, remark)
+                    }
                   />
                 </div>
               ) : (

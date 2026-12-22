@@ -363,16 +363,55 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
-    // Collection: siteConfig (Public Hero Banner & Registration Window settings)
+    // Validation Blueprint: QuizSettings (siteConfig/quizSettings)
+    function isValidQuizSettings(data) {
+      return data.keys().hasAll([
+        'durationMinutes',
+        'startsAt',
+        'endsAt',
+        'resultsPublished',
+        'publishedAt',
+        'adminComment',
+        'updatedByUid',
+        'updatedByEmail',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'durationMinutes',
+        'startsAt',
+        'endsAt',
+        'resultsPublished',
+        'publishedAt',
+        'adminComment',
+        'updatedByUid',
+        'updatedByEmail',
+        'updatedAt'
+      ])
+      && data.durationMinutes is int
+      && data.durationMinutes >= 1
+      && data.durationMinutes <= 180
+      && data.startsAt is string && data.startsAt.size() <= 40
+      && data.endsAt is string && data.endsAt.size() <= 40
+      && data.resultsPublished is bool
+      && data.publishedAt is string && data.publishedAt.size() <= 40
+      && data.adminComment is string && data.adminComment.size() <= 1000
+      && isValidId(data.updatedByUid)
+      && data.updatedByEmail is string && data.updatedByEmail.size() >= 3 && data.updatedByEmail.size() <= 120
+      && data.updatedAt is timestamp;
+    }
+
+    // Collection: siteConfig (Public Hero Banner, Registration Window & Quiz Settings)
     match /siteConfig/{docId} {
       allow get: if isValidId(docId);
       allow list: if false;
       allow create, update: if isValidId(docId)
-        && docId == 'heroBanner'
         && isAdmin()
-        && isValidHeroBannerConfig(incoming())
         && incoming().updatedByUid == request.auth.uid
-        && incoming().updatedAt == request.time;
+        && incoming().updatedAt == request.time
+        && (
+          (docId == 'heroBanner' && isValidHeroBannerConfig(incoming()))
+          || (docId == 'quizSettings' && isValidQuizSettings(incoming()))
+        );
       allow delete: if false;
     }
 
@@ -594,6 +633,7 @@ service cloud.firestore {
         'lastLoginAt',
         'totalAttempted',
         'totalCorrect',
+        'adminRemark',
         'createdAt',
         'updatedAt'
       ])
@@ -626,6 +666,7 @@ service cloud.firestore {
       && data.lastLoginAt is timestamp
       && data.totalAttempted is int && data.totalAttempted >= 0 && data.totalAttempted <= 5000
       && data.totalCorrect is int && data.totalCorrect >= 0 && data.totalCorrect <= data.totalAttempted
+      && (!('adminRemark' in data) || (data.adminRemark is string && data.adminRemark.size() <= 600))
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
     }
@@ -681,6 +722,7 @@ service cloud.firestore {
         && incoming().loginCount == 1
         && incoming().totalAttempted == 0
         && incoming().totalCorrect == 0
+        && (!('adminRemark' in incoming()) || incoming().adminRemark == '')
         && incoming().lastLoginAt == request.time
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
@@ -700,6 +742,7 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'status',
               'category',
+              'adminRemark',
               'updatedAt'
             ])
           )
@@ -796,6 +839,89 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow delete: if false;
+    }
+
+    // Collection: quizQuestions (Admin-managed custom Quiz Arena questions)
+    function isValidQuizDiscipline(val) {
+      return val is string && val in ['Physics', 'Chemistry', 'Biology'];
+    }
+
+    function isValidQuizQuestionOption(val) {
+      return val is string && val.size() >= 1 && val.size() <= 300;
+    }
+
+    function isValidQuizQuestionDoc(data) {
+      return data.keys().hasAll([
+        'questionId',
+        'track',
+        'category',
+        'discipline',
+        'yearTag',
+        'prompt',
+        'options',
+        'correctIndex',
+        'explanation',
+        'createdByUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'questionId',
+        'track',
+        'category',
+        'discipline',
+        'yearTag',
+        'prompt',
+        'options',
+        'correctIndex',
+        'explanation',
+        'createdByUid',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.questionId)
+      && isValidQuizTrack(data.track)
+      && isValidQuizCategory(data.category)
+      && isValidQuizDiscipline(data.discipline)
+      && data.yearTag is string && data.yearTag.size() >= 1 && data.yearTag.size() <= 60
+      && data.prompt is string && data.prompt.size() >= 5 && data.prompt.size() <= 1000
+      && data.options is list
+      && data.options.size() == 4
+      && isValidQuizQuestionOption(data.options[0])
+      && isValidQuizQuestionOption(data.options[1])
+      && isValidQuizQuestionOption(data.options[2])
+      && isValidQuizQuestionOption(data.options[3])
+      && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3
+      && data.explanation is string && data.explanation.size() <= 1500
+      && isValidId(data.createdByUid)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /quizQuestions/{questionId} {
+      allow get, list: if true;
+
+      allow create: if isVerifiedUser()
+        && isAdmin()
+        && isValidId(questionId)
+        && isValidQuizQuestionDoc(incoming())
+        && incoming().questionId == questionId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isAdmin()
+        && isValidId(questionId)
+        && isValidQuizQuestionDoc(incoming())
+        && incoming().questionId == existing().questionId
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isAdmin()
+        && isValidId(questionId);
     }
   }
 }

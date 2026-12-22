@@ -12,13 +12,17 @@ import {
   ChevronRight,
   Clock,
   Dna,
+  Eye,
+  EyeOff,
   FlaskConical,
   Loader2,
   Lock,
+  MessageSquareText,
   Pause,
   Play,
   RotateCcw,
   ShieldAlert,
+  SlidersHorizontal,
   Timer,
   Users,
   X,
@@ -32,15 +36,21 @@ import {
   type QuizTrack,
 } from '../data/bdjsoData';
 import {
+  DEFAULT_QUIZ_SETTINGS,
   checkIsAdminUser,
   fetchMyQuizAttempts,
   fetchMyQuizParticipant,
+  getQuizWindowState,
   hasCompleteQuizParticipantProfile,
   recordMyQuizAttempt,
   recordQuizLoginBump,
   resetMyQuizAttempts,
   subscribeAuthState,
+  subscribeCustomQuizQuestions,
+  subscribeQuizSettings,
+  type CustomQuizQuestionRecord,
   type QuizParticipantRecord,
+  type QuizSettingsRecord,
 } from '../lib/firebase';
 import { SectionEyebrow } from './MotionPrimitives';
 import {
@@ -49,13 +59,15 @@ import {
   QuizAccountSetupCard,
   type AccountModalTab,
 } from './QuizAccountPanel';
+import { QuizAdminModal, type QuizAdminTab } from './QuizAdminModal';
 
 type SubjectFilter = 'All' | Discipline;
 type LevelFilter = 'All' | OlympiadCategory;
 type ArenaMode = 'practice' | 'timed';
 
-const TIMED_SECONDS = 300;
 const DISCIPLINES: Discipline[] = ['Physics', 'Chemistry', 'Biology'];
+const QUIZ_TRACKS: QuizTrack[] = ['weekly', 'monthly'];
+const QUIZ_CATEGORIES: OlympiadCategory[] = ['Primary', 'Junior', 'Secondary'];
 
 const TRACK_META: Record<
   QuizTrack,
@@ -212,7 +224,7 @@ function SampleQuestionPreview({
         <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {question.options.map((opt, idx) => (
             <div
-              key={opt}
+              key={`${question.id}-${idx}`}
               className="flex min-h-[48px] items-center gap-3 rounded-xl border border-border/80 bg-background/70 px-4 py-2.5 text-xs text-muted-foreground sm:text-sm"
             >
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border bg-muted font-mono text-[11px] font-bold text-foreground">
@@ -240,11 +252,19 @@ export function QuizArena({
   const [subject, setSubject] = useState<SubjectFilter>('All');
   const [level, setLevel] = useState<LevelFilter>(presetCategory);
   const [mode, setMode] = useState<ArenaMode>('practice');
-  const [secondsLeft, setSecondsLeft] = useState(TIMED_SECONDS);
+  const [quizSettings, setQuizSettings] = useState<QuizSettingsRecord>(
+    DEFAULT_QUIZ_SETTINGS,
+  );
+  const [customQuestions, setCustomQuestions] = useState<
+    CustomQuizQuestionRecord[]
+  >([]);
+  const timedSecondsTotal = Math.max(60, quizSettings.durationMinutes * 60);
+  const [secondsLeft, setSecondsLeft] = useState(timedSecondsTotal);
   const [timerRunning, setTimerRunning] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [participant, setParticipant] = useState<QuizParticipantRecord | null>(
@@ -258,12 +278,44 @@ export function QuizArena({
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState<AccountModalTab>('profile');
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [adminModalTab, setAdminModalTab] = useState<QuizAdminTab>('settings');
 
   const sessionBumpedUids = useRef<Set<string>>(new Set());
   const appliedInitialCategoryRef = useRef(false);
+  const authRequestIdRef = useRef(0);
+
+  useEffect(() => {
+    const unsubSettings = subscribeQuizSettings((next) => {
+      setQuizSettings(next);
+    });
+    const unsubQuestions = subscribeCustomQuizQuestions((list) => {
+      setCustomQuestions(list);
+    });
+    return () => {
+      unsubSettings();
+      unsubQuestions();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!quizSettings.startsAt && !quizSettings.endsAt) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 15000);
+    return () => window.clearInterval(id);
+  }, [quizSettings.startsAt, quizSettings.endsAt]);
+
+  useEffect(() => {
+    if (!timerRunning) {
+      setSecondsLeft(timedSecondsTotal);
+    }
+  }, [timedSecondsTotal, timerRunning]);
 
   useEffect(() => {
     const unsub = subscribeAuthState((user) => {
+      const reqId = authRequestIdRef.current + 1;
+      authRequestIdRef.current = reqId;
+      const isCurrent = () => authRequestIdRef.current === reqId;
+
       setAuthUser(user);
       if (!user) {
         setParticipant(null);
@@ -275,7 +327,6 @@ export function QuizArena({
         return;
       }
 
-      let active = true;
       setAccountLoading(true);
       setSyncError('');
 
@@ -284,7 +335,7 @@ export function QuizArena({
         checkIsAdminUser(user),
       ])
         .then(async ([profile, adminFlag]) => {
-          if (!active) return;
+          if (!isCurrent()) return;
           setIsAdmin(adminFlag);
 
           if (!profile) {
@@ -304,12 +355,12 @@ export function QuizArena({
               user.uid,
               profile.loginCount,
             );
-            if (active && bumped) {
+            if (isCurrent() && bumped) {
               currentProfile = bumped;
             }
           }
 
-          if (!active) return;
+          if (!isCurrent()) return;
           setParticipant(currentProfile);
 
           if (presetNonce === 0 && !appliedInitialCategoryRef.current) {
@@ -318,7 +369,7 @@ export function QuizArena({
           }
 
           const attempts = await fetchMyQuizAttempts(user.uid);
-          if (!active) return;
+          if (!isCurrent()) return;
           const map: Record<string, number> = {};
           for (const att of attempts) {
             map[att.questionId] = att.selectedIndex;
@@ -326,21 +377,20 @@ export function QuizArena({
           setAnsweredIds(map);
         })
         .catch(() => {
-          if (!active) return;
+          if (!isCurrent()) return;
           setSyncError(
             'Unable to verify your quiz account right now. Please refresh or try again.',
           );
         })
         .finally(() => {
-          if (active) setAccountLoading(false);
+          if (isCurrent()) setAccountLoading(false);
         });
-
-      return () => {
-        active = false;
-      };
     });
 
-    return () => unsub();
+    return () => {
+      authRequestIdRef.current += 1;
+      unsub();
+    };
   }, [presetNonce]);
 
   useEffect(() => {
@@ -364,9 +414,14 @@ export function QuizArena({
     }
   }, [presetNonce, presetTrack, presetCategory]);
 
+  const allQuestions = useMemo<QuizQuestion[]>(
+    () => [...QUIZ_QUESTIONS, ...customQuestions],
+    [customQuestions],
+  );
+
   const trackQuestions = useMemo(
-    () => QUIZ_QUESTIONS.filter((q) => q.track === track),
-    [track],
+    () => allQuestions.filter((q) => q.track === track),
+    [allQuestions, track],
   );
 
   const filteredQuestions = useMemo(() => {
@@ -382,18 +437,27 @@ export function QuizArena({
   }, [track, subject, level]);
 
   const activeQuestion = filteredQuestions[currentIndex] ?? null;
-  const totalAttempted = Object.keys(answeredIds).length;
+  const totalAttempted = useMemo(
+    () =>
+      Object.keys(answeredIds).filter((id) =>
+        allQuestions.some((item) => item.id === id),
+      ).length,
+    [answeredIds, allQuestions],
+  );
   const totalCorrect = useMemo(() => {
     return Object.entries(answeredIds).reduce((acc, [qId, choice]) => {
-      const found = QUIZ_QUESTIONS.find((item) => item.id === qId);
+      const found = allQuestions.find((item) => item.id === qId);
       return found && found.correctIndex === choice ? acc + 1 : acc;
     }, 0);
-  }, [answeredIds]);
+  }, [answeredIds, allQuestions]);
 
   const overallAccuracy =
     totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
   const overallMastery = Math.round(
-    (totalCorrect / Math.max(1, QUIZ_QUESTIONS.length)) * 100,
+    (totalCorrect / Math.max(1, allQuestions.length)) * 100,
+  );
+  const overallSolvedPct = Math.round(
+    (totalAttempted / Math.max(1, allQuestions.length)) * 100,
   );
 
   const filteredSolvedCount = useMemo(
@@ -421,9 +485,62 @@ export function QuizArena({
     });
   }, [trackQuestions, answeredIds]);
 
+  const quizSetStats = useMemo(() => {
+    const sets: {
+      key: string;
+      track: QuizTrack;
+      category: OlympiadCategory;
+      total: number;
+      attempted: number;
+      correct: number;
+      participated: boolean;
+      scorePct: number;
+      solvedPct: number;
+    }[] = [];
+
+    for (const trk of QUIZ_TRACKS) {
+      for (const cat of QUIZ_CATEGORIES) {
+        const subset = allQuestions.filter(
+          (q) => q.track === trk && q.category === cat,
+        );
+        if (subset.length === 0) continue;
+        const attempted = subset.filter(
+          (q) => answeredIds[q.id] !== undefined,
+        ).length;
+        const correct = subset.filter(
+          (q) => answeredIds[q.id] === q.correctIndex,
+        ).length;
+        sets.push({
+          key: `${trk}-${cat}`,
+          track: trk,
+          category: cat,
+          total: subset.length,
+          attempted,
+          correct,
+          participated: attempted > 0,
+          scorePct: Math.round((correct / subset.length) * 100),
+          solvedPct: Math.round((attempted / subset.length) * 100),
+        });
+      }
+    }
+    return sets;
+  }, [allQuestions, answeredIds]);
+
+  const participatedQuizCount = useMemo(
+    () => quizSetStats.filter((item) => item.participated).length,
+    [quizSetStats],
+  );
+
   const previewQuestion = useMemo(() => {
-    return filteredQuestions[0] ?? trackQuestions[0] ?? QUIZ_QUESTIONS[0] ?? null;
-  }, [filteredQuestions, trackQuestions]);
+    return filteredQuestions[0] ?? trackQuestions[0] ?? allQuestions[0] ?? null;
+  }, [filteredQuestions, trackQuestions, allQuestions]);
+
+  const windowState = useMemo(
+    () => getQuizWindowState(quizSettings, nowMs),
+    [quizSettings, nowMs],
+  );
+  const isWindowLocked = !isAdmin && windowState.status !== 'open';
+  const canRevealAnswers = quizSettings.resultsPublished || isAdmin;
 
   const selectedOption = activeQuestion
     ? answeredIds[activeQuestion.id]
@@ -450,6 +567,7 @@ export function QuizArena({
         !activeQuestion ||
         isAnswered ||
         isTimeExpired ||
+        isWindowLocked ||
         !isUnlocked ||
         !authUser ||
         !participant ||
@@ -471,7 +589,7 @@ export function QuizArena({
       const nextAttemptedCount = Object.keys(nextAnswered).length;
       const nextCorrectCount = Object.entries(nextAnswered).reduce(
         (acc, [qId, choice]) => {
-          const found = QUIZ_QUESTIONS.find((item) => item.id === qId);
+          const found = allQuestions.find((item) => item.id === qId);
           return found && found.correctIndex === choice ? acc + 1 : acc;
         },
         0,
@@ -511,11 +629,13 @@ export function QuizArena({
     },
     [
       activeQuestion,
+      allQuestions,
       answeredIds,
       authUser,
       isAnswered,
       isTimeExpired,
       isUnlocked,
+      isWindowLocked,
       mode,
       participant,
       savingAnswer,
@@ -525,7 +645,7 @@ export function QuizArena({
 
   // Keyboard shortcuts: A-D / 1-4 to select, ArrowLeft / ArrowRight to move
   useEffect(() => {
-    if (!isUnlocked || modalOpen || !activeQuestion) return;
+    if (!isUnlocked || modalOpen || adminModalOpen || !activeQuestion) return;
 
     function handleKeyDown(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
@@ -550,7 +670,7 @@ export function QuizArena({
         return;
       }
 
-      if (isAnswered || isTimeExpired || savingAnswer) return;
+      if (isAnswered || isTimeExpired || isWindowLocked || savingAnswer) return;
 
       const map: Record<string, number> = {
         a: 0,
@@ -573,11 +693,13 @@ export function QuizArena({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [
     activeQuestion,
+    adminModalOpen,
     filteredQuestions.length,
     handleSelectOption,
     isAnswered,
     isTimeExpired,
     isUnlocked,
+    isWindowLocked,
     modalOpen,
     savingAnswer,
   ]);
@@ -602,7 +724,7 @@ export function QuizArena({
           : prev,
       );
       setCurrentIndex(0);
-      setSecondsLeft(TIMED_SECONDS);
+      setSecondsLeft(timedSecondsTotal);
       setTimerRunning(false);
     } catch {
       setSyncError('Could not reset quiz progress. Please try again.');
@@ -613,8 +735,8 @@ export function QuizArena({
 
   function handleSwitchMode(nextMode: ArenaMode) {
     setMode(nextMode);
-    setSecondsLeft(TIMED_SECONDS);
-    setTimerRunning(nextMode === 'timed' && isUnlocked);
+    setSecondsLeft(timedSecondsTotal);
+    setTimerRunning(nextMode === 'timed' && isUnlocked && !isWindowLocked);
   }
 
   const subjects: SubjectFilter[] = ['All', 'Physics', 'Chemistry', 'Biology'];
@@ -629,9 +751,417 @@ export function QuizArena({
   return (
     <section
       id="quiz-arena"
-      className="relative border-b border-border bg-background py-10 sm:py-14 lg:py-16"
+      className="relative border-b border-border bg-background py-8 sm:py-12 lg:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* TOP OF QUIZ PAGE: Participant Profile, Overview, Published Result & Admin Remarks */}
+        {!accountLoading && isUnlocked && participant && (
+          <div className="mb-6 space-y-4">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              {/* Participant Profile Summary Card */}
+              <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs lg:col-span-4">
+                <div>
+                  <div className="flex items-center gap-3.5">
+                    <ParticipantAvatarBox
+                      avatarUrl={participant.avatarUrl}
+                      name={participant.name}
+                      size="md"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-display text-base font-bold text-foreground">
+                        {participant.name}
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                        <span className="font-semibold text-primary">
+                          #{participant.username}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{participant.category}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Participation Quick Metrics */}
+                  <div className="mt-4 grid grid-cols-2 gap-3 border-y border-border py-3">
+                    <div>
+                      <div className="text-[11px] font-medium text-muted-foreground">
+                        Quizzes Joined
+                      </div>
+                      <div className="mt-0.5 font-mono text-base font-bold text-foreground tabular-nums">
+                        {participatedQuizCount}
+                        <span className="text-xs font-medium text-muted-foreground">
+                          /{quizSetStats.length}
+                        </span>
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-medium text-muted-foreground">
+                        {canRevealAnswers ? 'Total Score' : 'Result Status'}
+                      </div>
+                      <div className="mt-0.5 font-mono text-base font-bold text-primary tabular-nums">
+                        {canRevealAnswers ? (
+                          <>
+                            {totalCorrect}
+                            <span className="text-xs font-medium text-muted-foreground">
+                              /{allQuestions.length}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                            Pending
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalTab('profile');
+                        setModalOpen(true);
+                      }}
+                      className="inline-flex min-h-[38px] flex-1 cursor-pointer items-center justify-center rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 whitespace-nowrap"
+                    >
+                      My Account
+                    </button>
+                    {isAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAdminModalTab('settings');
+                            setAdminModalOpen(true);
+                          }}
+                          className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 whitespace-nowrap"
+                        >
+                          <SlidersHorizontal className="h-3.5 w-3.5" />
+                          <span>Manage Quiz</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setModalTab('admin');
+                            setModalOpen(true);
+                          }}
+                          className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 whitespace-nowrap"
+                        >
+                          <Users className="h-3.5 w-3.5" />
+                          <span>Users</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {!confirmReset ? (
+                    <button
+                      type="button"
+                      disabled={savingAnswer || totalAttempted === 0}
+                      onClick={() => setConfirmReset(true)}
+                      className="inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-background/70 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-rose-500/40 hover:text-rose-500 disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      <span>Reset Saved Progress</span>
+                    </button>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-1.5">
+                      <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                        Clear all answers?
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => void handleResetProgress()}
+                          className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
+                        >
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmReset(false)}
+                          className="cursor-pointer rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                        >
+                          No
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Quiz Overview & Per-Quiz Breakdown Card */}
+              <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs lg:col-span-8">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                      <span className="font-semibold uppercase tracking-wider text-primary">
+                        Quiz Overview
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {participatedQuizCount} of {quizSetStats.length}{' '}
+                        participated
+                      </span>
+                      {isAdmin && !quizSettings.resultsPublished && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
+                            <EyeOff className="h-3 w-3" />
+                            <span>Hidden from students</span>
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <h2 className="mt-1 font-display text-base font-bold text-foreground sm:text-lg">
+                      {canRevealAnswers
+                        ? 'Overall Mastery & Score by Quiz'
+                        : 'Participation Summary & Submitted Quizzes'}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {canRevealAnswers
+                        ? 'Click any quiz below to jump directly to its questions and review your score.'
+                        : 'Answers are saved securely. Right answers and scores will appear here once published by the admin.'}
+                    </p>
+                  </div>
+
+                  <CircularProgressRing
+                    percent={canRevealAnswers ? overallMastery : overallSolvedPct}
+                    size={74}
+                    stroke={6}
+                    label={`${canRevealAnswers ? overallMastery : overallSolvedPct}%`}
+                    sublabel={canRevealAnswers ? 'score' : 'solved'}
+                  />
+                </div>
+
+                {/* Per-Quiz Score Grid */}
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                  {quizSetStats.map((item) => {
+                    const isActiveSet =
+                      track === item.track && level === item.category;
+                    const progressVal = canRevealAnswers
+                      ? item.scorePct
+                      : item.solvedPct;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => {
+                          setTrack(item.track);
+                          setLevel(item.category);
+                          setSubject('All');
+                        }}
+                        className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 ${
+                          isActiveSet
+                            ? 'border-primary/60 bg-primary/8 ring-1 ring-primary/20'
+                            : item.participated
+                              ? 'border-border bg-background/80 hover:border-primary/40'
+                              : 'border-border/80 bg-muted/30 hover:border-primary/35 hover:bg-background/70'
+                        }`}
+                      >
+                        <div>
+                          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {item.track === 'weekly' ? 'Weekly' : 'Monthly'}
+                          </div>
+                          <div className="mt-0.5 text-xs font-bold text-foreground">
+                            {item.category}
+                          </div>
+                        </div>
+
+                        <div className="mt-3">
+                          <div className="flex items-baseline justify-between gap-1">
+                            <span
+                              className={`font-mono text-sm font-bold tabular-nums ${
+                                item.participated
+                                  ? 'text-primary'
+                                  : 'text-muted-foreground'
+                              }`}
+                            >
+                              {canRevealAnswers
+                                ? `${item.correct}/${item.total}`
+                                : `${item.attempted}/${item.total}`}
+                            </span>
+                            <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                              {item.participated
+                                ? canRevealAnswers
+                                  ? `${item.scorePct}%`
+                                  : 'Saved'
+                                : '—'}
+                            </span>
+                          </div>
+                          <div className="mt-1 text-[10px] text-muted-foreground">
+                            {item.participated
+                              ? canRevealAnswers
+                                ? `${item.attempted}/${item.total} solved`
+                                : 'Pending result'
+                              : 'Not started'}
+                          </div>
+                          <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                item.participated ? 'bg-primary' : 'bg-transparent'
+                              }`}
+                              style={{ width: `${progressVal}%` }}
+                            />
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Compact Subject Breakdown Bars */}
+                <div className="grid grid-cols-3 gap-3 border-t border-border pt-3.5 sm:gap-5">
+                  {disciplineStats.map((item) => {
+                    const meta = DISCIPLINE_META[item.discipline];
+                    const Icon = meta.icon;
+                    const pct = Math.round(
+                      (item.solved / Math.max(1, item.total)) * 100,
+                    );
+                    const isActiveSub = subject === item.discipline;
+                    return (
+                      <button
+                        key={item.discipline}
+                        type="button"
+                        onClick={() =>
+                          setSubject(isActiveSub ? 'All' : item.discipline)
+                        }
+                        className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
+                      >
+                        <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                          <span className="inline-flex min-w-0 items-center gap-1 font-medium text-foreground">
+                            <Icon className={`h-3.5 w-3.5 shrink-0 ${meta.color}`} />
+                            <span className="truncate">{item.discipline}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums sm:text-[11px]">
+                            {canRevealAnswers
+                              ? `${item.correct}/${item.total}`
+                              : `${item.solved}/${item.total}`}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${meta.bar}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Published Result & Admin Comments Banner right on Top User Dashboard */}
+            {(quizSettings.resultsPublished || participant.adminRemark) && (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {quizSettings.resultsPublished && (
+                  <div
+                    className={`rounded-2xl border border-emerald-500/40 bg-emerald-500/8 p-4 sm:p-5 ${
+                      participant.adminRemark ? '' : 'md:col-span-2'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Published Result</span>
+                      </div>
+                      {quizSettings.publishedAt &&
+                        Number.isFinite(Date.parse(quizSettings.publishedAt)) && (
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {new Date(quizSettings.publishedAt).toLocaleString()}
+                          </span>
+                        )}
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+                      <span className="font-display text-lg font-bold text-foreground sm:text-xl">
+                        Score: {totalCorrect}/{allQuestions.length} ({overallMastery}%)
+                      </span>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        Accuracy: {totalAttempted > 0 ? `${overallAccuracy}%` : '—'} ·{' '}
+                        {participatedQuizCount} quiz
+                        {participatedQuizCount === 1 ? '' : 'zes'} joined
+                      </span>
+                    </div>
+                    {quizSettings.adminComment && (
+                      <div className="mt-3 flex items-start gap-2 rounded-xl border border-emerald-500/25 bg-background/80 px-3.5 py-2.5 text-xs text-foreground">
+                        <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <div>
+                          <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                            Admin Comment (মন্তব্য):{' '}
+                          </span>
+                          <span className="whitespace-pre-wrap leading-relaxed">
+                            {quizSettings.adminComment}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {participant.adminRemark && (
+                  <div
+                    className={`rounded-2xl border border-primary/35 bg-primary/8 p-4 sm:p-5 ${
+                      quizSettings.resultsPublished ? '' : 'md:col-span-2'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+                      <MessageSquareText className="h-3.5 w-3.5" />
+                      <span>Personal Admin Remark (মন্তব্য)</span>
+                    </div>
+                    <p className="mt-2 whitespace-pre-wrap text-sm font-medium leading-relaxed text-foreground">
+                      {participant.adminRemark}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Quiz Schedule Window Banner (when admin sets Start/End dates) */}
+        {(quizSettings.startsAt || quizSettings.endsAt) && (
+          <div
+            className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:px-5 ${
+              windowState.status === 'open'
+                ? 'border-emerald-500/35 bg-emerald-500/8 text-foreground'
+                : windowState.status === 'upcoming'
+                  ? 'border-amber-500/40 bg-amber-500/8 text-foreground'
+                  : 'border-rose-500/35 bg-rose-500/8 text-foreground'
+            }`}
+          >
+            <div className="flex items-center gap-2 font-semibold">
+              <Clock className="h-4 w-4 shrink-0 text-primary" />
+              <span>
+                {windowState.status === 'open'
+                  ? 'Quiz Window is Open'
+                  : windowState.status === 'upcoming'
+                    ? 'Quiz Has Not Started Yet'
+                    : 'Quiz Submission Window Has Ended'}
+              </span>
+              {isAdmin && windowState.status !== 'open' && (
+                <span className="font-mono text-[10px] font-bold uppercase text-primary">
+                  (Admin Bypass Active)
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
+              {windowState.startsAtMs !== null && (
+                <span>
+                  Starts: {new Date(windowState.startsAtMs).toLocaleString()}
+                </span>
+              )}
+              {windowState.endsAtMs !== null && (
+                <span>
+                  Ends: {new Date(windowState.endsAtMs).toLocaleString()}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Editorial Hero Banner */}
         <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
           {/* Background photography on right with smooth contrast mask */}
@@ -659,12 +1189,11 @@ export function QuizArena({
                 </h1>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
                   Sharpen conceptual thinking across Physics, Chemistry, and
-                  Biology with Weekly drills, Monthly mocks, and instant
-                  Olympiad explanations.
+                  Biology with Weekly drills, Monthly mocks, and scheduled
+                  Olympiad rounds.
                 </p>
               </div>
 
-              {/* Quick Mode Indicator / Timer Pill inside hero when timed */}
               {mode === 'timed' && isUnlocked && (
                 <div className="flex items-center gap-3 rounded-2xl border border-primary/35 bg-background/90 px-4 py-3 backdrop-blur-xs">
                   <Timer
@@ -674,7 +1203,7 @@ export function QuizArena({
                   />
                   <div>
                     <div className="text-[11px] font-medium text-muted-foreground">
-                      5-Min Sprint
+                      {quizSettings.durationMinutes}-Min Sprint
                     </div>
                     <div
                       className={`font-mono text-xl font-bold leading-none tabular-nums ${
@@ -695,7 +1224,7 @@ export function QuizArena({
                   Question Bank
                 </div>
                 <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                  {QUIZ_QUESTIONS.length}{' '}
+                  {allQuestions.length}{' '}
                   <span className="text-xs font-medium text-muted-foreground">
                     Qs
                   </span>
@@ -706,37 +1235,66 @@ export function QuizArena({
 
               <div>
                 <div className="text-[11px] font-medium text-muted-foreground">
-                  Solved
+                  Submitted
                 </div>
                 <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
                   {totalAttempted}
                   <span className="text-sm font-medium text-muted-foreground">
-                    /{QUIZ_QUESTIONS.length}
+                    /{allQuestions.length}
                   </span>
                 </div>
               </div>
 
               <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
 
-              <div>
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  Correct Answers
-                </div>
-                <div className="mt-0.5 font-mono text-lg font-bold text-primary tabular-nums sm:text-xl">
-                  {totalCorrect}
-                </div>
-              </div>
+              {canRevealAnswers ? (
+                <>
+                  <div>
+                    <div className="text-[11px] font-medium text-muted-foreground">
+                      Correct Answers
+                    </div>
+                    <div className="mt-0.5 font-mono text-lg font-bold text-primary tabular-nums sm:text-xl">
+                      {totalCorrect}
+                    </div>
+                  </div>
 
-              <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
+                  <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
 
-              <div>
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  Accuracy
-                </div>
-                <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                  {totalAttempted > 0 ? `${overallAccuracy}%` : '—'}
-                </div>
-              </div>
+                  <div>
+                    <div className="text-[11px] font-medium text-muted-foreground">
+                      Accuracy
+                    </div>
+                    <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
+                      {totalAttempted > 0 ? `${overallAccuracy}%` : '—'}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <div className="text-[11px] font-medium text-muted-foreground">
+                      Results
+                    </div>
+                    <div className="mt-0.5 font-mono text-sm font-bold text-amber-600 dark:text-amber-400 sm:text-base">
+                      Pending
+                    </div>
+                  </div>
+
+                  <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
+
+                  <div>
+                    <div className="text-[11px] font-medium text-muted-foreground">
+                      Sprint Timer
+                    </div>
+                    <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
+                      {quizSettings.durationMinutes}{' '}
+                      <span className="text-xs font-medium text-muted-foreground">
+                        min
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -746,7 +1304,7 @@ export function QuizArena({
           {(['weekly', 'monthly'] as QuizTrack[]).map((trk) => {
             const active = track === trk;
             const meta = TRACK_META[trk];
-            const subset = QUIZ_QUESTIONS.filter((q) => q.track === trk);
+            const subset = allQuestions.filter((q) => q.track === trk);
             const solvedCount = subset.filter(
               (q) => answeredIds[q.id] !== undefined,
             ).length;
@@ -923,7 +1481,7 @@ export function QuizArena({
               }`}
             >
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>5-Min Sprint</span>
+              <span>{quizSettings.durationMinutes}-Min Sprint</span>
             </button>
           </div>
         </div>
@@ -992,87 +1550,215 @@ export function QuizArena({
             </button>
           </div>
         ) : (
-          /* Two-Zone Interactive Science Arena */
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-            {/* Left Zone: Active Question Canvas */}
-            <div className="min-w-0 space-y-5">
-              {/* Completion / Time-Expired Summary Banner */}
-              {(isTimeExpired || isFilteredSetComplete) && (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="flex flex-col justify-between gap-4 rounded-3xl border border-primary/35 bg-primary/8 p-5 sm:flex-row sm:items-center sm:p-6"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-                      <Award className="h-6 w-6" />
+          /* Full-Width Interactive Question Stage (Overview & Profile moved above) */
+          <div className="mt-6 space-y-5">
+            {/* Completion / Time-Expired Summary Banner */}
+            {(isTimeExpired || isFilteredSetComplete) && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="flex flex-col justify-between gap-4 rounded-3xl border border-primary/35 bg-primary/8 p-5 sm:flex-row sm:items-center sm:p-6"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                    <Award className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                      {isTimeExpired ? 'Sprint Finished' : 'Set Completed'}
                     </div>
-                    <div>
-                      <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
-                        {isTimeExpired ? 'Sprint Finished' : 'Set Completed'}
-                      </div>
-                      <h3 className="mt-0.5 font-display text-lg font-bold text-foreground">
-                        {isTimeExpired
+                    <h3 className="mt-0.5 font-display text-lg font-bold text-foreground">
+                      {canRevealAnswers
+                        ? isTimeExpired
                           ? `Time is up — ${totalCorrect} correct of ${totalAttempted} solved`
-                          : `You finished all ${filteredQuestions.length} questions (${filteredCorrectCount} correct)`}
-                      </h3>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Review explanations below, switch to another track or
-                        category, or reset to practice again.
-                      </p>
+                          : `You finished all ${filteredQuestions.length} questions (${filteredCorrectCount} correct)`
+                        : isTimeExpired
+                          ? `Time is up — ${totalAttempted} answer${totalAttempted === 1 ? '' : 's'} submitted`
+                          : `All ${filteredQuestions.length} answers submitted`}
+                    </h3>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {canRevealAnswers
+                        ? 'Review explanations below, switch to another track or category, or reset to practice again.'
+                        : 'Your answers are saved. Right answers, explanations, and scores will be shown on your dashboard after the admin publishes the results.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setTrack(track === 'weekly' ? 'monthly' : 'weekly')}
+                    className="inline-flex min-h-[38px] cursor-pointer items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:border-primary/40 whitespace-nowrap"
+                  >
+                    Try {track === 'weekly' ? 'Monthly Quiz' : 'Weekly Quiz'}
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Top Question Map & Sprint Clock Bar (Positioned Right Above Questions) */}
+            {(filteredQuestions.length > 0 || mode === 'timed') && (
+              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:px-6">
+                {filteredQuestions.length > 0 && (
+                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-xs font-bold text-foreground">
+                        Question Map
+                      </span>
+                      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                        {filteredSolvedCount}/{filteredQuestions.length}{' '}
+                        {canRevealAnswers ? 'solved' : 'answered'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {filteredQuestions.map((item, idx) => {
+                        const ans = answeredIds[item.id];
+                        const isCur = idx === currentIndex;
+                        const answered = ans !== undefined;
+                        const right =
+                          canRevealAnswers &&
+                          answered &&
+                          ans === item.correctIndex;
+                        const wrong =
+                          canRevealAnswers &&
+                          answered &&
+                          ans !== item.correctIndex;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setCurrentIndex(idx)}
+                            aria-label={`Jump to question ${idx + 1}${
+                              right
+                                ? ' (correct)'
+                                : wrong
+                                  ? ' (incorrect)'
+                                  : answered
+                                    ? ' (answered)'
+                                    : ''
+                            }`}
+                            className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-bold tabular-nums transition-colors ${
+                              isCur
+                                ? 'border-primary bg-primary text-primary-foreground'
+                                : right
+                                  ? 'border-primary/40 bg-primary/12 text-primary'
+                                  : wrong
+                                    ? 'border-rose-500/40 bg-rose-500/12 text-rose-500'
+                                    : answered
+                                      ? 'border-primary/35 bg-primary/10 text-primary'
+                                      : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                            }`}
+                          >
+                            {idx + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                      {canRevealAnswers ? (
+                        <>
+                          <span className="inline-flex items-center gap-1">
+                            <Check className="h-3 w-3 text-primary" />
+                            <span>Correct</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <X className="h-3 w-3 text-rose-500" />
+                            <span>Wrong</span>
+                          </span>
+                        </>
+                      ) : (
+                        <span className="inline-flex items-center gap-1">
+                          <Check className="h-3 w-3 text-primary" />
+                          <span>Answered</span>
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <span className="h-2.5 w-2.5 rounded-sm border border-border bg-background" />
+                        <span>Pending</span>
+                      </span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setTrack(track === 'weekly' ? 'monthly' : 'weekly')}
-                      className="inline-flex min-h-[38px] cursor-pointer items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:border-primary/40 whitespace-nowrap"
-                    >
-                      Try {track === 'weekly' ? 'Monthly Quiz' : 'Weekly Quiz'}
-                    </button>
-                  </div>
-                </motion.div>
-              )}
+                )}
 
-              {activeQuestion ? (
-                <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
-                  {/* Top Progress Hairline */}
-                  <div className="h-1 w-full bg-muted">
-                    <div
-                      className="h-full bg-primary transition-all duration-300"
-                      style={{
-                        width: `${Math.round(
-                          ((currentIndex + 1) /
-                            Math.max(1, filteredQuestions.length)) *
-                            100,
-                        )}%`,
-                      }}
-                    />
-                  </div>
-
-                  {/* Question Header Metadata */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-8">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                {mode === 'timed' && (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/35 bg-primary/6 px-3.5 py-2 sm:justify-end">
+                    <div className="flex items-center gap-2">
+                      <Clock
+                        className={`h-4 w-4 ${
+                          secondsLeft <= 30 ? 'text-rose-500' : 'text-primary'
+                        }`}
+                      />
                       <span
-                        className={`inline-flex items-center gap-1.5 font-semibold ${
-                          activeDisciplineMeta?.color ?? 'text-primary'
+                        className={`font-mono text-base font-bold tabular-nums ${
+                          secondsLeft <= 30 ? 'text-rose-500' : 'text-foreground'
                         }`}
                       >
-                        <ActiveDisciplineIcon className="h-4 w-4" aria-hidden="true" />
-                        <span>{activeQuestion.discipline}</span>
+                        {formatCountdown(secondsLeft)}
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{activeQuestion.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{activeQuestion.yearTag}</span>
                     </div>
-                    <div className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
-                      Question{' '}
-                      <span className="text-foreground">{currentIndex + 1}</span>{' '}
-                      of {filteredQuestions.length}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setTimerRunning((r) => !r)}
+                      disabled={secondsLeft === 0}
+                      className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground hover:border-primary/40 disabled:opacity-45"
+                    >
+                      {timerRunning ? (
+                        <>
+                          <Pause className="h-3 w-3" />
+                          <span>Pause</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-3 w-3" />
+                          <span>Resume</span>
+                        </>
+                      )}
+                    </button>
                   </div>
+                )}
+              </div>
+            )}
+
+            {activeQuestion ? (
+              <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
+                {/* Top Progress Hairline */}
+                <div className="h-1 w-full bg-muted">
+                  <div
+                    className="h-full bg-primary transition-all duration-300"
+                    style={{
+                      width: `${Math.round(
+                        ((currentIndex + 1) /
+                          Math.max(1, filteredQuestions.length)) *
+                          100,
+                      )}%`,
+                    }}
+                  />
+                </div>
+
+                {/* Question Header Metadata */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-8">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    <span
+                      className={`inline-flex items-center gap-1.5 font-semibold ${
+                        activeDisciplineMeta?.color ?? 'text-primary'
+                      }`}
+                    >
+                      <ActiveDisciplineIcon className="h-4 w-4" aria-hidden="true" />
+                      <span>{activeQuestion.discipline}</span>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeQuestion.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{activeQuestion.yearTag}</span>
+                  </div>
+                  <div className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+                    Question{' '}
+                    <span className="text-foreground">{currentIndex + 1}</span>{' '}
+                    of {filteredQuestions.length}
+                  </div>
+                </div>
 
                   {/* Animated Question Body */}
                   <div className="p-5 sm:p-8">
@@ -1101,32 +1787,53 @@ export function QuizArena({
                               'border-border bg-card text-muted-foreground group-hover:border-primary/40 group-hover:text-primary';
 
                             if (isAnswered) {
-                              if (isRightOption) {
-                                cardClasses =
-                                  'border-primary bg-primary/10 text-foreground font-semibold';
-                                keycapClasses =
-                                  'border-primary bg-primary text-primary-foreground';
-                              } else if (isSelected && !isRightOption) {
-                                cardClasses =
-                                  'border-rose-500/75 bg-rose-500/10 text-foreground';
-                                keycapClasses =
-                                  'border-rose-500 bg-rose-500 text-white';
+                              if (canRevealAnswers) {
+                                if (isRightOption) {
+                                  cardClasses =
+                                    'border-primary bg-primary/10 text-foreground font-semibold';
+                                  keycapClasses =
+                                    'border-primary bg-primary text-primary-foreground';
+                                } else if (isSelected && !isRightOption) {
+                                  cardClasses =
+                                    'border-rose-500/75 bg-rose-500/10 text-foreground';
+                                  keycapClasses =
+                                    'border-rose-500 bg-rose-500 text-white';
+                                } else {
+                                  cardClasses =
+                                    'border-border/50 bg-muted/35 text-muted-foreground';
+                                  keycapClasses =
+                                    'border-border/60 bg-muted text-muted-foreground';
+                                }
                               } else {
-                                cardClasses =
-                                  'border-border/50 bg-muted/35 text-muted-foreground';
-                                keycapClasses =
-                                  'border-border/60 bg-muted text-muted-foreground';
+                                // Results hidden until admin publishes: neutral submitted state
+                                if (isSelected) {
+                                  cardClasses =
+                                    'border-primary/65 bg-primary/8 text-foreground font-semibold';
+                                  keycapClasses =
+                                    'border-primary bg-primary text-primary-foreground';
+                                } else {
+                                  cardClasses =
+                                    'border-border/50 bg-muted/30 text-muted-foreground';
+                                  keycapClasses =
+                                    'border-border/60 bg-muted text-muted-foreground';
+                                }
                               }
                             }
 
+                            const disabledBtn =
+                              isAnswered ||
+                              isTimeExpired ||
+                              isWindowLocked ||
+                              savingAnswer;
+
                             return (
                               <button
-                                key={opt}
+                                key={`${activeQuestion.id}-${idx}`}
                                 type="button"
-                                disabled={isAnswered || isTimeExpired || savingAnswer}
+                                disabled={disabledBtn}
                                 onClick={() => void handleSelectOption(idx)}
                                 className={`group flex min-h-[60px] items-start justify-between gap-3 rounded-2xl border p-4 text-left text-sm transition-all duration-150 ${
-                                  isAnswered || isTimeExpired || savingAnswer
+                                  disabledBtn
                                     ? 'cursor-default'
                                     : 'cursor-pointer active:scale-[0.99]'
                                 } ${cardClasses}`}
@@ -1140,74 +1847,131 @@ export function QuizArena({
                                   <span className="pt-0.5 leading-snug">{opt}</span>
                                 </span>
 
-                                {isAnswered && isRightOption && (
+                                {isAnswered && canRevealAnswers && isRightOption && (
                                   <Check
                                     className="mt-1 h-4 w-4 shrink-0 text-primary"
                                     aria-label="Correct option"
                                   />
                                 )}
-                                {isAnswered && isSelected && !isRightOption && (
-                                  <X
-                                    className="mt-1 h-4 w-4 shrink-0 text-rose-500"
-                                    aria-label="Incorrect option"
-                                  />
+                                {isAnswered &&
+                                  canRevealAnswers &&
+                                  isSelected &&
+                                  !isRightOption && (
+                                    <X
+                                      className="mt-1 h-4 w-4 shrink-0 text-rose-500"
+                                      aria-label="Incorrect option"
+                                    />
+                                  )}
+                                {isAnswered && !canRevealAnswers && isSelected && (
+                                  <span className="mt-1 shrink-0 font-mono text-[10px] font-semibold uppercase text-primary">
+                                    Saved
+                                  </span>
                                 )}
                               </button>
                             );
                           })}
                         </div>
 
-                        {/* Instant Scientific Explanation */}
+                        {/* Feedback Panel: Hidden Right Answer vs Revealed Explanation */}
                         {isAnswered && (
                           <motion.div
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.2 }}
                             className={`mt-6 rounded-2xl border p-5 ${
-                              isCorrect
-                                ? 'border-primary/35 bg-primary/8'
-                                : 'border-rose-500/35 bg-rose-500/8'
+                              !canRevealAnswers
+                                ? 'border-border bg-muted/40'
+                                : isCorrect
+                                  ? 'border-primary/35 bg-primary/8'
+                                  : 'border-rose-500/35 bg-rose-500/8'
                             }`}
                           >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 text-sm font-bold">
-                                {isCorrect ? (
-                                  <>
-                                    <Check className="h-4 w-4 text-primary" />
-                                    <span className="text-primary">
-                                      Correct Answer — Explanation
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <X className="h-4 w-4 text-rose-500" />
-                                    <span className="text-rose-600 dark:text-rose-400">
-                                      Incorrect — Correct Option:{' '}
-                                      {String.fromCharCode(
-                                        65 + activeQuestion.correctIndex,
-                                      )}
-                                    </span>
-                                  </>
+                            {canRevealAnswers ? (
+                              <>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                                    {isCorrect ? (
+                                      <>
+                                        <Check className="h-4 w-4 text-primary" />
+                                        <span className="text-primary">
+                                          Correct Answer — Explanation
+                                        </span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <X className="h-4 w-4 text-rose-500" />
+                                        <span className="text-rose-600 dark:text-rose-400">
+                                          Incorrect — Correct Option:{' '}
+                                          {String.fromCharCode(
+                                            65 + activeQuestion.correctIndex,
+                                          )}
+                                        </span>
+                                      </>
+                                    )}
+                                    {isAdmin && !quizSettings.resultsPublished && (
+                                      <span className="font-mono text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">
+                                        (Admin Preview Only)
+                                      </span>
+                                    )}
+                                  </div>
+                                  {currentIndex < filteredQuestions.length - 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setCurrentIndex((i) =>
+                                          Math.min(
+                                            filteredQuestions.length - 1,
+                                            i + 1,
+                                          ),
+                                        )
+                                      }
+                                      className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                                    >
+                                      <span>Continue</span>
+                                      <ChevronRight className="h-3.5 w-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                                {activeQuestion.explanation && (
+                                  <p className="mt-2.5 text-sm leading-relaxed text-foreground/85">
+                                    {activeQuestion.explanation}
+                                  </p>
+                                )}
+                              </>
+                            ) : (
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-start gap-2.5">
+                                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                  <div>
+                                    <div className="text-sm font-bold text-foreground">
+                                      Answer Submitted
+                                    </div>
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                      Right answer and explanation are hidden for
+                                      now and will appear after the admin publishes
+                                      the results.
+                                    </p>
+                                  </div>
+                                </div>
+                                {currentIndex < filteredQuestions.length - 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setCurrentIndex((i) =>
+                                        Math.min(
+                                          filteredQuestions.length - 1,
+                                          i + 1,
+                                        ),
+                                      )
+                                    }
+                                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                                  >
+                                    <span>Continue</span>
+                                    <ChevronRight className="h-3.5 w-3.5" />
+                                  </button>
                                 )}
                               </div>
-                              {currentIndex < filteredQuestions.length - 1 && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setCurrentIndex((i) =>
-                                      Math.min(filteredQuestions.length - 1, i + 1),
-                                    )
-                                  }
-                                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                                >
-                                  <span>Continue</span>
-                                  <ChevronRight className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                            </div>
-                            <p className="mt-2.5 text-sm leading-relaxed text-foreground/85">
-                              {activeQuestion.explanation}
-                            </p>
+                            )}
                           </motion.div>
                         )}
                       </motion.div>
@@ -1261,265 +2025,7 @@ export function QuizArena({
                     Show All Questions
                   </button>
                 </div>
-              )}
-            </div>
-
-            {/* Right Zone: Control & Progress Deck */}
-            <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-              {/* Compact Participant Profile Card */}
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-center gap-3">
-                  <ParticipantAvatarBox
-                    avatarUrl={participant.avatarUrl}
-                    name={participant.name}
-                    size="md"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-display text-sm font-bold text-foreground">
-                      {participant.name}
-                    </div>
-                    <div className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
-                      <span className="font-semibold text-primary">
-                        #{participant.username}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{participant.category}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-3.5 flex items-center gap-2 border-t border-border pt-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModalTab('profile');
-                      setModalOpen(true);
-                    }}
-                    className="inline-flex min-h-[36px] flex-1 cursor-pointer items-center justify-center rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 whitespace-nowrap"
-                  >
-                    My Account
-                  </button>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setModalTab('admin');
-                        setModalOpen(true);
-                      }}
-                      className="inline-flex min-h-[36px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 whitespace-nowrap"
-                    >
-                      <Users className="h-3.5 w-3.5" />
-                      <span>Users</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Timed Sprint Control Card (visible in Timed Mode) */}
-              {mode === 'timed' && (
-                <div className="rounded-2xl border border-primary/35 bg-card p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                      <Clock className="h-4 w-4 text-primary" />
-                      <span>Sprint Clock</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setTimerRunning((r) => !r)}
-                      disabled={secondsLeft === 0}
-                      className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2.5 py-1 text-[11px] font-semibold text-foreground hover:border-primary/40 disabled:opacity-45"
-                    >
-                      {timerRunning ? (
-                        <>
-                          <Pause className="h-3 w-3" />
-                          <span>Pause</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-3 w-3" />
-                          <span>Resume</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  <div
-                    className={`mt-2 font-mono text-2xl font-bold tabular-nums ${
-                      secondsLeft <= 30 ? 'text-rose-500' : 'text-foreground'
-                    }`}
-                  >
-                    {formatCountdown(secondsLeft)}
-                  </div>
-                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        secondsLeft <= 30 ? 'bg-rose-500' : 'bg-primary'
-                      }`}
-                      style={{
-                        width: `${Math.round((secondsLeft / TIMED_SECONDS) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Question Navigator Map */}
-              {filteredQuestions.length > 0 && (
-                <div className="rounded-2xl border border-border bg-card p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-foreground">
-                      Question Map
-                    </span>
-                    <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                      {filteredSolvedCount}/{filteredQuestions.length} solved
-                    </span>
-                  </div>
-                  <div className="mt-3 grid grid-cols-6 gap-1.5 sm:grid-cols-9 lg:grid-cols-5">
-                    {filteredQuestions.map((item, idx) => {
-                      const ans = answeredIds[item.id];
-                      const isCur = idx === currentIndex;
-                      const right =
-                        ans !== undefined && ans === item.correctIndex;
-                      const wrong =
-                        ans !== undefined && ans !== item.correctIndex;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setCurrentIndex(idx)}
-                          aria-label={`Jump to question ${idx + 1}${
-                            right
-                              ? ' (correct)'
-                              : wrong
-                                ? ' (incorrect)'
-                                : ''
-                          }`}
-                          className={`inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-bold tabular-nums transition-colors ${
-                            isCur
-                              ? 'border-primary bg-primary text-primary-foreground'
-                              : right
-                                ? 'border-primary/40 bg-primary/12 text-primary'
-                                : wrong
-                                  ? 'border-rose-500/40 bg-rose-500/12 text-rose-500'
-                                  : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
-                          }`}
-                        >
-                          {idx + 1}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <Check className="h-3 w-3 text-primary" />
-                      <span>Correct</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <X className="h-3 w-3 text-rose-500" />
-                      <span>Wrong</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="h-2.5 w-2.5 rounded-sm border border-border bg-background" />
-                      <span>Pending</span>
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Mastery Ring & Subject Breakdown */}
-              <div className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <div className="text-xs font-bold text-foreground">
-                      Overall Mastery
-                    </div>
-                    <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                      {totalCorrect} correct out of {QUIZ_QUESTIONS.length} total
-                      questions across both tracks.
-                    </p>
-                  </div>
-                  <CircularProgressRing
-                    percent={overallMastery}
-                    size={76}
-                    stroke={6}
-                    label={`${overallMastery}%`}
-                    sublabel="score"
-                  />
-                </div>
-
-                <div className="mt-4 space-y-2.5 border-t border-border pt-3.5">
-                  {disciplineStats.map((item) => {
-                    const meta = DISCIPLINE_META[item.discipline];
-                    const Icon = meta.icon;
-                    const pct = Math.round(
-                      (item.solved / Math.max(1, item.total)) * 100,
-                    );
-                    const isActiveSub = subject === item.discipline;
-                    return (
-                      <button
-                        key={item.discipline}
-                        type="button"
-                        onClick={() =>
-                          setSubject(isActiveSub ? 'All' : item.discipline)
-                        }
-                        className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
-                      >
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                            <Icon className={`h-3.5 w-3.5 ${meta.color}`} />
-                            <span>{item.discipline}</span>
-                          </span>
-                          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                            {item.solved}/{item.total}
-                          </span>
-                        </div>
-                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                          <div
-                            className={`h-full rounded-full transition-all duration-300 ${meta.bar}`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Safe Reset Control */}
-                <div className="mt-4 border-t border-border pt-3">
-                  {!confirmReset ? (
-                    <button
-                      type="button"
-                      disabled={savingAnswer || totalAttempted === 0}
-                      onClick={() => setConfirmReset(true)}
-                      className="inline-flex min-h-[36px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-rose-500/40 hover:text-rose-500 disabled:cursor-not-allowed disabled:opacity-45"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      <span>Reset Saved Progress</span>
-                    </button>
-                  ) : (
-                    <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-2">
-                      <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                        Clear all?
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => void handleResetProgress()}
-                          className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
-                        >
-                          Yes
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmReset(false)}
-                          className="cursor-pointer rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground"
-                        >
-                          No
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </aside>
+            )}
           </div>
         )}
       </div>
@@ -1531,8 +2037,27 @@ export function QuizArena({
           user={authUser}
           participant={participant}
           isAdmin={isAdmin}
+          resultsPublished={quizSettings.resultsPublished}
+          adminGlobalComment={quizSettings.adminComment}
           onClose={() => setModalOpen(false)}
           onParticipantUpdated={(updated) => setParticipant(updated)}
+        />
+      )}
+
+      {authUser && isAdmin && (
+        <QuizAdminModal
+          open={adminModalOpen}
+          initialTab={adminModalTab}
+          adminUser={authUser}
+          settings={quizSettings}
+          customQuestions={customQuestions}
+          builtInQuestionCount={QUIZ_QUESTIONS.length}
+          onClose={() => setAdminModalOpen(false)}
+          onOpenUsersTab={() => {
+            setModalTab('admin');
+            setModalOpen(true);
+          }}
+          onSettingsSaved={(saved) => setQuizSettings(saved)}
         />
       )}
     </section>
