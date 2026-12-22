@@ -684,6 +684,10 @@ service cloud.firestore {
       return val is string && val in ['Bangla', 'English'];
     }
 
+    function isValidQuizMedium(val) {
+      return val is string && val in ['Bangla Medium', 'English Version', 'English Medium'];
+    }
+
     function isValidQuizTrack(val) {
       return val is string && val in ['weekly', 'monthly'];
     }
@@ -748,6 +752,7 @@ service cloud.firestore {
         'bio',
         'avatarUrl',
         'category',
+        'medium',
         'questionLanguage',
         'role',
         'status',
@@ -785,6 +790,7 @@ service cloud.firestore {
       && data.bio is string && data.bio.size() <= 400
       && isValidOptionalHttpsUrl(data.avatarUrl)
       && isValidQuizCategory(data.category)
+      && (!('medium' in data) || isValidQuizMedium(data.medium))
       && (!('questionLanguage' in data) || isValidQuestionLanguage(data.questionLanguage))
       && data.role is string && data.role == 'Participant'
       && isValidQuizParticipantStatus(data.status)
@@ -959,6 +965,7 @@ service cloud.firestore {
               'bio',
               'avatarUrl',
               'category',
+              'medium',
               'questionLanguage',
               'status',
               'adminRemark',
@@ -1016,6 +1023,7 @@ service cloud.firestore {
               'bio',
               'avatarUrl',
               'category',
+              'medium',
               'questionLanguage',
               'loginCount',
               'lastLoginAt',

@@ -7,10 +7,12 @@ import {
   Check,
   CheckCircle2,
   ClipboardCheck,
+  Download,
   Edit3,
   ExternalLink,
   Eye,
   EyeOff,
+  GraduationCap,
   Languages,
   List,
   Loader2,
@@ -33,11 +35,11 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import quizTracksImg from '../assets/images/quiz_science_tracks_1797846552017.jpg';
 import type {
   OlympiadCategory,
   QuestionLanguage,
   QuizQuestion,
+  QuizTrack,
 } from '../data/bdjsoData';
 import {
   CLASS_SUGGESTIONS,
@@ -47,11 +49,16 @@ import {
   getThanasForDistrict,
 } from '../data/bangladeshGeoData';
 import {
+  captureParticipationTelemetry,
+  prefetchParticipationTelemetry,
+} from '../lib/clientTelemetry';
+import {
   approveQuizParticipantResultByStaff,
   BANGLADESH_DIVISIONS,
   clearCachedGmailAccessToken,
   deleteQuizParticipantByAdmin,
   fetchAllQuizParticipantsForAdmin,
+  fetchLatestTelemetryForStaffUsers,
   fetchMyQuizAttempts,
   fetchParticipantTelemetryForStaff,
   getCachedGmailAccessToken,
@@ -70,6 +77,7 @@ import {
   type BangladeshDivision,
   type QuizAttemptRecord,
   type QuizGender,
+  type QuizMedium,
   type QuizParticipantRecord,
   type QuizTelemetryRecord,
   type SaveQuizParticipantInput,
@@ -80,6 +88,12 @@ import {
   MailAuthExpiredError,
   sendGmailMessage,
 } from '../lib/googleMail';
+
+export const QUIZ_MEDIUM_OPTIONS: QuizMedium[] = [
+  'Bangla Medium',
+  'English Version',
+  'English Medium',
+];
 
 const CATEGORY_OPTIONS: { value: OlympiadCategory; label: string }[] = [
   { value: 'Primary', label: 'Primary (Class 3–5)' },
@@ -162,22 +176,24 @@ export function ParticipantAvatarBox({
   );
 }
 
-interface ParticipantFormProps {
-  user: User;
+export interface ParticipantFormProps {
+  user: User | null;
   initialRecord?: QuizParticipantRecord | null;
   defaultCategory?: OlympiadCategory;
   isManagerEdit?: boolean;
   submitLabel: string;
-  onSaved: (saved: QuizParticipantRecord) => void;
+  onSignedIn?: (user: User) => void;
+  onSaved: (saved: QuizParticipantRecord, signedUser?: User) => void;
   onCancel?: () => void;
 }
 
-function ParticipantProfileForm({
+export function ParticipantProfileForm({
   user,
   initialRecord,
   defaultCategory = 'Junior',
   isManagerEdit = false,
   submitLabel,
+  onSignedIn,
   onSaved,
   onCancel,
 }: ParticipantFormProps) {
@@ -185,6 +201,12 @@ function ParticipantProfileForm({
   const [previewId, setPreviewId] = useState(
     initialRecord?.username ?? `${currentPeriod}0001`,
   );
+
+  useEffect(() => {
+    if (!isManagerEdit) {
+      void prefetchParticipationTelemetry();
+    }
+  }, [isManagerEdit]);
 
   useEffect(() => {
     if (initialRecord?.username) {
@@ -205,7 +227,7 @@ function ParticipantProfileForm({
   }, [initialRecord?.username]);
 
   const [name, setName] = useState(
-    initialRecord?.name ?? (isManagerEdit ? '' : user.displayName ?? ''),
+    initialRecord?.name ?? (isManagerEdit ? '' : user?.displayName ?? ''),
   );
   const [mobile, setMobile] = useState(initialRecord?.mobile ?? '');
   const [gender, setGender] = useState<QuizGender>(
@@ -219,6 +241,9 @@ function ParticipantProfileForm({
   );
   const [manualCategory, setManualCategory] = useState<OlympiadCategory>(
     initialRecord?.category ?? defaultCategory,
+  );
+  const [medium, setMedium] = useState<QuizMedium>(
+    initialRecord?.medium ?? 'Bangla Medium',
   );
   const [questionLanguage, setQuestionLanguage] = useState<QuestionLanguage>(
     initialRecord?.questionLanguage ?? 'Bangla',
@@ -234,8 +259,20 @@ function ParticipantProfileForm({
   );
   const [bio, setBio] = useState(initialRecord?.bio ?? '');
   const [avatarUrl, setAvatarUrl] = useState(
-    initialRecord?.avatarUrl ?? (isManagerEdit ? '' : user.photoURL ?? ''),
+    initialRecord?.avatarUrl ?? (isManagerEdit ? '' : user?.photoURL ?? ''),
   );
+
+  // Fill Google name / photo only if user has not entered anything yet
+  useEffect(() => {
+    if (isManagerEdit || !user) return;
+    if (user.displayName) {
+      setName((prev) => (prev.trim() ? prev : user.displayName ?? ''));
+    }
+    if (user.photoURL) {
+      setAvatarUrl((prev) => (prev.trim() ? prev : user.photoURL ?? ''));
+    }
+  }, [isManagerEdit, user]);
+
   const autoDetectedCategory = useMemo(
     () => detectCategoryFromClass(studentClass),
     [studentClass],
@@ -244,6 +281,7 @@ function ParticipantProfileForm({
     ? manualCategory
     : autoDetectedCategory ?? initialRecord?.category ?? defaultCategory;
   const [saving, setSaving] = useState(false);
+  const [signingInGoogle, setSigningInGoogle] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const availableDistricts = useMemo(() => {
@@ -283,21 +321,65 @@ function ParticipantProfileForm({
     setThana('');
   }
 
+  async function handleQuickGoogleConnect() {
+    setErrorMsg('');
+    setSigningInGoogle(true);
+    try {
+      const signed = await signInWithGoogle();
+      onSignedIn?.(signed);
+    } catch (err) {
+      setErrorMsg(extractReadableError(err));
+    } finally {
+      setSigningInGoogle(false);
+    }
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg('');
+
+    if (name.trim().length < 2) {
+      setErrorMsg('Full Name must be at least 2 characters.');
+      return;
+    }
+    if (mobile.trim().length < 6) {
+      setErrorMsg('Please enter a valid mobile number (at least 6 characters).');
+      return;
+    }
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dateOfBirth.trim())) {
+      setErrorMsg('Please select your valid Date Of Birth.');
+      return;
+    }
     if (!isManagerEdit && !autoDetectedCategory) {
       setErrorMsg(
         'Please enter a valid Class (e.g. Class 3–5, Class 6–8, Class 9–11, SSC) to auto-select your category.',
       );
       return;
     }
+    if (school.trim().length < 2) {
+      setErrorMsg('Please enter your School / Institution name.');
+      return;
+    }
     if (!division) {
       setErrorMsg('Please select a Division.');
       return;
     }
+    if (district.trim().length < 2 || thana.trim().length < 2 || areaName.trim().length < 2) {
+      setErrorMsg('Please complete District, Thana / Upazila, and Area.');
+      return;
+    }
+
     setSaving(true);
     try {
+      let activeUser = user;
+      if (!isManagerEdit && !activeUser) {
+        activeUser = await signInWithGoogle();
+        onSignedIn?.(activeUser);
+      }
+
+      const telemetry =
+        !isManagerEdit ? await captureParticipationTelemetry(750) : undefined;
+
       const payload: SaveQuizParticipantInput = {
         name,
         mobile,
@@ -312,13 +394,16 @@ function ParticipantProfileForm({
         bio,
         avatarUrl,
         category: isManagerEdit ? manualCategory : autoDetectedCategory!,
+        medium,
         questionLanguage,
+        telemetry,
       };
+
       const saved =
         isManagerEdit && initialRecord
           ? await updateQuizParticipantInfoByManager(initialRecord.uid, payload)
-          : await saveMyQuizParticipant(user, payload);
-      onSaved(saved);
+          : await saveMyQuizParticipant(activeUser!, payload);
+      onSaved(saved, activeUser ?? undefined);
     } catch (err) {
       setErrorMsg(extractReadableError(err));
     } finally {
@@ -337,26 +422,66 @@ function ParticipantProfileForm({
         </div>
       )}
 
+      {/* Avatar + Google Verification Row */}
       <div className="flex flex-col gap-4 rounded-2xl border border-border bg-muted/30 p-4 sm:flex-row sm:items-center">
         <ParticipantAvatarBox avatarUrl={avatarUrl.trim()} name={name} size="lg" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <label className="block text-xs font-semibold text-foreground">
-            Avatar Photo URL (Optional)
-          </label>
-          <input
-            type="url"
-            value={avatarUrl}
-            onChange={(e) => setAvatarUrl(e.target.value)}
-            placeholder="https://example.com/photo.jpg (or leave blank for default icon)"
-            maxLength={500}
-            className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
-          />
-          <p className="text-[11px] text-muted-foreground">
-            {isManagerEdit && initialRecord ? 'Editing account email: ' : 'Signed in as verified email: '}
-            <span className="font-mono font-semibold text-foreground">
-              {isManagerEdit && initialRecord ? initialRecord.email : user.email}
-            </span>
-          </p>
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background/80 px-3 py-2">
+            {isManagerEdit && initialRecord ? (
+              <div className="text-xs text-muted-foreground">
+                Editing account email:{' '}
+                <span className="font-mono font-semibold text-foreground">
+                  {initialRecord.email}
+                </span>
+              </div>
+            ) : user ? (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-muted-foreground">Verified Google Email:</span>
+                <span className="font-mono font-semibold text-foreground">
+                  {user.email}
+                </span>
+              </div>
+            ) : (
+              <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                <div className="text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground">
+                    Google Email Verification:
+                  </span>{' '}
+                  Sign in now or automatically when you submit this form.
+                </div>
+                <button
+                  type="button"
+                  disabled={signingInGoogle || saving}
+                  onClick={() => void handleQuickGoogleConnect()}
+                  className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95 disabled:opacity-60"
+                >
+                  {signingInGoogle ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <LogIn className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {signingInGoogle ? 'Connecting...' : 'Continue with Google'}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-foreground">
+              Avatar Photo URL (Optional)
+            </label>
+            <input
+              type="url"
+              value={avatarUrl}
+              onChange={(e) => setAvatarUrl(e.target.value)}
+              placeholder="https://example.com/photo.jpg (or leave blank for default icon)"
+              maxLength={500}
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
         </div>
       </div>
 
@@ -544,6 +669,35 @@ function ParticipantProfileForm({
             maxLength={160}
             className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
           />
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-foreground">
+            <GraduationCap className="h-3.5 w-3.5 text-primary" />
+            <span>
+              School Curriculum Medium <span className="text-rose-500">*</span>
+            </span>
+          </label>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+            {QUIZ_MEDIUM_OPTIONS.map((opt) => {
+              const active = medium === opt;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setMedium(opt)}
+                  className={`flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    active
+                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30'
+                      : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  <span>{opt}</span>
+                  {active && <Check className="h-3.5 w-3.5 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="sm:col-span-2">
@@ -833,6 +987,7 @@ export function ParticipantProfileShowTable({
     },
     { label: 'Class', value: record.studentClass || '—' },
     { label: 'School / Institution', value: record.school || '—' },
+    { label: 'Medium', value: record.medium || 'Bangla Medium' },
     { label: 'Area', value: record.areaName || '—' },
     { label: 'Thana / Upazila', value: record.thana || '—' },
     { label: 'District', value: record.district || '—' },
@@ -1139,48 +1294,30 @@ export function QuizAccountSetupCard({
   existingRecord?: QuizParticipantRecord | null;
   defaultCategory: OlympiadCategory;
   onSignedIn: (user: User) => void;
-  onSaved: (record: QuizParticipantRecord) => void;
+  onSaved: (record: QuizParticipantRecord, signedUser?: User) => void;
 }) {
-  const [signingIn, setSigningIn] = useState(false);
-  const [authError, setAuthError] = useState('');
-
-  async function handleGoogleLogin() {
-    setAuthError('');
-    setSigningIn(true);
-    try {
-      const signedUser = await signInWithGoogle();
-      onSignedIn(signedUser);
-    } catch (err) {
-      setAuthError(extractReadableError(err));
-    } finally {
-      setSigningIn(false);
-    }
-  }
-
   const step = !user ? 1 : 2;
-  const [tracksImgFailed, setTracksImgFailed] = useState(false);
 
   return (
     <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
-      {/* Guided 2-Step Header */}
+      {/* Guided Full Registration Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-border bg-muted/30 px-5 py-5 sm:flex-row sm:items-center sm:px-8">
         <div>
           <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-            <span>Participant Registration</span>
+            <span>Full Participant Registration Form</span>
             <span aria-hidden="true" className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">Step {step} of 2</span>
           </div>
           <h3 className="mt-1.5 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
             {existingRecord
               ? 'Update Required Quiz Profile Details'
-              : user
-                ? 'Complete Your BdJSO Quiz Profile'
-                : 'Open a BdJSO Quiz Account to Begin'}
+              : 'Register for BdJSO Quiz & Olympiad Portal'}
           </h3>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Verified <span className="font-semibold text-foreground">Participant</span>{' '}
-            accounts receive an auto-assigned 8-digit ID to participate in Weekly
-            &amp; Monthly quizzes, register for BdJSO, and view results.
+            Fill out the complete student registration form below. Verified{' '}
+            <span className="font-semibold text-foreground">Participant</span>{' '}
+            accounts automatically receive an 8-digit ID, category-locked quizzes
+            in Bangla or English, and a permanent registration record.
           </p>
         </div>
 
@@ -1198,7 +1335,7 @@ export function QuizAccountSetupCard({
                   1
                 </span>
               )}
-              <span>Email</span>
+              <span>Google Email</span>
             </span>
             <ArrowRight className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
             <span
@@ -1215,7 +1352,7 @@ export function QuizAccountSetupCard({
               >
                 2
               </span>
-              <span>Profile</span>
+              <span>Full Form</span>
             </span>
           </div>
 
@@ -1232,123 +1369,51 @@ export function QuizAccountSetupCard({
         </div>
       </div>
 
-      {!user ? (
-        <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
-          {/* Editorial Science Showcase */}
-          <div className="relative min-h-[240px] overflow-hidden bg-slate-900 lg:col-span-5 lg:min-h-[320px]">
-            {!tracksImgFailed ? (
-              <img
-                src={quizTracksImg}
-                alt="Science olympiad instruments: optical lens, brass divider, quartz crystal, and fern leaf"
-                referrerPolicy="no-referrer"
-                onError={() => setTracksImgFailed(true)}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900" />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
-            <div className="absolute inset-x-0 bottom-0 p-6 text-white">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-emerald-300">
-                Physics · Chemistry · Biology
-              </p>
-              <p className="mt-1.5 font-display text-lg font-bold leading-snug text-balance">
-                Built for curious students from Class 3 to Class 11 &amp; SSC
-              </p>
-              <p className="mt-1 text-xs text-white/75">
-                Primary, Junior &amp; Secondary tracks with instant Olympiad explanations.
-              </p>
+      {!user && (
+        <div className="grid grid-cols-1 gap-3 border-b border-border bg-muted/15 px-5 py-3.5 sm:grid-cols-3 sm:px-8">
+          <div>
+            <div className="font-mono text-[11px] font-bold text-primary">
+              01 · Auto 8-Digit ID
+            </div>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">
+              Unique monthly YYMM serial generated automatically on save.
             </div>
           </div>
-
-          {/* Crisp Google Sign-In Gate */}
-          <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-7">
-            <div className="space-y-4">
-              <h4 className="font-display text-lg font-bold text-foreground sm:text-xl">
-                Verify your email with Google to unlock the arena
-              </h4>
-              <p className="max-w-xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Sign in once, add your school and district details, and start
-                solving Weekly &amp; Monthly science challenges immediately.
-              </p>
-
-              <div className="grid grid-cols-1 gap-3 border-y border-border py-4 sm:grid-cols-3">
-                <div>
-                  <div className="font-mono text-xs font-bold text-primary">01</div>
-                  <div className="mt-1 text-xs font-semibold text-foreground">
-                    8-Digit Participant ID
-                  </div>
-                  <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-                    Auto-generated unique student serial for every quiz record.
-                  </div>
-                </div>
-                <div>
-                  <div className="font-mono text-xs font-bold text-primary">02</div>
-                  <div className="mt-1 text-xs font-semibold text-foreground">
-                    Saved Progress
-                  </div>
-                  <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-                    Track accuracy across Physics, Chemistry &amp; Biology anytime.
-                  </div>
-                </div>
-                <div>
-                  <div className="font-mono text-xs font-bold text-primary">03</div>
-                  <div className="mt-1 text-xs font-semibold text-foreground">
-                    Timed &amp; Study Modes
-                  </div>
-                  <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-                    Practice calmly with solutions or race the 5-minute sprint clock.
-                  </div>
-                </div>
-              </div>
+          <div>
+            <div className="font-mono text-[11px] font-bold text-primary">
+              02 · Auto Category &amp; Language
             </div>
-
-            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <button
-                type="button"
-                disabled={signingIn}
-                onClick={() => void handleGoogleLogin()}
-                className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-150 hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 whitespace-nowrap"
-              >
-                {signingIn ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <LogIn className="h-4 w-4" />
-                )}
-                <span>
-                  {signingIn ? 'Connecting to Google...' : 'Continue with Google'}
-                </span>
-              </button>
-              <span className="text-[11px] text-muted-foreground">
-                Free registration · Takes under 1 minute
-              </span>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">
+              Questions match your Class category &amp; Bangla/English preference.
             </div>
-
-            {authError && (
-              <div
-                role="alert"
-                className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-600 dark:text-rose-400"
-              >
-                {authError}
-              </div>
-            )}
           </div>
-        </div>
-      ) : (
-        <div className="p-5 sm:p-8">
-          <ParticipantProfileForm
-            user={user}
-            initialRecord={existingRecord}
-            defaultCategory={defaultCategory}
-            submitLabel={
-              existingRecord
-                ? 'Save Details & Enter Quiz'
-                : 'Create Quiz Account & Enter Quiz'
-            }
-            onSaved={onSaved}
-          />
+          <div>
+            <div className="font-mono text-[11px] font-bold text-primary">
+              03 · Saved Cloud Record
+            </div>
+            <div className="mt-0.5 text-[11px] text-muted-foreground">
+              Complete info synced securely for quizzes, moderation &amp; email updates.
+            </div>
+          </div>
         </div>
       )}
+
+      <div className="p-5 sm:p-8">
+        <ParticipantProfileForm
+          user={user}
+          initialRecord={existingRecord}
+          defaultCategory={defaultCategory}
+          submitLabel={
+            existingRecord
+              ? 'Save Details & Enter Quiz'
+              : user
+                ? 'Complete Registration & Enter Quiz'
+                : 'Verify Google & Complete Registration'
+          }
+          onSignedIn={onSignedIn}
+          onSaved={onSaved}
+        />
+      </div>
     </div>
   );
 }
@@ -1398,6 +1463,10 @@ export function QuizAccountModal({
 
   const [tab, setTab] = useState<AccountModalTab>(initialTab);
   const [adminUsers, setAdminUsers] = useState<QuizParticipantRecord[]>([]);
+  const [staffTelemetryByUid, setStaffTelemetryByUid] = useState<
+    Record<string, QuizTelemetryRecord>
+  >({});
+  const [telemetryDirLoading, setTelemetryDirLoading] = useState(false);
   const [selectedAdminUser, setSelectedAdminUser] =
     useState<QuizParticipantRecord | null>(null);
   const [staffDetailView, setStaffDetailView] =
@@ -1408,6 +1477,8 @@ export function QuizAccountModal({
   const [adminError, setAdminError] = useState('');
   const [adminNotice, setAdminNotice] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<'All' | OlympiadCategory>('All');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'blocked'>('all');
   const [busyUid, setBusyUid] = useState<string | null>(null);
 
   // Quiz Marking / Grading & Approval state for selected user
@@ -1459,13 +1530,25 @@ export function QuizAccountModal({
       .then((list) => {
         if (!active) return;
         setAdminUsers(list);
+        setAdminLoading(false);
+        if (list.length > 0) {
+          setTelemetryDirLoading(true);
+          fetchLatestTelemetryForStaffUsers(list.map((u) => u.uid))
+            .then((telMap) => {
+              if (active) setStaffTelemetryByUid(telMap);
+            })
+            .catch(() => {
+              // Silent fallback if telemetry directory fetch fails
+            })
+            .finally(() => {
+              if (active) setTelemetryDirLoading(false);
+            });
+        }
       })
       .catch((err) => {
         if (!active) return;
         setAdminError(extractReadableError(err));
-      })
-      .finally(() => {
-        if (active) setAdminLoading(false);
+        setAdminLoading(false);
       });
     return () => {
       active = false;
@@ -1497,6 +1580,14 @@ export function QuizAccountModal({
         if (!active) return;
         setTargetAttempts(attempts);
         setTargetTelemetry(telemetry);
+        const latestTel =
+          telemetry.find((t) => t.entryId === 'latest') ?? telemetry[0];
+        if (latestTel) {
+          setStaffTelemetryByUid((prev) => ({
+            ...prev,
+            [selectedAdminUser.uid]: latestTel,
+          }));
+        }
         const notes: Record<string, string> = {};
         for (const a of attempts) {
           if (a.moderatorNote) notes[a.questionId] = a.moderatorNote;
@@ -1520,20 +1611,79 @@ export function QuizAccountModal({
 
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return adminUsers;
-    return adminUsers.filter(
-      (u) =>
+    return adminUsers.filter((u) => {
+      if (categoryFilter !== 'All' && u.category !== categoryFilter) {
+        return false;
+      }
+      if (statusFilter !== 'all' && u.status !== statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const tel = staffTelemetryByUid[u.uid];
+      return (
         u.name.toLowerCase().includes(q) ||
         u.username.toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q) ||
         u.mobile.toLowerCase().includes(q) ||
+        u.gender.toLowerCase().includes(q) ||
+        u.dateOfBirth.toLowerCase().includes(q) ||
         u.school.toLowerCase().includes(q) ||
         u.studentClass.toLowerCase().includes(q) ||
-        u.district.toLowerCase().includes(q) ||
+        u.category.toLowerCase().includes(q) ||
+        u.medium.toLowerCase().includes(q) ||
+        u.questionLanguage.toLowerCase().includes(q) ||
+        u.areaName.toLowerCase().includes(q) ||
         u.thana.toLowerCase().includes(q) ||
-        u.division.toLowerCase().includes(q),
-    );
-  }, [adminUsers, searchQuery]);
+        u.district.toLowerCase().includes(q) ||
+        u.division.toLowerCase().includes(q) ||
+        u.address.toLowerCase().includes(q) ||
+        u.bio.toLowerCase().includes(q) ||
+        u.adminRemark.toLowerCase().includes(q) ||
+        (tel?.locationLabel ?? '').toLowerCase().includes(q) ||
+        (tel?.deviceSummary ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [adminUsers, searchQuery, categoryFilter, statusFilter, staffTelemetryByUid]);
+
+  const selectedUserQuizStats = useMemo(() => {
+    if (!selectedAdminUser) return [];
+    const attemptByQId = new Map(targetAttempts.map((a) => [a.questionId, a]));
+    const tracks: QuizTrack[] = ['weekly', 'monthly'];
+    const result: {
+      key: string;
+      track: QuizTrack;
+      category: OlympiadCategory;
+      total: number;
+      attempted: number;
+      correct: number;
+      participated: boolean;
+    }[] = [];
+    for (const trk of tracks) {
+      const subset = allQuestions.filter(
+        (q) => q.track === trk && q.category === selectedAdminUser.category,
+      );
+      if (subset.length === 0) continue;
+      const attemptedItems = subset.filter((q) => attemptByQId.has(q.id));
+      const correct = attemptedItems.filter(
+        (q) => attemptByQId.get(q.id)?.isCorrect,
+      ).length;
+      result.push({
+        key: `${trk}-${selectedAdminUser.category}`,
+        track: trk,
+        category: selectedAdminUser.category,
+        total: subset.length,
+        attempted: attemptedItems.length,
+        correct,
+        participated: attemptedItems.length > 0,
+      });
+    }
+    return result;
+  }, [selectedAdminUser, targetAttempts, allQuestions]);
+
+  const selectedUserJoinedCount = useMemo(
+    () => selectedUserQuizStats.filter((item) => item.participated).length,
+    [selectedUserQuizStats],
+  );
 
   const attemptsWithQuestions = useMemo(() => {
     const qMap = new Map(allQuestions.map((q) => [q.id, q]));
@@ -1577,6 +1727,113 @@ export function QuizAccountModal({
     }
     return Array.from(seen.values());
   }, [targetTelemetry]);
+
+  function handleExportDatabaseCsv() {
+    const escapeCsv = (val: string | number | boolean) =>
+      `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+    const headers = [
+      'Participant ID',
+      'Full Name',
+      'Email',
+      'Mobile',
+      'Gender',
+      'Date Of Birth',
+      'Class',
+      'Category',
+      'School / Institution',
+      'Medium',
+      'Question Language',
+      'Division',
+      'District',
+      'Thana / Upazila',
+      'Area',
+      'Present Address',
+      'Bio',
+      'Total Solved',
+      'Total Correct',
+      'Result Approved',
+      'Approved By Email',
+      'Approved At',
+      'Staff Remark',
+      'Captured Area Location',
+      'Location Source',
+      'Timezone',
+      'Latitude',
+      'Longitude',
+      'Device Summary',
+      'Device Type',
+      'OS',
+      'Browser',
+      'Screen Size',
+      'Status',
+      'Confirmed',
+      'Role',
+      'Login Count',
+      'Last Login',
+      'Created At',
+      'Updated At',
+    ];
+
+    const rows = filteredUsers.map((u) => {
+      const tel = staffTelemetryByUid[u.uid];
+      return [
+        u.username,
+        u.name,
+        u.email,
+        u.mobile,
+        u.gender,
+        u.dateOfBirth,
+        u.studentClass,
+        u.category,
+        u.school,
+        u.medium,
+        u.questionLanguage,
+        u.division,
+        u.district,
+        u.thana,
+        u.areaName,
+        u.address,
+        u.bio,
+        u.totalAttempted,
+        u.totalCorrect,
+        u.resultApproved ? 'Yes' : 'Pending',
+        u.resultApprovedByEmail,
+        u.resultApprovedAt,
+        u.adminRemark,
+        tel?.locationLabel ?? '',
+        tel?.locationSource?.toUpperCase() ?? '',
+        tel?.timezone ?? '',
+        tel ? tel.latitude : '',
+        tel ? tel.longitude : '',
+        tel?.deviceSummary ?? '',
+        tel?.deviceType ?? '',
+        tel?.osName ?? '',
+        tel?.browserName ?? '',
+        tel?.screenSize ?? '',
+        u.status,
+        u.confirmed ? 'Confirmed' : 'Pending',
+        u.role,
+        u.loginCount,
+        formatDateTime(u.lastLoginAtMs),
+        formatDateTime(u.createdAtMs),
+        formatDateTime(u.updatedAtMs),
+      ]
+        .map(escapeCsv)
+        .join(',');
+    });
+
+    const csvContent = `\uFEFF${[headers.map(escapeCsv).join(','), ...rows].join('\n')}`;
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `bdjso_participants_database_${getDhakaYearMonthCode()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
 
   function syncUpdatedParticipantRecord(updated: QuizParticipantRecord) {
     setAdminUsers((prev) =>
@@ -2346,6 +2603,48 @@ export function QuizAccountModal({
                         </div>
                       </div>
 
+                      {/* Per-Quiz Participation & Score Breakdown */}
+                      {selectedUserQuizStats.length > 0 && (
+                        <div className="space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-xs font-bold text-foreground sm:text-sm">
+                              Quizzes Participated &amp; Score Breakdown ({selectedAdminUser.category})
+                            </div>
+                            <span className="font-mono text-[11px] font-semibold text-primary">
+                              Joined {selectedUserJoinedCount} of {selectedUserQuizStats.length} quizzes
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {selectedUserQuizStats.map((qs) => (
+                              <div
+                                key={qs.key}
+                                className="rounded-xl border border-border bg-muted/25 p-3"
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-xs font-bold text-foreground">
+                                    {qs.track === 'weekly' ? 'Weekly Quiz' : 'Monthly Quiz'} ·{' '}
+                                    {qs.category}
+                                  </span>
+                                  <span className="font-mono text-xs font-bold text-primary">
+                                    {qs.correct}/{qs.total} marks
+                                  </span>
+                                </div>
+                                <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
+                                  <span>
+                                    {qs.participated
+                                      ? `${qs.attempted}/${qs.total} solved`
+                                      : 'Not participated yet'}
+                                  </span>
+                                  <span className="font-mono">
+                                    {Math.round((qs.correct / qs.total) * 100)}%
+                                  </span>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                       {/* Staff-Only Area Location & Device Info Card */}
                       <div className="space-y-3 rounded-2xl border border-indigo-500/35 bg-indigo-500/6 p-4 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2835,31 +3134,93 @@ export function QuizAccountModal({
                 </div>
               ) : (
                 <>
-                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-                    <div className="relative flex-1">
-                      <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search by name, username, email, or mobile..."
-                        className="w-full rounded-xl border border-border bg-card py-2 pr-4 pl-10 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
-                      />
+                  <div className="space-y-3">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <div className="relative flex-1">
+                        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Search name, ID, email, mobile, school, area, district, location, or device..."
+                          className="w-full rounded-xl border border-border bg-card py-2 pr-4 pl-10 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {filteredUsers.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleExportDatabaseCsv}
+                            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                            <span>Export Full CSV</span>
+                          </button>
+                        )}
+                        {canManageInfoAndMail && filteredUsers.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={openBulkMailComposer}
+                            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-500/20 dark:text-indigo-400"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            <span>Email Filtered ({filteredUsers.length})</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      {canManageInfoAndMail && filteredUsers.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={openBulkMailComposer}
-                          className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-500/20 dark:text-indigo-400"
-                        >
-                          <Mail className="h-3.5 w-3.5" />
-                          <span>Email Filtered ({filteredUsers.length})</span>
-                        </button>
-                      )}
-                      <div className="font-mono text-xs text-muted-foreground">
-                        {filteredUsers.length} participant
-                        {filteredUsers.length === 1 ? '' : 's'}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-muted/25 px-3.5 py-2.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          Category:
+                        </span>
+                        {(['All', 'Primary', 'Junior', 'Secondary'] as const).map(
+                          (cat) => (
+                            <button
+                              key={cat}
+                              type="button"
+                              onClick={() => setCategoryFilter(cat)}
+                              className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                                categoryFilter === cat
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'bg-background text-muted-foreground hover:text-foreground'
+                              }`}
+                            >
+                              {cat}
+                            </button>
+                          ),
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          Status:
+                        </span>
+                        {(['all', 'active', 'blocked'] as const).map((st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => setStatusFilter(st)}
+                            className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold capitalize transition-colors ${
+                              statusFilter === st
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-background text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            {st}
+                          </button>
+                        ))}
+                        <span className="ml-2 font-mono text-[11px] font-semibold text-foreground">
+                          {filteredUsers.length} record
+                          {filteredUsers.length === 1 ? '' : 's'}
+                        </span>
+                        {telemetryDirLoading && (
+                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-500">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            <span>Loading location/device...</span>
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -2867,7 +3228,7 @@ export function QuizAccountModal({
                   {adminLoading ? (
                     <div className="flex items-center justify-center py-12 text-xs text-muted-foreground">
                       <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
-                      <span>Loading registered quiz participants...</span>
+                      <span>Loading complete quiz participants database...</span>
                     </div>
                   ) : filteredUsers.length === 0 ? (
                     <div className="rounded-2xl border border-border bg-card p-8 text-center text-xs text-muted-foreground">
@@ -2875,108 +3236,225 @@ export function QuizAccountModal({
                     </div>
                   ) : (
                     <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-                      <table className="w-full border-collapse text-left text-xs">
+                      <table className="w-max min-w-full border-collapse text-left text-xs">
                         <thead>
-                          <tr className="border-b border-border bg-muted/40 text-muted-foreground">
+                          <tr className="border-b border-border bg-muted/45 text-muted-foreground whitespace-nowrap">
                             <th className="px-4 py-3 font-semibold">Participant</th>
-                            <th className="px-4 py-3 font-semibold">Username</th>
-                            <th className="px-4 py-3 font-semibold">Class &amp; School</th>
-                            <th className="px-4 py-3 font-semibold">Location</th>
-                            <th className="px-4 py-3 font-semibold">Score</th>
-                            <th className="px-4 py-3 font-semibold">Status</th>
+                            <th className="px-3 py-3 font-semibold">ID &amp; Role</th>
+                            <th className="px-3 py-3 font-semibold">Contact &amp; Personal</th>
+                            <th className="px-3 py-3 font-semibold">Academic &amp; Quiz Prefs</th>
+                            <th className="px-3 py-3 font-semibold">Division / District / Thana / Area</th>
+                            <th className="px-3 py-3 font-semibold">Bio</th>
+                            <th className="px-3 py-3 font-semibold">Score &amp; Approval</th>
+                            <th className="px-3 py-3 font-semibold">Staff Remark</th>
+                            <th className="px-3 py-3 font-semibold text-indigo-600 dark:text-indigo-400">
+                              Participation Area Location (Staff)
+                            </th>
+                            <th className="px-3 py-3 font-semibold text-indigo-600 dark:text-indigo-400">
+                              Device Info (Staff)
+                            </th>
+                            <th className="px-3 py-3 font-semibold">Activity &amp; Status</th>
                             <th className="px-4 py-3 text-right font-semibold">
-                              Action
+                              Actions
                             </th>
                           </tr>
                         </thead>
                         <tbody>
-                          {filteredUsers.map((item) => (
-                            <tr
-                              key={item.uid}
-                              className="border-b border-border last:border-b-0 hover:bg-muted/25"
-                            >
-                              <td className="px-4 py-3">
-                                <div className="flex items-center gap-2.5">
-                                  <ParticipantAvatarBox
-                                    avatarUrl={item.avatarUrl}
-                                    name={item.name}
-                                    size="sm"
-                                  />
-                                  <div className="min-w-0">
-                                    <div className="truncate font-semibold text-foreground">
-                                      {item.name}
-                                    </div>
-                                    <div className="truncate text-[11px] text-muted-foreground">
-                                      {item.email} · {item.mobile}
+                          {filteredUsers.map((item) => {
+                            const tel = staffTelemetryByUid[item.uid];
+                            return (
+                              <tr
+                                key={item.uid}
+                                className="border-b border-border align-top last:border-b-0 hover:bg-muted/25"
+                              >
+                                <td className="px-4 py-3">
+                                  <div className="flex items-center gap-2.5 min-w-[200px]">
+                                    <ParticipantAvatarBox
+                                      avatarUrl={item.avatarUrl}
+                                      name={item.name}
+                                      size="sm"
+                                    />
+                                    <div className="min-w-0">
+                                      <div className="font-semibold text-foreground">
+                                        {item.name}
+                                      </div>
+                                      <div className="truncate text-[11px] text-muted-foreground">
+                                        {item.email}
+                                      </div>
                                     </div>
                                   </div>
-                                </div>
-                              </td>
-                              <td className="px-4 py-3 font-mono font-medium text-foreground">
-                                {item.username}
-                              </td>
-                              <td className="px-4 py-3 text-foreground">
-                                <div className="flex flex-wrap items-center gap-1.5 font-medium">
-                                  <span>{item.studentClass || item.category}</span>
-                                  <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-primary">
-                                    {item.questionLanguage === 'English' ? 'EN' : 'BN'}
-                                  </span>
-                                </div>
-                                <div className="truncate text-[11px] text-muted-foreground">
-                                  {item.school || '—'}
-                                </div>
-                              </td>
-                              <td className="px-4 py-3 text-muted-foreground">
-                                <div>
-                                  {item.district
-                                    ? `${item.thana ? `${item.thana}, ` : ''}${item.district}`
-                                    : item.address || '—'}
-                                </div>
-                                <div className="text-[11px]">{item.division}</div>
-                              </td>
-                              <td className="px-4 py-3 font-mono tabular-nums text-primary">
-                                <div>
-                                  {item.totalCorrect}/{item.totalAttempted}
-                                </div>
-                                <div className="mt-0.5">
-                                  {resultsPublished || item.resultApproved ? (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                                      <Eye className="h-3 w-3" />
-                                      <span>Approved</span>
+                                </td>
+                                <td className="px-3 py-3 whitespace-nowrap">
+                                  <div className="font-mono font-bold text-primary">
+                                    #{item.username}
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                    {item.role} ·{' '}
+                                    {item.confirmed ? 'Confirmed' : 'Pending'}
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3 whitespace-nowrap">
+                                  <div className="font-mono text-foreground">
+                                    {item.mobile || '—'}
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                    {item.gender} · DOB: {item.dateOfBirth || '—'}
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3 min-w-[210px]">
+                                  <div className="flex flex-wrap items-center gap-1.5 font-medium text-foreground">
+                                    <span>{item.studentClass || '—'}</span>
+                                    <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-primary">
+                                      {item.category}
                                     </span>
+                                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground">
+                                      {item.questionLanguage}
+                                    </span>
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] text-foreground/90">
+                                    {item.school || '—'}
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                    Medium: {item.medium || 'Bangla Medium'}
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3 min-w-[210px] text-muted-foreground">
+                                  <div className="font-medium text-foreground">
+                                    {item.areaName || '—'}
+                                  </div>
+                                  <div className="text-[11px]">
+                                    {[item.thana, item.district, item.division]
+                                      .filter(Boolean)
+                                      .join(', ') || '—'}
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3 max-w-[180px] text-[11px] text-muted-foreground">
+                                  <div className="line-clamp-3">
+                                    {item.bio || '—'}
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3 whitespace-nowrap">
+                                  <div className="font-mono font-bold tabular-nums text-primary">
+                                    {item.totalCorrect}/{item.totalAttempted} solved
+                                  </div>
+                                  <div className="mt-0.5">
+                                    {resultsPublished || item.resultApproved ? (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                                        <Eye className="h-3 w-3" />
+                                        <span>
+                                          Approved
+                                          {item.resultApprovedByEmail
+                                            ? ` (${item.resultApprovedByEmail})`
+                                            : ''}
+                                        </span>
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                        <EyeOff className="h-3 w-3" />
+                                        <span>Pending Approval</span>
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3 max-w-[180px] text-[11px] text-muted-foreground">
+                                  <div className="line-clamp-3">
+                                    {item.adminRemark || '—'}
+                                  </div>
+                                </td>
+                                <td className="px-3 py-3 min-w-[185px]">
+                                  {tel ? (
+                                    <div className="space-y-0.5">
+                                      <div className="font-medium text-indigo-700 dark:text-indigo-300">
+                                        {tel.locationLabel || 'Detected area'}
+                                      </div>
+                                      <div className="font-mono text-[10px] text-muted-foreground">
+                                        {tel.locationSource.toUpperCase()} · {tel.timezone || '—'}
+                                      </div>
+                                      {(tel.latitude !== 0 || tel.longitude !== 0) && (
+                                        <div className="font-mono text-[10px] text-muted-foreground">
+                                          {tel.latitude.toFixed(3)}, {tel.longitude.toFixed(3)}
+                                        </div>
+                                      )}
+                                    </div>
                                   ) : (
-                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                                      <EyeOff className="h-3 w-3" />
-                                      <span>Pending</span>
+                                    <span className="text-[11px] text-muted-foreground">
+                                      Not recorded yet
                                     </span>
                                   )}
-                                </div>
-                              </td>
-                              <td className="px-4 py-3">
-                                <span
-                                  className={`inline-flex rounded px-2 py-0.5 text-[10px] font-bold text-white ${
-                                    item.status === 'active'
-                                      ? 'bg-indigo-600'
-                                      : 'bg-rose-600'
-                                  }`}
-                                >
-                                  {item.status === 'active' ? 'Active' : 'Blocked'}
-                                </span>
-                              </td>
-                              <td className="px-4 py-3 text-right">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setStaffDetailView('overview');
-                                    setSelectedAdminUser(item);
-                                  }}
-                                  className="cursor-pointer rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
-                                >
-                                  Users Show
-                                </button>
-                              </td>
-                            </tr>
-                          ))}
+                                </td>
+                                <td className="px-3 py-3 min-w-[185px]">
+                                  {tel ? (
+                                    <div className="space-y-0.5">
+                                      <div className="font-medium text-foreground">
+                                        {tel.deviceSummary ||
+                                          `${tel.deviceType} · ${tel.osName}`}
+                                      </div>
+                                      <div className="font-mono text-[10px] text-muted-foreground">
+                                        {tel.browserName || '—'} · {tel.screenSize || '—'}
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <span className="text-[11px] text-muted-foreground">
+                                      Not recorded yet
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-3 py-3 whitespace-nowrap">
+                                  <span
+                                    className={`inline-flex rounded px-2 py-0.5 text-[10px] font-bold text-white ${
+                                      item.status === 'active'
+                                        ? 'bg-indigo-600'
+                                        : 'bg-rose-600'
+                                    }`}
+                                  >
+                                    {item.status === 'active' ? 'Active' : 'Blocked'}
+                                  </span>
+                                  <div className="mt-1 font-mono text-[10px] text-muted-foreground">
+                                    Logins: {item.loginCount} · Last:{' '}
+                                    {formatDateTime(item.lastLoginAtMs)}
+                                  </div>
+                                  <div className="font-mono text-[10px] text-muted-foreground">
+                                    Reg: {formatDateTime(item.createdAtMs)}
+                                  </div>
+                                </td>
+                                <td className="px-4 py-3 text-right whitespace-nowrap">
+                                  <div className="flex flex-col items-end gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setStaffDetailView('overview');
+                                        setSelectedAdminUser(item);
+                                      }}
+                                      className="cursor-pointer rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
+                                    >
+                                      Full Details
+                                    </button>
+                                    {canManageInfoAndMail && (
+                                      <div className="flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedAdminUser(item);
+                                            setStaffDetailView('edit-info');
+                                          }}
+                                          className="cursor-pointer rounded border border-border px-2 py-0.5 text-[10px] font-semibold text-foreground hover:border-primary/40"
+                                        >
+                                          Fix
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => openSingleMailComposer(item)}
+                                          className="cursor-pointer rounded border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 hover:bg-indigo-500/10 dark:text-indigo-400"
+                                        >
+                                          Mail
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>

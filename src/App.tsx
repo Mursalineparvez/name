@@ -30,6 +30,7 @@ import {
 } from './components/PaymentGatewaySection';
 import { QuizArena } from './components/QuizArena';
 import {
+  quizParticipantToRegistrationRecord,
   RegistrationModal,
   type RegistrationRecord,
 } from './components/RegistrationModal';
@@ -42,11 +43,14 @@ import { SponsorsSection } from './components/SponsorsSection';
 import type { PageRoute } from './data/bdjsoData';
 import {
   DEFAULT_HERO_BANNER_CONFIG,
+  fetchMyQuizParticipant,
   getUserPermissions,
+  hasCompleteQuizParticipantProfile,
   isRegistrationCurrentlyActive,
   subscribeAuthState,
   subscribeHeroBannerConfig,
   type HeroBannerConfig,
+  type QuizParticipantRecord,
 } from './lib/firebase';
 
 const REG_STORAGE_KEY = 'bdjso_registration_2026_v1';
@@ -93,6 +97,9 @@ export default function App() {
   );
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [canManageBanner, setCanManageBanner] = useState(false);
+  const [quizParticipant, setQuizParticipant] =
+    useState<QuizParticipantRecord | null>(null);
+  const [quizAccountLoading, setQuizAccountLoading] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [paymentPurposeId, setPaymentPurposeId] = useState<string | undefined>(
@@ -119,23 +126,76 @@ export default function App() {
     });
 
   useEffect(() => {
+    let authReqId = 0;
     const unsub = subscribeHeroBannerConfig(setHeroConfig);
     const unsubAuth = subscribeAuthState(async (nextUser) => {
+      const reqId = ++authReqId;
       setAuthUser(nextUser);
-      if (nextUser) {
-        const perms = await getUserPermissions(nextUser);
-        setCanManageBanner(perms.isManagerOrAdmin);
-      } else {
+      if (!nextUser) {
         setCanManageBanner(false);
+        setQuizParticipant(null);
+        setQuizAccountLoading(false);
+        return;
+      }
+      setQuizAccountLoading(true);
+      try {
+        const [perms, profile] = await Promise.all([
+          getUserPermissions(nextUser),
+          fetchMyQuizParticipant(nextUser),
+        ]);
+        if (reqId !== authReqId) return;
+        setCanManageBanner(perms.isManagerOrAdmin);
+        setQuizParticipant(profile);
+        if (profile && hasCompleteQuizParticipantProfile(profile)) {
+          const mapped = quizParticipantToRegistrationRecord(profile);
+          setRegistrationRecord(mapped);
+          try {
+            localStorage.setItem(REG_STORAGE_KEY, JSON.stringify(mapped));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+      } catch {
+        if (reqId !== authReqId) return;
+      } finally {
+        if (reqId === authReqId) {
+          setQuizAccountLoading(false);
+        }
       }
     });
     const clock = window.setInterval(() => setNowMs(Date.now()), 30000);
     return () => {
+      authReqId += 1;
       unsub();
       unsubAuth();
       window.clearInterval(clock);
     };
   }, []);
+
+  useEffect(() => {
+    if (!registerOpen || !authUser) return;
+    let active = true;
+    fetchMyQuizParticipant(authUser)
+      .then((profile) => {
+        if (!active || !profile) return;
+        setQuizParticipant(profile);
+        if (hasCompleteQuizParticipantProfile(profile)) {
+          const mapped = quizParticipantToRegistrationRecord(profile);
+          setRegistrationRecord(mapped);
+          try {
+            localStorage.setItem(REG_STORAGE_KEY, JSON.stringify(mapped));
+          } catch {
+            // Ignore storage errors
+          }
+        }
+      })
+      .catch(() => {
+        // Silent refresh fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, [registerOpen, authUser]);
 
   const isRegistrationActive = isRegistrationCurrentlyActive(heroConfig, nowMs);
   const showBannerAdminTrigger = !authUser || canManageBanner;
@@ -279,7 +339,9 @@ export default function App() {
                     onOpenRegister={() => setRegisterOpen(true)}
                     onOpenSearch={() => setSearchOpen(true)}
                     onNavigate={navigateTo}
-                    hasRegistration={registrationRecord !== null}
+                    hasRegistration={
+                      registrationRecord !== null || quizParticipant !== null
+                    }
                     heroConfig={heroConfig}
                     isRegistrationActive={isRegistrationActive}
                     onOpenBannerAdmin={() => setBannerAdminOpen(true)}
@@ -408,8 +470,22 @@ export default function App() {
         <RegistrationModal
           open={registerOpen}
           onClose={() => setRegisterOpen(false)}
-          existingRecord={registrationRecord}
-          onSaveRecord={handleSaveRecord}
+          authUser={authUser}
+          quizParticipant={quizParticipant}
+          accountLoading={quizAccountLoading}
+          onAuthUserChanged={setAuthUser}
+          onQuizParticipantSaved={(saved, signed) => {
+            if (signed) {
+              setAuthUser(signed);
+            }
+            setQuizAccountLoading(false);
+            setQuizParticipant(saved);
+            handleSaveRecord(quizParticipantToRegistrationRecord(saved));
+          }}
+          onOpenQuizArena={() => {
+            setRegisterOpen(false);
+            navigateTo('quiz-arena');
+          }}
           onOpenPayment={() => {
             setRegisterOpen(false);
             openPaymentModal('books-bundle');

@@ -1407,6 +1407,7 @@ export async function deleteBlogDispatch(dispatchId: string): Promise<void> {
 
 export type QuizParticipantStatus = 'active' | 'blocked';
 export type QuizGender = 'Male' | 'Female' | 'Other';
+export type QuizMedium = 'Bangla Medium' | 'English Version' | 'English Medium';
 
 export const BANGLADESH_DIVISIONS = [
   'Dhaka',
@@ -1439,6 +1440,7 @@ export interface QuizParticipantRecord {
   bio: string;
   avatarUrl: string;
   category: OlympiadCategory;
+  medium: QuizMedium;
   questionLanguage: QuestionLanguage;
   role: 'Participant';
   status: QuizParticipantStatus;
@@ -1470,7 +1472,9 @@ export interface SaveQuizParticipantInput {
   bio: string;
   avatarUrl: string;
   category: OlympiadCategory;
+  medium?: QuizMedium;
   questionLanguage: QuestionLanguage;
+  telemetry?: ClientParticipationTelemetry;
 }
 
 export function hasCompleteQuizParticipantProfile(
@@ -1560,6 +1564,14 @@ function normalizeQuestionLanguage(raw: unknown): QuestionLanguage {
   return String(raw ?? '').trim() === 'English' ? 'English' : 'Bangla';
 }
 
+function normalizeQuizMedium(raw: unknown): QuizMedium {
+  const val = String(raw ?? '').trim();
+  if (val === 'English Version' || val === 'English Medium') {
+    return val;
+  }
+  return 'Bangla Medium';
+}
+
 function mapQuizParticipantDoc(
   uid: string,
   data: Record<string, unknown>,
@@ -1575,6 +1587,7 @@ function mapQuizParticipantDoc(
   const rawStatus = String(data.status ?? 'active');
   const status: QuizParticipantStatus =
     rawStatus === 'blocked' ? 'blocked' : 'active';
+  const medium = normalizeQuizMedium(data.medium);
   const questionLanguage = normalizeQuestionLanguage(data.questionLanguage);
 
   const division = normalizeBangladeshDivision(data.division);
@@ -1603,6 +1616,7 @@ function mapQuizParticipantDoc(
     bio: String(data.bio ?? ''),
     avatarUrl: String(data.avatarUrl ?? ''),
     category,
+    medium,
     questionLanguage,
     role: 'Participant',
     status,
@@ -1678,6 +1692,7 @@ export async function saveMyQuizParticipant(
   const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
   const gender: QuizGender =
     input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
+  const medium = normalizeQuizMedium(input.medium);
   const questionLanguage = normalizeQuestionLanguage(input.questionLanguage);
   const derivedCategory = detectCategoryFromClass(cleanStudentClass);
   if (!derivedCategory) {
@@ -1719,6 +1734,7 @@ export async function saveMyQuizParticipant(
   const path = `quizParticipants/${user.uid}`;
 
   try {
+    let isNewAccount = false;
     const existing = await getDoc(docRef);
     if (existing.exists()) {
       if (existing.data().status === 'blocked') {
@@ -1741,10 +1757,12 @@ export async function saveMyQuizParticipant(
         bio: cleanBio,
         avatarUrl: cleanAvatarUrl,
         category,
+        medium,
         questionLanguage,
         updatedAt: serverTimestamp(),
       });
     } else {
+      isNewAccount = true;
       const period = getDhakaYearMonthCode();
       const counterRef = doc(db, 'quizCounters', period);
 
@@ -1796,6 +1814,7 @@ export async function saveMyQuizParticipant(
           bio: cleanBio,
           avatarUrl: cleanAvatarUrl,
           category,
+          medium,
           questionLanguage,
           role: 'Participant',
           status: 'active',
@@ -1811,6 +1830,39 @@ export async function saveMyQuizParticipant(
           updatedAt: serverTimestamp(),
         });
       });
+    }
+
+    if (input.telemetry) {
+      try {
+        const telBatch = writeBatch(db);
+        if (isNewAccount) {
+          telBatch.set(
+            doc(db, 'quizParticipants', user.uid, 'staffTelemetry', 'registration'),
+            buildTelemetryWritePayload(
+              'registration',
+              user.uid,
+              'registration',
+              'weekly',
+              category,
+              input.telemetry,
+            ),
+          );
+        }
+        telBatch.set(
+          doc(db, 'quizParticipants', user.uid, 'staffTelemetry', 'latest'),
+          buildTelemetryWritePayload(
+            'latest',
+            user.uid,
+            'registration',
+            'weekly',
+            category,
+            input.telemetry,
+          ),
+        );
+        await telBatch.commit();
+      } catch {
+        // Non-fatal: never block registration save if telemetry sub-write fails
+      }
     }
 
     const refreshed = await getDoc(docRef);
@@ -1989,6 +2041,46 @@ export async function recordMyQuizAttempt(params: {
   }
 }
 
+function mapQuizTelemetryDoc(
+  entryId: string,
+  uid: string,
+  d: Record<string, unknown>,
+): QuizTelemetryRecord {
+  const rawTrack = String(d.track ?? 'weekly');
+  const track: QuizTrack = rawTrack === 'monthly' ? 'monthly' : 'weekly';
+  const rawCat = String(d.category ?? 'Junior');
+  const category: OlympiadCategory =
+    rawCat === 'Primary' || rawCat === 'Secondary' ? rawCat : 'Junior';
+  const rawSource = String(d.locationSource ?? 'timezone');
+  const locationSource: TelemetryLocationSource =
+    rawSource === 'gps' || rawSource === 'ip' ? rawSource : 'timezone';
+  const rawDevice = String(d.deviceType ?? 'Desktop');
+  const deviceType: TelemetryDeviceType =
+    rawDevice === 'Mobile' || rawDevice === 'Tablet' ? rawDevice : 'Desktop';
+
+  return {
+    entryId: String(d.entryId ?? entryId),
+    uid: String(d.uid ?? uid),
+    questionId: String(d.questionId ?? entryId),
+    track,
+    category,
+    locationLabel: String(d.locationLabel ?? ''),
+    city: String(d.city ?? ''),
+    region: String(d.region ?? ''),
+    country: String(d.country ?? ''),
+    timezone: String(d.timezone ?? ''),
+    locationSource,
+    latitude: Number(d.latitude ?? 0),
+    longitude: Number(d.longitude ?? 0),
+    deviceType,
+    osName: String(d.osName ?? ''),
+    browserName: String(d.browserName ?? ''),
+    screenSize: String(d.screenSize ?? ''),
+    deviceSummary: String(d.deviceSummary ?? ''),
+    capturedAtMs: toTimestampMs(d.capturedAt),
+  };
+}
+
 export async function fetchParticipantTelemetryForStaff(
   uid: string,
 ): Promise<QuizTelemetryRecord[]> {
@@ -2000,47 +2092,57 @@ export async function fetchParticipantTelemetryForStaff(
         limit(200),
       ),
     );
-    const records: QuizTelemetryRecord[] = snap.docs.map((docSnap) => {
-      const d = docSnap.data();
-      const rawTrack = String(d.track ?? 'weekly');
-      const track: QuizTrack = rawTrack === 'monthly' ? 'monthly' : 'weekly';
-      const rawCat = String(d.category ?? 'Junior');
-      const category: OlympiadCategory =
-        rawCat === 'Primary' || rawCat === 'Secondary' ? rawCat : 'Junior';
-      const rawSource = String(d.locationSource ?? 'timezone');
-      const locationSource: TelemetryLocationSource =
-        rawSource === 'gps' || rawSource === 'ip' ? rawSource : 'timezone';
-      const rawDevice = String(d.deviceType ?? 'Desktop');
-      const deviceType: TelemetryDeviceType =
-        rawDevice === 'Mobile' || rawDevice === 'Tablet' ? rawDevice : 'Desktop';
-
-      return {
-        entryId: String(d.entryId ?? docSnap.id),
-        uid: String(d.uid ?? uid),
-        questionId: String(d.questionId ?? docSnap.id),
-        track,
-        category,
-        locationLabel: String(d.locationLabel ?? ''),
-        city: String(d.city ?? ''),
-        region: String(d.region ?? ''),
-        country: String(d.country ?? ''),
-        timezone: String(d.timezone ?? ''),
-        locationSource,
-        latitude: Number(d.latitude ?? 0),
-        longitude: Number(d.longitude ?? 0),
-        deviceType,
-        osName: String(d.osName ?? ''),
-        browserName: String(d.browserName ?? ''),
-        screenSize: String(d.screenSize ?? ''),
-        deviceSummary: String(d.deviceSummary ?? ''),
-        capturedAtMs: toTimestampMs(d.capturedAt),
-      };
-    });
+    const records: QuizTelemetryRecord[] = snap.docs.map((docSnap) =>
+      mapQuizTelemetryDoc(docSnap.id, uid, docSnap.data()),
+    );
     records.sort((a, b) => b.capturedAtMs - a.capturedAtMs);
     return records;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
+}
+
+export async function fetchLatestTelemetryForStaffUsers(
+  uids: string[],
+): Promise<Record<string, QuizTelemetryRecord>> {
+  const result: Record<string, QuizTelemetryRecord> = {};
+  const uniqueUids = Array.from(new Set(uids.filter(Boolean))).slice(0, 100);
+  const chunkSize = 10;
+
+  for (let i = 0; i < uniqueUids.length; i += chunkSize) {
+    const batchUids = uniqueUids.slice(i, i + chunkSize);
+    await Promise.all(
+      batchUids.map(async (uid) => {
+        try {
+          const latestSnap = await getDoc(
+            doc(db, 'quizParticipants', uid, 'staffTelemetry', 'latest'),
+          );
+          if (latestSnap.exists()) {
+            result[uid] = mapQuizTelemetryDoc(
+              latestSnap.id,
+              uid,
+              latestSnap.data(),
+            );
+            return;
+          }
+          const anySnap = await getDocs(
+            query(
+              collection(db, 'quizParticipants', uid, 'staffTelemetry'),
+              limit(1),
+            ),
+          );
+          if (!anySnap.empty) {
+            const first = anySnap.docs[0];
+            result[uid] = mapQuizTelemetryDoc(first.id, uid, first.data());
+          }
+        } catch {
+          // Skip transient per-user telemetry lookup failures
+        }
+      }),
+    );
+  }
+
+  return result;
 }
 
 export async function resetMyQuizAttempts(
@@ -2161,6 +2263,7 @@ export async function updateQuizParticipantInfoByManager(
   const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
   const gender: QuizGender =
     input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
+  const medium = normalizeQuizMedium(input.medium);
   const questionLanguage = normalizeQuestionLanguage(input.questionLanguage);
   const category: OlympiadCategory =
     input.category === 'Primary' || input.category === 'Secondary'
@@ -2207,6 +2310,7 @@ export async function updateQuizParticipantInfoByManager(
       bio: cleanBio,
       avatarUrl: cleanAvatarUrl,
       category,
+      medium,
       questionLanguage,
       updatedAt: serverTimestamp(),
     });

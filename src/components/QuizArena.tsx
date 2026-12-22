@@ -2043,11 +2043,26 @@ export function QuizArena({
               onSignedIn={(signedUser) => {
                 setAuthUser(signedUser);
               }}
-              onSaved={(savedProfile) => {
+              onSaved={(savedProfile, signedUser) => {
+                const targetUid = signedUser?.uid ?? authUser?.uid ?? savedProfile.uid;
+                if (signedUser) {
+                  setAuthUser(signedUser);
+                }
                 sessionBumpedUids.current.add(savedProfile.uid);
+                setAccountLoading(false);
                 setParticipant(savedProfile);
                 if (presetNonce === 0) {
                   setLevel(savedProfile.category);
+                }
+                if (targetUid && !participantUnsubRef.current) {
+                  participantUnsubRef.current = subscribeMyQuizParticipant(
+                    targetUid,
+                    (nextProfile) => {
+                      if (nextProfile) {
+                        setParticipant(nextProfile);
+                      }
+                    },
+                  );
                 }
               }}
             />

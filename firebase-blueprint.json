@@ -754,6 +754,11 @@
           "enum": ["Primary", "Junior", "Secondary"],
           "description": "Participant BdJSO competition category."
         },
+        "medium": {
+          "type": "string",
+          "enum": ["Bangla Medium", "English Version", "English Medium"],
+          "description": "School curriculum medium chosen during registration."
+        },
         "questionLanguage": {
           "type": "string",
           "enum": ["Bangla", "English"],
