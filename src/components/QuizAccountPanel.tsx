@@ -18,12 +18,16 @@ import {
   LogIn,
   LogOut,
   Mail,
+  MapPin,
   MessageSquareText,
+  Monitor,
   Save,
   Search,
   Send,
   ShieldAlert,
   ShieldCheck,
+  Smartphone,
+  Tablet,
   Trash2,
   User as UserIcon,
   UserCheck,
@@ -49,6 +53,7 @@ import {
   deleteQuizParticipantByAdmin,
   fetchAllQuizParticipantsForAdmin,
   fetchMyQuizAttempts,
+  fetchParticipantTelemetryForStaff,
   getCachedGmailAccessToken,
   getDhakaYearMonthCode,
   getPermissionsForRole,
@@ -66,6 +71,7 @@ import {
   type QuizAttemptRecord,
   type QuizGender,
   type QuizParticipantRecord,
+  type QuizTelemetryRecord,
   type SaveQuizParticipantInput,
   type StaffPermissions,
 } from '../lib/firebase';
@@ -1407,6 +1413,8 @@ export function QuizAccountModal({
   // Quiz Marking / Grading & Approval state for selected user
   const [targetAttempts, setTargetAttempts] = useState<QuizAttemptRecord[]>([]);
   const [attemptsLoading, setAttemptsLoading] = useState(false);
+  const [targetTelemetry, setTargetTelemetry] = useState<QuizTelemetryRecord[]>([]);
+  const [telemetryLoading, setTelemetryLoading] = useState(false);
   const [gradingQuestionId, setGradingQuestionId] = useState<string | null>(null);
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [scoreAttemptedDraft, setScoreAttemptedDraft] = useState('0');
@@ -1464,22 +1472,31 @@ export function QuizAccountModal({
     };
   }, [open, canUseStaffTab, tab]);
 
-  // Load selected user's quiz attempts whenever a user is opened in Staff View
+  // Load selected user's quiz attempts and staff-only telemetry whenever a user is opened in Staff View
   useEffect(() => {
     if (!selectedAdminUser || !canUseStaffTab) {
       setTargetAttempts([]);
+      setTargetTelemetry([]);
       setApprovalNoteDraft('');
       return;
     }
     let active = true;
     setAttemptsLoading(true);
+    setTelemetryLoading(true);
     setScoreAttemptedDraft(String(selectedAdminUser.totalAttempted));
     setScoreCorrectDraft(String(selectedAdminUser.totalCorrect));
     setApprovalNoteDraft(selectedAdminUser.adminRemark ?? '');
-    fetchMyQuizAttempts(selectedAdminUser.uid)
-      .then((attempts) => {
+
+    Promise.all([
+      fetchMyQuizAttempts(selectedAdminUser.uid),
+      fetchParticipantTelemetryForStaff(selectedAdminUser.uid).catch(
+        () => [] as QuizTelemetryRecord[],
+      ),
+    ])
+      .then(([attempts, telemetry]) => {
         if (!active) return;
         setTargetAttempts(attempts);
+        setTargetTelemetry(telemetry);
         const notes: Record<string, string> = {};
         for (const a of attempts) {
           if (a.moderatorNote) notes[a.questionId] = a.moderatorNote;
@@ -1491,7 +1508,10 @@ export function QuizAccountModal({
         setAdminError(extractReadableError(err));
       })
       .finally(() => {
-        if (active) setAttemptsLoading(false);
+        if (active) {
+          setAttemptsLoading(false);
+          setTelemetryLoading(false);
+        }
       });
     return () => {
       active = false;
@@ -1522,6 +1542,41 @@ export function QuizAccountModal({
       question: qMap.get(att.questionId) ?? null,
     }));
   }, [targetAttempts, allQuestions]);
+
+  const latestTelemetry = useMemo(() => {
+    if (targetTelemetry.length === 0) return null;
+    return (
+      targetTelemetry.find((t) => t.entryId === 'latest') ?? targetTelemetry[0]
+    );
+  }, [targetTelemetry]);
+
+  const telemetryByQuestion = useMemo(() => {
+    const map = new Map<string, QuizTelemetryRecord>();
+    for (const item of targetTelemetry) {
+      if (item.entryId !== 'latest' && !map.has(item.questionId)) {
+        map.set(item.questionId, item);
+      }
+    }
+    return map;
+  }, [targetTelemetry]);
+
+  const distinctTelemetryLocations = useMemo(() => {
+    const seen = new Map<string, QuizTelemetryRecord>();
+    for (const item of targetTelemetry) {
+      const key = item.locationLabel || item.timezone || 'Unknown';
+      if (!seen.has(key)) seen.set(key, item);
+    }
+    return Array.from(seen.values());
+  }, [targetTelemetry]);
+
+  const distinctTelemetryDevices = useMemo(() => {
+    const seen = new Map<string, QuizTelemetryRecord>();
+    for (const item of targetTelemetry) {
+      const key = item.deviceSummary || `${item.deviceType} · ${item.osName}`;
+      if (!seen.has(key)) seen.set(key, item);
+    }
+    return Array.from(seen.values());
+  }, [targetTelemetry]);
 
   function syncUpdatedParticipantRecord(updated: QuizParticipantRecord) {
     setAdminUsers((prev) =>
@@ -2291,6 +2346,107 @@ export function QuizAccountModal({
                         </div>
                       </div>
 
+                      {/* Staff-Only Area Location & Device Info Card */}
+                      <div className="space-y-3 rounded-2xl border border-indigo-500/35 bg-indigo-500/6 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 text-xs font-bold text-foreground sm:text-sm">
+                            <MapPin className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                            <span>
+                              Participation Area Location &amp; Device Info
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1 rounded-md border border-indigo-500/35 bg-background px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
+                            <Lock className="h-3 w-3" />
+                            <span>Staff Only · Hidden from Participant</span>
+                          </span>
+                        </div>
+
+                        {telemetryLoading ? (
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-500" />
+                            <span>Loading location and device records...</span>
+                          </div>
+                        ) : !latestTelemetry ? (
+                          <p className="text-xs text-muted-foreground">
+                            No submission telemetry recorded yet. Area location and
+                            device details are captured automatically when the
+                            participant answers quiz questions.
+                          </p>
+                        ) : (
+                          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                            <div className="rounded-xl border border-border bg-background/90 p-3.5">
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                <span className="inline-flex items-center gap-1.5 text-foreground">
+                                  <MapPin className="h-3.5 w-3.5 text-indigo-500" />
+                                  <span>Participation Area</span>
+                                </span>
+                                <span className="font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
+                                  Source: {latestTelemetry.locationSource.toUpperCase()}
+                                </span>
+                              </div>
+                              <div className="mt-1.5 text-xs font-bold text-foreground sm:text-sm">
+                                {latestTelemetry.locationLabel || 'Unknown area'}
+                              </div>
+                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-muted-foreground">
+                                <span>TZ: {latestTelemetry.timezone || '—'}</span>
+                                {(latestTelemetry.latitude !== 0 ||
+                                  latestTelemetry.longitude !== 0) && (
+                                  <span>
+                                    Coords: {latestTelemetry.latitude.toFixed(3)},{' '}
+                                    {latestTelemetry.longitude.toFixed(3)}
+                                  </span>
+                                )}
+                              </div>
+                              {distinctTelemetryLocations.length > 1 && (
+                                <div className="mt-2 border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
+                                  All areas ({distinctTelemetryLocations.length}):{' '}
+                                  {distinctTelemetryLocations
+                                    .map((l) => l.locationLabel)
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="rounded-xl border border-border bg-background/90 p-3.5">
+                              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                <span className="inline-flex items-center gap-1.5 text-foreground">
+                                  {latestTelemetry.deviceType === 'Mobile' ? (
+                                    <Smartphone className="h-3.5 w-3.5 text-indigo-500" />
+                                  ) : latestTelemetry.deviceType === 'Tablet' ? (
+                                    <Tablet className="h-3.5 w-3.5 text-indigo-500" />
+                                  ) : (
+                                    <Monitor className="h-3.5 w-3.5 text-indigo-500" />
+                                  )}
+                                  <span>Device Info</span>
+                                </span>
+                                <span className="font-mono text-[10px] text-muted-foreground">
+                                  {formatDateTime(latestTelemetry.capturedAtMs)}
+                                </span>
+                              </div>
+                              <div className="mt-1.5 text-xs font-bold text-foreground sm:text-sm">
+                                {latestTelemetry.deviceSummary ||
+                                  `${latestTelemetry.deviceType} · ${latestTelemetry.osName} · ${latestTelemetry.browserName}`}
+                              </div>
+                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-muted-foreground">
+                                <span>OS: {latestTelemetry.osName || '—'}</span>
+                                <span>Browser: {latestTelemetry.browserName || '—'}</span>
+                                <span>Screen: {latestTelemetry.screenSize || '—'}</span>
+                              </div>
+                              {distinctTelemetryDevices.length > 1 && (
+                                <div className="mt-2 border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
+                                  All devices ({distinctTelemetryDevices.length}):{' '}
+                                  {distinctTelemetryDevices
+                                    .map((d) => d.deviceSummary)
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
                       <ParticipantProfileShowTable
                         record={selectedAdminUser}
                         isAdminView
@@ -2506,6 +2662,9 @@ export function QuizAccountModal({
                               const keyRightLetter = question
                                 ? String.fromCharCode(65 + question.correctIndex)
                                 : '';
+                              const qTelemetry =
+                                telemetryByQuestion.get(attempt.questionId) ??
+                                latestTelemetry;
 
                               return (
                                 <div
@@ -2542,6 +2701,21 @@ export function QuizAccountModal({
                                           </span>
                                         )}
                                       </div>
+                                      {qTelemetry && (
+                                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
+                                          <span className="inline-flex items-center gap-1">
+                                            <MapPin className="h-3 w-3 shrink-0" />
+                                            <span>
+                                              {qTelemetry.locationLabel} (
+                                              {qTelemetry.locationSource.toUpperCase()})
+                                            </span>
+                                          </span>
+                                          <span className="inline-flex items-center gap-1">
+                                            <Monitor className="h-3 w-3 shrink-0" />
+                                            <span>{qTelemetry.deviceSummary}</span>
+                                          </span>
+                                        </div>
+                                      )}
                                     </div>
 
                                     <span

@@ -291,13 +291,22 @@ export function SearchPaletteModal({
       route: 'ijso' as PageRoute,
     }));
 
-    const quizItems: SearchResult[] = QUIZ_QUESTIONS.map((q) => ({
-      id: q.id,
-      group: 'Quiz Question',
-      title: q.prompt,
-      subtitle: `${q.discipline} · ${q.category} · ${q.yearTag}`,
-      route: 'quiz-arena',
-    }));
+    const quizItems: SearchResult[] = [
+      {
+        id: 'quiz-weekly-arena',
+        group: 'Quiz Arena',
+        title: 'Weekly Quiz — Category-Locked Olympiad Practice',
+        subtitle: 'Sign in & register to access Weekly questions for your assigned category',
+        route: 'quiz-arena',
+      },
+      {
+        id: 'quiz-monthly-arena',
+        group: 'Quiz Arena',
+        title: 'Monthly Quiz — Category-Locked Olympiad Mock',
+        subtitle: 'Sign in & register to access Monthly questions for your assigned category',
+        route: 'quiz-arena',
+      },
+    ];
 
     const committeeItems: SearchResult[] = EXECUTIVE_PEOPLE.map((m) => {
       const latest = m.history[0];

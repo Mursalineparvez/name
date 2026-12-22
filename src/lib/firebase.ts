@@ -37,6 +37,11 @@ import type {
   QuizTrack,
 } from '../data/bdjsoData';
 import { detectCategoryFromClass } from '../data/bangladeshGeoData';
+import type {
+  ClientParticipationTelemetry,
+  TelemetryDeviceType,
+  TelemetryLocationSource,
+} from './clientTelemetry';
 
 const app = initializeApp(firebaseConfig);
 const configuredDbId = (firebaseConfig as { firestoreDatabaseId?: string })
@@ -1494,6 +1499,15 @@ export interface QuizAttemptRecord {
   answeredAtMs: number;
 }
 
+export interface QuizTelemetryRecord extends ClientParticipationTelemetry {
+  entryId: string;
+  uid: string;
+  questionId: string;
+  track: QuizTrack;
+  category: OlympiadCategory;
+  capturedAtMs: number;
+}
+
 /**
  * Returns the 4-digit YYMM code based on Bangladesh Standard Time (Asia/Dhaka).
  * Example: December 2026 -> "2612", January 2027 -> "2701".
@@ -1863,6 +1877,54 @@ export async function fetchMyQuizAttempts(
   }
 }
 
+function buildTelemetryWritePayload(
+  entryId: string,
+  uid: string,
+  questionId: string,
+  track: QuizTrack,
+  category: OlympiadCategory,
+  telemetry: ClientParticipationTelemetry,
+) {
+  const source: TelemetryLocationSource =
+    telemetry.locationSource === 'gps' || telemetry.locationSource === 'ip'
+      ? telemetry.locationSource
+      : 'timezone';
+  const deviceType: TelemetryDeviceType =
+    telemetry.deviceType === 'Mobile' || telemetry.deviceType === 'Tablet'
+      ? telemetry.deviceType
+      : 'Desktop';
+  const lat = Number(telemetry.latitude);
+  const lon = Number(telemetry.longitude);
+  const safeLat = Number.isFinite(lat)
+    ? Math.max(-90, Math.min(90, Number(lat.toFixed(4))))
+    : 0;
+  const safeLon = Number.isFinite(lon)
+    ? Math.max(-180, Math.min(180, Number(lon.toFixed(4))))
+    : 0;
+
+  return {
+    entryId,
+    uid,
+    questionId,
+    track,
+    category,
+    locationLabel: String(telemetry.locationLabel ?? '').trim().slice(0, 200),
+    city: String(telemetry.city ?? '').trim().slice(0, 100),
+    region: String(telemetry.region ?? '').trim().slice(0, 100),
+    country: String(telemetry.country ?? '').trim().slice(0, 100),
+    timezone: String(telemetry.timezone ?? '').trim().slice(0, 80),
+    locationSource: source,
+    latitude: safeLat,
+    longitude: safeLon,
+    deviceType,
+    osName: String(telemetry.osName ?? '').trim().slice(0, 60),
+    browserName: String(telemetry.browserName ?? '').trim().slice(0, 60),
+    screenSize: String(telemetry.screenSize ?? '').trim().slice(0, 30),
+    deviceSummary: String(telemetry.deviceSummary ?? '').trim().slice(0, 180),
+    capturedAt: serverTimestamp(),
+  };
+}
+
 export async function recordMyQuizAttempt(params: {
   uid: string;
   questionId: string;
@@ -1872,6 +1934,7 @@ export async function recordMyQuizAttempt(params: {
   isCorrect: boolean;
   nextTotalAttempted: number;
   nextTotalCorrect: number;
+  telemetry?: ClientParticipationTelemetry;
 }): Promise<void> {
   const cleanQId = sanitizeOptionalDocId(params.questionId);
   if (!cleanQId) throw new Error('Invalid quiz question identifier.');
@@ -1896,9 +1959,87 @@ export async function recordMyQuizAttempt(params: {
       ),
       updatedAt: serverTimestamp(),
     });
+    if (params.telemetry) {
+      batch.set(
+        doc(db, 'quizParticipants', params.uid, 'staffTelemetry', cleanQId),
+        buildTelemetryWritePayload(
+          cleanQId,
+          params.uid,
+          cleanQId,
+          params.track,
+          params.category,
+          params.telemetry,
+        ),
+      );
+      batch.set(
+        doc(db, 'quizParticipants', params.uid, 'staffTelemetry', 'latest'),
+        buildTelemetryWritePayload(
+          'latest',
+          params.uid,
+          cleanQId,
+          params.track,
+          params.category,
+          params.telemetry,
+        ),
+      );
+    }
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function fetchParticipantTelemetryForStaff(
+  uid: string,
+): Promise<QuizTelemetryRecord[]> {
+  const path = `quizParticipants/${uid}/staffTelemetry`;
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'quizParticipants', uid, 'staffTelemetry'),
+        limit(200),
+      ),
+    );
+    const records: QuizTelemetryRecord[] = snap.docs.map((docSnap) => {
+      const d = docSnap.data();
+      const rawTrack = String(d.track ?? 'weekly');
+      const track: QuizTrack = rawTrack === 'monthly' ? 'monthly' : 'weekly';
+      const rawCat = String(d.category ?? 'Junior');
+      const category: OlympiadCategory =
+        rawCat === 'Primary' || rawCat === 'Secondary' ? rawCat : 'Junior';
+      const rawSource = String(d.locationSource ?? 'timezone');
+      const locationSource: TelemetryLocationSource =
+        rawSource === 'gps' || rawSource === 'ip' ? rawSource : 'timezone';
+      const rawDevice = String(d.deviceType ?? 'Desktop');
+      const deviceType: TelemetryDeviceType =
+        rawDevice === 'Mobile' || rawDevice === 'Tablet' ? rawDevice : 'Desktop';
+
+      return {
+        entryId: String(d.entryId ?? docSnap.id),
+        uid: String(d.uid ?? uid),
+        questionId: String(d.questionId ?? docSnap.id),
+        track,
+        category,
+        locationLabel: String(d.locationLabel ?? ''),
+        city: String(d.city ?? ''),
+        region: String(d.region ?? ''),
+        country: String(d.country ?? ''),
+        timezone: String(d.timezone ?? ''),
+        locationSource,
+        latitude: Number(d.latitude ?? 0),
+        longitude: Number(d.longitude ?? 0),
+        deviceType,
+        osName: String(d.osName ?? ''),
+        browserName: String(d.browserName ?? ''),
+        screenSize: String(d.screenSize ?? ''),
+        deviceSummary: String(d.deviceSummary ?? ''),
+        capturedAtMs: toTimestampMs(d.capturedAt),
+      };
+    });
+    records.sort((a, b) => b.capturedAtMs - a.capturedAtMs);
+    return records;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
   }
 }
 
@@ -1963,12 +2104,18 @@ export async function updateQuizParticipantStatusByAdmin(
 export async function deleteQuizParticipantByAdmin(uid: string): Promise<void> {
   const path = `quizParticipants/${uid}`;
   try {
-    const attemptsSnap = await getDocs(
-      query(collection(db, 'quizParticipants', uid, 'attempts'), limit(200)),
-    );
+    const [attemptsSnap, telemetrySnap] = await Promise.all([
+      getDocs(query(collection(db, 'quizParticipants', uid, 'attempts'), limit(200))),
+      getDocs(
+        query(collection(db, 'quizParticipants', uid, 'staffTelemetry'), limit(200)),
+      ),
+    ]);
     const batch = writeBatch(db);
     for (const attemptDoc of attemptsSnap.docs) {
       batch.delete(attemptDoc.ref);
+    }
+    for (const telemetryDoc of telemetrySnap.docs) {
+      batch.delete(telemetryDoc.ref);
     }
     batch.delete(doc(db, 'quizParticipants', uid));
     await batch.commit();

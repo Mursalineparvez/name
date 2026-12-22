@@ -106,6 +106,57 @@ export function getLocalizedQuizQuestion(
   };
 }
 
+export interface ShuffledOptionEntry {
+  canonicalIndex: number;
+  text: string;
+}
+
+function hashSeedFnv1a(seed: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+export function getShuffledQuestionOptions(
+  question: QuizQuestion,
+  shuffleSeed: string,
+): ShuffledOptionEntry[] {
+  const indices = question.options.map((_, idx) => idx);
+  if (indices.length <= 1) {
+    return indices.map((idx) => ({
+      canonicalIndex: idx,
+      text: question.options[idx],
+    }));
+  }
+
+  let state = hashSeedFnv1a(`${shuffleSeed}:${question.id}`);
+  const nextRand = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  for (let i = indices.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(nextRand() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+
+  // Ensure every question displays a visibly shuffled option order
+  if (indices.every((val, pos) => val === pos)) {
+    const swapIdx = 1 + (hashSeedFnv1a(shuffleSeed) % (indices.length - 1));
+    [indices[0], indices[swapIdx]] = [indices[swapIdx], indices[0]];
+  }
+
+  return indices.map((canonicalIndex) => ({
+    canonicalIndex,
+    text: question.options[canonicalIndex],
+  }));
+}
+
 export interface PastPaperItem {
   id: string;
   title: string;

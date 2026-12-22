@@ -833,6 +833,70 @@ service cloud.firestore {
       && data.answeredAt is timestamp;
     }
 
+    function isValidQuizTelemetry(data) {
+      return data.keys().hasAll([
+        'entryId',
+        'uid',
+        'questionId',
+        'track',
+        'category',
+        'locationLabel',
+        'city',
+        'region',
+        'country',
+        'timezone',
+        'locationSource',
+        'latitude',
+        'longitude',
+        'deviceType',
+        'osName',
+        'browserName',
+        'screenSize',
+        'deviceSummary',
+        'capturedAt'
+      ])
+      && data.keys().hasOnly([
+        'entryId',
+        'uid',
+        'questionId',
+        'track',
+        'category',
+        'locationLabel',
+        'city',
+        'region',
+        'country',
+        'timezone',
+        'locationSource',
+        'latitude',
+        'longitude',
+        'deviceType',
+        'osName',
+        'browserName',
+        'screenSize',
+        'deviceSummary',
+        'capturedAt'
+      ])
+      && isValidId(data.entryId)
+      && isValidId(data.uid)
+      && isValidId(data.questionId)
+      && isValidQuizTrack(data.track)
+      && isValidQuizCategory(data.category)
+      && data.locationLabel is string && data.locationLabel.size() <= 200
+      && data.city is string && data.city.size() <= 100
+      && data.region is string && data.region.size() <= 100
+      && data.country is string && data.country.size() <= 100
+      && data.timezone is string && data.timezone.size() <= 80
+      && data.locationSource is string && data.locationSource in ['gps', 'ip', 'timezone']
+      && (data.latitude is int || data.latitude is float) && data.latitude >= -90 && data.latitude <= 90
+      && (data.longitude is int || data.longitude is float) && data.longitude >= -180 && data.longitude <= 180
+      && data.deviceType is string && data.deviceType in ['Mobile', 'Tablet', 'Desktop']
+      && data.osName is string && data.osName.size() <= 60
+      && data.browserName is string && data.browserName.size() <= 60
+      && data.screenSize is string && data.screenSize.size() <= 30
+      && data.deviceSummary is string && data.deviceSummary.size() <= 180
+      && data.capturedAt is timestamp;
+    }
+
     function isActiveQuizParticipant(uid) {
       return exists(/databases/$(database)/documents/quizParticipants/$(uid))
         && get(/databases/$(database)/documents/quizParticipants/$(uid)).data.status == 'active';
@@ -932,6 +996,7 @@ service cloud.firestore {
             && incoming().confirmed == existing().confirmed
             && incoming().loginCount >= existing().loginCount
             && incoming().loginCount <= existing().loginCount + 1
+            && incoming().totalAttempted >= existing().totalAttempted
             && (
               incoming().lastLoginAt == existing().lastLoginAt
               || incoming().lastLoginAt == request.time
@@ -976,7 +1041,11 @@ service cloud.firestore {
           && incoming().uid == uid
           && incoming().answeredAt == request.time
           && (
-            (isOwner(uid) && isActiveQuizParticipant(uid))
+            (
+              isOwner(uid)
+              && isActiveQuizParticipant(uid)
+              && incoming().category == get(/databases/$(database)/documents/quizParticipants/$(uid)).data.category
+            )
             || isQuizStaff()
           );
 
@@ -992,7 +1061,56 @@ service cloud.firestore {
         allow delete: if isVerifiedUser()
           && isValidId(uid)
           && isValidId(questionId)
-          && ((isOwner(uid) && isActiveQuizParticipant(uid)) || isQuizStaff());
+          && isQuizStaff();
+      }
+
+      match /staffTelemetry/{entryId} {
+        allow get: if isVerifiedUser()
+          && isValidId(uid)
+          && isValidId(entryId)
+          && isQuizStaff();
+
+        allow list: if isVerifiedUser()
+          && isValidId(uid)
+          && isQuizStaff();
+
+        allow create: if isVerifiedUser()
+          && isValidId(uid)
+          && isValidId(entryId)
+          && isValidQuizTelemetry(incoming())
+          && incoming().uid == uid
+          && incoming().entryId == entryId
+          && incoming().capturedAt == request.time
+          && (
+            (
+              isOwner(uid)
+              && isActiveQuizParticipant(uid)
+              && incoming().category == get(/databases/$(database)/documents/quizParticipants/$(uid)).data.category
+            )
+            || isQuizStaff()
+          );
+
+        allow update: if isVerifiedUser()
+          && isValidId(uid)
+          && isValidId(entryId)
+          && entryId == 'latest'
+          && isValidQuizTelemetry(incoming())
+          && incoming().uid == existing().uid
+          && incoming().entryId == existing().entryId
+          && incoming().capturedAt == request.time
+          && (
+            (
+              isOwner(uid)
+              && isActiveQuizParticipant(uid)
+              && incoming().category == get(/databases/$(database)/documents/quizParticipants/$(uid)).data.category
+            )
+            || isQuizStaff()
+          );
+
+        allow delete: if isVerifiedUser()
+          && isValidId(uid)
+          && isValidId(entryId)
+          && isQuizStaff();
       }
     }
 

@@ -914,6 +914,142 @@
         "answeredAt"
       ]
     },
+    "QuizTelemetry": {
+      "title": "QuizTelemetry",
+      "description": "Staff-only participation area location and device info captured automatically during quiz submissions. Readable only by Admin, Manager, and Moderator.",
+      "type": "object",
+      "properties": {
+        "entryId": {
+          "type": "string",
+          "description": "Telemetry document ID (questionId or 'latest').",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Owner participant UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionId": {
+          "type": "string",
+          "description": "Quiz question identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "track": {
+          "type": "string",
+          "enum": ["weekly", "monthly"],
+          "description": "Quiz track containing the question."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Primary", "Junior", "Secondary"],
+          "description": "Registered category of the participant."
+        },
+        "locationLabel": {
+          "type": "string",
+          "description": "Resolved area location summary.",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "city": {
+          "type": "string",
+          "description": "Detected city or locality.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "region": {
+          "type": "string",
+          "description": "Detected region or division.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "country": {
+          "type": "string",
+          "description": "Detected country.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "timezone": {
+          "type": "string",
+          "description": "Client IANA timezone identifier.",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "locationSource": {
+          "type": "string",
+          "enum": ["gps", "ip", "timezone"],
+          "description": "Source used to determine area location."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Approximate latitude (-90 to 90)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Approximate longitude (-180 to 180)."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["Mobile", "Tablet", "Desktop"],
+          "description": "Detected client device form factor."
+        },
+        "osName": {
+          "type": "string",
+          "description": "Detected operating system.",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "browserName": {
+          "type": "string",
+          "description": "Detected browser name and major version.",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "screenSize": {
+          "type": "string",
+          "description": "Client screen resolution.",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "deviceSummary": {
+          "type": "string",
+          "description": "Formatted device summary string.",
+          "minLength": 0,
+          "maxLength": 180
+        },
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when telemetry was captured."
+        }
+      },
+      "required": [
+        "entryId",
+        "uid",
+        "questionId",
+        "track",
+        "category",
+        "locationLabel",
+        "city",
+        "region",
+        "country",
+        "timezone",
+        "locationSource",
+        "latitude",
+        "longitude",
+        "deviceType",
+        "osName",
+        "browserName",
+        "screenSize",
+        "deviceSummary",
+        "capturedAt"
+      ]
+    },
     "QuizIdCounter": {
       "title": "QuizIdCounter",
       "description": "Atomic per-month sequential counter generating unique 8-digit Participant IDs (YYMM + 0001..9999).",
@@ -1127,6 +1263,10 @@
     "/quizParticipants/{uid}/attempts/{questionId}": {
       "schema": { "$ref": "#/entities/QuizAttempt" },
       "description": "Private per-question quiz responses owned by an active quiz participant."
+    },
+    "/quizParticipants/{uid}/staffTelemetry/{entryId}": {
+      "schema": { "$ref": "#/entities/QuizTelemetry" },
+      "description": "Staff-only participation area location and device info readable solely by Admin, Manager, and Moderator."
     },
     "/quizCounters/{period}": {
       "schema": { "$ref": "#/entities/QuizIdCounter" },
