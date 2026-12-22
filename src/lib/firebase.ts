@@ -51,12 +51,19 @@ export const GOOGLE_DRIVE_SCOPES = [
   'https://www.googleapis.com/auth/drive.readonly',
 ] as const;
 
+export const GOOGLE_GMAIL_SCOPES = [
+  'https://www.googleapis.com/auth/gmail.send',
+] as const;
+
 let cachedDriveAccessToken: string | null = null;
+let cachedGmailAccessToken: string | null = null;
 let isDriveSigningIn = false;
+let isGmailSigningIn = false;
 
 onAuthStateChanged(auth, (user) => {
   if (!user) {
     cachedDriveAccessToken = null;
+    cachedGmailAccessToken = null;
   }
 });
 
@@ -226,20 +233,58 @@ export async function signInWithGoogleForDrive(): Promise<{
   }
 }
 
+export async function signInWithGoogleForGmail(): Promise<{
+  user: User;
+  accessToken: string;
+}> {
+  const provider = new GoogleAuthProvider();
+  for (const scope of GOOGLE_GMAIL_SCOPES) {
+    provider.addScope(scope);
+  }
+  provider.setCustomParameters({ prompt: 'consent select_account' });
+  try {
+    isGmailSigningIn = true;
+    const cred = await signInWithPopup(auth, provider);
+    const oauthCred = GoogleAuthProvider.credentialFromResult(cred);
+    if (!oauthCred?.accessToken) {
+      throw new Error(
+        'Gmail sending permission token was not granted. Please approve Gmail access and try again.',
+      );
+    }
+    cachedGmailAccessToken = oauthCred.accessToken;
+    return { user: cred.user, accessToken: oauthCred.accessToken };
+  } finally {
+    isGmailSigningIn = false;
+  }
+}
+
 export function getCachedDriveAccessToken(): string | null {
   return cachedDriveAccessToken;
+}
+
+export function getCachedGmailAccessToken(): string | null {
+  return cachedGmailAccessToken;
 }
 
 export function isDriveAuthInProgress(): boolean {
   return isDriveSigningIn;
 }
 
+export function isGmailAuthInProgress(): boolean {
+  return isGmailSigningIn;
+}
+
 export function clearCachedDriveAccessToken(): void {
   cachedDriveAccessToken = null;
 }
 
+export function clearCachedGmailAccessToken(): void {
+  cachedGmailAccessToken = null;
+}
+
 export async function signOutAccount(): Promise<void> {
   cachedDriveAccessToken = null;
+  cachedGmailAccessToken = null;
   await signOut(auth);
 }
 
@@ -247,17 +292,271 @@ export function subscribeAuthState(callback: (user: User | null) => void) {
   return onAuthStateChanged(auth, callback);
 }
 
-export async function checkIsAdminUser(user: User | null): Promise<boolean> {
-  if (!user || !user.emailVerified) return false;
-  if (user.email?.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
-    return true;
+export type StaffRole = 'admin' | 'manager' | 'moderator';
+export type AccountRole = StaffRole | 'participant';
+
+export interface StaffPermissions {
+  role: StaffRole | null;
+  accountRole: AccountRole;
+  isParticipantOnly: boolean;
+  isStaff: boolean;
+  isAdmin: boolean;
+  isManagerOrAdmin: boolean;
+  isQuizStaff: boolean;
+}
+
+export interface StaffMemberRecord {
+  uid: string;
+  email: string;
+  role: StaffRole;
+  addedBy: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+export interface StaffInviteRecord {
+  email: string;
+  role: StaffRole;
+  addedBy: string;
+  addedByEmail: string;
+  createdAtMs: number;
+  updatedAtMs: number;
+}
+
+export function normalizeStaffRole(raw: unknown): StaffRole {
+  const val = String(raw ?? '').trim().toLowerCase();
+  if (val === 'moderator') return 'moderator';
+  if (val === 'manager') return 'manager';
+  return 'admin';
+}
+
+export function getPermissionsForRole(role: StaffRole | null): StaffPermissions {
+  return {
+    role,
+    accountRole: role ?? 'participant',
+    isParticipantOnly: role === null,
+    isStaff: role !== null,
+    isAdmin: role === 'admin',
+    isManagerOrAdmin: role === 'admin' || role === 'manager',
+    isQuizStaff: role === 'admin' || role === 'manager' || role === 'moderator',
+  };
+}
+
+export async function getUserStaffRole(
+  user: User | null,
+): Promise<StaffRole | null> {
+  if (!user || !user.emailVerified) return null;
+  const emailLower = (user.email ?? '').trim().toLowerCase();
+  if (emailLower === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
+    return 'admin';
   }
+
   try {
-    const snap = await getDoc(doc(db, 'admins', user.uid));
-    return snap.exists();
+    const adminRef = doc(db, 'admins', user.uid);
+    const adminSnap = await getDoc(adminRef);
+
+    if (emailLower) {
+      try {
+        const inviteRef = doc(db, 'staffInvites', emailLower);
+        const inviteSnap = await getDoc(inviteRef);
+        if (inviteSnap.exists()) {
+          const inviteData = inviteSnap.data();
+          const claimedRole = normalizeStaffRole(inviteData.role);
+          const addedBy = String(inviteData.addedBy ?? user.uid).slice(0, 128);
+          const batch = writeBatch(db);
+          if (adminSnap.exists()) {
+            batch.update(adminRef, {
+              email: emailLower,
+              role: claimedRole,
+              addedBy,
+              updatedAt: serverTimestamp(),
+            });
+          } else {
+            batch.set(adminRef, {
+              uid: user.uid,
+              email: emailLower,
+              role: claimedRole,
+              addedBy,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+          }
+          batch.delete(inviteRef);
+          await batch.commit();
+          return claimedRole;
+        }
+      } catch {
+        // Ignore invite claim errors; fall through to existing role doc
+      }
+    }
+
+    if (adminSnap.exists()) {
+      const data = adminSnap.data();
+      return normalizeStaffRole('role' in data ? data.role : 'admin');
+    }
+    return null;
   } catch {
-    // Non-admins cleanly return false if rule lookup denies or fails
-    return false;
+    return null;
+  }
+}
+
+export async function getUserPermissions(
+  user: User | null,
+): Promise<StaffPermissions> {
+  const role = await getUserStaffRole(user);
+  return getPermissionsForRole(role);
+}
+
+export async function checkIsAdminUser(user: User | null): Promise<boolean> {
+  const role = await getUserStaffRole(user);
+  return role === 'admin';
+}
+
+export async function fetchStaffDirectory(): Promise<{
+  members: StaffMemberRecord[];
+  invites: StaffInviteRecord[];
+}> {
+  try {
+    const [adminsSnap, invitesSnap] = await Promise.all([
+      getDocs(query(collection(db, 'admins'), limit(100))),
+      getDocs(query(collection(db, 'staffInvites'), limit(100))),
+    ]);
+
+    const members: StaffMemberRecord[] = adminsSnap.docs.map((docSnap) => {
+      const d = docSnap.data();
+      return {
+        uid: String(d.uid ?? docSnap.id),
+        email: String(d.email ?? ''),
+        role: normalizeStaffRole('role' in d ? d.role : 'admin'),
+        addedBy: String(d.addedBy ?? ''),
+        createdAtMs: toTimestampMs(d.createdAt),
+        updatedAtMs: toTimestampMs(d.updatedAt ?? d.createdAt),
+      };
+    });
+
+    const invites: StaffInviteRecord[] = invitesSnap.docs.map((docSnap) => {
+      const d = docSnap.data();
+      return {
+        email: String(d.email ?? docSnap.id),
+        role: normalizeStaffRole(d.role),
+        addedBy: String(d.addedBy ?? ''),
+        addedByEmail: String(d.addedByEmail ?? ''),
+        createdAtMs: toTimestampMs(d.createdAt),
+        updatedAtMs: toTimestampMs(d.updatedAt ?? d.createdAt),
+      };
+    });
+
+    members.sort((a, b) => b.updatedAtMs - a.updatedAtMs);
+    invites.sort((a, b) => b.updatedAtMs - a.updatedAtMs);
+    return { members, invites };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'admins');
+  }
+}
+
+export async function assignStaffRole(
+  adminUser: User,
+  params: {
+    uid?: string;
+    email: string;
+    role: StaffRole;
+  },
+): Promise<{ mode: 'direct' | 'invite'; email: string; role: StaffRole }> {
+  if (!adminUser.emailVerified || !adminUser.email) {
+    throw new Error('Verified Admin session required to assign roles.');
+  }
+  const emailLower = params.email.trim().toLowerCase().slice(0, 120);
+  if (!emailLower || !emailLower.includes('@') || emailLower.length < 3) {
+    throw new Error('Please enter a valid Google email address.');
+  }
+  if (emailLower === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
+    throw new Error('The primary bootstrapped Admin account cannot be modified.');
+  }
+
+  const targetUid = sanitizeOptionalDocId(params.uid);
+  const role: StaffRole = normalizeStaffRole(params.role);
+
+  if (targetUid) {
+    const path = `admins/${targetUid}`;
+    try {
+      const adminRef = doc(db, 'admins', targetUid);
+      const existing = await getDoc(adminRef);
+      const inviteRef = doc(db, 'staffInvites', emailLower);
+      const existingInvite = await getDoc(inviteRef);
+      const batch = writeBatch(db);
+      if (existing.exists()) {
+        batch.update(adminRef, {
+          email: emailLower,
+          role,
+          addedBy: adminUser.uid,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        batch.set(adminRef, {
+          uid: targetUid,
+          email: emailLower,
+          role,
+          addedBy: adminUser.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+      if (existingInvite.exists()) {
+        batch.delete(inviteRef);
+      }
+      await batch.commit();
+      return { mode: 'direct', email: emailLower, role };
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  }
+
+  const invitePath = `staffInvites/${emailLower}`;
+  try {
+    const inviteRef = doc(db, 'staffInvites', emailLower);
+    const existing = await getDoc(inviteRef);
+    if (existing.exists()) {
+      await updateDoc(inviteRef, {
+        role,
+        addedBy: adminUser.uid,
+        addedByEmail: adminUser.email.slice(0, 120),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(inviteRef, {
+        email: emailLower,
+        role,
+        addedBy: adminUser.uid,
+        addedByEmail: adminUser.email.slice(0, 120),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    return { mode: 'invite', email: emailLower, role };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, invitePath);
+  }
+}
+
+export async function removeStaffRole(uid: string): Promise<void> {
+  const cleanUid = sanitizeOptionalDocId(uid);
+  if (!cleanUid) throw new Error('Invalid staff UID.');
+  const path = `admins/${cleanUid}`;
+  try {
+    await deleteDoc(doc(db, 'admins', cleanUid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function revokeStaffInvite(email: string): Promise<void> {
+  const emailLower = email.trim().toLowerCase();
+  if (!emailLower) throw new Error('Invalid invite email.');
+  const path = `staffInvites/${emailLower}`;
+  try {
+    await deleteDoc(doc(db, 'staffInvites', emailLower));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 
@@ -1184,6 +1483,8 @@ export interface QuizAttemptRecord {
   category: OlympiadCategory;
   selectedIndex: number;
   isCorrect: boolean;
+  gradedByUid?: string;
+  moderatorNote?: string;
   answeredAtMs: number;
 }
 
@@ -1511,6 +1812,8 @@ export async function fetchMyQuizAttempts(
         category,
         selectedIndex: Math.min(3, Math.max(0, Number(d.selectedIndex ?? 0))),
         isCorrect: Boolean(d.isCorrect),
+        gradedByUid: d.gradedByUid ? String(d.gradedByUid) : undefined,
+        moderatorNote: d.moderatorNote ? String(d.moderatorNote) : undefined,
         answeredAtMs: toTimestampMs(d.answeredAt),
       };
     });
@@ -1644,6 +1947,177 @@ export async function updateQuizParticipantRemarkByAdmin(
       adminRemark: cleanRemark,
       updatedAt: serverTimestamp(),
     });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateQuizParticipantInfoByManager(
+  uid: string,
+  input: SaveQuizParticipantInput,
+): Promise<QuizParticipantRecord> {
+  const cleanName = input.name.trim().slice(0, 100);
+  const cleanMobile = input.mobile.trim().slice(0, 24);
+  const cleanDob = input.dateOfBirth.trim().slice(0, 10);
+  const cleanDivision = normalizeBangladeshDivision(input.division);
+  const cleanDistrict = input.district.trim().slice(0, 80);
+  const cleanThana = input.thana.trim().slice(0, 80);
+  const cleanAreaName = input.areaName.trim().slice(0, 160);
+  const cleanStudentClass = input.studentClass.trim().slice(0, 40);
+  const cleanSchool = input.school.trim().slice(0, 160);
+  const cleanAddress = [cleanAreaName, cleanThana, cleanDistrict, cleanDivision]
+    .filter(Boolean)
+    .join(', ')
+    .slice(0, 240);
+  const cleanBio = input.bio.trim().slice(0, 400);
+  const cleanAvatarUrl = sanitizeSafeHttpsUrl(input.avatarUrl);
+  const gender: QuizGender =
+    input.gender === 'Female' || input.gender === 'Other' ? input.gender : 'Male';
+  const category: OlympiadCategory =
+    input.category === 'Primary' || input.category === 'Secondary'
+      ? input.category
+      : detectCategoryFromClass(cleanStudentClass) ?? 'Junior';
+
+  if (cleanName.length < 2) {
+    throw new Error('Full Name must be at least 2 characters.');
+  }
+  if (cleanMobile.length < 6) {
+    throw new Error('Mobile number must be at least 6 characters.');
+  }
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(cleanDob)) {
+    throw new Error('Date of birth must be in YYYY-MM-DD format.');
+  }
+  if (cleanStudentClass.length < 1) {
+    throw new Error('Class cannot be empty.');
+  }
+  if (cleanSchool.length < 2) {
+    throw new Error('School / Institution must be at least 2 characters.');
+  }
+  if (cleanDistrict.length < 2 || cleanThana.length < 2 || cleanAreaName.length < 2) {
+    throw new Error('District, Thana / Upazila, and Area must be completed.');
+  }
+  if (input.avatarUrl.trim() && !cleanAvatarUrl) {
+    throw new Error('Avatar URL must start with https:// (or leave blank).');
+  }
+
+  const docRef = doc(db, 'quizParticipants', uid);
+  const path = `quizParticipants/${uid}`;
+  try {
+    await updateDoc(docRef, {
+      name: cleanName,
+      mobile: cleanMobile,
+      gender,
+      dateOfBirth: cleanDob,
+      address: cleanAddress,
+      division: cleanDivision,
+      district: cleanDistrict,
+      thana: cleanThana,
+      areaName: cleanAreaName,
+      studentClass: cleanStudentClass,
+      school: cleanSchool,
+      bio: cleanBio,
+      avatarUrl: cleanAvatarUrl,
+      category,
+      updatedAt: serverTimestamp(),
+    });
+    const refreshed = await getDoc(docRef);
+    if (!refreshed.exists()) {
+      throw new Error('Participant record not found after update.');
+    }
+    return mapQuizParticipantDoc(refreshed.id, refreshed.data());
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function markQuizAttemptByStaff(params: {
+  staffUser: User;
+  participantUid: string;
+  questionId: string;
+  track: QuizTrack;
+  category: OlympiadCategory;
+  selectedIndex: number;
+  isCorrect: boolean;
+  moderatorNote?: string;
+  nextTotalAttempted: number;
+  nextTotalCorrect: number;
+}): Promise<void> {
+  const cleanQId = sanitizeOptionalDocId(params.questionId);
+  if (!cleanQId) throw new Error('Invalid question ID.');
+  const safeAttempted = Math.min(5000, Math.max(0, Math.round(params.nextTotalAttempted)));
+  const safeCorrect = Math.min(
+    safeAttempted,
+    Math.max(0, Math.round(params.nextTotalCorrect)),
+  );
+  const cleanNote = (params.moderatorNote ?? '').trim().slice(0, 300);
+
+  const path = `quizParticipants/${params.participantUid}/attempts/${cleanQId}`;
+  try {
+    const attemptRef = doc(
+      db,
+      'quizParticipants',
+      params.participantUid,
+      'attempts',
+      cleanQId,
+    );
+    const participantRef = doc(db, 'quizParticipants', params.participantUid);
+    const existingSnap = await getDoc(attemptRef);
+
+    const batch = writeBatch(db);
+    if (existingSnap.exists()) {
+      batch.update(attemptRef, {
+        selectedIndex: Math.min(3, Math.max(0, Math.round(params.selectedIndex))),
+        isCorrect: Boolean(params.isCorrect),
+        gradedByUid: params.staffUser.uid,
+        moderatorNote: cleanNote,
+        answeredAt: serverTimestamp(),
+      });
+    } else {
+      batch.set(attemptRef, {
+        questionId: cleanQId,
+        uid: params.participantUid,
+        track: params.track,
+        category: params.category,
+        selectedIndex: Math.min(3, Math.max(0, Math.round(params.selectedIndex))),
+        isCorrect: Boolean(params.isCorrect),
+        gradedByUid: params.staffUser.uid,
+        moderatorNote: cleanNote,
+        answeredAt: serverTimestamp(),
+      });
+    }
+    batch.update(participantRef, {
+      totalAttempted: safeAttempted,
+      totalCorrect: safeCorrect,
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function updateParticipantScoreByStaff(params: {
+  participantUid: string;
+  totalAttempted: number;
+  totalCorrect: number;
+  adminRemark?: string;
+}): Promise<void> {
+  const safeAttempted = Math.min(5000, Math.max(0, Math.round(params.totalAttempted)));
+  const safeCorrect = Math.min(
+    safeAttempted,
+    Math.max(0, Math.round(params.totalCorrect)),
+  );
+  const path = `quizParticipants/${params.participantUid}`;
+  const payload: Record<string, unknown> = {
+    totalAttempted: safeAttempted,
+    totalCorrect: safeCorrect,
+    updatedAt: serverTimestamp(),
+  };
+  if (params.adminRemark !== undefined) {
+    payload.adminRemark = params.adminRemark.trim().slice(0, 600);
+  }
+  try {
+    await updateDoc(doc(db, 'quizParticipants', params.participantUid), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }

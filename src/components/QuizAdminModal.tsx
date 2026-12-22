@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { User } from 'firebase/auth';
 import {
   CheckCircle2,
@@ -10,8 +10,10 @@ import {
   MessageSquareText,
   Plus,
   Save,
+  ShieldCheck,
   SlidersHorizontal,
   Trash2,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -21,14 +23,60 @@ import type {
   QuizTrack,
 } from '../data/bdjsoData';
 import {
+  BOOTSTRAPPED_ADMIN_EMAIL,
+  assignStaffRole,
   deleteCustomQuizQuestion,
+  fetchAllQuizParticipantsForAdmin,
+  fetchStaffDirectory,
+  removeStaffRole,
+  revokeStaffInvite,
   saveCustomQuizQuestion,
   saveQuizSettings,
+  type AccountRole,
   type CustomQuizQuestionRecord,
+  type QuizParticipantRecord,
   type QuizSettingsRecord,
+  type StaffInviteRecord,
+  type StaffMemberRecord,
+  type StaffPermissions,
+  type StaffRole,
 } from '../lib/firebase';
 
-export type QuizAdminTab = 'settings' | 'questions';
+export type QuizAdminTab = 'settings' | 'questions' | 'roles';
+
+const ROLE_META: Record<
+  AccountRole,
+  { label: string; badgeClass: string; summary: string }
+> = {
+  admin: {
+    label: 'Admin',
+    badgeClass:
+      'border-rose-500/40 bg-rose-500/12 text-rose-600 dark:text-rose-400',
+    summary:
+      'Full access across the entire site: content, quiz management, grading, user fixes, emails, deletion, and Role assignments.',
+  },
+  manager: {
+    label: 'Manager',
+    badgeClass:
+      'border-indigo-500/40 bg-indigo-500/12 text-indigo-600 dark:text-indigo-400',
+    summary:
+      'Can publish/edit site posts & banners, review team applications, add/remove quiz questions, fix user profile info, send emails via Gmail, and grade quizzes.',
+  },
+  moderator: {
+    label: 'Moderator',
+    badgeClass:
+      'border-emerald-500/40 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+    summary:
+      'Quiz-focused role: add/edit/remove quiz questions, manage quiz timing & result publishing, grade student answers & scores, and add remarks.',
+  },
+  participant: {
+    label: 'Participant',
+    badgeClass:
+      'border-sky-500/40 bg-sky-500/12 text-sky-600 dark:text-sky-400',
+    summary:
+      'Registered student role: can register, participate in Weekly & Monthly quizzes, view own results, and browse the public website only.',
+  },
+};
 
 function extractErrorMessage(err: unknown): string {
   if (!(err instanceof Error)) return 'Something went wrong. Please try again.';
@@ -36,7 +84,7 @@ function extractErrorMessage(err: unknown): string {
     const parsed = JSON.parse(err.message) as { error?: string };
     if (parsed && typeof parsed.error === 'string' && parsed.error) {
       if (parsed.error.includes('PERMISSION_DENIED')) {
-        return 'Permission denied. Make sure you are signed in as an admin.';
+        return 'Permission denied. Make sure your account has the required role.';
       }
       return parsed.error;
     }
@@ -65,6 +113,7 @@ export function QuizAdminModal({
   open,
   initialTab = 'settings',
   adminUser,
+  permissions,
   settings,
   customQuestions,
   builtInQuestionCount,
@@ -75,6 +124,7 @@ export function QuizAdminModal({
   open: boolean;
   initialTab?: QuizAdminTab;
   adminUser: User;
+  permissions: StaffPermissions;
   settings: QuizSettingsRecord;
   customQuestions: CustomQuizQuestionRecord[];
   builtInQuestionCount: number;
@@ -103,7 +153,7 @@ export function QuizAdminModal({
   const [qTrack, setQTrack] = useState<QuizTrack>('weekly');
   const [qCategory, setQCategory] = useState<OlympiadCategory>('Junior');
   const [qDiscipline, setQDiscipline] = useState<Discipline>('Physics');
-  const [qYearTag, setQYearTag] = useState('Admin · BdJSO 2026');
+  const [qYearTag, setQYearTag] = useState('Staff · BdJSO 2026');
   const [qPrompt, setQPrompt] = useState('');
   const [qOptions, setQOptions] = useState<[string, string, string, string]>([
     '',
@@ -119,7 +169,41 @@ export function QuizAdminModal({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  // Roles management state (Admin Only)
+  const [staffMembers, setStaffMembers] = useState<StaffMemberRecord[]>([]);
+  const [staffInvites, setStaffInvites] = useState<StaffInviteRecord[]>([]);
+  const [knownParticipants, setKnownParticipants] = useState<QuizParticipantRecord[]>([]);
+  const [rolesLoading, setRolesLoading] = useState(false);
+  const [rolesError, setRolesError] = useState('');
+  const [rolesSuccess, setRolesSuccess] = useState('');
+  const [roleEmailInput, setRoleEmailInput] = useState('');
+  const [roleUidInput, setRoleUidInput] = useState('');
+  const [roleSelection, setRoleSelection] = useState<AccountRole>('manager');
+  const [assigningRole, setAssigningRole] = useState(false);
+  const [busyRoleKey, setBusyRoleKey] = useState<string | null>(null);
+  const [confirmRemoveKey, setConfirmRemoveKey] = useState<string | null>(null);
+  const [participantSearch, setParticipantSearch] = useState('');
+
   const wasOpenRef = useRef(false);
+
+  const loadRoleDirectory = useCallback(async () => {
+    if (!permissions.isAdmin) return;
+    setRolesLoading(true);
+    setRolesError('');
+    try {
+      const [dir, usersList] = await Promise.all([
+        fetchStaffDirectory(),
+        fetchAllQuizParticipantsForAdmin().catch(() => [] as QuizParticipantRecord[]),
+      ]);
+      setStaffMembers(dir.members);
+      setStaffInvites(dir.invites);
+      setKnownParticipants(usersList);
+    } catch (err) {
+      setRolesError(extractErrorMessage(err));
+    } finally {
+      setRolesLoading(false);
+    }
+  }, [permissions.isAdmin]);
 
   useEffect(() => {
     if (!open) {
@@ -128,7 +212,9 @@ export function QuizAdminModal({
     }
     if (!wasOpenRef.current) {
       wasOpenRef.current = true;
-      setTab(initialTab);
+      const safeTab: QuizAdminTab =
+        initialTab === 'roles' && !permissions.isAdmin ? 'settings' : initialTab;
+      setTab(safeTab);
       setDurationMinutes(String(settings.durationMinutes));
       setStartsAt(toDatetimeLocalValue(settings.startsAt));
       setEndsAt(toDatetimeLocalValue(settings.endsAt));
@@ -139,17 +225,30 @@ export function QuizAdminModal({
       setQuestionError('');
       setQuestionSuccess('');
       setConfirmDeleteId(null);
+      setRolesError('');
+      setRolesSuccess('');
+      setConfirmRemoveKey(null);
     }
-  }, [open, initialTab, settings]);
+  }, [open, initialTab, settings, permissions.isAdmin]);
+
+  useEffect(() => {
+    if (open && tab === 'roles' && permissions.isAdmin) {
+      void loadRoleDirectory();
+    }
+  }, [open, tab, permissions.isAdmin, loadRoleDirectory]);
 
   if (!open) return null;
+
+  const activeRoleLabel = permissions.role
+    ? ROLE_META[permissions.role].label
+    : 'Staff';
 
   function resetQuestionForm() {
     setEditingId(null);
     setQTrack('weekly');
     setQCategory('Junior');
     setQDiscipline('Physics');
-    setQYearTag('Admin · BdJSO 2026');
+    setQYearTag('Staff · BdJSO 2026');
     setQPrompt('');
     setQOptions(['', '', '', '']);
     setQCorrectIndex(0);
@@ -257,22 +356,206 @@ export function QuizAdminModal({
     }
   }
 
+  async function handleAssignRoleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!permissions.isAdmin) return;
+    setRolesError('');
+    setRolesSuccess('');
+    setAssigningRole(true);
+
+    const normalizedEmail = roleEmailInput.trim().toLowerCase();
+    const matchedParticipant = knownParticipants.find(
+      (p) => p.email.trim().toLowerCase() === normalizedEmail,
+    );
+    const matchedStaff = staffMembers.find(
+      (m) => m.email.trim().toLowerCase() === normalizedEmail,
+    );
+    const matchedInvite = staffInvites.find(
+      (i) => i.email.trim().toLowerCase() === normalizedEmail,
+    );
+    const resolvedUid =
+      roleUidInput.trim() || matchedParticipant?.uid || matchedStaff?.uid || '';
+
+    try {
+      if (roleSelection === 'participant') {
+        if (normalizedEmail === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
+          throw new Error(
+            'The primary bootstrapped Admin account cannot be changed to Participant.',
+          );
+        }
+        if (matchedStaff) {
+          await removeStaffRole(matchedStaff.uid);
+        } else if (resolvedUid && staffMembers.some((m) => m.uid === resolvedUid)) {
+          await removeStaffRole(resolvedUid);
+        }
+        if (matchedInvite) {
+          await revokeStaffInvite(matchedInvite.email);
+        }
+        setRoleEmailInput('');
+        setRoleUidInput('');
+        setRolesSuccess(
+          `Set ${normalizedEmail} to Participant (Quiz participation, registration & website viewing only).`,
+        );
+        await loadRoleDirectory();
+      } else {
+        const result = await assignStaffRole(adminUser, {
+          uid: resolvedUid || undefined,
+          email: normalizedEmail,
+          role: roleSelection,
+        });
+        setRoleEmailInput('');
+        setRoleUidInput('');
+        setRolesSuccess(
+          result.mode === 'direct'
+            ? `Assigned "${ROLE_META[result.role].label}" role directly to ${result.email}.`
+            : `Saved "${ROLE_META[result.role].label}" invite for ${result.email}. It activates automatically when they sign in with Google.`,
+        );
+        await loadRoleDirectory();
+      }
+    } catch (err) {
+      setRolesError(extractErrorMessage(err));
+    } finally {
+      setAssigningRole(false);
+    }
+  }
+
+  async function handleChangeMemberRole(
+    member: StaffMemberRecord,
+    nextRole: AccountRole,
+  ) {
+    if (!permissions.isAdmin) return;
+    setBusyRoleKey(`member:${member.uid}`);
+    setRolesError('');
+    setRolesSuccess('');
+    try {
+      if (nextRole === 'participant') {
+        await removeStaffRole(member.uid);
+        setStaffMembers((prev) => prev.filter((m) => m.uid !== member.uid));
+        setRolesSuccess(
+          `Set ${member.email || member.uid} to Participant (Quiz & registration only).`,
+        );
+      } else {
+        await assignStaffRole(adminUser, {
+          uid: member.uid,
+          email: member.email,
+          role: nextRole,
+        });
+        setStaffMembers((prev) =>
+          prev.map((m) => (m.uid === member.uid ? { ...m, role: nextRole } : m)),
+        );
+        setRolesSuccess(
+          `Updated ${member.email || member.uid} to ${ROLE_META[nextRole].label}.`,
+        );
+      }
+    } catch (err) {
+      setRolesError(extractErrorMessage(err));
+    } finally {
+      setBusyRoleKey(null);
+    }
+  }
+
+  async function handlePromoteParticipant(
+    participantRec: QuizParticipantRecord,
+    nextRole: AccountRole,
+  ) {
+    if (!permissions.isAdmin || nextRole === 'participant') return;
+    setBusyRoleKey(`participant:${participantRec.uid}`);
+    setRolesError('');
+    setRolesSuccess('');
+    try {
+      await assignStaffRole(adminUser, {
+        uid: participantRec.uid,
+        email: participantRec.email,
+        role: nextRole,
+      });
+      setRolesSuccess(
+        `Promoted ${participantRec.name} (${participantRec.email}) to ${ROLE_META[nextRole].label}.`,
+      );
+      await loadRoleDirectory();
+    } catch (err) {
+      setRolesError(extractErrorMessage(err));
+    } finally {
+      setBusyRoleKey(null);
+    }
+  }
+
+  async function handleRemoveMemberRole(member: StaffMemberRecord) {
+    if (!permissions.isAdmin) return;
+    setBusyRoleKey(`member:${member.uid}`);
+    setRolesError('');
+    setRolesSuccess('');
+    try {
+      await removeStaffRole(member.uid);
+      setStaffMembers((prev) => prev.filter((m) => m.uid !== member.uid));
+      setConfirmRemoveKey(null);
+      setRolesSuccess(
+        `Removed staff role for ${member.email || member.uid} (reverted to Participant).`,
+      );
+    } catch (err) {
+      setRolesError(extractErrorMessage(err));
+    } finally {
+      setBusyRoleKey(null);
+    }
+  }
+
+  async function handleRevokeInvite(invite: StaffInviteRecord) {
+    if (!permissions.isAdmin) return;
+    setBusyRoleKey(`invite:${invite.email}`);
+    setRolesError('');
+    setRolesSuccess('');
+    try {
+      await revokeStaffInvite(invite.email);
+      setStaffInvites((prev) => prev.filter((i) => i.email !== invite.email));
+      setConfirmRemoveKey(null);
+      setRolesSuccess(`Revoked pending invite for ${invite.email}.`);
+    } catch (err) {
+      setRolesError(extractErrorMessage(err));
+    } finally {
+      setBusyRoleKey(null);
+    }
+  }
+
+  const staffUidSet = new Set(staffMembers.map((m) => m.uid));
+  const staffEmailSet = new Set([
+    BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase(),
+    ...staffMembers.map((m) => m.email.trim().toLowerCase()),
+  ]);
+  const participantOnlyList = knownParticipants.filter(
+    (p) =>
+      !staffUidSet.has(p.uid) &&
+      !staffEmailSet.has(p.email.trim().toLowerCase()),
+  );
+  const filteredParticipantsOnly = participantSearch.trim()
+    ? participantOnlyList.filter((p) => {
+        const q = participantSearch.trim().toLowerCase();
+        return (
+          p.name.toLowerCase().includes(q) ||
+          p.email.toLowerCase().includes(q) ||
+          p.username.toLowerCase().includes(q)
+        );
+      })
+    : participantOnlyList;
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Quiz Admin Management"
+      aria-label="Quiz Management Console"
     >
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
           <div className="min-w-0">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
-              Quiz Admin Console
+            <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+              <span>Quiz Staff Console</span>
+              <span aria-hidden="true">·</span>
+              <span>Role: {activeRoleLabel}</span>
             </div>
             <h3 className="truncate font-display text-base font-bold text-foreground sm:text-lg">
-              Timing, Questions &amp; Result Publishing
+              {tab === 'roles'
+                ? 'Role Management (Admin / Manager / Moderator / Participant)'
+                : 'Timing, Questions & Result Publishing'}
             </h3>
           </div>
 
@@ -303,6 +586,21 @@ export function QuizAdminModal({
               <span>Questions ({customQuestions.length})</span>
             </button>
 
+            {permissions.isAdmin && (
+              <button
+                type="button"
+                onClick={() => setTab('roles')}
+                className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  tab === 'roles'
+                    ? 'bg-rose-600 text-white'
+                    : 'border border-border bg-background text-foreground hover:border-rose-500/40'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Staff Roles</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -312,7 +610,11 @@ export function QuizAdminModal({
               className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
             >
               <Users className="h-3.5 w-3.5" />
-              <span>Users &amp; Remarks</span>
+              <span>
+                {permissions.isManagerOrAdmin
+                  ? 'Users, Mail & Grading'
+                  : 'Users & Grading'}
+              </span>
             </button>
 
             <button
@@ -479,12 +781,12 @@ export function QuizAdminModal({
                 </div>
               </div>
 
-              {/* Global Admin Comment (মন্তব্য) */}
+              {/* Global Comment (মন্তব্য) */}
               <div className="space-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm font-bold text-foreground">
                     <MessageSquareText className="h-4 w-4 text-primary" />
-                    <span>Admin Comment / মন্তব্য (Global Result Notice)</span>
+                    <span>Official Comment / মন্তব্য (Global Result Notice)</span>
                   </div>
                   <span className="font-mono text-[11px] text-muted-foreground">
                     {adminComment.length}/1000
@@ -499,9 +801,11 @@ export function QuizAdminModal({
                   className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  To write a personal remark for a specific student, click{' '}
-                  <strong className="text-foreground">Users &amp; Remarks</strong>{' '}
-                  above and open that participant&apos;s profile.
+                  To grade individual questions, fix user details, or send remarks/emails, click{' '}
+                  <strong className="text-foreground">
+                    {permissions.isManagerOrAdmin ? 'Users, Mail & Grading' : 'Users & Grading'}
+                  </strong>{' '}
+                  above.
                 </p>
               </div>
 
@@ -561,7 +865,7 @@ export function QuizAdminModal({
                     </h4>
                     <p className="text-[11px] text-muted-foreground">
                       Total question bank: {builtInQuestionCount} built-in +{' '}
-                      {customQuestions.length} admin-added questions.
+                      {customQuestions.length} staff-added questions.
                     </p>
                   </div>
                   {editingId && (
@@ -706,7 +1010,7 @@ export function QuizAdminModal({
 
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-foreground">
-                    Explanation (Revealed only after admin publishes results)
+                    Explanation (Revealed once results are published)
                   </label>
                   <textarea
                     rows={2}
@@ -740,7 +1044,7 @@ export function QuizAdminModal({
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="font-display text-sm font-bold text-foreground">
-                    Admin-Added Questions ({customQuestions.length})
+                    Staff-Added Questions ({customQuestions.length})
                   </h4>
                 </div>
 
@@ -823,6 +1127,389 @@ export function QuizAdminModal({
                   </div>
                 )}
               </div>
+            </div>
+          )}
+
+          {tab === 'roles' && permissions.isAdmin && (
+            <div className="space-y-6">
+              {rolesError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-600 dark:text-rose-400"
+                >
+                  {rolesError}
+                </div>
+              )}
+              {rolesSuccess && (
+                <div
+                  role="status"
+                  className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{rolesSuccess}</span>
+                </div>
+              )}
+
+              {/* Role Permission Guide (All 4 Roles) */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {(
+                  ['admin', 'manager', 'moderator', 'participant'] as AccountRole[]
+                ).map((r) => (
+                  <div
+                    key={r}
+                    className="rounded-2xl border border-border bg-card p-3.5"
+                  >
+                    <span
+                      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META[r].badgeClass}`}
+                    >
+                      {ROLE_META[r].label}
+                    </span>
+                    <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                      {ROLE_META[r].summary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Assign Role Form */}
+              <form
+                onSubmit={(e) => void handleAssignRoleSubmit(e)}
+                className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
+              >
+                <div className="flex items-center gap-2 font-display text-sm font-bold text-foreground">
+                  <UserPlus className="h-4 w-4 text-primary" />
+                  <span>Assign or Update Role by User or Google Email</span>
+                </div>
+
+                {knownParticipants.length > 0 && (
+                  <div>
+                    <label className="mb-1 block text-[11px] font-semibold text-muted-foreground">
+                      Quick Select Registered Participant (Optional)
+                    </label>
+                    <select
+                      value={roleUidInput}
+                      onChange={(e) => {
+                        const uid = e.target.value;
+                        setRoleUidInput(uid);
+                        const match = knownParticipants.find((p) => p.uid === uid);
+                        if (match) {
+                          setRoleEmailInput(match.email);
+                        }
+                      }}
+                      className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+                    >
+                      <option value="">
+                        — Select a registered participant or type any Gmail below —
+                      </option>
+                      {knownParticipants.map((p) => (
+                        <option key={p.uid} value={p.uid}>
+                          {p.name} ({p.email}) — #{p.username}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
+                  <div className="sm:col-span-6">
+                    <label className="mb-1 block text-xs font-semibold text-foreground">
+                      Google Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      maxLength={120}
+                      value={roleEmailInput}
+                      onChange={(e) => {
+                        setRoleEmailInput(e.target.value);
+                        setRoleUidInput('');
+                      }}
+                      placeholder="user@gmail.com"
+                      className="min-h-[40px] w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="mb-1 block text-xs font-semibold text-foreground">
+                      Role *
+                    </label>
+                    <select
+                      value={roleSelection}
+                      onChange={(e) =>
+                        setRoleSelection(e.target.value as AccountRole)
+                      }
+                      className="min-h-[40px] w-full rounded-xl border border-border bg-background px-3 py-2 text-xs font-semibold text-foreground focus:border-primary focus:outline-none sm:text-sm"
+                    >
+                      <option value="admin">Admin</option>
+                      <option value="manager">Manager</option>
+                      <option value="moderator">Moderator</option>
+                      <option value="participant">Participant (Quiz Only)</option>
+                    </select>
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <button
+                      type="submit"
+                      disabled={assigningRole}
+                      className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                    >
+                      {assigningRole ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ShieldCheck className="h-4 w-4" />
+                      )}
+                      <span>Save Role</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              {/* Current Active Staff List */}
+              {rolesLoading ? (
+                <div className="flex items-center justify-center py-8 text-xs text-muted-foreground">
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
+                  <span>Loading staff &amp; participant roles...</span>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="space-y-2.5">
+                    <h4 className="font-display text-sm font-bold text-foreground">
+                      Active Staff Members ({staffMembers.length + 1})
+                    </h4>
+
+                    {/* Bootstrapped Primary Admin */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/5 px-4 py-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-xs font-bold text-foreground sm:text-sm">
+                            {BOOTSTRAPPED_ADMIN_EMAIL}
+                          </span>
+                          <span
+                            className={`inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META.admin.badgeClass}`}
+                          >
+                            Primary Admin
+                          </span>
+                        </div>
+                        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                          Root owner account · Locked
+                        </p>
+                      </div>
+                    </div>
+
+                    {staffMembers
+                      .filter(
+                        (m) =>
+                          m.email.toLowerCase() !==
+                          BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase(),
+                      )
+                      .map((member) => {
+                        const rowKey = `member:${member.uid}`;
+                        const busy = busyRoleKey === rowKey;
+                        return (
+                          <div
+                            key={member.uid}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="truncate text-xs font-bold text-foreground sm:text-sm">
+                                  {member.email || member.uid}
+                                </span>
+                                <span
+                                  className={`inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META[member.role].badgeClass}`}
+                                >
+                                  {ROLE_META[member.role].label}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                                UID: {member.uid}
+                              </p>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <select
+                                disabled={busy}
+                                value={member.role}
+                                onChange={(e) =>
+                                  void handleChangeMemberRole(
+                                    member,
+                                    e.target.value as AccountRole,
+                                  )
+                                }
+                                aria-label={`Change role for ${member.email || member.uid}`}
+                                className="min-h-[34px] rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+                              >
+                                <option value="admin">Admin</option>
+                                <option value="manager">Manager</option>
+                                <option value="moderator">Moderator</option>
+                                <option value="participant">Participant (Quiz Only)</option>
+                              </select>
+
+                              {confirmRemoveKey === rowKey ? (
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void handleRemoveMemberRole(member)}
+                                    className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50"
+                                  >
+                                    Revert
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmRemoveKey(null)}
+                                    className="cursor-pointer rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-foreground"
+                                  >
+                                    No
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => setConfirmRemoveKey(rowKey)}
+                                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-400"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  <span>Remove</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+
+                  {/* Pending Invites */}
+                  {staffInvites.length > 0 && (
+                    <div className="space-y-2.5 border-t border-border pt-4">
+                      <h4 className="font-display text-sm font-bold text-foreground">
+                        Pending Role Invites ({staffInvites.length})
+                      </h4>
+                      <p className="text-[11px] text-muted-foreground">
+                        These roles activate automatically the moment the invited user signs in with Google.
+                      </p>
+                      {staffInvites.map((invite) => {
+                        const rowKey = `invite:${invite.email}`;
+                        const busy = busyRoleKey === rowKey;
+                        return (
+                          <div
+                            key={invite.email}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-border bg-card/70 px-4 py-3"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="truncate text-xs font-bold text-foreground sm:text-sm">
+                                  {invite.email}
+                                </span>
+                                <span
+                                  className={`inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META[invite.role].badgeClass}`}
+                                >
+                                  Pending: {ROLE_META[invite.role].label}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                                Invited by {invite.addedByEmail || invite.addedBy}
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleRevokeInvite(invite)}
+                              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-400"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              <span>Revoke</span>
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Registered Participants Roster */}
+                  <div className="space-y-2.5 border-t border-border pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-display text-sm font-bold text-foreground">
+                          Registered Participants ({participantOnlyList.length})
+                        </h4>
+                        <p className="text-[11px] text-muted-foreground">
+                          Standard registered accounts — can register, participate in quizzes, and browse the website only.
+                        </p>
+                      </div>
+                      {participantOnlyList.length > 0 && (
+                        <input
+                          type="search"
+                          value={participantSearch}
+                          onChange={(e) => setParticipantSearch(e.target.value)}
+                          placeholder="Filter participants..."
+                          className="min-h-[34px] w-full rounded-lg border border-border bg-background px-3 py-1 text-xs text-foreground focus:border-primary focus:outline-none sm:w-52"
+                        />
+                      )}
+                    </div>
+
+                    {filteredParticipantsOnly.length === 0 ? (
+                      <div className="rounded-2xl border border-border bg-card p-5 text-center text-xs text-muted-foreground">
+                        {participantOnlyList.length === 0
+                          ? 'No Participant-only registrations loaded yet.'
+                          : 'No matching participants found.'}
+                      </div>
+                    ) : (
+                      <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                        {filteredParticipantsOnly.map((p) => {
+                          const rowKey = `participant:${p.uid}`;
+                          const busy = busyRoleKey === rowKey;
+                          return (
+                            <div
+                              key={p.uid}
+                              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-2.5"
+                            >
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="truncate text-xs font-bold text-foreground sm:text-sm">
+                                    {p.name}
+                                  </span>
+                                  <span
+                                    className={`inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META.participant.badgeClass}`}
+                                  >
+                                    Participant
+                                  </span>
+                                  <span className="font-mono text-[11px] text-muted-foreground">
+                                    #{p.username}
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                                  {p.email} · {p.category}
+                                </p>
+                              </div>
+
+                              <select
+                                disabled={busy}
+                                value="participant"
+                                onChange={(e) =>
+                                  void handlePromoteParticipant(
+                                    p,
+                                    e.target.value as AccountRole,
+                                  )
+                                }
+                                aria-label={`Change role for participant ${p.name}`}
+                                className="min-h-[34px] rounded-lg border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+                              >
+                                <option value="participant">Participant (Quiz Only)</option>
+                                <option value="moderator">Promote: Moderator</option>
+                                <option value="manager">Promote: Manager</option>
+                                <option value="admin">Promote: Admin</option>
+                              </select>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

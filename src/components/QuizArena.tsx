@@ -22,8 +22,10 @@ import {
   Play,
   RotateCcw,
   ShieldAlert,
+  ShieldCheck,
   SlidersHorizontal,
   Timer,
+  UserCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -37,10 +39,11 @@ import {
 } from '../data/bdjsoData';
 import {
   DEFAULT_QUIZ_SETTINGS,
-  checkIsAdminUser,
   fetchMyQuizAttempts,
   fetchMyQuizParticipant,
+  getPermissionsForRole,
   getQuizWindowState,
+  getUserPermissions,
   hasCompleteQuizParticipantProfile,
   recordMyQuizAttempt,
   recordQuizLoginBump,
@@ -49,8 +52,10 @@ import {
   subscribeCustomQuizQuestions,
   subscribeQuizSettings,
   type CustomQuizQuestionRecord,
+  type QuizAttemptRecord,
   type QuizParticipantRecord,
   type QuizSettingsRecord,
+  type StaffPermissions,
 } from '../lib/firebase';
 import { SectionEyebrow } from './MotionPrimitives';
 import {
@@ -270,11 +275,16 @@ export function QuizArena({
   const [participant, setParticipant] = useState<QuizParticipantRecord | null>(
     null,
   );
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [staffPermissions, setStaffPermissions] = useState<StaffPermissions>(() =>
+    getPermissionsForRole(null),
+  );
   const [accountLoading, setAccountLoading] = useState(true);
   const [syncError, setSyncError] = useState('');
   const [savingAnswer, setSavingAnswer] = useState(false);
   const [answeredIds, setAnsweredIds] = useState<Record<string, number>>({});
+  const [attemptCorrectMap, setAttemptCorrectMap] = useState<
+    Record<string, boolean>
+  >({});
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState<AccountModalTab>('profile');
@@ -319,8 +329,9 @@ export function QuizArena({
       setAuthUser(user);
       if (!user) {
         setParticipant(null);
-        setIsAdmin(false);
+        setStaffPermissions(getPermissionsForRole(null));
         setAnsweredIds({});
+        setAttemptCorrectMap({});
         setAccountLoading(false);
         setSyncError('');
         appliedInitialCategoryRef.current = false;
@@ -330,17 +341,15 @@ export function QuizArena({
       setAccountLoading(true);
       setSyncError('');
 
-      Promise.all([
-        fetchMyQuizParticipant(user),
-        checkIsAdminUser(user),
-      ])
-        .then(async ([profile, adminFlag]) => {
+      Promise.all([fetchMyQuizParticipant(user), getUserPermissions(user)])
+        .then(async ([profile, perms]) => {
           if (!isCurrent()) return;
-          setIsAdmin(adminFlag);
+          setStaffPermissions(perms);
 
           if (!profile) {
             setParticipant(null);
             setAnsweredIds({});
+            setAttemptCorrectMap({});
             return;
           }
 
@@ -371,10 +380,13 @@ export function QuizArena({
           const attempts = await fetchMyQuizAttempts(user.uid);
           if (!isCurrent()) return;
           const map: Record<string, number> = {};
+          const correctMap: Record<string, boolean> = {};
           for (const att of attempts) {
             map[att.questionId] = att.selectedIndex;
+            correctMap[att.questionId] = att.isCorrect;
           }
           setAnsweredIds(map);
+          setAttemptCorrectMap(correctMap);
         })
         .catch(() => {
           if (!isCurrent()) return;
@@ -436,6 +448,17 @@ export function QuizArena({
     setCurrentIndex(0);
   }, [track, subject, level]);
 
+  const isQuestionCorrect = useCallback(
+    (q: QuizQuestion) => {
+      if (answeredIds[q.id] === undefined) return false;
+      if (attemptCorrectMap[q.id] !== undefined) {
+        return attemptCorrectMap[q.id];
+      }
+      return answeredIds[q.id] === q.correctIndex;
+    },
+    [answeredIds, attemptCorrectMap],
+  );
+
   const activeQuestion = filteredQuestions[currentIndex] ?? null;
   const totalAttempted = useMemo(
     () =>
@@ -445,11 +468,10 @@ export function QuizArena({
     [answeredIds, allQuestions],
   );
   const totalCorrect = useMemo(() => {
-    return Object.entries(answeredIds).reduce((acc, [qId, choice]) => {
-      const found = allQuestions.find((item) => item.id === qId);
-      return found && found.correctIndex === choice ? acc + 1 : acc;
+    return allQuestions.reduce((acc, item) => {
+      return isQuestionCorrect(item) ? acc + 1 : acc;
     }, 0);
-  }, [answeredIds, allQuestions]);
+  }, [allQuestions, isQuestionCorrect]);
 
   const overallAccuracy =
     totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
@@ -467,23 +489,18 @@ export function QuizArena({
     [filteredQuestions, answeredIds],
   );
   const filteredCorrectCount = useMemo(
-    () =>
-      filteredQuestions.filter(
-        (item) => answeredIds[item.id] === item.correctIndex,
-      ).length,
-    [filteredQuestions, answeredIds],
+    () => filteredQuestions.filter((item) => isQuestionCorrect(item)).length,
+    [filteredQuestions, isQuestionCorrect],
   );
 
   const disciplineStats = useMemo(() => {
     return DISCIPLINES.map((disc) => {
       const subset = trackQuestions.filter((q) => q.discipline === disc);
       const solved = subset.filter((q) => answeredIds[q.id] !== undefined).length;
-      const correct = subset.filter(
-        (q) => answeredIds[q.id] === q.correctIndex,
-      ).length;
+      const correct = subset.filter((q) => isQuestionCorrect(q)).length;
       return { discipline: disc, total: subset.length, solved, correct };
     });
-  }, [trackQuestions, answeredIds]);
+  }, [trackQuestions, answeredIds, isQuestionCorrect]);
 
   const quizSetStats = useMemo(() => {
     const sets: {
@@ -507,9 +524,7 @@ export function QuizArena({
         const attempted = subset.filter(
           (q) => answeredIds[q.id] !== undefined,
         ).length;
-        const correct = subset.filter(
-          (q) => answeredIds[q.id] === q.correctIndex,
-        ).length;
+        const correct = subset.filter((q) => isQuestionCorrect(q)).length;
         sets.push({
           key: `${trk}-${cat}`,
           track: trk,
@@ -524,7 +539,7 @@ export function QuizArena({
       }
     }
     return sets;
-  }, [allQuestions, answeredIds]);
+  }, [allQuestions, answeredIds, isQuestionCorrect]);
 
   const participatedQuizCount = useMemo(
     () => quizSetStats.filter((item) => item.participated).length,
@@ -535,21 +550,29 @@ export function QuizArena({
     return filteredQuestions[0] ?? trackQuestions[0] ?? allQuestions[0] ?? null;
   }, [filteredQuestions, trackQuestions, allQuestions]);
 
+  const isQuizStaff = staffPermissions.isQuizStaff;
+  const staffRoleLabel =
+    staffPermissions.role === 'admin'
+      ? 'Admin'
+      : staffPermissions.role === 'manager'
+        ? 'Manager'
+        : staffPermissions.role === 'moderator'
+          ? 'Moderator'
+          : '';
+
   const windowState = useMemo(
     () => getQuizWindowState(quizSettings, nowMs),
     [quizSettings, nowMs],
   );
-  const isWindowLocked = !isAdmin && windowState.status !== 'open';
-  const canRevealAnswers = quizSettings.resultsPublished || isAdmin;
+  const isWindowLocked = !isQuizStaff && windowState.status !== 'open';
+  const canRevealAnswers = quizSettings.resultsPublished || isQuizStaff;
 
   const selectedOption = activeQuestion
     ? answeredIds[activeQuestion.id]
     : undefined;
   const isAnswered = selectedOption !== undefined;
   const isCorrect =
-    isAnswered &&
-    activeQuestion !== null &&
-    selectedOption === activeQuestion.correctIndex;
+    isAnswered && activeQuestion !== null && isQuestionCorrect(activeQuestion);
   const isTimeExpired = mode === 'timed' && secondsLeft === 0;
   const isBlocked = participant?.status === 'blocked';
   const hasCompleteProfile = hasCompleteQuizParticipantProfile(participant);
@@ -582,13 +605,21 @@ export function QuizArena({
 
       const questionCorrect = optionIdx === activeQuestion.correctIndex;
       const prevAnswered = answeredIds;
+      const prevCorrectMap = attemptCorrectMap;
       const nextAnswered = {
         ...prevAnswered,
         [activeQuestion.id]: optionIdx,
       };
+      const nextCorrectMap = {
+        ...prevCorrectMap,
+        [activeQuestion.id]: questionCorrect,
+      };
       const nextAttemptedCount = Object.keys(nextAnswered).length;
       const nextCorrectCount = Object.entries(nextAnswered).reduce(
         (acc, [qId, choice]) => {
+          if (nextCorrectMap[qId] !== undefined) {
+            return nextCorrectMap[qId] ? acc + 1 : acc;
+          }
           const found = allQuestions.find((item) => item.id === qId);
           return found && found.correctIndex === choice ? acc + 1 : acc;
         },
@@ -598,6 +629,7 @@ export function QuizArena({
       setSyncError('');
       setSavingAnswer(true);
       setAnsweredIds(nextAnswered);
+      setAttemptCorrectMap(nextCorrectMap);
 
       try {
         await recordMyQuizAttempt({
@@ -622,6 +654,7 @@ export function QuizArena({
         );
       } catch {
         setAnsweredIds(prevAnswered);
+        setAttemptCorrectMap(prevCorrectMap);
         setSyncError('Could not save your answer. Please try again.');
       } finally {
         setSavingAnswer(false);
@@ -631,6 +664,7 @@ export function QuizArena({
       activeQuestion,
       allQuestions,
       answeredIds,
+      attemptCorrectMap,
       authUser,
       isAnswered,
       isTimeExpired,
@@ -713,6 +747,7 @@ export function QuizArena({
     try {
       await resetMyQuizAttempts(authUser.uid, prevIds);
       setAnsweredIds({});
+      setAttemptCorrectMap({});
       setParticipant((prev) =>
         prev
           ? {
@@ -777,6 +812,18 @@ export function QuizArena({
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{participant.category}</span>
+                        <span aria-hidden="true">·</span>
+                        {staffRoleLabel ? (
+                          <span className="inline-flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400">
+                            <ShieldCheck className="h-3 w-3" />
+                            <span>{staffRoleLabel}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 font-semibold text-sky-600 dark:text-sky-400">
+                            <UserCheck className="h-3 w-3" />
+                            <span>Participant</span>
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -828,7 +875,7 @@ export function QuizArena({
                     >
                       My Account
                     </button>
-                    {isAdmin && (
+                    {isQuizStaff && (
                       <>
                         <button
                           type="button"
@@ -852,6 +899,19 @@ export function QuizArena({
                           <Users className="h-3.5 w-3.5" />
                           <span>Users</span>
                         </button>
+                        {staffPermissions.isAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAdminModalTab('roles');
+                              setAdminModalOpen(true);
+                            }}
+                            className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-rose-500/45 whitespace-nowrap"
+                          >
+                            <ShieldCheck className="h-3.5 w-3.5 text-rose-500" />
+                            <span>Roles</span>
+                          </button>
+                        )}
                       </>
                     )}
                   </div>
@@ -905,7 +965,7 @@ export function QuizArena({
                         {participatedQuizCount} of {quizSetStats.length}{' '}
                         participated
                       </span>
-                      {isAdmin && !quizSettings.resultsPublished && (
+                      {isQuizStaff && !quizSettings.resultsPublished && (
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
@@ -1141,9 +1201,9 @@ export function QuizArena({
                     ? 'Quiz Has Not Started Yet'
                     : 'Quiz Submission Window Has Ended'}
               </span>
-              {isAdmin && windowState.status !== 'open' && (
+              {isQuizStaff && windowState.status !== 'open' && (
                 <span className="font-mono text-[10px] font-bold uppercase text-primary">
-                  (Admin Bypass Active)
+                  ({staffRoleLabel || 'Staff'} Bypass Active)
                 </span>
               )}
             </div>
@@ -1616,14 +1676,11 @@ export function QuizArena({
                         const ans = answeredIds[item.id];
                         const isCur = idx === currentIndex;
                         const answered = ans !== undefined;
+                        const gradedCorrect = isQuestionCorrect(item);
                         const right =
-                          canRevealAnswers &&
-                          answered &&
-                          ans === item.correctIndex;
+                          canRevealAnswers && answered && gradedCorrect;
                         const wrong =
-                          canRevealAnswers &&
-                          answered &&
-                          ans !== item.correctIndex;
+                          canRevealAnswers && answered && !gradedCorrect;
                         return (
                           <button
                             key={item.id}
@@ -1908,9 +1965,9 @@ export function QuizArena({
                                         </span>
                                       </>
                                     )}
-                                    {isAdmin && !quizSettings.resultsPublished && (
+                                    {isQuizStaff && !quizSettings.resultsPublished && (
                                       <span className="font-mono text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">
-                                        (Admin Preview Only)
+                                        ({staffRoleLabel || 'Staff'} Preview Only)
                                       </span>
                                     )}
                                   </div>
@@ -2036,19 +2093,39 @@ export function QuizArena({
           initialTab={modalTab}
           user={authUser}
           participant={participant}
-          isAdmin={isAdmin}
+          isAdmin={isQuizStaff}
+          staffPermissions={staffPermissions}
+          allQuestions={allQuestions}
           resultsPublished={quizSettings.resultsPublished}
           adminGlobalComment={quizSettings.adminComment}
           onClose={() => setModalOpen(false)}
           onParticipantUpdated={(updated) => setParticipant(updated)}
+          onTargetAttemptsChanged={(
+            uid: string,
+            attempts: QuizAttemptRecord[],
+            nextRecord: QuizParticipantRecord,
+          ) => {
+            if (uid === authUser.uid) {
+              setParticipant(nextRecord);
+              const nextAns: Record<string, number> = {};
+              const nextCor: Record<string, boolean> = {};
+              for (const att of attempts) {
+                nextAns[att.questionId] = att.selectedIndex;
+                nextCor[att.questionId] = att.isCorrect;
+              }
+              setAnsweredIds(nextAns);
+              setAttemptCorrectMap(nextCor);
+            }
+          }}
         />
       )}
 
-      {authUser && isAdmin && (
+      {authUser && isQuizStaff && (
         <QuizAdminModal
           open={adminModalOpen}
           initialTab={adminModalTab}
           adminUser={authUser}
+          permissions={staffPermissions}
           settings={quizSettings}
           customQuestions={customQuestions}
           builtInQuestionCount={QUIZ_QUESTIONS.length}

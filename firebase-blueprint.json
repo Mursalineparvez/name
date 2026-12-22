@@ -275,7 +275,7 @@
     },
     "AdminUser": {
       "title": "AdminUser",
-      "description": "Authorized BdJSO administrator record for RBAC validation.",
+      "description": "Authorized BdJSO staff role record (admin, manager, or moderator) for RBAC validation.",
       "type": "object",
       "properties": {
         "uid": {
@@ -288,9 +288,14 @@
         "email": {
           "type": "string",
           "format": "email",
-          "description": "Verified admin email.",
+          "description": "Verified staff Google email.",
           "minLength": 3,
           "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "manager", "moderator"],
+          "description": "Staff RBAC tier: admin (full site + roles), manager (posts, site content, user info fixes, user emails, quiz), moderator (quiz questions & marking)."
         },
         "addedBy": {
           "type": "string",
@@ -302,9 +307,56 @@
           "type": "string",
           "format": "date-time",
           "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
         }
       },
-      "required": ["uid", "email", "addedBy", "createdAt"]
+      "required": ["uid", "email", "role", "addedBy", "createdAt", "updatedAt"]
+    },
+    "StaffInvite": {
+      "title": "StaffInvite",
+      "description": "Pre-assigned staff role invitation keyed by lowercase Google email, auto-claimed on verified sign-in.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Lowercase Google account email address.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "manager", "moderator"],
+          "description": "Assigned RBAC role claimed upon sign-in."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of admin who created the invite.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "addedByEmail": {
+          "type": "string",
+          "description": "Email of admin who created the invite.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["email", "role", "addedBy", "addedByEmail", "createdAt", "updatedAt"]
     },
     "Institution": {
       "title": "Institution",
@@ -813,12 +865,24 @@
         },
         "isCorrect": {
           "type": "boolean",
-          "description": "Whether the selected option matched the answer."
+          "description": "Whether the selected option matched the answer or was marked correct by quiz staff."
+        },
+        "gradedByUid": {
+          "type": "string",
+          "description": "Optional staff UID who manually marked/reviewed this attempt.",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "moderatorNote": {
+          "type": "string",
+          "description": "Optional short grading note written by quiz staff.",
+          "minLength": 0,
+          "maxLength": 300
         },
         "answeredAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Server timestamp when answered."
+          "description": "Server timestamp when answered or graded."
         }
       },
       "required": [
@@ -1019,7 +1083,11 @@
     },
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
-      "description": "Admin role documents granting permission to review applications and publish executive members."
+      "description": "Staff RBAC role documents (admin, manager, moderator) governing site and quiz permissions."
+    },
+    "/staffInvites/{emailKey}": {
+      "schema": { "$ref": "#/entities/StaffInvite" },
+      "description": "Pre-assigned staff role invitations auto-claimed on verified Google sign-in."
     },
     "/institutions/{institutionId}": {
       "schema": { "$ref": "#/entities/Institution" },

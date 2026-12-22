@@ -17,14 +17,15 @@ import {
 } from 'lucide-react';
 import { BDJSO_MEDIA, type PageRoute } from '../data/bdjsoData';
 import {
-  checkIsAdminUser,
   DEFAULT_HERO_BANNER_CONFIG,
+  getUserPermissions,
   isRegistrationCurrentlyActive,
   saveHeroBannerConfig,
   signInWithGoogle,
   signOutAccount,
   subscribeAuthState,
   type HeroBannerConfig,
+  type StaffRole,
 } from '../lib/firebase';
 
 const PRESET_BANNERS = [
@@ -118,7 +119,8 @@ export function HeroBannerAdminModal({
   currentConfig: HeroBannerConfig;
 }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [canManageBanner, setCanManageBanner] = useState(false);
+  const [staffRole, setStaffRole] = useState<StaffRole | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
   const [form, setForm] = useState<HeroBannerConfig>(currentConfig);
@@ -143,10 +145,12 @@ export function HeroBannerAdminModal({
     return subscribeAuthState(async (nextUser) => {
       setUser(nextUser);
       if (nextUser) {
-        const ok = await checkIsAdminUser(nextUser);
-        setIsAdmin(ok);
+        const perms = await getUserPermissions(nextUser);
+        setCanManageBanner(perms.isManagerOrAdmin);
+        setStaffRole(perms.role);
       } else {
-        setIsAdmin(false);
+        setCanManageBanner(false);
+        setStaffRole(null);
       }
     });
   }, []);
@@ -187,7 +191,7 @@ export function HeroBannerAdminModal({
 
   async function handleSave(e: FormEvent) {
     e.preventDefault();
-    if (!user || !isAdmin) return;
+    if (!user || !canManageBanner) return;
     setSaveBusy(true);
     setErrorMsg('');
     setSavedNotice(false);
@@ -220,7 +224,7 @@ export function HeroBannerAdminModal({
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
           <div>
             <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-              Admin Controls · Hero 70% Banner &amp; Registration Window
+              {staffRole === 'manager' ? 'Manager Controls' : 'Admin & Manager Controls'} · Hero 70% Banner &amp; Registration Window
             </p>
             <h2
               id="hero-admin-title"
@@ -236,6 +240,11 @@ export function HeroBannerAdminModal({
                 <span className="max-w-[160px] truncate font-medium text-foreground">
                   {user.email}
                 </span>
+                {staffRole && (
+                  <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">
+                    {staffRole}
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => void signOutAccount()}
@@ -253,7 +262,7 @@ export function HeroBannerAdminModal({
                 className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                <span>{authBusy ? 'Signing in...' : 'Admin Sign In'}</span>
+                <span>{authBusy ? 'Signing in...' : 'Staff Sign In'}</span>
               </button>
             )}
 
@@ -272,10 +281,10 @@ export function HeroBannerAdminModal({
           <div className="mt-6 rounded-2xl border border-border bg-card p-8 text-center">
             <ShieldCheck className="mx-auto h-10 w-10 text-primary" />
             <h3 className="mt-3 font-display text-lg font-bold text-foreground">
-              Admin Sign-In Required
+              Admin / Manager Sign-In Required
             </h3>
             <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-              Sign in as an authorized BdJSO admin to post a banner to the 70%
+              Sign in as an authorized BdJSO Admin or Manager to post a banner to the 70%
               Home Showcase, schedule Registration dates (with automatic expiry),
               or set the replacement link button when registration is closed.
             </p>
@@ -289,14 +298,15 @@ export function HeroBannerAdminModal({
               <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
             </button>
           </div>
-        ) : !isAdmin ? (
+        ) : !canManageBanner ? (
           <div className="mt-6 rounded-2xl border border-rose-500/35 bg-rose-500/8 p-6 text-center text-xs">
             <div className="font-bold text-foreground">
-              Signed in as {user.email}
+              Signed in as {user.email} (Role: {staffRole ?? 'Participant'})
             </div>
             <p className="mt-1 text-muted-foreground">
-              Only BdJSO Admins can post Home banners or open/close student
-              registration.
+              {staffRole
+                ? 'Moderators manage quiz questions & grading only. Only Admins or Managers can edit Home banners or registration schedule.'
+                : 'Participant accounts can register, participate in quizzes, and view the website only.'}
             </p>
           </div>
         ) : (

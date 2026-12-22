@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
 import { ArrowLeft } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { BlogSection } from './components/BlogSection';
@@ -41,7 +42,9 @@ import { SponsorsSection } from './components/SponsorsSection';
 import type { PageRoute } from './data/bdjsoData';
 import {
   DEFAULT_HERO_BANNER_CONFIG,
+  getUserPermissions,
   isRegistrationCurrentlyActive,
+  subscribeAuthState,
   subscribeHeroBannerConfig,
   type HeroBannerConfig,
 } from './lib/firebase';
@@ -88,6 +91,8 @@ export default function App() {
   const [heroConfig, setHeroConfig] = useState<HeroBannerConfig>(
     DEFAULT_HERO_BANNER_CONFIG,
   );
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [canManageBanner, setCanManageBanner] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [paymentPurposeId, setPaymentPurposeId] = useState<string | undefined>(
@@ -115,14 +120,25 @@ export default function App() {
 
   useEffect(() => {
     const unsub = subscribeHeroBannerConfig(setHeroConfig);
+    const unsubAuth = subscribeAuthState(async (nextUser) => {
+      setAuthUser(nextUser);
+      if (nextUser) {
+        const perms = await getUserPermissions(nextUser);
+        setCanManageBanner(perms.isManagerOrAdmin);
+      } else {
+        setCanManageBanner(false);
+      }
+    });
     const clock = window.setInterval(() => setNowMs(Date.now()), 30000);
     return () => {
       unsub();
+      unsubAuth();
       window.clearInterval(clock);
     };
   }, []);
 
   const isRegistrationActive = isRegistrationCurrentlyActive(heroConfig, nowMs);
+  const showBannerAdminTrigger = !authUser || canManageBanner;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -375,7 +391,9 @@ export default function App() {
           isRegistrationActive={isRegistrationActive}
           fallbackLabel={heroConfig.fallbackButtonLabel}
           fallbackTarget={heroConfig.fallbackButtonTarget}
-          onOpenBannerAdmin={() => setBannerAdminOpen(true)}
+          onOpenBannerAdmin={
+            showBannerAdminTrigger ? () => setBannerAdminOpen(true) : undefined
+          }
         />
 
         <SearchPaletteModal

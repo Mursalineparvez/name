@@ -41,7 +41,7 @@ import {
   type BdjsoArchiveEvent,
 } from '../data/eventsArchiveData';
 import {
-  checkIsAdminUser,
+  getUserPermissions,
   subscribeAuthState,
   subscribeBlogDispatches,
   type BlogDispatchRecord,
@@ -238,7 +238,7 @@ export function BlogSection({
   const [customDispatches, setCustomDispatches] = useState<BlogDispatchRecord[]>(
     [],
   );
-  const [isAdminUser, setIsAdminUser] = useState(false);
+  const [canManageBlog, setCanManageBlog] = useState(false);
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [managerEditStatic, setManagerEditStatic] =
     useState<YearlyStageDispatch | null>(null);
@@ -251,11 +251,11 @@ export function BlogSection({
     });
     const unsubAuth = subscribeAuthState(async (u) => {
       if (!u) {
-        setIsAdminUser(false);
+        setCanManageBlog(false);
         return;
       }
-      const adminOk = await checkIsAdminUser(u);
-      setIsAdminUser(adminOk);
+      const perms = await getUserPermissions(u);
+      setCanManageBlog(perms.isManagerOrAdmin);
     });
     return () => {
       unsubDispatches();
@@ -1124,7 +1124,7 @@ export function BlogSection({
                                     </a>
 
                                     <div className="flex items-center gap-2">
-                                      {isAdminUser && (
+                                      {canManageBlog && (
                                         <button
                                           type="button"
                                           onClick={() =>
@@ -1262,7 +1262,7 @@ export function BlogSection({
                                     </a>
 
                                     <div className="flex items-center gap-2.5">
-                                      {isAdminUser && (
+                                      {canManageBlog && (
                                         <button
                                           type="button"
                                           onClick={() =>

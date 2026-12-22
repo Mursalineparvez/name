@@ -33,10 +33,49 @@ service cloud.firestore {
       return isVerifiedUser() && request.auth.uid == uid;
     }
 
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && 'email' in request.auth.token
+        && request.auth.token.email.lower() == 'mursalineparvez@gmail.com';
+    }
+
+    function hasStaffRoleDoc(uid) {
+      return exists(/databases/$(database)/documents/admins/$(uid));
+    }
+
+    function staffDoc(uid) {
+      return get(/databases/$(database)/documents/admins/$(uid)).data;
+    }
+
+    function isValidStaffRole(val) {
+      return val is string && val in ['admin', 'manager', 'moderator'];
+    }
+
     function isAdmin() {
       return isVerifiedUser() && (
-        request.auth.token.email == 'mursalineparvez@gmail.com'
-        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        isBootstrappedAdmin()
+        || (
+          hasStaffRoleDoc(request.auth.uid)
+          && (!('role' in staffDoc(request.auth.uid)) || staffDoc(request.auth.uid).role == 'admin')
+        )
+      );
+    }
+
+    function isManagerOrAdmin() {
+      return isAdmin() || (
+        isVerifiedUser()
+        && hasStaffRoleDoc(request.auth.uid)
+        && ('role' in staffDoc(request.auth.uid))
+        && staffDoc(request.auth.uid).role == 'manager'
+      );
+    }
+
+    function isQuizStaff() {
+      return isManagerOrAdmin() || (
+        isVerifiedUser()
+        && hasStaffRoleDoc(request.auth.uid)
+        && ('role' in staffDoc(request.auth.uid))
+        && staffDoc(request.auth.uid).role == 'moderator'
       );
     }
 
@@ -182,24 +221,49 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
-    // Validation Blueprint: AdminUser
+    // Validation Blueprint: AdminUser (Staff RBAC record)
     function isValidAdminUser(data) {
       return data.keys().hasAll(['uid', 'email', 'addedBy', 'createdAt'])
-      && data.keys().hasOnly(['uid', 'email', 'addedBy', 'createdAt'])
+      && data.keys().hasOnly(['uid', 'email', 'role', 'addedBy', 'createdAt', 'updatedAt'])
       && isValidId(data.uid)
       && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+      && (!('role' in data) || isValidStaffRole(data.role))
       && isValidId(data.addedBy)
-      && data.createdAt is timestamp;
+      && data.createdAt is timestamp
+      && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
-    // Collection: teamApplications (Private submissions & Admin review queue)
+    // Validation Blueprint: StaffInvite (Email pre-assignment claimed on sign-in)
+    function isValidStaffInvite(data) {
+      return data.keys().hasAll(['email', 'role', 'addedBy', 'addedByEmail', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['email', 'role', 'addedBy', 'addedByEmail', 'createdAt', 'updatedAt'])
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+      && data.email == data.email.lower()
+      && isValidStaffRole(data.role)
+      && isValidId(data.addedBy)
+      && data.addedByEmail is string && data.addedByEmail.size() >= 3 && data.addedByEmail.size() <= 120
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function hasMatchingStaffInvite() {
+      return isVerifiedUser()
+        && 'email' in request.auth.token
+        && exists(/databases/$(database)/documents/staffInvites/$(request.auth.token.email.lower()));
+    }
+
+    function matchingStaffInviteData() {
+      return get(/databases/$(database)/documents/staffInvites/$(request.auth.token.email.lower())).data;
+    }
+
+    // Collection: teamApplications (Private submissions & Admin/Manager review queue)
     match /teamApplications/{applicationId} {
       allow get: if isValidId(applicationId)
         && isVerifiedUser()
-        && (isAdmin() || existing().applicantUid == request.auth.uid);
+        && (isManagerOrAdmin() || existing().applicantUid == request.auth.uid);
 
       allow list: if isVerifiedUser()
-        && (isAdmin() || existing().applicantUid == request.auth.uid);
+        && (isManagerOrAdmin() || existing().applicantUid == request.auth.uid);
 
       allow create: if isVerifiedUser()
         && isValidId(applicationId)
@@ -217,7 +281,7 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidId(applicationId)
         && isValidTeamApplication(incoming())
-        && isAdmin()
+        && isManagerOrAdmin()
         && incoming().applicantUid == existing().applicantUid
         && incoming().createdAt == existing().createdAt
         && incoming().reviewedByUid == request.auth.uid
@@ -243,7 +307,7 @@ service cloud.firestore {
       allow create: if isVerifiedUser()
         && isValidId(memberId)
         && isValidExecutiveMember(incoming())
-        && isAdmin()
+        && isManagerOrAdmin()
         && incoming().approvedByUid == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
@@ -251,7 +315,7 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidId(memberId)
         && isValidExecutiveMember(incoming())
-        && isAdmin()
+        && isManagerOrAdmin()
         && incoming().applicationId == existing().applicationId
         && incoming().applicantUid == existing().applicantUid
         && incoming().createdAt == existing().createdAt
@@ -266,21 +330,76 @@ service cloud.firestore {
           'updatedAt'
         ]);
 
-      allow delete: if isValidId(memberId) && isAdmin();
+      allow delete: if isValidId(memberId) && isManagerOrAdmin();
     }
 
-    // Collection: admins (RBAC role store)
+    // Collection: admins (RBAC role store: admin, manager, moderator)
     match /admins/{uid} {
       allow get: if isValidId(uid) && isVerifiedUser() && (isOwner(uid) || isAdmin());
       allow list: if isAdmin();
       allow create: if isVerifiedUser()
         && isValidId(uid)
         && isValidAdminUser(incoming())
-        && isAdmin()
         && incoming().uid == uid
-        && incoming().createdAt == request.time;
-      allow update: if false;
+        && incoming().createdAt == request.time
+        && (
+          (isAdmin() && 'role' in incoming())
+          || (
+            isOwner(uid)
+            && 'role' in incoming()
+            && hasMatchingStaffInvite()
+            && incoming().email.lower() == request.auth.token.email.lower()
+            && incoming().role == matchingStaffInviteData().role
+            && incoming().addedBy == matchingStaffInviteData().addedBy
+          )
+        );
+      allow update: if isVerifiedUser()
+        && isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().uid == uid
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && 'role' in incoming()
+        && (
+          isAdmin()
+          || (
+            isOwner(uid)
+            && hasMatchingStaffInvite()
+            && incoming().email.lower() == request.auth.token.email.lower()
+            && incoming().role == matchingStaffInviteData().role
+            && incoming().addedBy == matchingStaffInviteData().addedBy
+          )
+        );
       allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // Collection: staffInvites (Email pre-assignments auto-claimed on verified Google sign-in)
+    match /staffInvites/{emailKey} {
+      allow get: if isVerifiedUser()
+        && (
+          isAdmin()
+          || ('email' in request.auth.token && emailKey == request.auth.token.email.lower())
+        );
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidStaffInvite(incoming())
+        && incoming().email == emailKey
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidStaffInvite(incoming())
+        && incoming().email == emailKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().addedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin()
+        || (
+          isVerifiedUser()
+          && 'email' in request.auth.token
+          && emailKey == request.auth.token.email.lower()
+        );
     }
 
     // Validation Blueprint: Institution
@@ -301,8 +420,8 @@ service cloud.firestore {
         && isValidInstitution(incoming())
         && incoming().addedByUid == request.auth.uid
         && incoming().createdAt == request.time;
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
+      allow update: if isManagerOrAdmin();
+      allow delete: if isManagerOrAdmin();
     }
 
     // Validation Blueprint: HeroBannerConfig
@@ -405,12 +524,11 @@ service cloud.firestore {
       allow get: if isValidId(docId);
       allow list: if false;
       allow create, update: if isValidId(docId)
-        && isAdmin()
         && incoming().updatedByUid == request.auth.uid
         && incoming().updatedAt == request.time
         && (
-          (docId == 'heroBanner' && isValidHeroBannerConfig(incoming()))
-          || (docId == 'quizSettings' && isValidQuizSettings(incoming()))
+          (docId == 'heroBanner' && isManagerOrAdmin() && isValidHeroBannerConfig(incoming()))
+          || (docId == 'quizSettings' && isQuizStaff() && isValidQuizSettings(incoming()))
         );
       allow delete: if false;
     }
@@ -510,7 +628,7 @@ service cloud.firestore {
       allow create: if isVerifiedUser()
         && isValidId(dispatchId)
         && isValidBlogDispatch(incoming())
-        && isAdmin()
+        && isManagerOrAdmin()
         && incoming().dispatchId == dispatchId
         && incoming().authorUid == request.auth.uid
         && incoming().createdAt == request.time
@@ -519,7 +637,7 @@ service cloud.firestore {
       allow update: if isVerifiedUser()
         && isValidId(dispatchId)
         && isValidBlogDispatch(incoming())
-        && isAdmin()
+        && isManagerOrAdmin()
         && incoming().dispatchId == dispatchId
         && incoming().dispatchId == existing().dispatchId
         && incoming().authorUid == existing().authorUid
@@ -546,7 +664,7 @@ service cloud.firestore {
           'updatedAt'
         ]);
 
-      allow delete: if isValidId(dispatchId) && isAdmin();
+      allow delete: if isValidId(dispatchId) && isManagerOrAdmin();
     }
 
     // Validation Blueprint: QuizParticipant
@@ -688,6 +806,8 @@ service cloud.firestore {
         'category',
         'selectedIndex',
         'isCorrect',
+        'gradedByUid',
+        'moderatorNote',
         'answeredAt'
       ])
       && isValidId(data.questionId)
@@ -696,6 +816,8 @@ service cloud.firestore {
       && isValidQuizCategory(data.category)
       && data.selectedIndex is int && data.selectedIndex >= 0 && data.selectedIndex <= 3
       && data.isCorrect is bool
+      && (!('gradedByUid' in data) || (data.gradedByUid is string && data.gradedByUid.size() <= 128))
+      && (!('moderatorNote' in data) || (data.moderatorNote is string && data.moderatorNote.size() <= 300))
       && data.answeredAt is timestamp;
     }
 
@@ -704,10 +826,10 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/quizParticipants/$(uid)).data.status == 'active';
     }
 
-    // Collection: quizParticipants (Private Quiz Participant Accounts & Moderation)
+    // Collection: quizParticipants (Private Quiz Participant Accounts, Manager Fixes & Quiz Staff Marking)
     match /quizParticipants/{uid} {
-      allow get: if isValidId(uid) && isVerifiedUser() && (isOwner(uid) || isAdmin());
-      allow list: if isVerifiedUser() && isAdmin();
+      allow get: if isValidId(uid) && isVerifiedUser() && (isOwner(uid) || isQuizStaff());
+      allow list: if isVerifiedUser() && isQuizStaff();
 
       allow create: if isVerifiedUser()
         && isValidId(uid)
@@ -738,11 +860,45 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (
           (
-            isAdmin()
+            isManagerOrAdmin()
+            && incoming().role == existing().role
+            && incoming().confirmed == existing().confirmed
+            && incoming().loginCount == existing().loginCount
+            && incoming().lastLoginAt == existing().lastLoginAt
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name',
+              'mobile',
+              'gender',
+              'dateOfBirth',
+              'address',
+              'division',
+              'district',
+              'thana',
+              'areaName',
+              'studentClass',
+              'school',
+              'bio',
+              'avatarUrl',
+              'category',
+              'status',
+              'adminRemark',
+              'totalAttempted',
+              'totalCorrect',
+              'updatedAt'
+            ])
+          )
+          || (
+            isQuizStaff()
+            && incoming().role == existing().role
+            && incoming().confirmed == existing().confirmed
+            && incoming().loginCount == existing().loginCount
+            && incoming().lastLoginAt == existing().lastLoginAt
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'status',
               'category',
               'adminRemark',
+              'totalAttempted',
+              'totalCorrect',
               'updatedAt'
             ])
           )
@@ -787,24 +943,33 @@ service cloud.firestore {
       match /attempts/{questionId} {
         allow get, list: if isVerifiedUser()
           && isValidId(uid)
-          && (isOwner(uid) || isAdmin());
+          && (isOwner(uid) || isQuizStaff());
 
         allow create: if isVerifiedUser()
           && isValidId(uid)
           && isValidId(questionId)
-          && isOwner(uid)
-          && isActiveQuizParticipant(uid)
           && isValidQuizAttempt(incoming())
           && incoming().questionId == questionId
           && incoming().uid == uid
-          && incoming().answeredAt == request.time;
+          && incoming().answeredAt == request.time
+          && (
+            (isOwner(uid) && isActiveQuizParticipant(uid))
+            || isQuizStaff()
+          );
 
-        allow update: if false;
+        allow update: if isVerifiedUser()
+          && isValidId(uid)
+          && isValidId(questionId)
+          && isQuizStaff()
+          && isValidQuizAttempt(incoming())
+          && incoming().questionId == existing().questionId
+          && incoming().uid == existing().uid
+          && incoming().answeredAt == request.time;
 
         allow delete: if isVerifiedUser()
           && isValidId(uid)
           && isValidId(questionId)
-          && ((isOwner(uid) && isActiveQuizParticipant(uid)) || isAdmin());
+          && ((isOwner(uid) && isActiveQuizParticipant(uid)) || isQuizStaff());
       }
     }
 
@@ -902,7 +1067,7 @@ service cloud.firestore {
       allow get, list: if true;
 
       allow create: if isVerifiedUser()
-        && isAdmin()
+        && isQuizStaff()
         && isValidId(questionId)
         && isValidQuizQuestionDoc(incoming())
         && incoming().questionId == questionId
@@ -911,7 +1076,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow update: if isVerifiedUser()
-        && isAdmin()
+        && isQuizStaff()
         && isValidId(questionId)
         && isValidQuizQuestionDoc(incoming())
         && incoming().questionId == existing().questionId
@@ -920,7 +1085,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow delete: if isVerifiedUser()
-        && isAdmin()
+        && isQuizStaff()
         && isValidId(questionId);
     }
   }

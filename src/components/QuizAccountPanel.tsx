@@ -1,18 +1,24 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
 import {
+  AlertTriangle,
   ArrowRight,
   Ban,
+  Check,
   CheckCircle2,
+  ClipboardCheck,
   Edit3,
+  ExternalLink,
   List,
   Loader2,
   Lock,
   LogIn,
   LogOut,
+  Mail,
   MessageSquareText,
   Save,
   Search,
+  Send,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -21,7 +27,7 @@ import {
   X,
 } from 'lucide-react';
 import quizTracksImg from '../assets/images/quiz_science_tracks_1797846552017.jpg';
-import type { OlympiadCategory } from '../data/bdjsoData';
+import type { OlympiadCategory, QuizQuestion } from '../data/bdjsoData';
 import {
   CLASS_SUGGESTIONS,
   detectCategoryFromClass,
@@ -31,20 +37,35 @@ import {
 } from '../data/bangladeshGeoData';
 import {
   BANGLADESH_DIVISIONS,
+  clearCachedGmailAccessToken,
   deleteQuizParticipantByAdmin,
   fetchAllQuizParticipantsForAdmin,
+  fetchMyQuizAttempts,
+  getCachedGmailAccessToken,
   getDhakaYearMonthCode,
+  getPermissionsForRole,
+  markQuizAttemptByStaff,
   previewNextQuizParticipantId,
   saveMyQuizParticipant,
   signInWithGoogle,
+  signInWithGoogleForGmail,
   signOutAccount,
+  updateParticipantScoreByStaff,
+  updateQuizParticipantInfoByManager,
   updateQuizParticipantRemarkByAdmin,
   updateQuizParticipantStatusByAdmin,
   type BangladeshDivision,
+  type QuizAttemptRecord,
   type QuizGender,
   type QuizParticipantRecord,
   type SaveQuizParticipantInput,
+  type StaffPermissions,
 } from '../lib/firebase';
+import {
+  buildMailtoUrl,
+  MailAuthExpiredError,
+  sendGmailMessage,
+} from '../lib/googleMail';
 
 const CATEGORY_OPTIONS: { value: OlympiadCategory; label: string }[] = [
   { value: 'Primary', label: 'Primary (Class 3–5)' },
@@ -58,7 +79,7 @@ function extractReadableError(err: unknown): string {
     const parsed = JSON.parse(err.message) as { error?: string };
     if (parsed && typeof parsed.error === 'string' && parsed.error) {
       if (parsed.error.includes('PERMISSION_DENIED')) {
-        return 'Permission denied while accessing your quiz account.';
+        return 'Permission denied while accessing this record.';
       }
       return parsed.error;
     }
@@ -131,6 +152,7 @@ interface ParticipantFormProps {
   user: User;
   initialRecord?: QuizParticipantRecord | null;
   defaultCategory?: OlympiadCategory;
+  isManagerEdit?: boolean;
   submitLabel: string;
   onSaved: (saved: QuizParticipantRecord) => void;
   onCancel?: () => void;
@@ -140,6 +162,7 @@ function ParticipantProfileForm({
   user,
   initialRecord,
   defaultCategory = 'Junior',
+  isManagerEdit = false,
   submitLabel,
   onSaved,
   onCancel,
@@ -168,7 +191,7 @@ function ParticipantProfileForm({
   }, [initialRecord?.username]);
 
   const [name, setName] = useState(
-    initialRecord?.name ?? user.displayName ?? '',
+    initialRecord?.name ?? (isManagerEdit ? '' : user.displayName ?? ''),
   );
   const [mobile, setMobile] = useState(initialRecord?.mobile ?? '');
   const [gender, setGender] = useState<QuizGender>(
@@ -179,6 +202,9 @@ function ParticipantProfileForm({
   );
   const [studentClass, setStudentClass] = useState(
     initialRecord?.studentClass ?? '',
+  );
+  const [manualCategory, setManualCategory] = useState<OlympiadCategory>(
+    initialRecord?.category ?? defaultCategory,
   );
   const [school, setSchool] = useState(initialRecord?.school ?? '');
   const [division, setDivision] = useState<BangladeshDivision | ''>(
@@ -191,14 +217,15 @@ function ParticipantProfileForm({
   );
   const [bio, setBio] = useState(initialRecord?.bio ?? '');
   const [avatarUrl, setAvatarUrl] = useState(
-    initialRecord?.avatarUrl ?? user.photoURL ?? '',
+    initialRecord?.avatarUrl ?? (isManagerEdit ? '' : user.photoURL ?? ''),
   );
   const autoDetectedCategory = useMemo(
     () => detectCategoryFromClass(studentClass),
     [studentClass],
   );
-  const category: OlympiadCategory =
-    autoDetectedCategory ?? initialRecord?.category ?? defaultCategory;
+  const category: OlympiadCategory = isManagerEdit
+    ? manualCategory
+    : autoDetectedCategory ?? initialRecord?.category ?? defaultCategory;
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -222,6 +249,10 @@ function ParticipantProfileForm({
 
   function handleClassChange(value: string) {
     setStudentClass(value);
+    if (isManagerEdit) {
+      const detected = detectCategoryFromClass(value);
+      if (detected) setManualCategory(detected);
+    }
   }
 
   function handleDivisionChange(nextDiv: BangladeshDivision | '') {
@@ -238,14 +269,14 @@ function ParticipantProfileForm({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setErrorMsg('');
-    if (!autoDetectedCategory) {
+    if (!isManagerEdit && !autoDetectedCategory) {
       setErrorMsg(
         'Please enter a valid Class (e.g. Class 3–5, Class 6–8, Class 9–11, SSC) to auto-select your category.',
       );
       return;
     }
     if (!division) {
-      setErrorMsg('Please select your Division.');
+      setErrorMsg('Please select a Division.');
       return;
     }
     setSaving(true);
@@ -263,9 +294,12 @@ function ParticipantProfileForm({
         school,
         bio,
         avatarUrl,
-        category: autoDetectedCategory,
+        category: isManagerEdit ? manualCategory : autoDetectedCategory!,
       };
-      const saved = await saveMyQuizParticipant(user, payload);
+      const saved =
+        isManagerEdit && initialRecord
+          ? await updateQuizParticipantInfoByManager(initialRecord.uid, payload)
+          : await saveMyQuizParticipant(user, payload);
       onSaved(saved);
     } catch (err) {
       setErrorMsg(extractReadableError(err));
@@ -300,9 +334,9 @@ function ParticipantProfileForm({
             className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
           />
           <p className="text-[11px] text-muted-foreground">
-            Signed in as verified email:{' '}
+            {isManagerEdit && initialRecord ? 'Editing account email: ' : 'Signed in as verified email: '}
             <span className="font-mono font-semibold text-foreground">
-              {user.email}
+              {isManagerEdit && initialRecord ? initialRecord.email : user.email}
             </span>
           </p>
         </div>
@@ -326,7 +360,7 @@ function ParticipantProfileForm({
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
             {initialRecord
-              ? 'Permanent ID assigned to your account.'
+              ? 'Permanent ID assigned to this account.'
               : `Format: YYMM (${currentPeriod}) + 4-digit unique serial (0001–9999), auto-updated each month.`}
           </p>
         </div>
@@ -414,45 +448,67 @@ function ParticipantProfileForm({
           <p className="mt-1 text-[11px] text-muted-foreground">
             {autoDetectedCategory ? (
               <span className="font-semibold text-primary">
-                Auto-selected category: {autoDetectedCategory}
+                Detected category: {autoDetectedCategory}
               </span>
             ) : (
-              'Type your class (e.g. 5, Class 8, SSC) to auto-select category.'
+              'Type class (e.g. 5, Class 8, SSC) to auto-select category.'
             )}
           </p>
         </div>
 
         <div>
           <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-foreground">
-            <span>Quiz Category (Auto-selected)</span>
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-primary">
-              <Lock className="h-3 w-3" />
-              Locked
-            </span>
-          </label>
-          <div
-            aria-live="polite"
-            className={`flex min-h-[42px] w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm select-none ${
-              autoDetectedCategory
-                ? 'border-primary/40 bg-primary/8 font-semibold text-foreground'
-                : 'border-border bg-muted/45 text-muted-foreground'
-            }`}
-          >
             <span>
-              {autoDetectedCategory
-                ? CATEGORY_OPTIONS.find((opt) => opt.value === autoDetectedCategory)
-                    ?.label ?? category
-                : 'Enter Class first (auto-detected)'}
+              {isManagerEdit ? 'Quiz Category (Manager Override)' : 'Quiz Category (Auto-selected)'}
             </span>
-            <Lock
-              className={`h-3.5 w-3.5 shrink-0 ${
-                autoDetectedCategory ? 'text-primary' : 'text-muted-foreground/70'
+            {!isManagerEdit && (
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-primary">
+                <Lock className="h-3 w-3" />
+                Locked
+              </span>
+            )}
+          </label>
+          {isManagerEdit ? (
+            <select
+              value={manualCategory}
+              onChange={(e) =>
+                setManualCategory(e.target.value as OlympiadCategory)
+              }
+              className="w-full rounded-xl border border-primary/40 bg-primary/5 px-3.5 py-2.5 text-sm font-semibold text-foreground focus:border-primary focus:outline-none"
+            >
+              {CATEGORY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <div
+              aria-live="polite"
+              className={`flex min-h-[42px] w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm select-none ${
+                autoDetectedCategory
+                  ? 'border-primary/40 bg-primary/8 font-semibold text-foreground'
+                  : 'border-border bg-muted/45 text-muted-foreground'
               }`}
-              aria-hidden="true"
-            />
-          </div>
+            >
+              <span>
+                {autoDetectedCategory
+                  ? CATEGORY_OPTIONS.find((opt) => opt.value === autoDetectedCategory)
+                      ?.label ?? category
+                  : 'Enter Class first (auto-detected)'}
+              </span>
+              <Lock
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  autoDetectedCategory ? 'text-primary' : 'text-muted-foreground/70'
+                }`}
+                aria-hidden="true"
+              />
+            </div>
+          )}
           <p className="mt-1 text-[11px] text-muted-foreground">
-            Automatically set from your Class (cannot be changed manually).
+            {isManagerEdit
+              ? 'Updates automatically when Class changes, or override manually.'
+              : 'Automatically set from your Class (cannot be changed manually).'}
           </p>
         </div>
 
@@ -480,8 +536,8 @@ function ParticipantProfileForm({
             Present Address
           </div>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Select your Division to see its Districts, then select a District to
-            see its Upazilas and Thanas.
+            Select Division to see its Districts, then select a District to see its
+            Upazilas and Thanas.
           </p>
         </div>
 
@@ -607,7 +663,7 @@ function ParticipantProfileForm({
           ) : (
             <UserCheck className="h-4 w-4" />
           )}
-          <span>{saving ? 'Saving Account...' : submitLabel}</span>
+          <span>{saving ? 'Saving...' : submitLabel}</span>
         </button>
       </div>
     </form>
@@ -617,18 +673,24 @@ function ParticipantProfileForm({
 export function ParticipantProfileShowTable({
   record,
   isAdminView = false,
+  canDelete = false,
   resultsPublished = false,
   onToggleStatus,
   onDelete,
   onSaveRemark,
+  onOpenEditInfo,
+  onOpenMailUser,
   busyUid,
 }: {
   record: QuizParticipantRecord;
   isAdminView?: boolean;
+  canDelete?: boolean;
   resultsPublished?: boolean;
   onToggleStatus?: (rec: QuizParticipantRecord) => void;
   onDelete?: (rec: QuizParticipantRecord) => void;
   onSaveRemark?: (rec: QuizParticipantRecord, remark: string) => Promise<void>;
+  onOpenEditInfo?: () => void;
+  onOpenMailUser?: () => void;
   busyUid?: string | null;
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -726,7 +788,7 @@ export function ParticipantProfileShowTable({
     ...(record.adminRemark
       ? [
           {
-            label: 'Admin Remark (মন্তব্য)',
+            label: 'Staff Remark (মন্তব্য)',
             value: (
               <span className="whitespace-pre-wrap text-xs font-medium leading-relaxed text-foreground">
                 {record.adminRemark}
@@ -761,7 +823,19 @@ export function ParticipantProfileShowTable({
         </span>
       ),
     },
-    { label: 'Roles', value: `• ${record.role}` },
+    {
+      label: 'Role',
+      value: (
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          <span className="font-semibold text-sky-600 dark:text-sky-400">
+            {record.role}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            — Quiz participation, registration &amp; public website access
+          </span>
+        </span>
+      ),
+    },
     {
       label: 'Created At',
       value: (
@@ -804,7 +878,7 @@ export function ParticipantProfileShowTable({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold text-foreground">
               <MessageSquareText className="h-4 w-4 text-primary" />
-              <span>Write Admin Remark / মন্তব্য for {record.name}</span>
+              <span>Write Staff Remark / মন্তব্য for {record.name}</span>
             </div>
             <span className="font-mono text-[10px] text-muted-foreground">
               {remarkDraft.length}/600
@@ -848,57 +922,85 @@ export function ParticipantProfileShowTable({
         </div>
       )}
 
-      {isAdminView && onToggleStatus && onDelete && (
+      {isAdminView && (onOpenEditInfo || onOpenMailUser || onToggleStatus || (canDelete && onDelete)) && (
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onToggleStatus(record)}
-            className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 ${
-              record.status === 'active' ? 'bg-rose-600' : 'bg-emerald-600'
-            }`}
-          >
-            {busy ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : record.status === 'active' ? (
-              <Ban className="h-3.5 w-3.5" />
-            ) : (
-              <CheckCircle2 className="h-3.5 w-3.5" />
-            )}
-            <span>{record.status === 'active' ? 'Block' : 'Activate'}</span>
-          </button>
-
-          {!confirmDelete ? (
+          {onOpenEditInfo && (
             <button
               type="button"
               disabled={busy}
-              onClick={() => setConfirmDelete(true)}
-              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+              onClick={onOpenEditInfo}
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-xs font-semibold text-primary hover:bg-primary/20 disabled:opacity-50"
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Delete</span>
+              <Edit3 className="h-3.5 w-3.5" />
+              <span>Fix User Info</span>
             </button>
-          ) : (
-            <div className="flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5">
-              <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-                Confirm delete?
-              </span>
+          )}
+
+          {onOpenMailUser && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onOpenMailUser}
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-500/20 disabled:opacity-50 dark:text-indigo-400"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              <span>Email User</span>
+            </button>
+          )}
+
+          {onToggleStatus && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onToggleStatus(record)}
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 ${
+                record.status === 'active' ? 'bg-rose-600' : 'bg-emerald-600'
+              }`}
+            >
+              {busy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : record.status === 'active' ? (
+                <Ban className="h-3.5 w-3.5" />
+              ) : (
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              )}
+              <span>{record.status === 'active' ? 'Block' : 'Activate'}</span>
+            </button>
+          )}
+
+          {canDelete && onDelete && (
+            !confirmDelete ? (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => onDelete(record)}
-                className="cursor-pointer rounded bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                onClick={() => setConfirmDelete(true)}
+                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg bg-rose-700 px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
               >
-                Yes, Delete
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Delete</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="cursor-pointer rounded border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground"
-              >
-                Cancel
-              </button>
-            </div>
+            ) : (
+              <div className="flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5">
+                <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                  Confirm delete?
+                </span>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => onDelete(record)}
+                  className="cursor-pointer rounded bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                >
+                  Yes, Delete
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="cursor-pointer rounded border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                >
+                  Cancel
+                </button>
+              </div>
+            )
           )}
         </div>
       )}
@@ -956,8 +1058,9 @@ export function QuizAccountSetupCard({
                 : 'Open a BdJSO Quiz Account to Begin'}
           </h3>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Verified participants receive an auto-assigned 8-digit Participant ID
-            and full access to Weekly &amp; Monthly Olympiad quizzes with saved progress.
+            Verified <span className="font-semibold text-foreground">Participant</span>{' '}
+            accounts receive an auto-assigned 8-digit ID to participate in Weekly
+            &amp; Monthly quizzes, register for BdJSO, and view results.
           </p>
         </div>
 
@@ -1131,47 +1234,100 @@ export function QuizAccountSetupCard({
 }
 
 export type AccountModalTab = 'profile' | 'edit' | 'admin';
+type StaffUserDetailView = 'overview' | 'grading' | 'edit-info' | 'mail';
 
 export function QuizAccountModal({
   open,
   initialTab,
   user,
   participant,
-  isAdmin,
+  isAdmin = false,
+  staffPermissions,
+  allQuestions = [],
   resultsPublished = false,
   adminGlobalComment = '',
   onClose,
   onParticipantUpdated,
+  onTargetAttemptsChanged,
 }: {
   open: boolean;
   initialTab: AccountModalTab;
   user: User;
   participant: QuizParticipantRecord;
-  isAdmin: boolean;
+  isAdmin?: boolean;
+  staffPermissions?: StaffPermissions;
+  allQuestions?: QuizQuestion[];
   resultsPublished?: boolean;
   adminGlobalComment?: string;
   onClose: () => void;
   onParticipantUpdated: (next: QuizParticipantRecord) => void;
+  onTargetAttemptsChanged?: (
+    uid: string,
+    attempts: QuizAttemptRecord[],
+    nextRecord: QuizParticipantRecord,
+  ) => void;
 }) {
+  const effectivePermissions = useMemo(
+    () =>
+      staffPermissions ?? getPermissionsForRole(isAdmin ? 'admin' : null),
+    [staffPermissions, isAdmin],
+  );
+  const canUseStaffTab = effectivePermissions.isQuizStaff;
+  const canManageInfoAndMail = effectivePermissions.isManagerOrAdmin;
+  const canDeleteUsers = effectivePermissions.isAdmin;
+
   const [tab, setTab] = useState<AccountModalTab>(initialTab);
   const [adminUsers, setAdminUsers] = useState<QuizParticipantRecord[]>([]);
   const [selectedAdminUser, setSelectedAdminUser] =
     useState<QuizParticipantRecord | null>(null);
+  const [staffDetailView, setStaffDetailView] =
+    useState<StaffUserDetailView>('overview');
+  const [bulkMailOpen, setBulkMailOpen] = useState(false);
+
   const [adminLoading, setAdminLoading] = useState(false);
   const [adminError, setAdminError] = useState('');
+  const [adminNotice, setAdminNotice] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [busyUid, setBusyUid] = useState<string | null>(null);
+
+  // Quiz Marking / Grading state for selected user
+  const [targetAttempts, setTargetAttempts] = useState<QuizAttemptRecord[]>([]);
+  const [attemptsLoading, setAttemptsLoading] = useState(false);
+  const [gradingQuestionId, setGradingQuestionId] = useState<string | null>(null);
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
+  const [scoreAttemptedDraft, setScoreAttemptedDraft] = useState('0');
+  const [scoreCorrectDraft, setScoreCorrectDraft] = useState('0');
+  const [savingScoreOverride, setSavingScoreOverride] = useState(false);
+
+  // Gmail Email Composer state (Single or Bulk)
+  const [gmailToken, setGmailToken] = useState<string | null>(() =>
+    getCachedGmailAccessToken(),
+  );
+  const [connectingGmail, setConnectingGmail] = useState(false);
+  const [mailSubject, setMailSubject] = useState('');
+  const [mailBody, setMailBody] = useState('');
+  const [confirmSendMail, setConfirmSendMail] = useState(false);
+  const [sendingMail, setSendingMail] = useState(false);
+  const [mailStatus, setMailStatus] = useState('');
+  const [mailError, setMailError] = useState('');
 
   useEffect(() => {
     if (open) {
       setTab(initialTab);
       setSelectedAdminUser(null);
+      setStaffDetailView('overview');
+      setBulkMailOpen(false);
       setAdminError('');
+      setAdminNotice('');
+      setConfirmSendMail(false);
+      setMailStatus('');
+      setMailError('');
+      setGmailToken(getCachedGmailAccessToken());
     }
   }, [open, initialTab]);
 
   useEffect(() => {
-    if (!open || !isAdmin || tab !== 'admin') return;
+    if (!open || !canUseStaffTab || tab !== 'admin') return;
     let active = true;
     setAdminLoading(true);
     setAdminError('');
@@ -1190,7 +1346,39 @@ export function QuizAccountModal({
     return () => {
       active = false;
     };
-  }, [open, isAdmin, tab]);
+  }, [open, canUseStaffTab, tab]);
+
+  // Load selected user's quiz attempts whenever a user is opened in Staff View
+  useEffect(() => {
+    if (!selectedAdminUser || !canUseStaffTab) {
+      setTargetAttempts([]);
+      return;
+    }
+    let active = true;
+    setAttemptsLoading(true);
+    setScoreAttemptedDraft(String(selectedAdminUser.totalAttempted));
+    setScoreCorrectDraft(String(selectedAdminUser.totalCorrect));
+    fetchMyQuizAttempts(selectedAdminUser.uid)
+      .then((attempts) => {
+        if (!active) return;
+        setTargetAttempts(attempts);
+        const notes: Record<string, string> = {};
+        for (const a of attempts) {
+          if (a.moderatorNote) notes[a.questionId] = a.moderatorNote;
+        }
+        setNoteDrafts(notes);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setAdminError(extractReadableError(err));
+      })
+      .finally(() => {
+        if (active) setAttemptsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedAdminUser?.uid, canUseStaffTab]);
 
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -1209,6 +1397,28 @@ export function QuizAccountModal({
     );
   }, [adminUsers, searchQuery]);
 
+  const attemptsWithQuestions = useMemo(() => {
+    const qMap = new Map(allQuestions.map((q) => [q.id, q]));
+    return targetAttempts.map((att) => ({
+      attempt: att,
+      question: qMap.get(att.questionId) ?? null,
+    }));
+  }, [targetAttempts, allQuestions]);
+
+  function syncUpdatedParticipantRecord(updated: QuizParticipantRecord) {
+    setAdminUsers((prev) =>
+      prev.map((item) => (item.uid === updated.uid ? updated : item)),
+    );
+    setSelectedAdminUser((prev) =>
+      prev && prev.uid === updated.uid ? updated : prev,
+    );
+    setScoreAttemptedDraft(String(updated.totalAttempted));
+    setScoreCorrectDraft(String(updated.totalCorrect));
+    if (updated.uid === participant.uid) {
+      onParticipantUpdated(updated);
+    }
+  }
+
   async function handleAdminToggleStatus(target: QuizParticipantRecord) {
     const nextStatus = target.status === 'active' ? 'blocked' : 'active';
     setBusyUid(target.uid);
@@ -1220,15 +1430,7 @@ export function QuizAccountModal({
         status: nextStatus,
         updatedAtMs: Date.now(),
       };
-      setAdminUsers((prev) =>
-        prev.map((item) => (item.uid === target.uid ? updated : item)),
-      );
-      setSelectedAdminUser((prev) =>
-        prev && prev.uid === target.uid ? updated : prev,
-      );
-      if (target.uid === participant.uid) {
-        onParticipantUpdated(updated);
-      }
+      syncUpdatedParticipantRecord(updated);
     } catch (err) {
       setAdminError(extractReadableError(err));
     } finally {
@@ -1237,6 +1439,7 @@ export function QuizAccountModal({
   }
 
   async function handleAdminDelete(target: QuizParticipantRecord) {
+    if (!canDeleteUsers) return;
     setBusyUid(target.uid);
     setAdminError('');
     try {
@@ -1264,15 +1467,7 @@ export function QuizAccountModal({
         adminRemark: cleanRemark,
         updatedAtMs: Date.now(),
       };
-      setAdminUsers((prev) =>
-        prev.map((item) => (item.uid === target.uid ? updated : item)),
-      );
-      setSelectedAdminUser((prev) =>
-        prev && prev.uid === target.uid ? updated : prev,
-      );
-      if (target.uid === participant.uid) {
-        onParticipantUpdated(updated);
-      }
+      syncUpdatedParticipantRecord(updated);
     } catch (err) {
       setAdminError(extractReadableError(err));
       throw err;
@@ -1281,7 +1476,222 @@ export function QuizAccountModal({
     }
   }
 
+  async function handleMarkAttempt(
+    attempt: QuizAttemptRecord,
+    markCorrect: boolean,
+  ) {
+    if (!selectedAdminUser) return;
+    setGradingQuestionId(attempt.questionId);
+    setAdminError('');
+    setAdminNotice('');
+    const cleanNote = (noteDrafts[attempt.questionId] ?? attempt.moderatorNote ?? '').trim();
+
+    const nextAttempts = targetAttempts.map((a) =>
+      a.questionId === attempt.questionId
+        ? {
+            ...a,
+            isCorrect: markCorrect,
+            gradedByUid: user.uid,
+            moderatorNote: cleanNote,
+          }
+        : a,
+    );
+    const nextAttempted = Math.max(selectedAdminUser.totalAttempted, nextAttempts.length);
+    const nextCorrect = nextAttempts.filter((a) => a.isCorrect).length;
+
+    try {
+      await markQuizAttemptByStaff({
+        staffUser: user,
+        participantUid: selectedAdminUser.uid,
+        questionId: attempt.questionId,
+        track: attempt.track,
+        category: attempt.category,
+        selectedIndex: attempt.selectedIndex,
+        isCorrect: markCorrect,
+        moderatorNote: cleanNote,
+        nextTotalAttempted: nextAttempted,
+        nextTotalCorrect: nextCorrect,
+      });
+
+      setTargetAttempts(nextAttempts);
+      const updatedUser: QuizParticipantRecord = {
+        ...selectedAdminUser,
+        totalAttempted: nextAttempted,
+        totalCorrect: nextCorrect,
+        updatedAtMs: Date.now(),
+      };
+      syncUpdatedParticipantRecord(updatedUser);
+      onTargetAttemptsChanged?.(selectedAdminUser.uid, nextAttempts, updatedUser);
+      setAdminNotice(
+        `Updated mark for question "${attempt.questionId}" (${markCorrect ? 'Correct' : 'Wrong'}).`,
+      );
+    } catch (err) {
+      setAdminError(extractReadableError(err));
+    } finally {
+      setGradingQuestionId(null);
+    }
+  }
+
+  async function handleSaveScoreOverride(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedAdminUser) return;
+    setSavingScoreOverride(true);
+    setAdminError('');
+    setAdminNotice('');
+    const attemptedNum = Math.max(0, Math.round(Number(scoreAttemptedDraft) || 0));
+    const correctNum = Math.min(
+      attemptedNum,
+      Math.max(0, Math.round(Number(scoreCorrectDraft) || 0)),
+    );
+    try {
+      await updateParticipantScoreByStaff({
+        participantUid: selectedAdminUser.uid,
+        totalAttempted: attemptedNum,
+        totalCorrect: correctNum,
+      });
+      const updatedUser: QuizParticipantRecord = {
+        ...selectedAdminUser,
+        totalAttempted: attemptedNum,
+        totalCorrect: correctNum,
+        updatedAtMs: Date.now(),
+      };
+      syncUpdatedParticipantRecord(updatedUser);
+      onTargetAttemptsChanged?.(selectedAdminUser.uid, targetAttempts, updatedUser);
+      setAdminNotice(
+        `Saved quiz score for ${selectedAdminUser.name}: ${correctNum} correct / ${attemptedNum} solved.`,
+      );
+    } catch (err) {
+      setAdminError(extractReadableError(err));
+    } finally {
+      setSavingScoreOverride(false);
+    }
+  }
+
+  async function handleConnectGmail() {
+    setConnectingGmail(true);
+    setMailError('');
+    setMailStatus('');
+    try {
+      const { accessToken } = await signInWithGoogleForGmail();
+      setGmailToken(accessToken);
+      setMailStatus('Gmail sending connected for this session.');
+    } catch (err) {
+      setMailError(extractReadableError(err));
+    } finally {
+      setConnectingGmail(false);
+    }
+  }
+
+  const activeMailRecipients = useMemo(() => {
+    if (bulkMailOpen) {
+      return {
+        to: [] as string[],
+        bcc: filteredUsers.map((u) => u.email).filter(Boolean),
+        label: `${filteredUsers.length} filtered participant${filteredUsers.length === 1 ? '' : 's'} (Bcc)`,
+      };
+    }
+    if (selectedAdminUser) {
+      return {
+        to: [selectedAdminUser.email].filter(Boolean),
+        bcc: [] as string[],
+        label: `${selectedAdminUser.name} <${selectedAdminUser.email}>`,
+      };
+    }
+    return { to: [], bcc: [], label: '' };
+  }, [bulkMailOpen, filteredUsers, selectedAdminUser]);
+
+  function handleRequestSendConfirmation(e: FormEvent) {
+    e.preventDefault();
+    setMailError('');
+    setMailStatus('');
+    if (!mailSubject.trim()) {
+      setMailError('Please enter an email subject.');
+      return;
+    }
+    if (!mailBody.trim()) {
+      setMailError('Please enter the email message body.');
+      return;
+    }
+    if (
+      activeMailRecipients.to.length === 0 &&
+      activeMailRecipients.bcc.length === 0
+    ) {
+      setMailError('No valid recipient email address found.');
+      return;
+    }
+    setConfirmSendMail(true);
+  }
+
+  async function handleConfirmedSendGmail() {
+    if (!gmailToken) {
+      setConfirmSendMail(false);
+      setMailError('Please connect your Gmail account first to send emails.');
+      return;
+    }
+    setSendingMail(true);
+    setMailError('');
+    setMailStatus('');
+    try {
+      await sendGmailMessage(gmailToken, {
+        to: activeMailRecipients.to,
+        bcc: activeMailRecipients.bcc,
+        subject: mailSubject,
+        body: mailBody,
+      });
+      setConfirmSendMail(false);
+      setMailStatus(
+        `Email sent successfully via Gmail to ${activeMailRecipients.label}!`,
+      );
+      setMailSubject('');
+      setMailBody('');
+    } catch (err) {
+      setConfirmSendMail(false);
+      if (err instanceof MailAuthExpiredError) {
+        clearCachedGmailAccessToken();
+        setGmailToken(null);
+      }
+      setMailError(extractReadableError(err));
+    } finally {
+      setSendingMail(false);
+    }
+  }
+
+  function openSingleMailComposer(target: QuizParticipantRecord) {
+    setBulkMailOpen(false);
+    setSelectedAdminUser(target);
+    setStaffDetailView('mail');
+    setConfirmSendMail(false);
+    setMailError('');
+    setMailStatus('');
+    setMailSubject(`BdJSO Notice — ${target.name} (#${target.username})`);
+    setMailBody(
+      `Dear ${target.name},\n\n` +
+        `This is a message from the Bangladesh Junior Science Olympiad (BdJSO) team regarding your Quiz Account (#${target.username}).\n\n` +
+        `Best regards,\nBdJSO Team`,
+    );
+  }
+
+  function openBulkMailComposer() {
+    setSelectedAdminUser(null);
+    setBulkMailOpen(true);
+    setConfirmSendMail(false);
+    setMailError('');
+    setMailStatus('');
+    setMailSubject('BdJSO Quiz Arena Update & Notice');
+    setMailBody(
+      `Dear BdJSO Participant,\n\n` +
+        `We are writing to share an update from the Bangladesh Junior Science Olympiad (BdJSO) Quiz Arena.\n\n` +
+        `Best regards,\nBdJSO Team`,
+    );
+  }
+
   if (!open) return null;
+
+  const staffTabLabel = effectivePermissions.isAdmin
+    ? 'Admin Users'
+    : effectivePermissions.isManagerOrAdmin
+      ? 'Users & Mail'
+      : 'Users & Grading';
 
   return (
     <div
@@ -1291,23 +1701,27 @@ export function QuizAccountModal({
       aria-label="Quiz Participant Account"
     >
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-border bg-background shadow-2xl">
-        {/* Top bar matching BdJSO Online Users Show style */}
+        {/* Top bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="truncate font-display text-base font-bold text-foreground sm:text-lg">
                 {tab === 'admin' && selectedAdminUser
                   ? `${selectedAdminUser.name} | ${selectedAdminUser.username}`
-                  : tab === 'admin'
-                    ? 'Quiz Participants Directory'
-                    : `${participant.name} | ${participant.username}`}
+                  : tab === 'admin' && bulkMailOpen
+                    ? 'Email Filtered Participants'
+                    : tab === 'admin'
+                      ? 'Quiz Participants Directory'
+                      : `${participant.name} | ${participant.username}`}
               </h3>
               <span className="text-xs font-medium text-muted-foreground">
                 {tab === 'edit'
                   ? 'Edit Profile'
-                  : tab === 'admin' && !selectedAdminUser
-                    ? 'Users List'
-                    : 'Users Show'}
+                  : tab === 'admin' && bulkMailOpen
+                    ? 'Bulk Gmail'
+                    : tab === 'admin' && !selectedAdminUser
+                      ? 'Users List'
+                      : 'Users Show'}
               </span>
             </div>
           </div>
@@ -1317,6 +1731,7 @@ export function QuizAccountModal({
               type="button"
               onClick={() => {
                 setSelectedAdminUser(null);
+                setBulkMailOpen(false);
                 setTab('profile');
               }}
               className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
@@ -1332,7 +1747,10 @@ export function QuizAccountModal({
             <button
               type="button"
               disabled={participant.status === 'blocked'}
-              onClick={() => setTab('edit')}
+              onClick={() => {
+                setBulkMailOpen(false);
+                setTab('edit');
+              }}
               className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                 tab === 'edit'
                   ? 'bg-primary text-primary-foreground'
@@ -1343,11 +1761,12 @@ export function QuizAccountModal({
               <span>Edit</span>
             </button>
 
-            {isAdmin && (
+            {canUseStaffTab && (
               <button
                 type="button"
                 onClick={() => {
                   setSelectedAdminUser(null);
+                  setBulkMailOpen(false);
                   setTab('admin');
                 }}
                 className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
@@ -1357,7 +1776,7 @@ export function QuizAccountModal({
                 }`}
               >
                 <List className="h-3.5 w-3.5" />
-                <span>Admin Users</span>
+                <span>{staffTabLabel}</span>
               </button>
             )}
 
@@ -1409,7 +1828,7 @@ export function QuizAccountModal({
                   </div>
                   {adminGlobalComment && (
                     <p className="mt-2 whitespace-pre-wrap text-foreground/85 leading-relaxed">
-                      <span className="font-semibold">Admin Comment: </span>
+                      <span className="font-semibold">Staff Comment: </span>
                       {adminGlobalComment}
                     </p>
                   )}
@@ -1435,37 +1854,453 @@ export function QuizAccountModal({
             />
           )}
 
-          {tab === 'admin' && isAdmin && (
+          {tab === 'admin' && canUseStaffTab && (
             <div className="space-y-4">
               {adminError && (
-                <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-600 dark:text-rose-400">
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-600 dark:text-rose-400"
+                >
                   {adminError}
                 </div>
               )}
+              {adminNotice && (
+                <div
+                  role="status"
+                  className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{adminNotice}</span>
+                </div>
+              )}
 
-              {selectedAdminUser ? (
+              {bulkMailOpen && canManageInfoAndMail ? (
+                /* Bulk Email Composer */
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <button
                       type="button"
-                      onClick={() => setSelectedAdminUser(null)}
+                      onClick={() => {
+                        setBulkMailOpen(false);
+                        setConfirmSendMail(false);
+                      }}
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40"
                     >
                       <List className="h-3.5 w-3.5" />
                       <span>Back to Users List</span>
                     </button>
                   </div>
-                  <ParticipantProfileShowTable
-                    record={selectedAdminUser}
-                    isAdminView
-                    resultsPublished={resultsPublished}
-                    busyUid={busyUid}
-                    onToggleStatus={(rec) => void handleAdminToggleStatus(rec)}
-                    onDelete={(rec) => void handleAdminDelete(rec)}
-                    onSaveRemark={(rec, remark) =>
-                      handleAdminSaveRemark(rec, remark)
-                    }
+
+                  <GmailComposerCard
+                    recipientsLabel={activeMailRecipients.label}
+                    mailtoHref={buildMailtoUrl({
+                      to: activeMailRecipients.to,
+                      bcc: activeMailRecipients.bcc,
+                      subject: mailSubject,
+                      body: mailBody,
+                    })}
+                    gmailToken={gmailToken}
+                    connectingGmail={connectingGmail}
+                    subject={mailSubject}
+                    body={mailBody}
+                    confirmSend={confirmSendMail}
+                    sending={sendingMail}
+                    statusMsg={mailStatus}
+                    errorMsg={mailError}
+                    onSubjectChange={(v) => {
+                      setMailSubject(v);
+                      setConfirmSendMail(false);
+                    }}
+                    onBodyChange={(v) => {
+                      setMailBody(v);
+                      setConfirmSendMail(false);
+                    }}
+                    onConnectGmail={() => void handleConnectGmail()}
+                    onRequestConfirm={handleRequestSendConfirmation}
+                    onCancelConfirm={() => setConfirmSendMail(false)}
+                    onConfirmSend={() => void handleConfirmedSendGmail()}
                   />
+                </div>
+              ) : selectedAdminUser ? (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedAdminUser(null);
+                        setStaffDetailView('overview');
+                        setConfirmSendMail(false);
+                        setAdminNotice('');
+                      }}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary/40"
+                    >
+                      <List className="h-3.5 w-3.5" />
+                      <span>Back to Users List</span>
+                    </button>
+
+                    {/* Staff Detail Sub-Tabs */}
+                    <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-muted/60 p-1">
+                      <button
+                        type="button"
+                        onClick={() => setStaffDetailView('overview')}
+                        className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+                          staffDetailView === 'overview'
+                            ? 'bg-background text-foreground shadow-xs'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        <UserIcon className="h-3.5 w-3.5" />
+                        <span>Profile &amp; Remark</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setStaffDetailView('grading')}
+                        className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+                          staffDetailView === 'grading'
+                            ? 'bg-background text-primary shadow-xs'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        <ClipboardCheck className="h-3.5 w-3.5" />
+                        <span>Quiz Grading ({targetAttempts.length})</span>
+                      </button>
+
+                      {canManageInfoAndMail && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setStaffDetailView('edit-info')}
+                            className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+                              staffDetailView === 'edit-info'
+                                ? 'bg-background text-primary shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                            <span>Fix Info</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openSingleMailComposer(selectedAdminUser)}
+                            className={`inline-flex min-h-[32px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold ${
+                              staffDetailView === 'mail'
+                                ? 'bg-indigo-600 text-white shadow-xs'
+                                : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            <span>Send Email</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {staffDetailView === 'overview' && (
+                    <ParticipantProfileShowTable
+                      record={selectedAdminUser}
+                      isAdminView
+                      canDelete={canDeleteUsers}
+                      resultsPublished={resultsPublished}
+                      busyUid={busyUid}
+                      onToggleStatus={(rec) => void handleAdminToggleStatus(rec)}
+                      onDelete={
+                        canDeleteUsers
+                          ? (rec) => void handleAdminDelete(rec)
+                          : undefined
+                      }
+                      onSaveRemark={(rec, remark) =>
+                        handleAdminSaveRemark(rec, remark)
+                      }
+                      onOpenEditInfo={
+                        canManageInfoAndMail
+                          ? () => setStaffDetailView('edit-info')
+                          : undefined
+                      }
+                      onOpenMailUser={
+                        canManageInfoAndMail
+                          ? () => openSingleMailComposer(selectedAdminUser)
+                          : undefined
+                      }
+                    />
+                  )}
+
+                  {staffDetailView === 'edit-info' && canManageInfoAndMail && (
+                    <div className="rounded-2xl border border-border bg-card p-5">
+                      <div className="mb-4 border-b border-border pb-3">
+                        <h4 className="font-display text-sm font-bold text-foreground sm:text-base">
+                          Fix Participant Details — {selectedAdminUser.name}
+                        </h4>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Manager/Admin correction mode: update spelling, phone,
+                          date of birth, class, category, school, or address.
+                        </p>
+                      </div>
+                      <ParticipantProfileForm
+                        user={user}
+                        initialRecord={selectedAdminUser}
+                        isManagerEdit
+                        submitLabel="Save Corrected Info"
+                        onSaved={(updated) => {
+                          syncUpdatedParticipantRecord(updated);
+                          setStaffDetailView('overview');
+                          setAdminNotice(
+                            `Updated registration information for ${updated.name}.`,
+                          );
+                        }}
+                        onCancel={() => setStaffDetailView('overview')}
+                      />
+                    </div>
+                  )}
+
+                  {staffDetailView === 'grading' && (
+                    <div className="space-y-5">
+                      {/* Score Override Card */}
+                      <form
+                        onSubmit={(e) => void handleSaveScoreOverride(e)}
+                        className="rounded-2xl border border-border bg-card p-4 sm:p-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <h4 className="font-display text-sm font-bold text-foreground">
+                              Overall Quiz Mark &amp; Score Control
+                            </h4>
+                            <p className="text-[11px] text-muted-foreground">
+                              Mark individual submitted answers below, or adjust total
+                              attempted and correct marks directly.
+                            </p>
+                          </div>
+                          <span className="rounded-lg bg-primary/10 px-2.5 py-1 font-mono text-xs font-bold text-primary">
+                            {selectedAdminUser.totalCorrect}/
+                            {selectedAdminUser.totalAttempted}
+                          </span>
+                        </div>
+
+                        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-foreground">
+                              Total Solved / Attempted
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={5000}
+                              value={scoreAttemptedDraft}
+                              onChange={(e) => setScoreAttemptedDraft(e.target.value)}
+                              className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm text-foreground focus:border-primary focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-semibold text-foreground">
+                              Total Correct / Mark
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              max={5000}
+                              value={scoreCorrectDraft}
+                              onChange={(e) => setScoreCorrectDraft(e.target.value)}
+                              className="w-full rounded-xl border border-border bg-background px-3 py-2 font-mono text-sm text-foreground focus:border-primary focus:outline-none"
+                            />
+                          </div>
+                          <button
+                            type="submit"
+                            disabled={savingScoreOverride}
+                            className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:opacity-90 disabled:opacity-60"
+                          >
+                            {savingScoreOverride ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Save className="h-4 w-4" />
+                            )}
+                            <span>Save Score</span>
+                          </button>
+                        </div>
+                      </form>
+
+                      {/* Submitted Question Attempts List */}
+                      <div className="space-y-3">
+                        <h4 className="font-display text-sm font-bold text-foreground">
+                          Submitted Quiz Answers ({targetAttempts.length})
+                        </h4>
+
+                        {attemptsLoading ? (
+                          <div className="flex items-center justify-center py-8 text-xs text-muted-foreground">
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" />
+                            <span>Loading participant quiz answers...</span>
+                          </div>
+                        ) : attemptsWithQuestions.length === 0 ? (
+                          <div className="rounded-2xl border border-border bg-card p-6 text-center text-xs text-muted-foreground">
+                            This participant has not submitted any quiz answers yet.
+                          </div>
+                        ) : (
+                          <div className="space-y-3">
+                            {attemptsWithQuestions.map(({ attempt, question }) => {
+                              const isGrading =
+                                gradingQuestionId === attempt.questionId;
+                              const chosenLetter = String.fromCharCode(
+                                65 + attempt.selectedIndex,
+                              );
+                              const chosenText = question
+                                ? question.options[attempt.selectedIndex] ?? ''
+                                : '';
+                              const keyRightLetter = question
+                                ? String.fromCharCode(65 + question.correctIndex)
+                                : '';
+
+                              return (
+                                <div
+                                  key={attempt.questionId}
+                                  className="space-y-2.5 rounded-2xl border border-border bg-card p-4"
+                                >
+                                  <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                        <span className="text-primary">
+                                          {attempt.track}
+                                        </span>
+                                        <span aria-hidden="true">·</span>
+                                        <span>{attempt.category}</span>
+                                        <span aria-hidden="true">·</span>
+                                        <span>{attempt.questionId}</span>
+                                      </div>
+                                      <p className="mt-1 text-xs font-semibold text-foreground sm:text-sm">
+                                        {question
+                                          ? question.prompt
+                                          : `Question ID: ${attempt.questionId}`}
+                                      </p>
+                                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                                        <span className="text-foreground">
+                                          Selected:{' '}
+                                          <strong>
+                                            {chosenLetter}
+                                            {chosenText ? ` — ${chosenText}` : ''}
+                                          </strong>
+                                        </span>
+                                        {question && (
+                                          <span className="text-muted-foreground">
+                                            Answer Key: {keyRightLetter}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+
+                                    <span
+                                      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-white ${
+                                        attempt.isCorrect
+                                          ? 'bg-emerald-600'
+                                          : 'bg-rose-600'
+                                      }`}
+                                    >
+                                      {attempt.isCorrect ? (
+                                        <Check className="h-3 w-3" />
+                                      ) : (
+                                        <X className="h-3 w-3" />
+                                      )}
+                                      <span>
+                                        {attempt.isCorrect ? 'Marked Correct' : 'Marked Wrong'}
+                                      </span>
+                                    </span>
+                                  </div>
+
+                                  <div className="flex flex-col gap-2 border-t border-border/70 pt-2.5 sm:flex-row sm:items-center">
+                                    <input
+                                      type="text"
+                                      maxLength={300}
+                                      value={
+                                        noteDrafts[attempt.questionId] ??
+                                        attempt.moderatorNote ??
+                                        ''
+                                      }
+                                      onChange={(e) =>
+                                        setNoteDrafts((prev) => ({
+                                          ...prev,
+                                          [attempt.questionId]: e.target.value,
+                                        }))
+                                      }
+                                      placeholder="Optional grading / moderator note..."
+                                      className="min-h-[34px] flex-1 rounded-lg border border-border bg-background px-3 py-1 text-xs text-foreground focus:border-primary focus:outline-none"
+                                    />
+                                    <div className="flex shrink-0 items-center gap-1.5">
+                                      <button
+                                        type="button"
+                                        disabled={isGrading}
+                                        onClick={() =>
+                                          void handleMarkAttempt(attempt, true)
+                                        }
+                                        className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-bold transition-opacity disabled:opacity-50 ${
+                                          attempt.isCorrect
+                                            ? 'bg-emerald-600 text-white'
+                                            : 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300'
+                                        }`}
+                                      >
+                                        {isGrading ? (
+                                          <Loader2 className="h-3 w-3 animate-spin" />
+                                        ) : (
+                                          <Check className="h-3 w-3" />
+                                        )}
+                                        <span>Mark Correct</span>
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        disabled={isGrading}
+                                        onClick={() =>
+                                          void handleMarkAttempt(attempt, false)
+                                        }
+                                        className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-bold transition-opacity disabled:opacity-50 ${
+                                          !attempt.isCorrect
+                                            ? 'bg-rose-600 text-white'
+                                            : 'border border-rose-500/40 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-400'
+                                        }`}
+                                      >
+                                        <X className="h-3 w-3" />
+                                        <span>Mark Wrong</span>
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {staffDetailView === 'mail' && canManageInfoAndMail && (
+                    <GmailComposerCard
+                      recipientsLabel={activeMailRecipients.label}
+                      mailtoHref={buildMailtoUrl({
+                        to: activeMailRecipients.to,
+                        bcc: activeMailRecipients.bcc,
+                        subject: mailSubject,
+                        body: mailBody,
+                      })}
+                      gmailToken={gmailToken}
+                      connectingGmail={connectingGmail}
+                      subject={mailSubject}
+                      body={mailBody}
+                      confirmSend={confirmSendMail}
+                      sending={sendingMail}
+                      statusMsg={mailStatus}
+                      errorMsg={mailError}
+                      onSubjectChange={(v) => {
+                        setMailSubject(v);
+                        setConfirmSendMail(false);
+                      }}
+                      onBodyChange={(v) => {
+                        setMailBody(v);
+                        setConfirmSendMail(false);
+                      }}
+                      onConnectGmail={() => void handleConnectGmail()}
+                      onRequestConfirm={handleRequestSendConfirmation}
+                      onCancelConfirm={() => setConfirmSendMail(false)}
+                      onConfirmSend={() => void handleConfirmedSendGmail()}
+                    />
+                  )}
                 </div>
               ) : (
                 <>
@@ -1480,9 +2315,21 @@ export function QuizAccountModal({
                         className="w-full rounded-xl border border-border bg-card py-2 pr-4 pl-10 text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
                       />
                     </div>
-                    <div className="font-mono text-xs text-muted-foreground">
-                      {filteredUsers.length} participant
-                      {filteredUsers.length === 1 ? '' : 's'}
+                    <div className="flex flex-wrap items-center gap-3">
+                      {canManageInfoAndMail && filteredUsers.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={openBulkMailComposer}
+                          className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-bold text-indigo-600 hover:bg-indigo-500/20 dark:text-indigo-400"
+                        >
+                          <Mail className="h-3.5 w-3.5" />
+                          <span>Email Filtered ({filteredUsers.length})</span>
+                        </button>
+                      )}
+                      <div className="font-mono text-xs text-muted-foreground">
+                        {filteredUsers.length} participant
+                        {filteredUsers.length === 1 ? '' : 's'}
+                      </div>
                     </div>
                   </div>
 
@@ -1570,7 +2417,10 @@ export function QuizAccountModal({
                               <td className="px-4 py-3 text-right">
                                 <button
                                   type="button"
-                                  onClick={() => setSelectedAdminUser(item)}
+                                  onClick={() => {
+                                    setStaffDetailView('overview');
+                                    setSelectedAdminUser(item);
+                                  }}
                                   className="cursor-pointer rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
                                 >
                                   Users Show
@@ -1588,6 +2438,206 @@ export function QuizAccountModal({
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+function GmailComposerCard({
+  recipientsLabel,
+  mailtoHref,
+  gmailToken,
+  connectingGmail,
+  subject,
+  body,
+  confirmSend,
+  sending,
+  statusMsg,
+  errorMsg,
+  onSubjectChange,
+  onBodyChange,
+  onConnectGmail,
+  onRequestConfirm,
+  onCancelConfirm,
+  onConfirmSend,
+}: {
+  recipientsLabel: string;
+  mailtoHref: string;
+  gmailToken: string | null;
+  connectingGmail: boolean;
+  subject: string;
+  body: string;
+  confirmSend: boolean;
+  sending: boolean;
+  statusMsg: string;
+  errorMsg: string;
+  onSubjectChange: (next: string) => void;
+  onBodyChange: (next: string) => void;
+  onConnectGmail: () => void;
+  onRequestConfirm: (e: FormEvent) => void;
+  onCancelConfirm: () => void;
+  onConfirmSend: () => void;
+}) {
+  return (
+    <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3">
+        <div>
+          <div className="flex items-center gap-2 font-display text-sm font-bold text-foreground sm:text-base">
+            <Mail className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <span>Send Email to Participant</span>
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Recipient: <strong className="text-foreground">{recipientsLabel}</strong>
+          </p>
+        </div>
+
+        {!gmailToken ? (
+          <button
+            type="button"
+            disabled={connectingGmail}
+            onClick={onConnectGmail}
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-xl border border-[#747775]/40 bg-white px-4 py-1.5 text-xs font-semibold text-[#1f1f1f] shadow-xs hover:bg-[#f8f9fa] disabled:opacity-60"
+          >
+            {connectingGmail ? (
+              <Loader2 className="h-4 w-4 animate-spin text-[#4285F4]" />
+            ) : (
+              <Mail className="h-4 w-4 text-[#EA4335]" />
+            )}
+            <span>
+              {connectingGmail ? 'Connecting Gmail...' : 'Connect Gmail to Send'}
+            </span>
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            <span>Gmail Connected</span>
+          </span>
+        )}
+      </div>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-600 dark:text-rose-400"
+        >
+          {errorMsg}
+        </div>
+      )}
+      {statusMsg && (
+        <div
+          role="status"
+          className="flex items-start gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
+
+      {!confirmSend ? (
+        <form onSubmit={onRequestConfirm} className="space-y-4">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              Subject *
+            </label>
+            <input
+              type="text"
+              required
+              maxLength={200}
+              value={subject}
+              onChange={(e) => onSubjectChange(e.target.value)}
+              placeholder="Enter email subject..."
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              Message *
+            </label>
+            <textarea
+              required
+              rows={6}
+              maxLength={5000}
+              value={body}
+              onChange={(e) => onBodyChange(e.target.value)}
+              placeholder="Write your email message..."
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm leading-relaxed text-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+            <a
+              href={mailtoHref}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              <span>Open in Default Mail App</span>
+            </a>
+
+            <button
+              type="submit"
+              disabled={!gmailToken}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-xs hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>Review &amp; Send via Gmail</span>
+            </button>
+          </div>
+        </form>
+      ) : (
+        /* Mandatory Explicit Confirmation Preview before sending email via Gmail */
+        <div className="space-y-4 rounded-2xl border border-indigo-500/40 bg-indigo-500/6 p-4 sm:p-5">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+            <div>
+              <h5 className="font-display text-sm font-bold text-foreground">
+                Confirm Sending Email via Gmail?
+              </h5>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Please verify the recipient, subject, and message preview before
+                sending.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2 rounded-xl border border-border bg-background p-3.5 text-xs">
+            <div>
+              <span className="font-semibold text-muted-foreground">To / Bcc: </span>
+              <span className="font-medium text-foreground">{recipientsLabel}</span>
+            </div>
+            <div>
+              <span className="font-semibold text-muted-foreground">Subject: </span>
+              <span className="font-bold text-foreground">{subject}</span>
+            </div>
+            <div className="border-t border-border pt-2 whitespace-pre-wrap text-foreground/90 leading-relaxed">
+              {body}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
+            <button
+              type="button"
+              disabled={sending}
+              onClick={onCancelConfirm}
+              className="min-h-[38px] cursor-pointer rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground hover:border-primary/40 disabled:opacity-50"
+            >
+              Back to Edit
+            </button>
+            <button
+              type="button"
+              disabled={sending}
+              onClick={onConfirmSend}
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60"
+            >
+              {sending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              <span>{sending ? 'Sending...' : 'Confirm & Send Email'}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

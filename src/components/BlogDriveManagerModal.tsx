@@ -32,10 +32,10 @@ import {
   type BdjsoArchiveEvent,
 } from '../data/eventsArchiveData';
 import {
-  checkIsAdminUser,
   clearCachedDriveAccessToken,
   deleteBlogDispatch,
   getCachedDriveAccessToken,
+  getUserPermissions,
   saveBlogDispatch,
   signInWithGoogleForDrive,
   signOutAccount,
@@ -398,9 +398,9 @@ export function BlogDriveManagerModal({
       const token = getCachedDriveAccessToken();
       setDriveToken(token);
       if (nextUser) {
-        const adminOk = await checkIsAdminUser(nextUser);
+        const perms = await getUserPermissions(nextUser);
         if (!active) return;
-        setIsAdmin(adminOk);
+        setIsAdmin(perms.isManagerOrAdmin);
       } else {
         setIsAdmin(false);
         setDriveFiles([]);
@@ -475,12 +475,13 @@ export function BlogDriveManagerModal({
     try {
       const { user: signedUser, accessToken } = await signInWithGoogleForDrive();
       setUser(signedUser);
-      const adminOk = await checkIsAdminUser(signedUser);
+      const perms = await getUserPermissions(signedUser);
+      const adminOk = perms.isManagerOrAdmin;
       setIsAdmin(adminOk);
       setDriveToken(accessToken);
       if (!adminOk) {
         setAuthNotice(
-          `Signed in as ${signedUser.email ?? 'this account'}, which does not have BdJSO Admin publishing access.`,
+          `Signed in as ${signedUser.email ?? 'this account'}, which does not have BdJSO Admin or Manager publishing access.`,
         );
       } else {
         await loadDriveImages(accessToken, folderUrlInput);
@@ -697,7 +698,7 @@ export function BlogDriveManagerModal({
 
   const executeSaveDispatch = async () => {
     if (!user || !isAdmin) {
-      setFormError('Signed-in BdJSO Admin required to save dispatches.');
+      setFormError('Signed-in BdJSO Admin or Manager required to save dispatches.');
       return;
     }
     const { cleanStory, highlights, derivedExcerpt } = parseFormArrays();
@@ -1129,14 +1130,14 @@ export function BlogDriveManagerModal({
                 <Lock className="h-6 w-6" />
               </div>
               <h4 className="mt-4 font-display text-lg font-bold text-foreground">
-                Admin Access Required to Publish Events
+                Admin or Manager Access Required
               </h4>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 You are signed in as{' '}
                 <span className="font-semibold text-foreground">
                   {user.email}
                 </span>
-                . Only authorized BdJSO Admins can upload photos to the shared
+                . Only authorized BdJSO Admins or Managers can upload photos to the shared
                 Google Drive archive or publish blog event dispatches.
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">

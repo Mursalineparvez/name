@@ -42,11 +42,11 @@ import {
 import {
   approveAndSaveExecutiveByAdmin,
   approvedRecordToExecutivePerson,
-  checkIsAdminUser,
   fetchAllTeamApplicationsForAdmin,
   fetchApprovedExecutiveMembers,
   fetchCustomInstitutions,
   fetchMyTeamApplications,
+  getUserPermissions,
   promoteOrUpdateExecutiveMemberByAdmin,
   rejectApplicationByAdmin,
   revertRosterPromotionByAdmin,
@@ -57,6 +57,7 @@ import {
   subscribeAuthState,
   type ApplicationStatus,
   type ApprovedExecutiveRecord,
+  type StaffRole,
   type TeamApplicationRecord,
 } from '../lib/firebase';
 
@@ -138,6 +139,7 @@ export function TeamJoinAndAdminModal({
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [staffRole, setStaffRole] = useState<StaffRole | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
 
   // Applicant Form State (always Volunteers & Mentors track; only Admin assigns higher categories)
@@ -260,10 +262,12 @@ export function TeamJoinAndAdminModal({
       if (nextUser) {
         setName((prev) => prev || nextUser.displayName || '');
         setEmail((prev) => prev || nextUser.email || '');
-        const adminOk = await checkIsAdminUser(nextUser);
-        setIsAdmin(adminOk);
+        const perms = await getUserPermissions(nextUser);
+        setIsAdmin(perms.isManagerOrAdmin);
+        setStaffRole(perms.role);
       } else {
         setIsAdmin(false);
+        setStaffRole(null);
         setMyApplications([]);
         setAdminApps([]);
       }
@@ -694,20 +698,22 @@ export function TeamJoinAndAdminModal({
               <UserPlus className="h-3.5 w-3.5 text-primary" />
               <span>Join BdJSO Team</span>
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'admin'}
-              onClick={() => setActiveTab('admin')}
-              className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-bold transition-colors ${
-                activeTab === 'admin'
-                  ? 'bg-background text-foreground shadow-sm'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-              <span>Admin Approval Panel</span>
-            </button>
+            {(!user || isAdmin) && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'admin'}
+                onClick={() => setActiveTab('admin')}
+                className={`inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-lg px-4 py-1.5 text-xs font-bold transition-colors ${
+                  activeTab === 'admin'
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                <span>Team Review Console</span>
+              </button>
+            )}
           </div>
 
           <span className="font-mono text-[11px] text-muted-foreground">
@@ -1173,10 +1179,10 @@ export function TeamJoinAndAdminModal({
               <div className="rounded-2xl border border-border bg-card p-8 text-center">
                 <ShieldCheck className="mx-auto h-10 w-10 text-primary" />
                 <h3 className="mt-3 font-display text-lg font-bold text-foreground">
-                  Admin Sign-In Required
+                  Admin or Manager Sign-In Required
                 </h3>
                 <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
-                  Sign in with an authorized BdJSO administrator Google account to
+                  Sign in with an authorized BdJSO Admin or Manager account to
                   review applications, assign categories (Secretariat, Organizing
                   Secretary, Volunteers &amp; Mentors), and promote Volunteers or
                   Mentors.
@@ -1197,7 +1203,7 @@ export function TeamJoinAndAdminModal({
                   Signed in as {user.email}
                 </div>
                 <p className="mt-1 text-muted-foreground">
-                  This account does not have BdJSO Admin privileges to approve
+                  This account does not have BdJSO Admin or Manager privileges to approve
                   team members, assign categories, or promote Volunteers/Mentors.
                 </p>
               </div>
@@ -1234,7 +1240,9 @@ export function TeamJoinAndAdminModal({
 
                   <span className="inline-flex items-center gap-1.5 px-2 font-mono text-[11px] font-semibold text-primary">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    <span>Admin: {user.email}</span>
+                    <span>
+                      {staffRole === 'manager' ? 'Manager' : 'Admin'}: {user.email}
+                    </span>
                   </span>
                 </div>
 
