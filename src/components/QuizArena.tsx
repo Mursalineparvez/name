@@ -507,62 +507,84 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
   }
 }
 
-const GUEST_DISCIPLINE_SHOWCASE: {
-  name: Discipline;
-  icon: typeof Atom;
+const GUEST_CATEGORY_SHOWCASE: {
+  category: OlympiadCategory;
+  title: string;
+  classRange: string;
+  icon: typeof Compass;
   focus: string;
-  sampleTag: string;
   accent: string;
   surface: string;
 }[] = [
   {
-    name: 'Physics',
-    icon: Atom,
-    focus: 'Mechanics, electrical circuits, thermal transfer, optics & kinematics.',
-    sampleTag: 'Quantitative & Diagrammatic',
+    category: 'Primary',
+    title: 'Primary',
+    classRange: 'Class 3–5',
+    icon: Compass,
+    focus:
+      'Foundation Olympiad rounds covering Physics, Chemistry & Biology concepts with MCQ and written questions.',
     accent: 'text-sky-600 dark:text-sky-400',
     surface: 'border-sky-500/25 bg-sky-500/[0.06]',
   },
   {
-    name: 'Chemistry',
-    icon: FlaskConical,
-    focus: 'Stoichiometry, reaction equilibrium, atomic structure, acids & buffers.',
-    sampleTag: 'Analytical & Lab Curves',
+    category: 'Junior',
+    title: 'Junior',
+    classRange: 'Class 6–8',
+    icon: Target,
+    focus:
+      'Analytical intermediate rounds combining Physics, Chemistry & Biology with diagrams, MCQ and written tasks.',
     accent: 'text-amber-600 dark:text-amber-400',
     surface: 'border-amber-500/25 bg-amber-500/[0.06]',
   },
   {
-    name: 'Biology',
-    icon: Dna,
-    focus: 'Cell architecture, Mendelian genetics, physiology & plant hormones.',
-    sampleTag: 'Cellular & Experimental',
+    category: 'Secondary',
+    title: 'Secondary / Special',
+    classRange: 'Class 9–11 & SSC',
+    icon: Award,
+    focus:
+      'Advanced national-style rounds featuring Physics, Chemistry & Biology problem solving, MCQ and written questions.',
     accent: 'text-emerald-600 dark:text-emerald-400',
     surface: 'border-emerald-500/25 bg-emerald-500/[0.06]',
   },
 ];
 
 function CategoryLockedGuestNotice({
+  questions,
   onParticipate,
   onLogin,
-  onSelectSubject,
+  onSelectCategory,
 }: {
-  onParticipate: () => void;
+  questions: QuizQuestion[];
+  onParticipate: (category?: OlympiadCategory) => void;
   onLogin: () => void;
-  onSelectSubject?: (subject: Discipline) => void;
+  onSelectCategory?: (category: OlympiadCategory) => void;
 }) {
   return (
     <div className="mt-8 space-y-6">
-      {/* Three Scientific Disciplines Preview */}
+      {/* Three Olympiad Categories Preview (each with Physics, Chemistry & Biology) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {GUEST_DISCIPLINE_SHOWCASE.map((item) => {
+        {GUEST_CATEGORY_SHOWCASE.map((item) => {
           const Icon = item.icon;
+          const catQuestions = questions.filter(
+            (q) => q.category === item.category,
+          );
+          const phyCount = catQuestions.filter(
+            (q) => q.discipline === 'Physics',
+          ).length;
+          const chemCount = catQuestions.filter(
+            (q) => q.discipline === 'Chemistry',
+          ).length;
+          const bioCount = catQuestions.filter(
+            (q) => q.discipline === 'Biology',
+          ).length;
+
           return (
             <button
-              key={item.name}
+              key={item.category}
               type="button"
               onClick={() => {
-                onSelectSubject?.(item.name);
-                onParticipate();
+                onSelectCategory?.(item.category);
+                onParticipate(item.category);
               }}
               className="lift group flex cursor-pointer flex-col justify-between rounded-3xl border border-border bg-card p-6 text-left transition-colors hover:border-primary/45"
             >
@@ -574,18 +596,55 @@ function CategoryLockedGuestNotice({
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    {item.sampleTag}
+                    {item.classRange}
                   </span>
                 </div>
                 <h3 className="mt-4 font-display text-lg font-bold text-foreground">
-                  {item.name}
+                  {item.title}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
                   {item.focus}
                 </p>
+
+                {/* Physics, Chemistry & Biology Breakdown */}
+                <div className="mt-4 grid grid-cols-3 gap-2">
+                  <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.05] px-2 py-2 text-center">
+                    <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-sky-600 dark:text-sky-400">
+                      <Atom className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>Phy</span>
+                    </div>
+                    <div className="mt-0.5 font-mono text-xs font-bold text-foreground tabular-nums">
+                      {phyCount} Qs
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] px-2 py-2 text-center">
+                    <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                      <FlaskConical
+                        className="h-3 w-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>Chem</span>
+                    </div>
+                    <div className="mt-0.5 font-mono text-xs font-bold text-foreground tabular-nums">
+                      {chemCount} Qs
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] px-2 py-2 text-center">
+                    <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                      <Dna className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>Bio</span>
+                    </div>
+                    <div className="mt-0.5 font-mono text-xs font-bold text-foreground tabular-nums">
+                      {bioCount} Qs
+                    </div>
+                  </div>
+                </div>
               </div>
+
               <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3 font-mono text-[11px] text-muted-foreground">
-                <span>Primary · Junior · Secondary</span>
+                <span>
+                  {catQuestions.length} Total Qs · BN / EN
+                </span>
                 <span
                   className={`inline-flex items-center gap-1 font-semibold ${item.accent} group-hover:underline`}
                 >
@@ -620,7 +679,7 @@ function CategoryLockedGuestNotice({
             </button>
             <button
               type="button"
-              onClick={onParticipate}
+              onClick={() => onParticipate()}
               className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition-opacity hover:opacity-95"
             >
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -745,15 +804,21 @@ export function QuizArena({
   const [authPromptOpen, setAuthPromptOpen] = useState(false);
   const [authPromptMode, setAuthPromptMode] = useState<'register' | 'login'>('register');
   const [authPromptTrack, setAuthPromptTrack] = useState<QuizTrack | null>(null);
+  const [authPromptCategory, setAuthPromptCategory] = useState<OlympiadCategory | null>(null);
 
   const openAuthPrompt = useCallback(
-    (nextMode: 'register' | 'login' = 'register', targetTrack?: QuizTrack) => {
+    (
+      nextMode: 'register' | 'login' = 'register',
+      targetTrack?: QuizTrack,
+      targetCategory?: OlympiadCategory,
+    ) => {
       if (targetTrack) {
         setAuthPromptTrack(targetTrack);
         setTrack(targetTrack);
       } else {
         setAuthPromptTrack(null);
       }
+      setAuthPromptCategory(targetCategory ?? null);
       setAuthPromptMode(nextMode);
       setAuthPromptOpen(true);
     },
@@ -2728,9 +2793,10 @@ export function QuizArena({
           </div>
         ) : !isQuizStaff && (!authUser || !participant || !hasCompleteProfile) ? (
           <CategoryLockedGuestNotice
-            onParticipate={() => openAuthPrompt('register', track)}
+            questions={allQuestions}
+            onParticipate={(cat) => openAuthPrompt('register', track, cat)}
             onLogin={() => openAuthPrompt('login', track)}
-            onSelectSubject={(sub) => setSubject(sub)}
+            onSelectCategory={(cat) => setLevel(cat)}
           />
         ) : isBlocked ? (
           <div className="mt-6 rounded-3xl border border-rose-500/35 bg-card p-8 text-center sm:p-10">
@@ -3588,7 +3654,7 @@ export function QuizArena({
               }
               user={authUser}
               existingRecord={participant}
-              defaultCategory={fallbackDefaultCategory}
+              defaultCategory={authPromptCategory ?? fallbackDefaultCategory}
               onClose={() => setAuthPromptOpen(false)}
               onSignedIn={(signedUser) => {
                 setAuthUser(signedUser);
