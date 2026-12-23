@@ -513,12 +513,17 @@ export default function App() {
           accountLoading={quizAccountLoading}
           onAuthUserChanged={setAuthUser}
           onQuizParticipantSaved={(saved, signed) => {
+            const wasComplete = hasCompleteQuizParticipantProfile(quizParticipant);
             if (signed) {
               setAuthUser(signed);
             }
             setQuizAccountLoading(false);
             setQuizParticipant(saved);
             handleSaveRecord(quizParticipantToRegistrationRecord(saved));
+            if (!wasComplete) {
+              setRegisterOpen(false);
+              navigateTo('portal');
+            }
           }}
           onOpenQuizArena={() => {
             setRegisterOpen(false);

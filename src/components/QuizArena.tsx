@@ -541,7 +541,15 @@ const GUEST_DISCIPLINE_SHOWCASE: {
   },
 ];
 
-function CategoryLockedGuestNotice() {
+function CategoryLockedGuestNotice({
+  onParticipate,
+  onLogin,
+  onSelectSubject,
+}: {
+  onParticipate: () => void;
+  onLogin: () => void;
+  onSelectSubject?: (subject: Discipline) => void;
+}) {
   return (
     <div className="mt-8 space-y-6">
       {/* Three Scientific Disciplines Preview */}
@@ -549,9 +557,14 @@ function CategoryLockedGuestNotice() {
         {GUEST_DISCIPLINE_SHOWCASE.map((item) => {
           const Icon = item.icon;
           return (
-            <div
+            <button
               key={item.name}
-              className="lift flex flex-col justify-between rounded-3xl border border-border bg-card p-6"
+              type="button"
+              onClick={() => {
+                onSelectSubject?.(item.name);
+                onParticipate();
+              }}
+              className="lift group flex cursor-pointer flex-col justify-between rounded-3xl border border-border bg-card p-6 text-left transition-colors hover:border-primary/45"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
@@ -573,16 +586,21 @@ function CategoryLockedGuestNotice() {
               </div>
               <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3 font-mono text-[11px] text-muted-foreground">
                 <span>Primary · Junior · Secondary</span>
-                <span className={`font-semibold ${item.accent}`}>BN / EN</span>
+                <span
+                  className={`inline-flex items-center gap-1 font-semibold ${item.accent} group-hover:underline`}
+                >
+                  <span>Participate</span>
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </span>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>
 
       {/* Three-Step Olympiad Examination Protocol */}
       <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
-        <div className="flex flex-col justify-between gap-3 border-b border-border pb-5 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
           <div>
             <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -592,9 +610,23 @@ function CategoryLockedGuestNotice() {
               How Your Category-Locked Quiz Session Works
             </h3>
           </div>
-          <span className="font-mono text-xs text-muted-foreground">
-            Sign in or register above to begin
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onLogin}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary"
+            >
+              <span>Login / Forgot Password</span>
+            </button>
+            <button
+              type="button"
+              onClick={onParticipate}
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition-opacity hover:opacity-95"
+            >
+              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Participate in Quiz</span>
+            </button>
+          </div>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -604,11 +636,11 @@ function CategoryLockedGuestNotice() {
             </span>
             <div>
               <div className="text-sm font-bold text-foreground">
-                Category &amp; Language Match
+                Register Only When Joining
               </div>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Questions automatically filter to your registered division
-                (Primary, Junior, or Secondary) in Bangla or English.
+                Browse tracks freely. When you participate, sign in or register
+                to open your personal profile with all your info saved.
               </p>
             </div>
           </div>
@@ -619,11 +651,11 @@ function CategoryLockedGuestNotice() {
             </span>
             <div>
               <div className="text-sm font-bold text-foreground">
-                Shuffled Options &amp; Instant Lock
+                MCQ, Written &amp; Auto-Advance
               </div>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Choices are uniquely shuffled per participant. Selecting any
-                option saves and locks that answer immediately.
+                Options shuffle uniquely per student. Answering locks your
+                response and smoothly moves to the next question automatically.
               </p>
             </div>
           </div>
@@ -710,6 +742,23 @@ export function QuizArena({
   const [modalTab, setModalTab] = useState<AccountModalTab>('profile');
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [adminModalTab, setAdminModalTab] = useState<QuizAdminTab>('settings');
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
+  const [authPromptMode, setAuthPromptMode] = useState<'register' | 'login'>('register');
+  const [authPromptTrack, setAuthPromptTrack] = useState<QuizTrack | null>(null);
+
+  const openAuthPrompt = useCallback(
+    (nextMode: 'register' | 'login' = 'register', targetTrack?: QuizTrack) => {
+      if (targetTrack) {
+        setAuthPromptTrack(targetTrack);
+        setTrack(targetTrack);
+      } else {
+        setAuthPromptTrack(null);
+      }
+      setAuthPromptMode(nextMode);
+      setAuthPromptOpen(true);
+    },
+    [],
+  );
 
   const sessionBumpedUids = useRef<Set<string>>(new Set());
   const appliedInitialCategoryRef = useRef(false);
@@ -718,6 +767,7 @@ export function QuizArena({
   const lastAttemptSyncUpdatedAtRef = useRef(0);
   const submittingQuestionIdRef = useRef<string | null>(null);
   const autoAdvanceTimerRef = useRef<number | null>(null);
+  const justRegisteredRef = useRef(false);
 
   const cancelAutoAdvance = useCallback(() => {
     if (autoAdvanceTimerRef.current !== null) {
@@ -968,6 +1018,23 @@ export function QuizArena({
       void prefetchParticipationTelemetry();
     }
   }, [isUnlocked]);
+
+  useEffect(() => {
+    if (authPromptOpen && isUnlocked && !accountLoading && !justRegisteredRef.current) {
+      setAuthPromptOpen(false);
+    }
+  }, [authPromptOpen, isUnlocked, accountLoading]);
+
+  useEffect(() => {
+    if (!authPromptOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAuthPromptOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [authPromptOpen]);
 
   const allQuestions = useMemo<QuizQuestion[]>(
     () => [...QUIZ_QUESTIONS, ...customQuestions],
@@ -1678,6 +1745,24 @@ export function QuizArena({
                       </div>
                     </div>
                   </div>
+                ) : !accountLoading && !isUnlocked && !isQuizStaff ? (
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => openAuthPrompt('login')}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-border bg-background/85 px-4 py-2 text-xs font-semibold text-foreground backdrop-blur-xs transition-colors hover:border-primary/45 hover:text-primary"
+                    >
+                      <span>Login / Forgot Password</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openAuthPrompt('register', track)}
+                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
+                    >
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Participate Now</span>
+                    </button>
+                  </div>
                 ) : (
                   <div className="hidden items-center gap-4 rounded-2xl border border-border/80 bg-background/75 px-4 py-3 backdrop-blur-xs sm:flex">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
@@ -2369,7 +2454,10 @@ export function QuizArena({
           {(['weekly', 'monthly'] as QuizTrack[]).map((trk) => {
             const active = track === trk;
             const meta = TRACK_META[trk];
-            const subset = scopedQuestions.filter((q) => q.track === trk);
+            const subset =
+              isUnlocked || isQuizStaff
+                ? scopedQuestions.filter((q) => q.track === trk)
+                : allQuestions.filter((q) => q.track === trk);
             const solvedCount = subset.filter(
               (q) => answeredIds[q.id] !== undefined,
             ).length;
@@ -2382,7 +2470,12 @@ export function QuizArena({
               <button
                 key={trk}
                 type="button"
-                onClick={() => setTrack(trk)}
+                onClick={() => {
+                  setTrack(trk);
+                  if (!accountLoading && !isUnlocked && !isQuizStaff) {
+                    openAuthPrompt('register', trk);
+                  }
+                }}
                 className={`lift group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border p-5 text-left sm:p-6 ${
                   active
                     ? 'border-primary/65 bg-card ring-1 ring-primary/20'
@@ -2448,13 +2541,15 @@ export function QuizArena({
 
                   <div className="shrink-0 text-right">
                     <div className="font-mono text-sm font-bold text-foreground tabular-nums">
-                      {isUnlocked || isQuizStaff
-                        ? `${subset.length} Qs`
-                        : 'Locked'}
+                      {`${subset.length} Qs`}
                     </div>
-                    {isUnlocked && (
+                    {isUnlocked ? (
                       <div className="mt-0.5 font-mono text-[11px] font-semibold text-primary tabular-nums">
                         {solvedCount} done
+                      </div>
+                    ) : (
+                      <div className="mt-0.5 font-mono text-[10px] font-semibold text-primary">
+                        Click to join
                       </div>
                     )}
                   </div>
@@ -2469,8 +2564,8 @@ export function QuizArena({
                       style={{ width: `${isUnlocked ? pct : 0}%` }}
                     />
                   </div>
-                  <span className="font-mono text-[10px] font-semibold text-muted-foreground tabular-nums">
-                    {isUnlocked ? `${pct}%` : 'Login'}
+                  <span className="font-mono text-[10px] font-semibold text-primary tabular-nums">
+                    {isUnlocked ? `${pct}%` : 'Participate →'}
                   </span>
                 </div>
               </button>
@@ -2632,39 +2727,11 @@ export function QuizArena({
             <span>Checking your BdJSO Quiz Participant account...</span>
           </div>
         ) : !isQuizStaff && (!authUser || !participant || !hasCompleteProfile) ? (
-          <>
-            <QuizAccountSetupCard
-              user={authUser}
-              existingRecord={participant}
-              defaultCategory={fallbackDefaultCategory}
-              onSignedIn={(signedUser) => {
-                setAuthUser(signedUser);
-              }}
-              onSaved={(savedProfile, signedUser) => {
-                const targetUid = signedUser?.uid ?? authUser?.uid ?? savedProfile.uid;
-                if (signedUser) {
-                  setAuthUser(signedUser);
-                }
-                sessionBumpedUids.current.add(savedProfile.uid);
-                setAccountLoading(false);
-                setParticipant(savedProfile);
-                if (presetNonce === 0) {
-                  setLevel(isQuizStaff ? 'All' : savedProfile.category);
-                }
-                if (targetUid && !participantUnsubRef.current) {
-                  participantUnsubRef.current = subscribeMyQuizParticipant(
-                    targetUid,
-                    (nextProfile) => {
-                      if (nextProfile) {
-                        setParticipant(nextProfile);
-                      }
-                    },
-                  );
-                }
-              }}
-            />
-            <CategoryLockedGuestNotice />
-          </>
+          <CategoryLockedGuestNotice
+            onParticipate={() => openAuthPrompt('register', track)}
+            onLogin={() => openAuthPrompt('login', track)}
+            onSelectSubject={(sub) => setSubject(sub)}
+          />
         ) : isBlocked ? (
           <div className="mt-6 rounded-3xl border border-rose-500/35 bg-card p-8 text-center sm:p-10">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-500">
@@ -3498,6 +3565,73 @@ export function QuizArena({
           }}
           onSettingsSaved={(saved) => setQuizSettings(saved)}
         />
+      )}
+      {authPromptOpen && !isQuizStaff && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Quiz Registration and Login"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-4"
+          onClick={() => setAuthPromptOpen(false)}
+        >
+          <div
+            className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <QuizAccountSetupCard
+              inModal
+              initialMode={authPromptMode}
+              contextBanner={
+                authPromptTrack
+                  ? `Sign in or register to participate in the ${TRACK_META[authPromptTrack].title}. After registering, your personal profile will open automatically with all your saved details.`
+                  : 'Sign in or register to participate in BdJSO quizzes. After registering, your personal profile will open automatically with all your saved details.'
+              }
+              user={authUser}
+              existingRecord={participant}
+              defaultCategory={fallbackDefaultCategory}
+              onClose={() => setAuthPromptOpen(false)}
+              onSignedIn={(signedUser) => {
+                setAuthUser(signedUser);
+              }}
+              onSaved={(savedProfile, signedUser) => {
+                const wasComplete = hasCompleteQuizParticipantProfile(participant);
+                const targetUid = signedUser?.uid ?? authUser?.uid ?? savedProfile.uid;
+                if (signedUser) {
+                  setAuthUser(signedUser);
+                }
+                sessionBumpedUids.current.add(savedProfile.uid);
+                setAccountLoading(false);
+                setParticipant(savedProfile);
+                if (presetNonce === 0) {
+                  setLevel(isQuizStaff ? 'All' : savedProfile.category);
+                }
+                if (targetUid && !participantUnsubRef.current) {
+                  participantUnsubRef.current = subscribeMyQuizParticipant(
+                    targetUid,
+                    (nextProfile) => {
+                      if (nextProfile) {
+                        setParticipant(nextProfile);
+                      }
+                    },
+                  );
+                }
+                justRegisteredRef.current = !wasComplete;
+                setAuthPromptOpen(false);
+                if (!wasComplete) {
+                  if (onOpenPortal) {
+                    onOpenPortal();
+                  } else {
+                    setModalTab('profile');
+                    setModalOpen(true);
+                  }
+                }
+                window.setTimeout(() => {
+                  justRegisteredRef.current = false;
+                }, 400);
+              }}
+            />
+          </div>
+        </div>
       )}
     </section>
   );

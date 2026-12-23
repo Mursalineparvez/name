@@ -1506,6 +1506,7 @@ export function ParticipantLoginForm({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
@@ -1530,14 +1531,22 @@ export function ParticipantLoginForm({
     }
   }
 
-  async function handleForgotPassword() {
+  async function handleForgotPassword(e?: FormEvent) {
+    e?.preventDefault();
     setErrorMsg('');
     setInfoMsg('');
+    if (!email.trim()) {
+      setForgotMode(true);
+      setErrorMsg(
+        'Enter your registered email address below to receive a password reset link.',
+      );
+      return;
+    }
     setResetLoading(true);
     try {
       await sendParticipantPasswordReset(email);
       setInfoMsg(
-        `Password reset link sent to ${email.trim().toLowerCase()}. Please check your inbox or spam folder.`,
+        `Password reset link sent to ${email.trim().toLowerCase()}. Please check your inbox or spam folder to set a new password.`,
       );
     } catch (err) {
       setErrorMsg(extractReadableError(err));
@@ -1580,78 +1589,153 @@ export function ParticipantLoginForm({
         </div>
       )}
 
-      <form onSubmit={handleEmailLogin} className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {forgotMode ? (
+        <form
+          onSubmit={(e) => void handleForgotPassword(e)}
+          className="space-y-4 rounded-2xl border border-primary/25 bg-primary/[0.04] p-4 sm:p-5"
+        >
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
+              <KeyRound className="h-4 w-4" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-foreground">
+                Reset Your Password (পাসওয়ার্ড রিসেট)
+              </div>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                Enter your registered email address. We will send a secure link
+                so you can create a new password and sign back in.
+              </p>
+            </div>
+          </div>
+
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-foreground">
               Registered Email <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@example.com"
-              maxLength={120}
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-foreground">
-              Password <span className="text-rose-500">*</span>
-            </label>
             <div className="relative">
+              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
-                type={showPassword ? 'text' : 'password'}
+                type="email"
                 required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full rounded-xl border border-border bg-background py-2.5 pr-10 pl-3.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@example.com"
+                maxLength={120}
+                className="w-full rounded-xl border border-border bg-background py-2.5 pr-3.5 pl-10 text-sm text-foreground focus:border-primary focus:outline-none"
               />
-              <button
-                type="button"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute inset-y-0 right-0 flex w-9 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
             </div>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            disabled={resetLoading || loggingIn}
-            onClick={() => void handleForgotPassword()}
-            className="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-primary disabled:opacity-50"
-          >
-            {resetLoading ? 'Sending reset link...' : 'Forgot Password?'}
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setForgotMode(false);
+                setErrorMsg('');
+                setInfoMsg('');
+              }}
+              className="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-foreground"
+            >
+              ← Back to Login
+            </button>
 
-          <button
-            type="submit"
-            disabled={loggingIn || googleLoading}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-95 disabled:opacity-60"
-          >
-            {loggingIn ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <LogIn className="h-4 w-4" />
-            )}
-            <span>{loggingIn ? 'Logging in...' : 'Login to My Portal'}</span>
-          </button>
-        </div>
-      </form>
+            <button
+              type="submit"
+              disabled={resetLoading}
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-95 disabled:opacity-60"
+            >
+              {resetLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Mail className="h-4 w-4" />
+              )}
+              <span>
+                {resetLoading ? 'Sending Reset Link...' : 'Send Reset Link'}
+              </span>
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={handleEmailLogin} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Registered Email <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@example.com"
+                maxLength={120}
+                className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                Password <span className="text-rose-500">*</span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full rounded-xl border border-border bg-background py-2.5 pr-10 pl-3.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute inset-y-0 right-0 flex w-9 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={loggingIn}
+              onClick={() => {
+                setErrorMsg('');
+                setInfoMsg('');
+                setForgotMode(true);
+              }}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              <span>Forgot Password? (পাসওয়ার্ড ভুলে গেছেন?)</span>
+            </button>
+
+            <button
+              type="submit"
+              disabled={loggingIn || googleLoading}
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-95 disabled:opacity-60"
+            >
+              {loggingIn ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <LogIn className="h-4 w-4" />
+              )}
+              <span>{loggingIn ? 'Logging in...' : 'Login to My Portal'}</span>
+            </button>
+          </div>
+        </form>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <button
@@ -1686,24 +1770,39 @@ export function QuizAccountSetupCard({
   user,
   existingRecord = null,
   defaultCategory,
+  initialMode = 'register',
+  contextBanner,
+  inModal = false,
+  onClose,
   onSignedIn,
   onSaved,
 }: {
   user: User | null;
   existingRecord?: QuizParticipantRecord | null;
   defaultCategory: OlympiadCategory;
+  initialMode?: 'register' | 'login';
+  contextBanner?: string;
+  inModal?: boolean;
+  onClose?: () => void;
   onSignedIn: (user: User) => void;
   onSaved: (record: QuizParticipantRecord, signedUser?: User) => void;
 }) {
-  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
+  const [authMode, setAuthMode] = useState<'register' | 'login'>(initialMode);
+  useEffect(() => {
+    setAuthMode(initialMode);
+  }, [initialMode]);
   const activeMode = user ? 'register' : authMode;
 
   return (
-    <div className="mt-6 overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
+    <div
+      className={`${
+        inModal ? '' : 'mt-6'
+      } overflow-hidden rounded-3xl border border-border bg-card shadow-xs`}
+    >
       {/* Guided Registration / Login Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-border bg-muted/30 px-5 py-5 sm:flex-row sm:items-center sm:px-8">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
             <span>
               {activeMode === 'login'
                 ? 'Participant & Portal Login'
@@ -1728,9 +1827,11 @@ export function QuizAccountSetupCard({
                 : 'Register for Your Personal BdJSO Portal & Quiz'}
           </h3>
           <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            {activeMode === 'login'
-              ? 'Enter your registered email and password to open your individual portal, overview dashboard, and category quizzes.'
-              : 'Register with your email, password, and photo to create your individual Participant portal with an 8-digit ID, overview analytics, and category-locked quizzes.'}
+            {contextBanner
+              ? contextBanner
+              : activeMode === 'login'
+                ? 'Enter your registered email and password to open your individual portal, overview dashboard, and category quizzes.'
+                : 'Register with your email, password, and photo to create your individual Participant profile with an 8-digit ID, saved details, and category-locked quizzes.'}
           </p>
         </div>
 
@@ -1770,6 +1871,16 @@ export function QuizAccountSetupCard({
               <span>Switch Account</span>
             </button>
           )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close registration dialog"
+              className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -1780,15 +1891,15 @@ export function QuizAccountSetupCard({
               01 · Own Email &amp; Password
             </div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">
-              Register with your own email, password &amp; photo; log in anytime.
+              Register with your own email, password &amp; photo; reset anytime if forgotten.
             </div>
           </div>
           <div>
             <div className="font-mono text-[11px] font-bold text-primary">
-              02 · Separate Personal Portal
+              02 · Profile Opens Automatically
             </div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">
-              Get your individual portal (#ID) showing overview, quizzes &amp; results.
+              Your personal profile (#ID) opens after registration with all details saved.
             </div>
           </div>
           <div>
@@ -1815,14 +1926,15 @@ export function QuizAccountSetupCard({
             defaultCategory={defaultCategory}
             submitLabel={
               existingRecord
-                ? 'Save Details & Enter'
+                ? 'Save Details & Open Profile'
                 : user
-                  ? 'Complete Registration & Enter'
-                  : 'Create Participant Account & Enter'
+                  ? 'Complete Registration & Open Profile'
+                  : 'Create Account & Open Profile'
             }
             onSignedIn={onSignedIn}
             onSwitchToLogin={() => setAuthMode('login')}
             onSaved={onSaved}
+            onCancel={onClose}
           />
         )}
       </div>
