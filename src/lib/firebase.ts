@@ -1668,7 +1668,7 @@ export async function previewNextQuizParticipantId(): Promise<string> {
     const nextSeq = Math.min(9999, Math.max(1, lastSeq + 1));
     return formatQuizParticipantId(period, nextSeq);
   } catch {
-    return `${period}0001`;
+    return `${period}••••`;
   }
 }
 
@@ -1889,71 +1889,125 @@ export async function saveMyQuizParticipant(
       isNewAccount = true;
       const period = getDhakaYearMonthCode();
       const counterRef = doc(db, 'quizCounters', period);
+      const maxSkipAttempts = 50;
+      let reserved = false;
+      let lastReserveError: unknown = null;
 
-      await runTransaction(db, async (tx) => {
-        const [participantSnap, counterSnap] = await Promise.all([
-          tx.get(docRef),
-          tx.get(counterRef),
-        ]);
+      for (let skipOffset = 0; skipOffset < maxSkipAttempts; skipOffset += 1) {
+        try {
+          await runTransaction(db, async (tx) => {
+            const [participantSnap, counterSnap] = await Promise.all([
+              tx.get(docRef),
+              tx.get(counterRef),
+            ]);
 
-        if (participantSnap.exists()) {
-          throw new Error(
-            'Your quiz account was already created. Please refresh the page.',
-          );
+            if (participantSnap.exists()) {
+              throw new Error(
+                'Your quiz account was already created. Please refresh the page.',
+              );
+            }
+
+            const currentSeq = counterSnap.exists()
+              ? Number(counterSnap.data().lastSeq ?? 0)
+              : 0;
+            const nextSeq = currentSeq + 1 + skipOffset;
+            if (nextSeq > 9999) {
+              throw new Error(
+                `Monthly participant ID limit (9,999) reached for ${period}. Please try again next month.`,
+              );
+            }
+
+            const assignedId = formatQuizParticipantId(period, nextSeq);
+            const idLockRef = doc(db, 'quizUserIds', assignedId);
+            let idTaken = false;
+            try {
+              const idLockSnap = await tx.get(idLockRef);
+              idTaken = idLockSnap.exists();
+            } catch (lockErr) {
+              const lockCode =
+                typeof lockErr === 'object' && lockErr !== null && 'code' in lockErr
+                  ? String((lockErr as { code?: string }).code ?? '')
+                  : '';
+              if (lockCode === 'permission-denied') {
+                idTaken = true;
+              } else {
+                throw lockErr;
+              }
+            }
+            if (idTaken) {
+              throw new Error('USER_ID_ALREADY_TAKEN');
+            }
+
+            tx.set(counterRef, {
+              period,
+              lastSeq: nextSeq,
+              updatedAt: serverTimestamp(),
+            });
+
+            tx.set(idLockRef, {
+              participantId: assignedId,
+              uid: user.uid,
+              period,
+              seq: nextSeq,
+              createdAt: serverTimestamp(),
+            });
+
+            tx.set(docRef, {
+              uid: user.uid,
+              username: assignedId,
+              name: cleanName,
+              email: cleanEmail,
+              mobile: cleanMobile,
+              gender,
+              dateOfBirth: cleanDob,
+              address: cleanAddress,
+              division: cleanDivision,
+              district: cleanDistrict,
+              thana: cleanThana,
+              areaName: cleanAreaName,
+              studentClass: cleanStudentClass,
+              school: cleanSchool,
+              bio: cleanBio,
+              avatarUrl: cleanAvatarUrl,
+              category,
+              medium,
+              questionLanguage,
+              role: 'Participant',
+              status: 'active',
+              confirmed: Boolean(user.emailVerified),
+              loginCount: 1,
+              lastLoginAt: serverTimestamp(),
+              totalAttempted: 0,
+              totalCorrect: 0,
+              resultApproved: false,
+              resultApprovedAt: '',
+              resultApprovedByEmail: '',
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+          });
+          reserved = true;
+          break;
+        } catch (txErr) {
+          const msg = txErr instanceof Error ? txErr.message : String(txErr);
+          const code =
+            typeof txErr === 'object' && txErr !== null && 'code' in txErr
+              ? String((txErr as { code?: string }).code ?? '')
+              : '';
+          if (msg === 'USER_ID_ALREADY_TAKEN' || code === 'already-exists') {
+            lastReserveError = txErr;
+            continue;
+          }
+          throw txErr;
         }
+      }
 
-        const currentSeq = counterSnap.exists()
-          ? Number(counterSnap.data().lastSeq ?? 0)
-          : 0;
-        const nextSeq = currentSeq + 1;
-        if (nextSeq > 9999) {
-          throw new Error(
-            `Monthly participant ID limit (9,999) reached for ${period}. Please try again next month.`,
-          );
-        }
-
-        const assignedId = formatQuizParticipantId(period, nextSeq);
-
-        tx.set(counterRef, {
-          period,
-          lastSeq: nextSeq,
-          updatedAt: serverTimestamp(),
-        });
-
-        tx.set(docRef, {
-          uid: user.uid,
-          username: assignedId,
-          name: cleanName,
-          email: cleanEmail,
-          mobile: cleanMobile,
-          gender,
-          dateOfBirth: cleanDob,
-          address: cleanAddress,
-          division: cleanDivision,
-          district: cleanDistrict,
-          thana: cleanThana,
-          areaName: cleanAreaName,
-          studentClass: cleanStudentClass,
-          school: cleanSchool,
-          bio: cleanBio,
-          avatarUrl: cleanAvatarUrl,
-          category,
-          medium,
-          questionLanguage,
-          role: 'Participant',
-          status: 'active',
-          confirmed: Boolean(user.emailVerified),
-          loginCount: 1,
-          lastLoginAt: serverTimestamp(),
-          totalAttempted: 0,
-          totalCorrect: 0,
-          resultApproved: false,
-          resultApprovedAt: '',
-          resultApprovedByEmail: '',
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      });
+      if (!reserved) {
+        throw (
+          lastReserveError ??
+          new Error('Could not reserve a unique Participant ID. Please try again.')
+        );
+      }
     }
 
     if (input.telemetry) {

@@ -217,7 +217,7 @@ export function ParticipantProfileForm({
 }: ParticipantFormProps) {
   const currentPeriod = useMemo(() => getDhakaYearMonthCode(), []);
   const [previewId, setPreviewId] = useState(
-    initialRecord?.username ?? `${currentPeriod}0001`,
+    initialRecord?.username ?? `${currentPeriod}••••`,
   );
 
   useEffect(() => {
@@ -237,12 +237,12 @@ export function ParticipantProfileForm({
         if (active) setPreviewId(nextId);
       })
       .catch(() => {
-        // Keep fallback format
+        if (active) setPreviewId(`${currentPeriod}••••`);
       });
     return () => {
       active = false;
     };
-  }, [initialRecord?.username]);
+  }, [initialRecord?.username, user?.uid, currentPeriod]);
 
   const [email, setEmail] = useState(
     initialRecord?.email ?? (isManagerEdit ? '' : user?.email ?? ''),
@@ -715,8 +715,8 @@ export function ParticipantProfileForm({
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
             {initialRecord
-              ? 'Permanent ID assigned to this account.'
-              : `Format: YYMM (${currentPeriod}) + 4-digit unique serial (0001–9999), auto-updated each month.`}
+              ? 'Permanent unique ID assigned to this account.'
+              : `Next available ${currentPeriod} + 4-digit serial (0001–9999). Final unique ID is locked on registration and never duplicated.`}
           </p>
         </div>
 

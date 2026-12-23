@@ -1095,6 +1095,43 @@
       },
       "required": ["period", "lastSeq", "updatedAt"]
     },
+    "QuizUserIdLock": {
+      "title": "QuizUserIdLock",
+      "description": "Immutable permanent reservation lock guaranteeing every 8-digit Participant ID is globally unique and never reused.",
+      "type": "object",
+      "properties": {
+        "participantId": {
+          "type": "string",
+          "description": "Globally unique 8-digit Participant ID (YYMM + 0001..9999).",
+          "minLength": 8,
+          "maxLength": 8,
+          "pattern": "^[0-9]{8}$"
+        },
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID that permanently owns this Participant ID.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "period": {
+          "type": "string",
+          "description": "4-digit YYMM prefix matching participantId.",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$"
+        },
+        "seq": {
+          "type": "integer",
+          "description": "Numeric 4-digit sequence suffix matching participantId (1-9999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this ID was permanently reserved."
+        }
+      },
+      "required": ["participantId", "uid", "period", "seq", "createdAt"]
+    },
     "QuizSettings": {
       "title": "QuizSettings",
       "description": "Public Quiz Arena configuration controlled by verified administrators: timing, schedule window, result publication toggle, and global comment.",
@@ -1303,6 +1340,10 @@
     "/quizCounters/{period}": {
       "schema": { "$ref": "#/entities/QuizIdCounter" },
       "description": "Monthly atomic counters for assigning sequential 8-digit YYMM + 4-digit Participant IDs."
+    },
+    "/quizUserIds/{participantId}": {
+      "schema": { "$ref": "#/entities/QuizUserIdLock" },
+      "description": "Immutable reservation locks guaranteeing no two users can ever receive the same 8-digit Participant ID."
     },
     "/quizQuestions/{questionId}": {
       "schema": { "$ref": "#/entities/QuizQuestionDoc" },

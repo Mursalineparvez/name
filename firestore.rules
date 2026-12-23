@@ -955,6 +955,9 @@ service cloud.firestore {
         && 'email' in request.auth.token
         && incoming().email.lower() == request.auth.token.email.lower()
         && incoming().username.matches('^[0-9]{8}$')
+        && !exists(/databases/$(database)/documents/quizUserIds/$(incoming().username))
+        && existsAfter(/databases/$(database)/documents/quizUserIds/$(incoming().username))
+        && getAfter(/databases/$(database)/documents/quizUserIds/$(incoming().username)).data.uid == request.auth.uid
         && incoming().role == 'Participant'
         && incoming().status == 'active'
         && incoming().confirmed is bool
@@ -1182,22 +1185,64 @@ service cloud.firestore {
     }
 
     match /quizCounters/{period} {
-      allow get: if isSignedIn() && period.matches('^[0-9]{4}$');
+      // Contains only { period, lastSeq, updatedAt } (zero PII); allows guests on the
+      // registration form to preview the true next unused serial instead of 0001.
+      allow get: if period.matches('^[0-9]{4}$');
       allow list: if false;
 
       allow create: if isSignedIn()
         && period.matches('^[0-9]{4}$')
         && isValidQuizIdCounter(incoming(), period)
-        && incoming().lastSeq == 1
+        && incoming().lastSeq >= 1
+        && incoming().lastSeq <= 9999
         && incoming().updatedAt == request.time;
 
       allow update: if isSignedIn()
         && period.matches('^[0-9]{4}$')
         && isValidQuizIdCounter(incoming(), period)
         && incoming().period == existing().period
-        && incoming().lastSeq == existing().lastSeq + 1
+        && incoming().lastSeq > existing().lastSeq
+        && incoming().lastSeq <= 9999
         && incoming().updatedAt == request.time;
 
+      allow delete: if false;
+    }
+
+    // Collection: quizUserIds (Immutable global uniqueness lock for 8-digit Participant IDs)
+    function isValidQuizUserIdLock(data, participantId) {
+      return data.keys().hasAll(['participantId', 'uid', 'period', 'seq', 'createdAt'])
+        && data.keys().hasOnly(['participantId', 'uid', 'period', 'seq', 'createdAt'])
+        && data.participantId is string
+        && data.participantId == participantId
+        && data.participantId.matches('^[0-9]{8}$')
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.period is string
+        && data.period.matches('^[0-9]{4}$')
+        && data.period == participantId[0:4]
+        && data.seq is int
+        && data.seq >= 1
+        && data.seq <= 9999
+        && int(participantId[4:8]) == data.seq
+        && data.createdAt is timestamp;
+    }
+
+    match /quizUserIds/{participantId} {
+      allow get: if isSignedIn()
+        && participantId.matches('^[0-9]{8}$')
+        && (resource == null || isOwner(resource.data.uid) || isQuizStaff());
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && participantId.matches('^[0-9]{8}$')
+        && isValidQuizUserIdLock(incoming(), participantId)
+        && isOwner(incoming().uid)
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/quizParticipants/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/quizParticipants/$(request.auth.uid)).data.username == participantId;
+
+      allow update: if false;
       allow delete: if false;
     }
 
