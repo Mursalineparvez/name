@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowRight,
   Atom,
   Award,
   BookOpen,
@@ -11,6 +12,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Compass,
   Dna,
   Eye,
   EyeOff,
@@ -26,10 +28,11 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Timer,
+  Target,
   UserCheck,
   Users,
   X,
+  Zap,
 } from 'lucide-react';
 import quizHeroImg from '../assets/images/quiz_arena_hero_1797846551221.jpg';
 import {
@@ -142,12 +145,14 @@ function CircularProgressRing({
   stroke = 7,
   label,
   sublabel,
+  accentClass = 'text-primary',
 }: {
   percent: number;
   size?: number;
   stroke?: number;
   label: string;
   sublabel: string;
+  accentClass?: string;
 }) {
   const safe = Math.max(0, Math.min(100, percent));
   const radius = (size - stroke) / 2;
@@ -173,7 +178,7 @@ function CircularProgressRing({
           fill="none"
           stroke="currentColor"
           strokeWidth={stroke}
-          className="text-muted"
+          className="text-muted/80"
         />
         <circle
           cx={size / 2}
@@ -185,7 +190,7 @@ function CircularProgressRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          className="text-primary transition-all duration-300"
+          className={`${accentClass} transition-all duration-500`}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -200,11 +205,80 @@ function CircularProgressRing({
   );
 }
 
+function HeroSciArtwork() {
+  return (
+    <svg
+      viewBox="0 0 420 260"
+      className="pointer-events-none h-full w-full select-none text-primary/35 dark:text-primary/30"
+      aria-hidden="true"
+    >
+      {/* Coordinate calibration marks */}
+      <line x1="20" y1="220" x2="395" y2="220" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" strokeDasharray="3 5" />
+      <line x1="280" y1="18" x2="280" y2="245" stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" strokeDasharray="3 5" />
+
+      {/* Orbital laboratory paths */}
+      <g transform="translate(280 128)">
+        <circle r="86" fill="none" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.1" />
+        <circle r="58" fill="none" stroke="currentColor" strokeOpacity="0.32" strokeWidth="1.1" strokeDasharray="6 4" />
+        <ellipse rx="108" ry="38" transform="rotate(-24)" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.2" />
+        <ellipse rx="108" ry="38" transform="rotate(34)" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.2" />
+        <circle r="12" className="fill-primary/20 stroke-primary/60" strokeWidth="1.5" />
+        <circle r="4.5" className="fill-secondary" />
+        <circle cx="-68" cy="-42" r="4" className="fill-sky-500/80" />
+        <circle cx="80" cy="28" r="4" className="fill-amber-500/80" />
+        <circle cx="-22" cy="54" r="3.5" className="fill-emerald-500/85" />
+      </g>
+
+      {/* Sine wave trace */}
+      <path
+        d="M 24 202 Q 62 162, 100 202 T 176 202 T 252 202"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.28"
+        strokeWidth="1.5"
+      />
+      <circle cx="100" cy="202" r="3" fill="currentColor" fillOpacity="0.45" />
+      <circle cx="176" cy="202" r="3" fill="currentColor" fillOpacity="0.45" />
+    </svg>
+  );
+}
+
+const DIAGRAM_PLATES: Record<string, { fig: string; title: string }> = {
+  'bdjso25-chem-p4': { fig: 'FIG. 01', title: 'Atomic Nucleus & Electron Shells' },
+  'bdjso25-chem-j1': { fig: 'FIG. 02', title: 'Reaction Kinetics & Equilibrium Curve' },
+  'bdjso25-chem-s2': { fig: 'FIG. 03', title: 'Thermodynamic P–V Process Path' },
+  'bdjso25-bio-j4': { fig: 'FIG. 04', title: 'Monohybrid Genetic Cross (Tt × Tt)' },
+  'bdjso25-bio-s4': { fig: 'FIG. 05', title: 'Eukaryotic vs Prokaryotic Cellular Plan' },
+  'bdjso25-phy-p3': { fig: 'FIG. 06', title: 'DC Circuit with Open Switch' },
+  'bdjso25-phy-j4': { fig: 'FIG. 07', title: 'Frictionless Pulley & Mass System' },
+  'bdjso25-phy-s3': { fig: 'FIG. 08', title: 'Position–Time Kinematics Comparison' },
+  'bdjso25-phy-s4': { fig: 'FIG. 09', title: 'Rolling Disc Trajectory Geometry' },
+};
+
+function DiagramPlateFrame({
+  questionId,
+  children,
+}: {
+  questionId: string;
+  children: React.ReactNode;
+}) {
+  const meta = DIAGRAM_PLATES[questionId];
+  return (
+    <figure className="mt-5 max-w-lg overflow-hidden rounded-2xl border border-border bg-background/95 shadow-xs">
+      <div className="flex items-center justify-between border-b border-border/80 bg-muted/45 px-3.5 py-2 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground">
+        <span className="text-primary">{meta?.fig ?? 'FIG.'}</span>
+        <span className="truncate">{meta?.title ?? 'Scientific Reference Plate'}</span>
+      </div>
+      <div className="relative bg-grid p-4 sm:p-5">{children}</div>
+    </figure>
+  );
+}
+
 function QuizQuestionDiagram({ questionId }: { questionId: string }) {
   switch (questionId) {
     case 'bdjso25-chem-p4':
       return (
-        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 190" className="w-full h-auto" role="img" aria-label="Diagram of an atom showing protons and neutrons in the central nucleus and electrons in orbits">
             <circle cx="170" cy="95" r="76" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
             <circle cx="170" cy="95" r="46" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
@@ -226,12 +300,12 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <text x="14" y="56" className="fill-foreground text-[12px] font-semibold">Electron</text>
             <text x="12" y="138" className="fill-muted-foreground text-[12px] font-bold">Nucleus</text>
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     case 'bdjso25-chem-j1':
       return (
-        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 190" className="w-full h-auto" role="img" aria-label="Reaction rate versus time graph showing forward curve A, reverse curve B, and equilibrium point C">
             <line x1="56" y1="20" x2="56" y2="152" stroke="currentColor" strokeWidth="1.5" />
             <line x1="46" y1="144" x2="328" y2="144" stroke="currentColor" strokeWidth="1.5" />
@@ -248,23 +322,21 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <text x="175" y="168" className="fill-muted-foreground text-[11px] font-medium">Time</text>
             <text x="16" y="135" transform="rotate(-90 16 135)" className="fill-muted-foreground text-[11px] font-medium">Rate of reaction</text>
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     case 'bdjso25-chem-s2':
       return (
-        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 205" className="w-full h-auto" role="img" aria-label="P-V diagram showing isobaric expansion from A to B at 10 Pa and expansion to C">
             <text x="160" y="18" className="fill-foreground text-[12px] font-bold">P-V Diagram</text>
             <line x1="60" y1="28" x2="60" y2="165" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.4" />
             <line x1="60" y1="165" x2="330" y2="165" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.4" />
-            {/* Grid */}
             <line x1="60" y1="52" x2="325" y2="52" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
             <line x1="60" y1="118" x2="325" y2="118" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
             <line x1="95" y1="28" x2="95" y2="165" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
             <line x1="205" y1="28" x2="205" y2="165" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
             <line x1="285" y1="28" x2="285" y2="165" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
-            {/* Curve A -> B -> C */}
             <polyline points="95,52 205,52 285,118" fill="none" stroke="#0f172a" strokeWidth="2.2" className="dark:stroke-sky-400" />
             <circle cx="95" cy="52" r="4" fill="#16a34a" />
             <circle cx="205" cy="52" r="4" fill="#16a34a" />
@@ -281,12 +353,12 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <text x="165" y="196" className="fill-muted-foreground text-[11px] font-medium">Volume (m³)</text>
             <text x="20" y="125" transform="rotate(-90 20 125)" className="fill-muted-foreground text-[11px] font-medium">Pressure (Pa)</text>
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     case 'bdjso25-bio-j4':
       return (
-        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 165" className="w-full h-auto" role="img" aria-label="Genetic cross diagram showing Mother Tt and Father Tt separating into T and t gametes">
             <text x="64" y="22" className="fill-foreground text-[12px] font-bold">Mother</text>
             <rect x="46" y="30" width="76" height="32" rx="8" fill="#fbcfe8" stroke="#db2777" strokeWidth="1.6" />
@@ -308,14 +380,13 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <ellipse cx="310" cy="128" rx="22" ry="15" fill="#7dd3fc" stroke="#0284c7" strokeWidth="1.4" />
             <text x="306" y="133" className="fill-slate-900 text-[13px] font-bold">t</text>
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     case 'bdjso25-bio-s4':
       return (
-        <figure className="mt-4 max-w-lg rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 420 175" className="w-full h-auto" role="img" aria-label="Comparison diagram of a Eukaryotic cell with nucleus and mitochondria alongside a Prokaryotic cell with nucleoid, ribosomes, and flagellum">
-            {/* Eukaryotic cell */}
             <text x="58" y="18" className="fill-foreground text-[11px] font-bold">Eukaryotic Cell</text>
             <circle cx="96" cy="95" r="56" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2.5" />
             <circle cx="90" cy="96" r="24" fill="#c7d2fe" stroke="#4f46e5" strokeWidth="1.6" />
@@ -328,7 +399,6 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <text x="115" y="42" className="fill-muted-foreground text-[10px] font-medium">Mitochondria</text>
             <text x="112" y="164" className="fill-muted-foreground text-[10px] font-medium">Ribosomes</text>
 
-            {/* Prokaryotic cell */}
             <text x="242" y="18" className="fill-foreground text-[11px] font-bold">Prokaryotic Cell</text>
             <rect x="215" y="64" width="112" height="58" rx="28" fill="#dcfce7" stroke="#16a34a" strokeWidth="3" />
             <path d="M 245 92 Q 260 80 272 95 T 296 90" fill="none" stroke="#1d4ed8" strokeWidth="2.2" />
@@ -340,70 +410,61 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <text x="292" y="52" className="fill-muted-foreground text-[10px] font-medium">Capsule / Wall</text>
             <text x="348" y="118" className="fill-muted-foreground text-[10px] font-medium">Flagellum</text>
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     case 'bdjso25-phy-p3':
       return (
-        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 175" className="w-full h-auto" role="img" aria-label="Simple electrical circuit with battery, open switch, and light bulb">
-            {/* Wires */}
             <polyline points="80,72 80,45 142,45" fill="none" stroke="currentColor" strokeWidth="2" />
             <polyline points="198,45 270,45 270,58" fill="none" stroke="currentColor" strokeWidth="2" />
             <polyline points="270,96 270,145 80,145 80,126" fill="none" stroke="currentColor" strokeWidth="2" />
-            {/* Battery */}
             <rect x="64" y="72" width="32" height="54" rx="4" fill="#e2e8f0" stroke="#475569" strokeWidth="1.8" />
             <rect x="74" y="66" width="12" height="6" rx="1" fill="#475569" />
             <text x="102" y="84" className="fill-foreground text-[12px] font-bold">+</text>
             <text x="102" y="122" className="fill-foreground text-[12px] font-bold">−</text>
             <text x="104" y="104" className="fill-muted-foreground text-[11px] font-medium">Battery</text>
-            {/* Open Switch */}
             <circle cx="145" cy="45" r="3.5" fill="#d97706" />
             <circle cx="195" cy="45" r="3.5" fill="#d97706" />
             <line x1="145" y1="45" x2="190" y2="26" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
             <text x="148" y="20" className="fill-muted-foreground text-[11px] font-semibold">Switch (Off)</text>
-            {/* Bulb */}
             <circle cx="270" cy="64" r="18" fill="#fef3c7" stroke="#d97706" strokeWidth="1.8" />
             <path d="M 264 68 Q 270 54 276 68" fill="none" stroke="#92400e" strokeWidth="1.6" />
             <rect x="262" y="81" width="16" height="14" rx="2" fill="#94a3b8" stroke="#475569" strokeWidth="1.4" />
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     case 'bdjso25-phy-j4':
       return (
-        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 175" className="w-full h-auto" role="img" aria-label="Pulley diagram with blocks P and Q on a horizontal table connected to hanging block R">
-            {/* Table */}
             <polyline points="20,76 260,76 260,118" fill="none" stroke="currentColor" strokeWidth="2" />
-            {/* Hatching */}
             <line x1="30" y1="76" x2="22" y2="86" stroke="currentColor" strokeOpacity="0.4" />
             <line x1="55" y1="76" x2="47" y2="86" stroke="currentColor" strokeOpacity="0.4" />
             <line x1="80" y1="76" x2="72" y2="86" stroke="currentColor" strokeOpacity="0.4" />
             <line x1="150" y1="76" x2="142" y2="86" stroke="currentColor" strokeOpacity="0.4" />
             <line x1="220" y1="76" x2="212" y2="86" stroke="currentColor" strokeOpacity="0.4" />
-            {/* Blocks P and Q */}
             <rect x="44" y="46" width="44" height="30" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
             <text x="61" y="66" className="fill-slate-900 text-[12px] font-bold">P</text>
             <rect x="148" y="46" width="44" height="30" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
             <text x="165" y="66" className="fill-slate-900 text-[12px] font-bold">Q</text>
-            {/* Strings & pulley */}
             <line x1="88" y1="61" x2="148" y2="61" stroke="currentColor" strokeWidth="1.6" />
             <text x="113" y="54" className="fill-muted-foreground text-[11px] font-semibold">A</text>
             <line x1="192" y1="61" x2="275" y2="61" stroke="currentColor" strokeWidth="1.6" />
             <text x="225" y="54" className="fill-muted-foreground text-[11px] font-semibold">B</text>
             <circle cx="275" cy="74" r="14" fill="none" stroke="currentColor" strokeWidth="1.8" />
             <line x1="289" y1="74" x2="289" y2="122" stroke="currentColor" strokeWidth="1.6" />
-            {/* Hanging block R */}
             <rect x="268" y="122" width="42" height="32" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
             <text x="284" y="142" className="fill-slate-900 text-[12px] font-bold">R</text>
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     case 'bdjso25-phy-s3':
       return (
-        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 180" className="w-full h-auto" role="img" aria-label="Position-time graph showing rays Q and P starting from origin O, with Q steeper than P">
             <line x1="64" y1="22" x2="64" y2="146" stroke="currentColor" strokeWidth="1.6" />
             <line x1="64" y1="146" x2="310" y2="146" stroke="currentColor" strokeWidth="1.6" />
@@ -417,12 +478,12 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <text x="262" y="42" className="fill-foreground text-[13px] font-bold">Q</text>
             <text x="272" y="110" className="fill-foreground text-[13px] font-bold">P</text>
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     case 'bdjso25-phy-s4':
       return (
-        <figure className="mt-4 max-w-md rounded-2xl border border-border bg-background/90 p-4">
+        <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 175" className="w-full h-auto" role="img" aria-label="Rolling disc of radius R on horizontal surface with point A at the top">
             <line x1="70" y1="142" x2="290" y2="142" stroke="currentColor" strokeWidth="1.6" />
             <circle cx="180" cy="88" r="54" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -432,11 +493,10 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <circle cx="180" cy="34" r="4" fill="#dc2626" />
             <text x="176" y="24" className="fill-foreground text-[13px] italic font-bold">A</text>
             <circle cx="180" cy="142" r="3.5" fill="currentColor" />
-            {/* Rotation arrow */}
             <path d="M 148 28 Q 118 42 110 74" fill="none" stroke="#0284c7" strokeWidth="1.6" />
             <polyline points="106,68 110,75 116,69" fill="none" stroke="#0284c7" strokeWidth="1.6" />
           </svg>
-        </figure>
+        </DiagramPlateFrame>
       );
 
     default:
@@ -444,40 +504,140 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
   }
 }
 
+const GUEST_DISCIPLINE_SHOWCASE: {
+  name: Discipline;
+  icon: typeof Atom;
+  focus: string;
+  sampleTag: string;
+  accent: string;
+  surface: string;
+}[] = [
+  {
+    name: 'Physics',
+    icon: Atom,
+    focus: 'Mechanics, electrical circuits, thermal transfer, optics & kinematics.',
+    sampleTag: 'Quantitative & Diagrammatic',
+    accent: 'text-sky-600 dark:text-sky-400',
+    surface: 'border-sky-500/25 bg-sky-500/[0.06]',
+  },
+  {
+    name: 'Chemistry',
+    icon: FlaskConical,
+    focus: 'Stoichiometry, reaction equilibrium, atomic structure, acids & buffers.',
+    sampleTag: 'Analytical & Lab Curves',
+    accent: 'text-amber-600 dark:text-amber-400',
+    surface: 'border-amber-500/25 bg-amber-500/[0.06]',
+  },
+  {
+    name: 'Biology',
+    icon: Dna,
+    focus: 'Cell architecture, Mendelian genetics, physiology & plant hormones.',
+    sampleTag: 'Cellular & Experimental',
+    accent: 'text-emerald-600 dark:text-emerald-400',
+    surface: 'border-emerald-500/25 bg-emerald-500/[0.06]',
+  },
+];
+
 function CategoryLockedGuestNotice() {
   return (
-    <div className="mt-6 rounded-3xl border border-border bg-card p-5 sm:p-7">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex items-start gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            <Lock className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
-              Category-Locked Quiz Rules
+    <div className="mt-8 space-y-6">
+      {/* Three Scientific Disciplines Preview */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {GUEST_DISCIPLINE_SHOWCASE.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.name}
+              className="lift flex flex-col justify-between rounded-3xl border border-border bg-card p-6"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-2xl border ${item.surface} ${item.accent}`}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    {item.sampleTag}
+                  </span>
+                </div>
+                <h3 className="mt-4 font-display text-lg font-bold text-foreground">
+                  {item.name}
+                </h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  {item.focus}
+                </p>
+              </div>
+              <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3 font-mono text-[11px] text-muted-foreground">
+                <span>Primary · Junior · Secondary</span>
+                <span className={`font-semibold ${item.accent}`}>BN / EN</span>
+              </div>
             </div>
-            <h3 className="mt-1 font-display text-base font-bold text-foreground sm:text-lg">
-              Register Above to Unlock Your Category Questions
+          );
+        })}
+      </div>
+
+      {/* Three-Step Olympiad Examination Protocol */}
+      <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+        <div className="flex flex-col justify-between gap-3 border-b border-border pb-5 sm:flex-row sm:items-end">
+          <div>
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Olympiad Examination Protocol</span>
+            </div>
+            <h3 className="mt-1.5 font-display text-lg font-bold text-foreground text-balance sm:text-xl">
+              How Your Category-Locked Quiz Session Works
             </h3>
-            <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              <li>
-                • You will only see and answer questions from your registered category
-                (<strong className="text-foreground">Primary</strong>,{' '}
-                <strong className="text-foreground">Junior</strong>, or{' '}
-                <strong className="text-foreground">Secondary</strong>) in your
-                selected language.
-              </li>
-              <li>
-                • Selecting an answer option{' '}
-                <strong className="text-foreground">auto-submits immediately</strong>{' '}
-                and locks that question permanently — answers cannot be changed or
-                retaken.
-              </li>
-              <li>
-                • Answer options are uniquely shuffled for every participant, and
-                results are revealed once approved by Quiz Staff.
-              </li>
-            </ul>
+          </div>
+          <span className="font-mono text-xs text-muted-foreground">
+            Sign in or register above to begin
+          </span>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-xs font-bold text-primary">
+              01
+            </span>
+            <div>
+              <div className="text-sm font-bold text-foreground">
+                Category &amp; Language Match
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Questions automatically filter to your registered division
+                (Primary, Junior, or Secondary) in Bangla or English.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-xs font-bold text-primary">
+              02
+            </span>
+            <div>
+              <div className="text-sm font-bold text-foreground">
+                Shuffled Options &amp; Instant Lock
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Choices are uniquely shuffled per participant. Selecting any
+                option saves and locks that answer immediately.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-mono text-xs font-bold text-primary">
+              03
+            </span>
+            <div>
+              <div className="text-sm font-bold text-foreground">
+                Verified Score &amp; Staff Notes
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                Full explanations, accuracy breakdown, and moderator feedback
+                unlock as soon as Quiz Staff publish or approve results.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -1155,14 +1315,240 @@ export function QuizArena({
   return (
     <section
       id="quiz-arena"
-      className="relative border-b border-border bg-background py-8 sm:py-12 lg:py-14"
+      className="relative overflow-hidden border-b border-border bg-background py-8 sm:py-12 lg:py-14"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* TOP OF QUIZ PAGE: Participant Profile, Overview, Published Result & Admin Remarks */}
+      {/* Subtle architectural coordinate backdrop */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[440px] bg-grid opacity-55"
+        aria-hidden="true"
+      />
+
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Quiz Schedule Window Banner (when admin sets Start/End dates) */}
+        {(quizSettings.startsAt || quizSettings.endsAt) && (
+          <div
+            className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:px-5 ${
+              windowState.status === 'open'
+                ? 'border-emerald-500/35 bg-emerald-500/8 text-foreground'
+                : windowState.status === 'upcoming'
+                  ? 'border-amber-500/40 bg-amber-500/8 text-foreground'
+                  : 'border-rose-500/35 bg-rose-500/8 text-foreground'
+            }`}
+          >
+            <div className="flex items-center gap-2 font-semibold">
+              <Clock className="h-4 w-4 shrink-0 text-primary" />
+              <span>
+                {windowState.status === 'open'
+                  ? 'Quiz Window is Open'
+                  : windowState.status === 'upcoming'
+                    ? 'Quiz Has Not Started Yet'
+                    : 'Quiz Submission Window Has Ended'}
+              </span>
+              {isQuizStaff && windowState.status !== 'open' && (
+                <span className="font-mono text-[10px] font-bold uppercase text-primary">
+                  ({staffRoleLabel || 'Staff'} Bypass Active)
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
+              {windowState.startsAtMs !== null && (
+                <span>
+                  Starts: {new Date(windowState.startsAtMs).toLocaleString()}
+                </span>
+              )}
+              {windowState.endsAtMs !== null && (
+                <span>
+                  Ends: {new Date(windowState.endsAtMs).toLocaleString()}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Architectural Hero Showcase */}
+        <div className="glow-border relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
+          {/* Photography + Lab Vector Overlay */}
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            {!heroImgFailed && (
+              <img
+                src={quizHeroImg}
+                alt=""
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgFailed(true)}
+                className="h-full w-full object-cover object-right opacity-25 sm:opacity-35 dark:opacity-18 sm:dark:opacity-28"
+              />
+            )}
+            <div className="absolute inset-0 bg-gradient-to-r from-card via-card/95 to-card/55 sm:via-card/90 sm:to-card/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-transparent to-card/25" />
+            <div className="hidden lg:block absolute right-6 top-2 bottom-2 w-[420px] opacity-85">
+              <HeroSciArtwork />
+            </div>
+          </div>
+
+          <div className="relative z-10 p-6 sm:p-8 lg:p-10">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-2xl">
+                <SectionEyebrow number="ARENA" label="Bangladesh Junior Science Olympiad" />
+                <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground text-balance sm:text-5xl">
+                  BdJSO Science{' '}
+                  <span className="text-gradient">Quiz Arena</span>
+                </h1>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Test analytical reasoning across Physics, Chemistry, and
+                  Biology with Weekly drills, Monthly Olympiad mocks, and
+                  diagram-driven rounds tailored to your division.
+                </p>
+              </div>
+
+              {/* Live Sprint Dial OR Quick Arena Summary */}
+              <div className="flex flex-wrap items-center gap-3">
+                {mode === 'timed' && isUnlocked ? (
+                  <div className="glass flex items-center gap-4 rounded-2xl px-4 py-3">
+                    <CircularProgressRing
+                      percent={Math.round(
+                        (secondsLeft / Math.max(1, timedSecondsTotal)) * 100,
+                      )}
+                      size={56}
+                      stroke={5}
+                      label={formatCountdown(secondsLeft)}
+                      sublabel="left"
+                      accentClass={
+                        secondsLeft <= 30 ? 'text-rose-500' : 'text-primary'
+                      }
+                    />
+                    <div>
+                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        {quizSettings.durationMinutes}-Min Sprint
+                      </div>
+                      <div className="mt-0.5 text-xs font-semibold text-foreground">
+                        {timerRunning ? 'Clock Running' : 'Clock Paused'}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="hidden items-center gap-4 rounded-2xl border border-border/80 bg-background/75 px-4 py-3 backdrop-blur-xs sm:flex">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
+                      <Compass className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Active Track
+                      </div>
+                      <div className="text-sm font-bold text-foreground">
+                        {TRACK_META[track].title}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Clean Unboxed Telemetry Strip */}
+            <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border/80 pt-5 sm:flex sm:flex-wrap sm:items-center sm:gap-8">
+              <div>
+                <div className="text-[11px] font-medium text-muted-foreground">
+                  {isParticipantLockedToCategory && participant
+                    ? `${participant.category} Bank`
+                    : 'Question Bank'}
+                </div>
+                <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
+                  {isUnlocked || isQuizStaff
+                    ? scopedQuestions.length
+                    : allQuestions.length}{' '}
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Qs
+                  </span>
+                </div>
+              </div>
+
+              <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
+
+              <div>
+                <div className="text-[11px] font-medium text-muted-foreground">
+                  Submitted
+                </div>
+                <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
+                  {totalAttempted}
+                  <span className="text-sm font-medium text-muted-foreground">
+                    /{scopedQuestions.length}
+                  </span>
+                </div>
+              </div>
+
+              <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
+
+              {canRevealAnswers ? (
+                <>
+                  <div>
+                    <div className="text-[11px] font-medium text-muted-foreground">
+                      Correct Answers
+                    </div>
+                    <div className="mt-0.5 font-mono text-lg font-bold text-primary tabular-nums sm:text-xl">
+                      {totalCorrect}
+                    </div>
+                  </div>
+
+                  <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
+
+                  <div>
+                    <div className="text-[11px] font-medium text-muted-foreground">
+                      Accuracy
+                    </div>
+                    <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
+                      {totalAttempted > 0 ? `${overallAccuracy}%` : '—'}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <div className="text-[11px] font-medium text-muted-foreground">
+                      Results
+                    </div>
+                    <div className="mt-0.5 font-mono text-sm font-bold text-amber-600 dark:text-amber-400 sm:text-base">
+                      {totalAttempted > 0 ? 'Saved · Pending' : 'Pending'}
+                    </div>
+                  </div>
+
+                  <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
+
+                  <div>
+                    <div className="text-[11px] font-medium text-muted-foreground">
+                      Sprint Timer
+                    </div>
+                    <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
+                      {quizSettings.durationMinutes}{' '}
+                      <span className="text-xs font-medium text-muted-foreground">
+                        min
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
+
+              <div>
+                <div className="text-[11px] font-medium text-muted-foreground">
+                  Disciplines
+                </div>
+                <div className="mt-0.5 flex items-center gap-2 font-mono text-xs font-semibold text-foreground">
+                  <span className="text-sky-600 dark:text-sky-400">Phy</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-amber-600 dark:text-amber-400">Chem</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">Bio</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Participant Identity Dock, Mastery Matrix & Published Results */}
         {!accountLoading && isUnlocked && participant && (
-          <div className="mb-6 space-y-4">
+          <div className="mt-6 space-y-4">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-              {/* Participant Profile Summary Card */}
+              {/* Participant Identity & Actions Card */}
               <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs lg:col-span-4">
                 <div>
                   <div className="flex items-center gap-3.5">
@@ -1199,7 +1585,7 @@ export function QuizArena({
                     </div>
                   </div>
 
-                  {/* Participation Quick Metrics */}
+                  {/* Quick Metrics Strip */}
                   <div className="mt-4 grid grid-cols-2 gap-3 border-y border-border py-3">
                     <div>
                       <div className="text-[11px] font-medium text-muted-foreground">
@@ -1334,7 +1720,7 @@ export function QuizArena({
                 </div>
               </div>
 
-              {/* Quiz Overview & Per-Quiz Breakdown Card */}
+              {/* Quiz Mastery & Set Switcher Card */}
               <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs lg:col-span-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
@@ -1369,8 +1755,8 @@ export function QuizArena({
                     </h2>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {canRevealAnswers
-                        ? 'Click any quiz below to review your approved score, explanations, and staff feedback.'
-                        : 'Answers are saved securely. Scores, right answers, and notes will be revealed after approval by Admin, Manager, or Moderator.'}
+                        ? 'Select any quiz tile below to inspect your approved score, explanations, and staff feedback.'
+                        : 'Answers are saved securely. Scores, right answers, and notes unlock after approval by Admin, Manager, or Moderator.'}
                     </p>
 
                     {isQuizStaff && (
@@ -1420,14 +1806,14 @@ export function QuizArena({
 
                   <CircularProgressRing
                     percent={canRevealAnswers ? overallMastery : overallSolvedPct}
-                    size={74}
+                    size={76}
                     stroke={6}
                     label={`${canRevealAnswers ? overallMastery : overallSolvedPct}%`}
                     sublabel={canRevealAnswers ? 'score' : 'saved'}
                   />
                 </div>
 
-                {/* Per-Quiz Score Grid */}
+                {/* Per-Quiz Score Tiles */}
                 <div
                   className={`grid gap-2 ${
                     quizSetStats.length <= 2
@@ -1454,7 +1840,7 @@ export function QuizArena({
                         }}
                         className={`flex cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-all duration-150 ${
                           isActiveSet
-                            ? 'border-primary/60 bg-primary/8 ring-1 ring-primary/20'
+                            ? 'border-primary/65 bg-primary/8 ring-1 ring-primary/25'
                             : item.participated
                               ? 'border-border bg-background/80 hover:border-primary/40'
                               : 'border-border/80 bg-muted/30 hover:border-primary/35 hover:bg-background/70'
@@ -1511,7 +1897,7 @@ export function QuizArena({
                   })}
                 </div>
 
-                {/* Compact Subject Breakdown Bars */}
+                {/* Discipline Mastery Tracks */}
                 <div className="grid grid-cols-3 gap-3 border-t border-border pt-3.5 sm:gap-5">
                   {disciplineStats.map((item) => {
                     const meta = DISCIPLINE_META[item.discipline];
@@ -1527,10 +1913,12 @@ export function QuizArena({
                         onClick={() =>
                           setSubject(isActiveSub ? 'All' : item.discipline)
                         }
-                        className="block w-full cursor-pointer text-left transition-opacity hover:opacity-85"
+                        className={`block w-full cursor-pointer rounded-xl px-2 py-1.5 text-left transition-colors ${
+                          isActiveSub ? 'bg-muted/70' : 'hover:bg-muted/40'
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
-                          <span className="inline-flex min-w-0 items-center gap-1 font-medium text-foreground">
+                          <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground">
                             <Icon className={`h-3.5 w-3.5 shrink-0 ${meta.color}`} />
                             <span className="truncate">{item.discipline}</span>
                           </span>
@@ -1553,7 +1941,7 @@ export function QuizArena({
               </div>
             </div>
 
-            {/* Approved Result & Staff Notes Banner OR Pending Review Banner */}
+            {/* Approved Result & Staff Notes OR Pending Review Callout */}
             {isResultApprovedForUser ? (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div
@@ -1634,7 +2022,7 @@ export function QuizArena({
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full border border-amber-500/40 bg-background/80 px-3 py-1 font-mono text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
+                <span className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                   Pending Review
                 </span>
               </div>
@@ -1642,190 +2030,8 @@ export function QuizArena({
           </div>
         )}
 
-        {/* Quiz Schedule Window Banner (when admin sets Start/End dates) */}
-        {(quizSettings.startsAt || quizSettings.endsAt) && (
-          <div
-            className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:px-5 ${
-              windowState.status === 'open'
-                ? 'border-emerald-500/35 bg-emerald-500/8 text-foreground'
-                : windowState.status === 'upcoming'
-                  ? 'border-amber-500/40 bg-amber-500/8 text-foreground'
-                  : 'border-rose-500/35 bg-rose-500/8 text-foreground'
-            }`}
-          >
-            <div className="flex items-center gap-2 font-semibold">
-              <Clock className="h-4 w-4 shrink-0 text-primary" />
-              <span>
-                {windowState.status === 'open'
-                  ? 'Quiz Window is Open'
-                  : windowState.status === 'upcoming'
-                    ? 'Quiz Has Not Started Yet'
-                    : 'Quiz Submission Window Has Ended'}
-              </span>
-              {isQuizStaff && windowState.status !== 'open' && (
-                <span className="font-mono text-[10px] font-bold uppercase text-primary">
-                  ({staffRoleLabel || 'Staff'} Bypass Active)
-                </span>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
-              {windowState.startsAtMs !== null && (
-                <span>
-                  Starts: {new Date(windowState.startsAtMs).toLocaleString()}
-                </span>
-              )}
-              {windowState.endsAtMs !== null && (
-                <span>
-                  Ends: {new Date(windowState.endsAtMs).toLocaleString()}
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Editorial Hero Banner */}
-        <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
-          {/* Background photography on right with smooth contrast mask */}
-          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            {!heroImgFailed && (
-              <img
-                src={quizHeroImg}
-                alt=""
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className="h-full w-full object-cover object-right opacity-25 sm:opacity-35 dark:opacity-20 sm:dark:opacity-28"
-              />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-r from-card via-card/95 to-card/50 sm:via-card/90 sm:to-card/25" />
-            <div className="absolute inset-0 bg-gradient-to-t from-card/90 via-transparent to-card/30" />
-          </div>
-
-          <div className="relative z-10 p-6 sm:p-8 lg:p-10">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div className="max-w-2xl">
-                <SectionEyebrow number="ARENA" label="Interactive Practice" />
-                <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-foreground text-balance sm:text-5xl">
-                  BdJSO Science{' '}
-                  <span className="text-gradient">Quiz Arena</span>
-                </h1>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  Sharpen conceptual thinking across Physics, Chemistry, and
-                  Biology with Weekly drills, Monthly mocks, and scheduled
-                  Olympiad rounds.
-                </p>
-              </div>
-
-              {mode === 'timed' && isUnlocked && (
-                <div className="flex items-center gap-3 rounded-2xl border border-primary/35 bg-background/90 px-4 py-3 backdrop-blur-xs">
-                  <Timer
-                    className={`h-5 w-5 shrink-0 ${
-                      secondsLeft <= 30 ? 'text-rose-500' : 'text-primary'
-                    }`}
-                  />
-                  <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
-                      {quizSettings.durationMinutes}-Min Sprint
-                    </div>
-                    <div
-                      className={`font-mono text-xl font-bold leading-none tabular-nums ${
-                        secondsLeft <= 30 ? 'text-rose-500' : 'text-foreground'
-                      }`}
-                    >
-                      {formatCountdown(secondsLeft)}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Clean Unboxed KPI Row */}
-            <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border/80 pt-5 sm:flex sm:flex-wrap sm:items-center sm:gap-8">
-              <div>
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  {isParticipantLockedToCategory && participant
-                    ? `${participant.category} Bank`
-                    : 'Question Bank'}
-                </div>
-                <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                  {isUnlocked || isQuizStaff
-                    ? scopedQuestions.length
-                    : allQuestions.length}{' '}
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Qs
-                  </span>
-                </div>
-              </div>
-
-              <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
-
-              <div>
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  Submitted
-                </div>
-                <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                  {totalAttempted}
-                  <span className="text-sm font-medium text-muted-foreground">
-                    /{scopedQuestions.length}
-                  </span>
-                </div>
-              </div>
-
-              <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
-
-              {canRevealAnswers ? (
-                <>
-                  <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
-                      Correct Answers
-                    </div>
-                    <div className="mt-0.5 font-mono text-lg font-bold text-primary tabular-nums sm:text-xl">
-                      {totalCorrect}
-                    </div>
-                  </div>
-
-                  <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
-
-                  <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
-                      Accuracy
-                    </div>
-                    <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                      {totalAttempted > 0 ? `${overallAccuracy}%` : '—'}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
-                      Results
-                    </div>
-                    <div className="mt-0.5 font-mono text-sm font-bold text-amber-600 dark:text-amber-400 sm:text-base">
-                      {totalAttempted > 0 ? 'Saved · Pending' : 'Pending'}
-                    </div>
-                  </div>
-
-                  <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
-
-                  <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
-                      Sprint Timer
-                    </div>
-                    <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
-                      {quizSettings.durationMinutes}{' '}
-                      <span className="text-xs font-medium text-muted-foreground">
-                        min
-                      </span>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Track Selector: Weekly Quiz & Monthly Quiz */}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        {/* Sculptural Track Selector: Weekly Sprint vs Monthly Olympiad Mock */}
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(['weekly', 'monthly'] as QuizTrack[]).map((trk) => {
             const active = track === trk;
             const meta = TRACK_META[trk];
@@ -1843,26 +2049,51 @@ export function QuizArena({
                 key={trk}
                 type="button"
                 onClick={() => setTrack(trk)}
-                className={`group flex cursor-pointer flex-col justify-between rounded-2xl border p-4 text-left transition-all duration-150 sm:p-5 ${
+                className={`lift group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border p-5 text-left sm:p-6 ${
                   active
-                    ? 'border-primary/60 bg-card shadow-sm ring-1 ring-primary/20'
-                    : 'border-border bg-card/70 hover:border-primary/35 hover:bg-card'
+                    ? 'border-primary/65 bg-card ring-1 ring-primary/20'
+                    : 'border-border bg-card/80 hover:bg-card'
                 }`}
               >
-                <div className="flex items-start justify-between gap-4">
+                {/* Decorative track geometry in corner */}
+                <svg
+                  viewBox="0 0 120 80"
+                  className={`pointer-events-none absolute -right-2 -top-2 h-24 w-32 transition-opacity ${
+                    active
+                      ? 'text-primary/20 opacity-100'
+                      : 'text-muted-foreground/15 opacity-60 group-hover:opacity-100'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {trk === 'weekly' ? (
+                    <path
+                      d="M 10 55 Q 35 15, 60 45 T 110 30"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  ) : (
+                    <>
+                      <circle cx="88" cy="24" r="36" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                      <circle cx="88" cy="24" r="20" fill="none" stroke="currentColor" strokeDasharray="3 3" strokeWidth="1.5" />
+                    </>
+                  )}
+                </svg>
+
+                <div className="relative flex items-start justify-between gap-4">
                   <div className="flex min-w-0 items-start gap-3.5">
                     <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-colors ${
                         active
-                          ? 'bg-primary text-primary-foreground'
+                          ? 'bg-primary text-primary-foreground shadow-xs'
                           : 'bg-muted text-muted-foreground group-hover:text-foreground'
                       }`}
                     >
                       <TrackIcon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground">
-                        <span className={active ? 'font-semibold text-primary' : ''}>
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                        <span className={active ? 'font-bold text-primary' : ''}>
                           {meta.schedule}
                         </span>
                         <span aria-hidden="true">·</span>
@@ -1872,7 +2103,7 @@ export function QuizArena({
                             : '3 Categories'}
                         </span>
                       </div>
-                      <div className="mt-0.5 font-display text-base font-bold text-foreground sm:text-lg">
+                      <div className="mt-1 font-display text-lg font-bold text-foreground">
                         {meta.title}
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -1885,23 +2116,28 @@ export function QuizArena({
                     <div className="font-mono text-sm font-bold text-foreground tabular-nums">
                       {isUnlocked || isQuizStaff
                         ? `${subset.length} Qs`
-                        : 'Category-Locked'}
+                        : 'Locked'}
                     </div>
                     {isUnlocked && (
-                      <div className="mt-0.5 font-mono text-[11px] text-primary tabular-nums">
+                      <div className="mt-0.5 font-mono text-[11px] font-semibold text-primary tabular-nums">
                         {solvedCount} done
                       </div>
                     )}
                   </div>
                 </div>
 
-                <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      active ? 'bg-primary' : 'bg-primary/45'
-                    }`}
-                    style={{ width: `${isUnlocked ? pct : 0}%` }}
-                  />
+                <div className="relative mt-5 flex items-center gap-3">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        active ? 'bg-primary' : 'bg-primary/45'
+                      }`}
+                      style={{ width: `${isUnlocked ? pct : 0}%` }}
+                    />
+                  </div>
+                  <span className="font-mono text-[10px] font-semibold text-muted-foreground tabular-nums">
+                    {isUnlocked ? `${pct}%` : 'Login'}
+                  </span>
                 </div>
               </button>
             );
@@ -1910,126 +2146,132 @@ export function QuizArena({
 
         {/* Clean Filter & Mode Rail (Shown only after unlocking or for Quiz Staff) */}
         {(isUnlocked || isQuizStaff) && (
-        <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-3 sm:p-3.5 lg:flex-row lg:items-center">
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-            {/* Category Selector (Locked to participant's registered category for non-staff) */}
-            {isParticipantLockedToCategory && participant ? (
-              <div className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-primary/35 bg-primary/8 px-3.5 py-1.5 text-xs">
-                <Lock className="h-3.5 w-3.5 shrink-0 text-primary" />
-                <span className="font-semibold text-foreground">
-                  {participant.category}
-                </span>
-                <span className="text-muted-foreground">·</span>
-                <span className="font-mono text-[11px] font-semibold text-primary">
-                  {participant.questionLanguage}
-                </span>
-              </div>
-            ) : (
+          <div className="mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-3 sm:p-3.5 lg:flex-row lg:items-center">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+              {/* Category Selector (Locked to participant's registered category for non-staff) */}
+              {isParticipantLockedToCategory && participant ? (
+                <div className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-primary/35 bg-primary/8 px-3.5 py-1.5 text-xs">
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-primary" />
+                  <span className="font-semibold text-foreground">
+                    {participant.category}
+                  </span>
+                  <span className="text-muted-foreground">·</span>
+                  <span className="font-mono text-[11px] font-semibold text-primary">
+                    {participant.questionLanguage}
+                  </span>
+                </div>
+              ) : (
+                <div
+                  className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/70 p-1"
+                  role="group"
+                  aria-label="Filter by category"
+                >
+                  {levels.map((lvl) => {
+                    const count =
+                      lvl === 'All'
+                        ? trackQuestions.length
+                        : trackQuestions.filter((q) => q.category === lvl).length;
+                    const active = level === lvl;
+                    return (
+                      <button
+                        key={lvl}
+                        type="button"
+                        title={
+                          lvl === 'All'
+                            ? 'All 3 Categories'
+                            : `${lvl} (${CATEGORY_SUBTITLE[lvl]})`
+                        }
+                        onClick={() => setLevel(lvl)}
+                        className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                          active
+                            ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
+                            : 'font-medium text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        <span>{lvl === 'All' ? 'All Levels' : lvl}</span>
+                        <span
+                          className={`font-mono text-[10px] tabular-nums ${
+                            active
+                              ? 'text-primary-foreground/85'
+                              : 'text-muted-foreground'
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Subject Selector */}
               <div
                 className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/70 p-1"
                 role="group"
-                aria-label="Filter by category"
+                aria-label="Filter by subject"
               >
-                {levels.map((lvl) => {
-                  const count =
-                    lvl === 'All'
-                      ? trackQuestions.length
-                      : trackQuestions.filter((q) => q.category === lvl).length;
-                  const active = level === lvl;
+                {subjects.map((sub) => {
+                  const active = subject === sub;
+                  const SubIcon =
+                    sub === 'All' ? null : DISCIPLINE_META[sub].icon;
                   return (
                     <button
-                      key={lvl}
+                      key={sub}
                       type="button"
-                      title={lvl === 'All' ? 'All 3 Categories' : `${lvl} (${CATEGORY_SUBTITLE[lvl]})`}
-                      onClick={() => setLevel(lvl)}
+                      onClick={() => setSubject(sub)}
                       className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
                         active
-                          ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
+                          ? 'bg-card font-semibold text-foreground shadow-xs ring-1 ring-border'
                           : 'font-medium text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      <span>{lvl === 'All' ? 'All Levels' : lvl}</span>
-                      <span
-                        className={`font-mono text-[10px] tabular-nums ${
-                          active ? 'text-primary-foreground/85' : 'text-muted-foreground'
-                        }`}
-                      >
-                        {count}
-                      </span>
+                      {SubIcon && (
+                        <SubIcon
+                          className={`h-3.5 w-3.5 ${
+                            active ? DISCIPLINE_META[sub as Discipline].color : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{sub}</span>
                     </button>
                   );
                 })}
               </div>
-            )}
+            </div>
 
-            {/* Subject Selector */}
+            {/* Study Mode vs Timed Sprint Toggle */}
             <div
-              className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/70 p-1"
+              className="flex items-center gap-1 self-start rounded-xl bg-muted/70 p-1 lg:self-auto"
               role="group"
-              aria-label="Filter by subject"
+              aria-label="Quiz mode"
             >
-              {subjects.map((sub) => {
-                const active = subject === sub;
-                const SubIcon =
-                  sub === 'All' ? null : DISCIPLINE_META[sub].icon;
-                return (
-                  <button
-                    key={sub}
-                    type="button"
-                    onClick={() => setSubject(sub)}
-                    className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-card font-semibold text-foreground shadow-xs ring-1 ring-border'
-                        : 'font-medium text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    {SubIcon && (
-                      <SubIcon
-                        className={`h-3.5 w-3.5 ${
-                          active ? DISCIPLINE_META[sub as Discipline].color : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span>{sub}</span>
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                onClick={() => handleSwitchMode('practice')}
+                className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                  mode === 'practice'
+                    ? 'bg-card font-semibold text-foreground shadow-xs ring-1 ring-border'
+                    : 'font-medium text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span>Study Mode</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchMode('timed')}
+                className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                  mode === 'timed'
+                    ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
+                    : 'font-medium text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{quizSettings.durationMinutes}-Min Sprint</span>
+              </button>
             </div>
           </div>
-
-          {/* Study Mode vs 5-Min Sprint Toggle */}
-          <div
-            className="flex items-center gap-1 self-start rounded-xl bg-muted/70 p-1 lg:self-auto"
-            role="group"
-            aria-label="Quiz mode"
-          >
-            <button
-              type="button"
-              onClick={() => handleSwitchMode('practice')}
-              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                mode === 'practice'
-                  ? 'bg-card font-semibold text-foreground shadow-xs ring-1 ring-border'
-                  : 'font-medium text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>Study Mode</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSwitchMode('timed')}
-              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                mode === 'timed'
-                  ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
-                  : 'font-medium text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{quizSettings.durationMinutes}-Min Sprint</span>
-            </button>
-          </div>
-        </div>
         )}
 
         {syncError && (
@@ -2106,7 +2348,7 @@ export function QuizArena({
             </button>
           </div>
         ) : (
-          /* Full-Width Interactive Question Stage (Overview & Profile moved above) */
+          /* Two-Zone Olympiad Examination Workbench */
           <div className="mt-6 space-y-5">
             {/* Completion / Time-Expired Summary Banner */}
             {(isTimeExpired || isFilteredSetComplete) && (
@@ -2114,10 +2356,10 @@ export function QuizArena({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25 }}
-                className="flex flex-col justify-between gap-4 rounded-3xl border border-primary/35 bg-primary/8 p-5 sm:flex-row sm:items-center sm:p-6"
+                className="glow-border flex flex-col justify-between gap-4 rounded-3xl border border-primary/35 bg-primary/8 p-5 sm:flex-row sm:items-center sm:p-6"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-xs">
                     <Award className="h-6 w-6" />
                   </div>
                   <div>
@@ -2144,351 +2386,289 @@ export function QuizArena({
                   <button
                     type="button"
                     onClick={() => setTrack(track === 'weekly' ? 'monthly' : 'weekly')}
-                    className="inline-flex min-h-[38px] cursor-pointer items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:border-primary/40 whitespace-nowrap"
+                    className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground hover:border-primary/40 whitespace-nowrap"
                   >
-                    Try {track === 'weekly' ? 'Monthly Quiz' : 'Weekly Quiz'}
+                    <span>Try {track === 'weekly' ? 'Monthly Quiz' : 'Weekly Quiz'}</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </motion.div>
             )}
 
-            {/* Top Question Map & Sprint Clock Bar (Positioned Right Above Questions) */}
-            {(filteredQuestions.length > 0 || mode === 'timed') && (
-              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card px-4 py-3.5 sm:flex-row sm:items-center sm:px-6">
-                {filteredQuestions.length > 0 && (
-                  <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-bold text-foreground">
-                        Question Map
-                      </span>
-                      <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
-                        {filteredSolvedCount}/{filteredQuestions.length}{' '}
-                        {canRevealAnswers ? 'solved' : 'answered'}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {filteredQuestions.map((item, idx) => {
-                        const ans = answeredIds[item.id];
-                        const isCur = idx === currentIndex;
-                        const answered = ans !== undefined;
-                        const gradedCorrect = isQuestionCorrect(item);
-                        const right =
-                          canRevealAnswers && answered && gradedCorrect;
-                        const wrong =
-                          canRevealAnswers && answered && !gradedCorrect;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setCurrentIndex(idx)}
-                            aria-label={`Jump to question ${idx + 1}${
-                              right
-                                ? ' (correct)'
-                                : wrong
-                                  ? ' (incorrect)'
-                                  : answered
-                                    ? ' (answered)'
-                                    : ''
-                            }`}
-                            className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border font-mono text-xs font-bold tabular-nums transition-colors ${
-                              isCur
-                                ? 'border-primary bg-primary text-primary-foreground'
-                                : right
-                                  ? 'border-primary/40 bg-primary/12 text-primary'
-                                  : wrong
-                                    ? 'border-rose-500/40 bg-rose-500/12 text-rose-500'
-                                    : answered
-                                      ? 'border-primary/35 bg-primary/10 text-primary'
-                                      : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
-                            }`}
-                          >
-                            {idx + 1}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                      {canRevealAnswers ? (
-                        <>
-                          <span className="inline-flex items-center gap-1">
-                            <Check className="h-3 w-3 text-primary" />
-                            <span>Correct</span>
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <X className="h-3 w-3 text-rose-500" />
-                            <span>Wrong</span>
-                          </span>
-                        </>
-                      ) : (
-                        <span className="inline-flex items-center gap-1">
-                          <Check className="h-3 w-3 text-primary" />
-                          <span>Answered</span>
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-1">
-                        <span className="h-2.5 w-2.5 rounded-sm border border-border bg-background" />
-                        <span>Pending</span>
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {mode === 'timed' && (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/35 bg-primary/6 px-3.5 py-2 sm:justify-end">
-                    <div className="flex items-center gap-2">
-                      <Clock
-                        className={`h-4 w-4 ${
-                          secondsLeft <= 30 ? 'text-rose-500' : 'text-primary'
-                        }`}
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+              {/* LEFT ZONE (8 cols): Focal Question Examination Plate */}
+              <div className="lg:col-span-8">
+                {activeQuestion ? (
+                  <div className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
+                    {/* Top Progress Hairline */}
+                    <div className="h-1.5 w-full bg-muted">
+                      <div
+                        className="h-full bg-gradient-to-r from-primary to-secondary transition-all duration-300"
+                        style={{
+                          width: `${Math.round(
+                            ((currentIndex + 1) /
+                              Math.max(1, filteredQuestions.length)) *
+                              100,
+                          )}%`,
+                        }}
                       />
-                      <span
-                        className={`font-mono text-base font-bold tabular-nums ${
-                          secondsLeft <= 30 ? 'text-rose-500' : 'text-foreground'
-                        }`}
-                      >
-                        {formatCountdown(secondsLeft)}
-                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setTimerRunning((r) => !r)}
-                      disabled={secondsLeft === 0}
-                      className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground hover:border-primary/40 disabled:opacity-45"
-                    >
-                      {timerRunning ? (
-                        <>
-                          <Pause className="h-3 w-3" />
-                          <span>Pause</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-3 w-3" />
-                          <span>Resume</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
 
-            {activeQuestion ? (
-              <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-xs">
-                {/* Top Progress Hairline */}
-                <div className="h-1 w-full bg-muted">
-                  <div
-                    className="h-full bg-primary transition-all duration-300"
-                    style={{
-                      width: `${Math.round(
-                        ((currentIndex + 1) /
-                          Math.max(1, filteredQuestions.length)) *
-                          100,
-                      )}%`,
-                    }}
-                  />
-                </div>
+                    {/* Examination Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/25 px-5 py-4 sm:px-8">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <span
+                          className={`inline-flex items-center gap-1.5 font-semibold ${
+                            activeDisciplineMeta?.color ?? 'text-primary'
+                          }`}
+                        >
+                          <ActiveDisciplineIcon className="h-4 w-4" aria-hidden="true" />
+                          <span>{activeQuestion.discipline}</span>
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-medium text-foreground">
+                          {activeQuestion.category}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{activeQuestion.yearTag}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono text-[11px] font-semibold text-primary">
+                          {effectiveLanguage}
+                        </span>
+                        <span aria-hidden="true" className="hidden sm:inline">
+                          ·
+                        </span>
+                        <span className="hidden font-mono text-[10px] font-semibold text-muted-foreground sm:inline">
+                          Auto-Submit &amp; Shuffled
+                        </span>
+                      </div>
+                      <div className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+                        Question{' '}
+                        <span className="text-sm font-bold text-foreground">
+                          {String(currentIndex + 1).padStart(2, '0')}
+                        </span>{' '}
+                        / {String(filteredQuestions.length).padStart(2, '0')}
+                      </div>
+                    </div>
 
-                {/* Question Header Metadata */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-8">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <span
-                      className={`inline-flex items-center gap-1.5 font-semibold ${
-                        activeDisciplineMeta?.color ?? 'text-primary'
-                      }`}
-                    >
-                      <ActiveDisciplineIcon className="h-4 w-4" aria-hidden="true" />
-                      <span>{activeQuestion.discipline}</span>
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeQuestion.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{activeQuestion.yearTag}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono text-[11px] font-semibold text-primary">
-                      {effectiveLanguage}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono text-[10px] font-semibold text-muted-foreground">
-                      Auto-Submit &amp; Locked on Select · Options Shuffled
-                    </span>
-                  </div>
-                  <div className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
-                    Question{' '}
-                    <span className="text-foreground">{currentIndex + 1}</span>{' '}
-                    of {filteredQuestions.length}
-                  </div>
-                </div>
+                    {/* Animated Question Body */}
+                    <div className="p-5 sm:p-8">
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={activeQuestion.id}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          <h2 className="max-w-3xl whitespace-pre-line font-display text-lg font-bold leading-snug text-foreground text-balance sm:text-[1.42rem] sm:leading-[1.42]">
+                            {activeQuestion.prompt}
+                          </h2>
 
-                  {/* Animated Question Body */}
-                  <div className="p-5 sm:p-8">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={activeQuestion.id}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        <h2 className="max-w-3xl whitespace-pre-line font-display text-lg font-bold leading-snug text-foreground text-balance sm:text-[1.4rem] sm:leading-[1.4]">
-                          {activeQuestion.prompt}
-                        </h2>
+                          <QuizQuestionDiagram questionId={activeQuestion.id} />
 
-                        <QuizQuestionDiagram questionId={activeQuestion.id} />
+                          <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+                            {shuffledActiveOptions.map((entry, displayIdx) => {
+                              const idx = entry.canonicalIndex;
+                              const opt = entry.text;
+                              const letter = String.fromCharCode(65 + displayIdx);
+                              const isSelected = selectedOption === idx;
+                              const isRightOption =
+                                activeQuestion.correctIndex === idx;
 
-                        <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
-                          {shuffledActiveOptions.map((entry, displayIdx) => {
-                            const idx = entry.canonicalIndex;
-                            const opt = entry.text;
-                            const letter = String.fromCharCode(65 + displayIdx);
-                            const isSelected = selectedOption === idx;
-                            const isRightOption =
-                              activeQuestion.correctIndex === idx;
+                              let cardClasses =
+                                'border-border bg-background/75 text-foreground hover:-translate-y-0.5 hover:border-primary/55 hover:bg-accent/45 hover:shadow-xs';
+                              let keycapClasses =
+                                'border-border bg-card text-muted-foreground group-hover:border-primary/50 group-hover:bg-primary/10 group-hover:text-primary';
 
-                            let cardClasses =
-                              'border-border bg-background/70 text-foreground hover:border-primary/50 hover:bg-accent/40';
-                            let keycapClasses =
-                              'border-border bg-card text-muted-foreground group-hover:border-primary/40 group-hover:text-primary';
-
-                            if (isAnswered) {
-                              if (canRevealAnswers) {
-                                if (isRightOption) {
-                                  cardClasses =
-                                    'border-primary bg-primary/10 text-foreground font-semibold';
-                                  keycapClasses =
-                                    'border-primary bg-primary text-primary-foreground';
-                                } else if (isSelected && !isRightOption) {
-                                  cardClasses =
-                                    'border-rose-500/75 bg-rose-500/10 text-foreground';
-                                  keycapClasses =
-                                    'border-rose-500 bg-rose-500 text-white';
+                              if (isAnswered) {
+                                if (canRevealAnswers) {
+                                  if (isRightOption) {
+                                    cardClasses =
+                                      'border-primary bg-primary/10 text-foreground font-semibold ring-1 ring-primary/25';
+                                    keycapClasses =
+                                      'border-primary bg-primary text-primary-foreground';
+                                  } else if (isSelected && !isRightOption) {
+                                    cardClasses =
+                                      'border-rose-500/75 bg-rose-500/10 text-foreground';
+                                    keycapClasses =
+                                      'border-rose-500 bg-rose-500 text-white';
+                                  } else {
+                                    cardClasses =
+                                      'border-border/50 bg-muted/30 text-muted-foreground opacity-75';
+                                    keycapClasses =
+                                      'border-border/60 bg-muted text-muted-foreground';
+                                  }
                                 } else {
-                                  cardClasses =
-                                    'border-border/50 bg-muted/35 text-muted-foreground';
-                                  keycapClasses =
-                                    'border-border/60 bg-muted text-muted-foreground';
-                                }
-                              } else {
-                                // Results hidden until admin publishes: neutral submitted state
-                                if (isSelected) {
-                                  cardClasses =
-                                    'border-primary/65 bg-primary/8 text-foreground font-semibold';
-                                  keycapClasses =
-                                    'border-primary bg-primary text-primary-foreground';
-                                } else {
-                                  cardClasses =
-                                    'border-border/50 bg-muted/30 text-muted-foreground';
-                                  keycapClasses =
-                                    'border-border/60 bg-muted text-muted-foreground';
+                                  if (isSelected) {
+                                    cardClasses =
+                                      'border-primary/70 bg-primary/8 text-foreground font-semibold ring-1 ring-primary/20';
+                                    keycapClasses =
+                                      'border-primary bg-primary text-primary-foreground';
+                                  } else {
+                                    cardClasses =
+                                      'border-border/50 bg-muted/25 text-muted-foreground opacity-75';
+                                    keycapClasses =
+                                      'border-border/60 bg-muted text-muted-foreground';
+                                  }
                                 }
                               }
-                            }
 
-                            const disabledBtn =
-                              isAnswered ||
-                              isTimeExpired ||
-                              isWindowLocked ||
-                              savingAnswer;
+                              const disabledBtn =
+                                isAnswered ||
+                                isTimeExpired ||
+                                isWindowLocked ||
+                                savingAnswer;
 
-                            return (
-                              <button
-                                key={`${activeQuestion.id}-${idx}`}
-                                type="button"
-                                disabled={disabledBtn}
-                                onClick={() => void handleSelectOption(idx)}
-                                className={`group flex min-h-[60px] items-start justify-between gap-3 rounded-2xl border p-4 text-left text-sm transition-all duration-150 ${
-                                  disabledBtn
-                                    ? 'cursor-default'
-                                    : 'cursor-pointer active:scale-[0.99]'
-                                } ${cardClasses}`}
-                              >
-                                <span className="flex items-start gap-3">
-                                  <span
-                                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold transition-colors ${keycapClasses}`}
-                                  >
-                                    {letter}
+                              return (
+                                <button
+                                  key={`${activeQuestion.id}-${idx}`}
+                                  type="button"
+                                  disabled={disabledBtn}
+                                  onClick={() => void handleSelectOption(idx)}
+                                  className={`group flex min-h-[64px] items-start justify-between gap-3 rounded-2xl border p-4 text-left text-sm transition-all duration-150 ${
+                                    disabledBtn
+                                      ? 'cursor-default'
+                                      : 'cursor-pointer active:scale-[0.99]'
+                                  } ${cardClasses}`}
+                                >
+                                  <span className="flex items-start gap-3">
+                                    <span
+                                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold transition-colors ${keycapClasses}`}
+                                    >
+                                      {letter}
+                                    </span>
+                                    <span className="pt-0.5 leading-snug">{opt}</span>
                                   </span>
-                                  <span className="pt-0.5 leading-snug">{opt}</span>
-                                </span>
 
-                                {isAnswered && canRevealAnswers && isRightOption && (
-                                  <Check
-                                    className="mt-1 h-4 w-4 shrink-0 text-primary"
-                                    aria-label="Correct option"
-                                  />
-                                )}
-                                {isAnswered &&
-                                  canRevealAnswers &&
-                                  isSelected &&
-                                  !isRightOption && (
-                                    <X
-                                      className="mt-1 h-4 w-4 shrink-0 text-rose-500"
-                                      aria-label="Incorrect option"
+                                  {isAnswered && canRevealAnswers && isRightOption && (
+                                    <Check
+                                      className="mt-1 h-4 w-4 shrink-0 text-primary"
+                                      aria-label="Correct option"
                                     />
                                   )}
-                                {isAnswered && !canRevealAnswers && isSelected && (
-                                  <span className="mt-1 shrink-0 font-mono text-[10px] font-semibold uppercase text-primary">
-                                    Submitted · Locked
-                                  </span>
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
+                                  {isAnswered &&
+                                    canRevealAnswers &&
+                                    isSelected &&
+                                    !isRightOption && (
+                                      <X
+                                        className="mt-1 h-4 w-4 shrink-0 text-rose-500"
+                                        aria-label="Incorrect option"
+                                      />
+                                    )}
+                                  {isAnswered && !canRevealAnswers && isSelected && (
+                                    <span className="mt-1 shrink-0 font-mono text-[10px] font-semibold uppercase text-primary">
+                                      Saved
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
 
-                        {/* Feedback Panel: Hidden Right Answer vs Revealed Explanation */}
-                        {isAnswered && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className={`mt-6 rounded-2xl border p-5 ${
-                              !canRevealAnswers
-                                ? 'border-border bg-muted/40'
-                                : isCorrect
-                                  ? 'border-primary/35 bg-primary/8'
-                                  : 'border-rose-500/35 bg-rose-500/8'
-                            }`}
-                          >
-                            {canRevealAnswers ? (
-                              <>
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                                    {isCorrect ? (
-                                      <>
-                                        <Check className="h-4 w-4 text-primary" />
-                                        <span className="text-primary">
-                                          Correct Answer — Explanation
-                                        </span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <X className="h-4 w-4 text-rose-500" />
-                                        <span className="text-rose-600 dark:text-rose-400">
-                                          Incorrect — Correct Option:{' '}
-                                          {(() => {
-                                            const rightDisplayIdx =
-                                              shuffledActiveOptions.findIndex(
-                                                (entry) =>
-                                                  entry.canonicalIndex ===
-                                                  activeQuestion.correctIndex,
+                          {/* Feedback Panel: Hidden Right Answer vs Revealed Explanation */}
+                          {isAnswered && (
+                            <motion.div
+                              initial={{ opacity: 0, y: 8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.2 }}
+                              className={`mt-6 rounded-2xl border p-5 ${
+                                !canRevealAnswers
+                                  ? 'border-border bg-muted/40'
+                                  : isCorrect
+                                    ? 'border-primary/35 bg-primary/8'
+                                    : 'border-rose-500/35 bg-rose-500/8'
+                              }`}
+                            >
+                              {canRevealAnswers ? (
+                                <>
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                                      {isCorrect ? (
+                                        <>
+                                          <Check className="h-4 w-4 text-primary" />
+                                          <span className="text-primary">
+                                            Correct Answer — Explanation
+                                          </span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <X className="h-4 w-4 text-rose-500" />
+                                          <span className="text-rose-600 dark:text-rose-400">
+                                            Incorrect — Correct Option:{' '}
+                                            {(() => {
+                                              const rightDisplayIdx =
+                                                shuffledActiveOptions.findIndex(
+                                                  (entry) =>
+                                                    entry.canonicalIndex ===
+                                                    activeQuestion.correctIndex,
+                                                );
+                                              return String.fromCharCode(
+                                                65 +
+                                                  (rightDisplayIdx >= 0
+                                                    ? rightDisplayIdx
+                                                    : activeQuestion.correctIndex),
                                               );
-                                            return String.fromCharCode(
-                                              65 +
-                                                (rightDisplayIdx >= 0
-                                                  ? rightDisplayIdx
-                                                  : activeQuestion.correctIndex),
-                                            );
-                                          })()}
+                                            })()}
+                                          </span>
+                                        </>
+                                      )}
+                                      {isQuizStaff && !quizSettings.resultsPublished && (
+                                        <span className="font-mono text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">
+                                          ({staffRoleLabel || 'Staff'} Preview Only)
                                         </span>
-                                      </>
+                                      )}
+                                    </div>
+                                    {currentIndex < filteredQuestions.length - 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setCurrentIndex((i) =>
+                                            Math.min(
+                                              filteredQuestions.length - 1,
+                                              i + 1,
+                                            ),
+                                          )
+                                        }
+                                        className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                                      >
+                                        <span>Continue</span>
+                                        <ChevronRight className="h-3.5 w-3.5" />
+                                      </button>
                                     )}
-                                    {isQuizStaff && !quizSettings.resultsPublished && (
-                                      <span className="font-mono text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">
-                                        ({staffRoleLabel || 'Staff'} Preview Only)
-                                      </span>
-                                    )}
+                                  </div>
+                                  {activeQuestion.explanation && (
+                                    <p className="mt-2.5 text-sm leading-relaxed text-foreground/85">
+                                      {activeQuestion.explanation}
+                                    </p>
+                                  )}
+                                  {attemptNotesMap[activeQuestion.id] && (
+                                    <div className="mt-3 flex items-start gap-2 rounded-xl border border-primary/25 bg-background/75 px-3.5 py-2 text-xs text-foreground">
+                                      <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+                                      <div>
+                                        <span className="font-semibold text-primary">
+                                          Staff / Moderator Note:{' '}
+                                        </span>
+                                        <span>{attemptNotesMap[activeQuestion.id]}</span>
+                                      </div>
+                                    </div>
+                                  )}
+                                </>
+                              ) : (
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <div className="flex items-start gap-2.5">
+                                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                    <div>
+                                      <div className="text-sm font-bold text-foreground">
+                                        Answer Saved &amp; Locked
+                                      </div>
+                                      <p className="mt-0.5 text-xs text-muted-foreground">
+                                        Your answer is safely saved. Right answers,
+                                        explanations, scores, and notes will be
+                                        revealed once an Admin, Manager, or Moderator
+                                        approves your result.
+                                      </p>
+                                    </div>
                                   </div>
                                   {currentIndex < filteredQuestions.length - 1 && (
                                     <button
@@ -2508,113 +2688,233 @@ export function QuizArena({
                                     </button>
                                   )}
                                 </div>
-                                {activeQuestion.explanation && (
-                                  <p className="mt-2.5 text-sm leading-relaxed text-foreground/85">
-                                    {activeQuestion.explanation}
-                                  </p>
-                                )}
-                                {attemptNotesMap[activeQuestion.id] && (
-                                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-primary/25 bg-background/75 px-3.5 py-2 text-xs text-foreground">
-                                    <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                                    <div>
-                                      <span className="font-semibold text-primary">
-                                        Staff / Moderator Note:{' '}
-                                      </span>
-                                      <span>{attemptNotesMap[activeQuestion.id]}</span>
-                                    </div>
-                                  </div>
-                                )}
-                              </>
-                            ) : (
-                              <div className="flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex items-start gap-2.5">
-                                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                  <div>
-                                    <div className="text-sm font-bold text-foreground">
-                                      Answer Saved
-                                    </div>
-                                    <p className="mt-0.5 text-xs text-muted-foreground">
-                                      Your answer is safely saved. Right answers,
-                                      explanations, scores, and notes will be revealed once
-                                      an Admin, Manager, or Moderator approves your result.
-                                    </p>
-                                  </div>
-                                </div>
-                                {currentIndex < filteredQuestions.length - 1 && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setCurrentIndex((i) =>
-                                        Math.min(
-                                          filteredQuestions.length - 1,
-                                          i + 1,
-                                        ),
-                                      )
-                                    }
-                                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-primary hover:underline"
-                                  >
-                                    <span>Continue</span>
-                                    <ChevronRight className="h-3.5 w-3.5" />
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </motion.div>
-                        )}
-                      </motion.div>
-                    </AnimatePresence>
+                              )}
+                            </motion.div>
+                          )}
+                        </motion.div>
+                      </AnimatePresence>
 
-                    {/* Footer Controls */}
-                    <div className="mt-7 flex items-center justify-between gap-3 border-t border-border pt-5">
-                      <button
-                        type="button"
-                        disabled={currentIndex === 0}
-                        onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                        className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                        <span>Previous</span>
-                      </button>
+                      {/* Footer Controls */}
+                      <div className="mt-7 flex items-center justify-between gap-3 border-t border-border pt-5">
+                        <button
+                          type="button"
+                          disabled={currentIndex === 0}
+                          onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                          <span>Previous</span>
+                        </button>
 
-                      <span className="hidden font-mono text-[11px] text-muted-foreground md:inline">
-                        Keys: A–D to answer · ← → to navigate
-                      </span>
+                        <span className="hidden font-mono text-[11px] text-muted-foreground md:inline">
+                          Keys: A–D to select · ← → to move
+                        </span>
 
-                      <button
-                        type="button"
-                        disabled={currentIndex >= filteredQuestions.length - 1}
-                        onClick={() =>
-                          setCurrentIndex((i) =>
-                            Math.min(filteredQuestions.length - 1, i + 1),
-                          )
-                        }
-                        className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap"
-                      >
-                        <span>Next Question</span>
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
+                        <button
+                          type="button"
+                          disabled={currentIndex >= filteredQuestions.length - 1}
+                          onClick={() =>
+                            setCurrentIndex((i) =>
+                              Math.min(filteredQuestions.length - 1, i + 1),
+                            )
+                          }
+                          className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap"
+                        >
+                          <span>Next Question</span>
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div className="rounded-3xl border border-border bg-card p-10 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    No practice questions match this filter combination.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubject('All');
-                      if (!isParticipantLockedToCategory) {
-                        setLevel('All');
-                      }
-                    }}
-                    className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground"
-                  >
-                    Show All Questions
-                  </button>
-                </div>
+                ) : (
+                  <div className="rounded-3xl border border-border bg-card p-10 text-center">
+                    <p className="text-sm text-muted-foreground">
+                      No practice questions match this filter combination.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubject('All');
+                        if (!isParticipantLockedToCategory) {
+                          setLevel('All');
+                        }
+                      }}
+                      className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground"
+                    >
+                      Show All Questions
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT ZONE (4 cols): Sticky Question Map & Sprint Telemetry Deck */}
+              {(filteredQuestions.length > 0 || mode === 'timed') && (
+                <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-4">
+                  {/* Question Map Matrix Card */}
+                  {filteredQuestions.length > 0 && (
+                    <div className="rounded-3xl border border-border bg-card p-5 shadow-xs">
+                      <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
+                        <div className="flex items-center gap-2">
+                          <Target className="h-4 w-4 text-primary" aria-hidden="true" />
+                          <span className="font-display text-sm font-bold text-foreground">
+                            Question Map
+                          </span>
+                        </div>
+                        <span className="font-mono text-xs font-bold text-primary tabular-nums">
+                          {filteredSolvedCount}/{filteredQuestions.length}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-6 lg:grid-cols-5">
+                        {filteredQuestions.map((item, idx) => {
+                          const ans = answeredIds[item.id];
+                          const isCur = idx === currentIndex;
+                          const answered = ans !== undefined;
+                          const gradedCorrect = isQuestionCorrect(item);
+                          const right =
+                            canRevealAnswers && answered && gradedCorrect;
+                          const wrong =
+                            canRevealAnswers && answered && !gradedCorrect;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => setCurrentIndex(idx)}
+                              aria-label={`Jump to question ${idx + 1}${
+                                right
+                                  ? ' (correct)'
+                                  : wrong
+                                    ? ' (incorrect)'
+                                    : answered
+                                      ? ' (answered)'
+                                      : ''
+                              }`}
+                              className={`inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border font-mono text-xs font-bold tabular-nums transition-all ${
+                                isCur
+                                  ? 'border-primary bg-primary text-primary-foreground shadow-xs ring-2 ring-primary/25'
+                                  : right
+                                    ? 'border-primary/45 bg-primary/12 text-primary hover:bg-primary/20'
+                                    : wrong
+                                      ? 'border-rose-500/45 bg-rose-500/12 text-rose-500 hover:bg-rose-500/20'
+                                      : answered
+                                        ? 'border-primary/35 bg-primary/10 text-primary hover:bg-primary/18'
+                                        : 'border-border bg-background text-muted-foreground hover:border-primary/45 hover:text-foreground'
+                              }`}
+                            >
+                              {String(idx + 1).padStart(2, '0')}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Map Legend */}
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/80 pt-3.5 text-[11px] text-muted-foreground">
+                        {canRevealAnswers ? (
+                          <>
+                            <span className="inline-flex items-center gap-1">
+                              <Check className="h-3 w-3 text-primary" />
+                              <span>Correct</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <X className="h-3 w-3 text-rose-500" />
+                              <span>Wrong</span>
+                            </span>
+                          </>
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            <Check className="h-3 w-3 text-primary" />
+                            <span>Answered</span>
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1">
+                          <span className="h-2.5 w-2.5 rounded-sm border border-border bg-background" />
+                          <span>Pending</span>
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Sprint Clock Control Deck */}
+                  <div className="rounded-3xl border border-border bg-card p-5 shadow-xs">
+                    {mode === 'timed' ? (
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5">
+                          <CircularProgressRing
+                            percent={Math.round(
+                              (secondsLeft / Math.max(1, timedSecondsTotal)) *
+                                100,
+                            )}
+                            size={60}
+                            stroke={5}
+                            label={formatCountdown(secondsLeft)}
+                            sublabel="left"
+                            accentClass={
+                              secondsLeft <= 30
+                                ? 'text-rose-500'
+                                : 'text-primary'
+                            }
+                          />
+                          <div>
+                            <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                              Sprint Clock
+                            </div>
+                            <div className="mt-0.5 text-xs font-semibold text-foreground">
+                              {secondsLeft === 0
+                                ? 'Time Expired'
+                                : timerRunning
+                                  ? 'Countdown Active'
+                                  : 'Timer Paused'}
+                            </div>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setTimerRunning((r) => !r)}
+                          disabled={secondsLeft === 0}
+                          className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground hover:border-primary/45 disabled:opacity-45"
+                        >
+                          {timerRunning ? (
+                            <>
+                              <Pause className="h-3.5 w-3.5" />
+                              <span>Pause</span>
+                            </>
+                          ) : (
+                            <>
+                              <Play className="h-3.5 w-3.5" />
+                              <span>Resume</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <Zap className="h-4 w-4" aria-hidden="true" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-foreground">
+                              Try {quizSettings.durationMinutes}-Min Sprint
+                            </div>
+                            <div className="text-[11px] text-muted-foreground">
+                              Simulate Olympiad time pressure
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchMode('timed')}
+                          className="inline-flex min-h-[36px] cursor-pointer items-center rounded-xl border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground whitespace-nowrap"
+                        >
+                          Start
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </aside>
               )}
+            </div>
           </div>
         )}
       </div>
