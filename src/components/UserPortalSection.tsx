@@ -811,34 +811,54 @@ export function UserPortalSection({
                       </span>
                     </div>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                      {notedAttempts.map(({ attempt, prompt, discipline }) => (
-                        <div
-                          key={attempt.questionId}
-                          className="rounded-2xl border border-border bg-muted/20 p-4 text-xs"
-                        >
-                          <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase text-primary">
-                            <span>
-                              {attempt.track} · {discipline}
-                            </span>
-                            <span
-                              className={
-                                attempt.isCorrect
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-rose-500'
-                              }
-                            >
-                              {attempt.isCorrect ? 'Correct' : 'Marked Wrong'}
-                            </span>
+                      {notedAttempts.map(({ attempt, prompt, discipline }) => {
+                        const isWritten =
+                          attempt.questionType === 'written' ||
+                          Boolean(attempt.writtenAnswer);
+                        const isPending =
+                          isWritten && attempt.reviewStatus !== 'graded';
+                        return (
+                          <div
+                            key={attempt.questionId}
+                            className="rounded-2xl border border-border bg-muted/20 p-4 text-xs"
+                          >
+                            <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase text-primary">
+                              <span>
+                                {attempt.track} · {discipline}
+                                {isWritten ? ' · Written' : ''}
+                              </span>
+                              <span
+                                className={
+                                  isPending
+                                    ? 'text-amber-600 dark:text-amber-400'
+                                    : attempt.isCorrect
+                                      ? 'text-emerald-600 dark:text-emerald-400'
+                                      : 'text-rose-500'
+                                }
+                              >
+                                {isPending
+                                  ? 'Pending Review'
+                                  : attempt.isCorrect
+                                    ? 'Correct'
+                                    : 'Marked Wrong'}
+                              </span>
+                            </div>
+                            <p className="mt-1.5 line-clamp-2 whitespace-pre-line font-semibold text-foreground">
+                              {prompt}
+                            </p>
+                            {isWritten && attempt.writtenAnswer && (
+                              <p className="mt-2 line-clamp-3 whitespace-pre-wrap rounded-xl border border-border/80 bg-card px-3 py-2 text-muted-foreground">
+                                <strong className="text-foreground">Your Answer: </strong>
+                                {attempt.writtenAnswer}
+                              </p>
+                            )}
+                            <p className="mt-2 rounded-xl border border-border bg-background px-3 py-2 text-muted-foreground">
+                              <strong className="text-foreground">Note: </strong>
+                              {attempt.moderatorNote}
+                            </p>
                           </div>
-                          <p className="mt-1.5 line-clamp-2 font-semibold text-foreground">
-                            {prompt}
-                          </p>
-                          <p className="mt-2 rounded-xl border border-border bg-background px-3 py-2 text-muted-foreground">
-                            <strong className="text-foreground">Note: </strong>
-                            {attempt.moderatorNote}
-                          </p>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 )}

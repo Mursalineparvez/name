@@ -23,8 +23,10 @@ import {
   Lock,
   MessageSquareText,
   Pause,
+  PenLine,
   Play,
   RotateCcw,
+  Send,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
@@ -67,6 +69,7 @@ import {
   type CustomQuizQuestionRecord,
   type QuizAttemptRecord,
   type QuizParticipantRecord,
+  type QuizReviewStatus,
   type QuizSettingsRecord,
   type StaffPermissions,
 } from '../lib/firebase';
@@ -691,6 +694,13 @@ export function QuizArena({
   const [attemptNotesMap, setAttemptNotesMap] = useState<
     Record<string, string>
   >({});
+  const [attemptWrittenMap, setAttemptWrittenMap] = useState<
+    Record<string, string>
+  >({});
+  const [attemptReviewStatusMap, setAttemptReviewStatusMap] = useState<
+    Record<string, QuizReviewStatus>
+  >({});
+  const [writtenDraft, setWrittenDraft] = useState('');
   const [staffLanguagePreview, setStaffLanguagePreview] = useState<
     'auto' | QuestionLanguage
   >('auto');
@@ -747,9 +757,15 @@ export function QuizArena({
       if (!user) {
         setParticipant(null);
         setStaffPermissions(getPermissionsForRole(null));
+        setLevel('All');
+        setStaffPreviewAnswers(false);
+        setStaffLanguagePreview('auto');
         setAnsweredIds({});
         setAttemptCorrectMap({});
         setAttemptNotesMap({});
+        setAttemptWrittenMap({});
+        setAttemptReviewStatusMap({});
+        setWrittenDraft('');
         setAccountLoading(false);
         setSyncError('');
         appliedInitialCategoryRef.current = false;
@@ -769,6 +785,8 @@ export function QuizArena({
             setAnsweredIds({});
             setAttemptCorrectMap({});
             setAttemptNotesMap({});
+            setAttemptWrittenMap({});
+            setAttemptReviewStatusMap({});
             return;
           }
 
@@ -793,7 +811,7 @@ export function QuizArena({
           lastAttemptSyncUpdatedAtRef.current = currentProfile.updatedAtMs;
 
           if (presetNonce === 0 && !appliedInitialCategoryRef.current) {
-            setLevel(currentProfile.category);
+            setLevel(perms.isQuizStaff ? 'All' : currentProfile.category);
             appliedInitialCategoryRef.current = true;
           }
 
@@ -802,14 +820,20 @@ export function QuizArena({
           const map: Record<string, number> = {};
           const correctMap: Record<string, boolean> = {};
           const notesMap: Record<string, string> = {};
+          const writtenMap: Record<string, string> = {};
+          const reviewMap: Record<string, QuizReviewStatus> = {};
           for (const att of attempts) {
             map[att.questionId] = att.selectedIndex;
             correctMap[att.questionId] = att.isCorrect;
             if (att.moderatorNote) notesMap[att.questionId] = att.moderatorNote;
+            if (att.writtenAnswer) writtenMap[att.questionId] = att.writtenAnswer;
+            if (att.reviewStatus) reviewMap[att.questionId] = att.reviewStatus;
           }
           setAnsweredIds(map);
           setAttemptCorrectMap(correctMap);
           setAttemptNotesMap(notesMap);
+          setAttemptWrittenMap(writtenMap);
+          setAttemptReviewStatusMap(reviewMap);
 
           participantUnsubRef.current = subscribeMyQuizParticipant(
             user.uid,
@@ -826,16 +850,26 @@ export function QuizArena({
                     const nextAns: Record<string, number> = {};
                     const nextCor: Record<string, boolean> = {};
                     const nextNotes: Record<string, string> = {};
+                    const nextWritten: Record<string, string> = {};
+                    const nextReview: Record<string, QuizReviewStatus> = {};
                     for (const att of latestAttempts) {
                       nextAns[att.questionId] = att.selectedIndex;
                       nextCor[att.questionId] = att.isCorrect;
                       if (att.moderatorNote) {
                         nextNotes[att.questionId] = att.moderatorNote;
                       }
+                      if (att.writtenAnswer) {
+                        nextWritten[att.questionId] = att.writtenAnswer;
+                      }
+                      if (att.reviewStatus) {
+                        nextReview[att.questionId] = att.reviewStatus;
+                      }
                     }
                     setAnsweredIds(nextAns);
                     setAttemptCorrectMap(nextCor);
                     setAttemptNotesMap(nextNotes);
+                    setAttemptWrittenMap(nextWritten);
+                    setAttemptReviewStatusMap(nextReview);
                   })
                   .catch(() => {
                     // Silent transient refresh failure
@@ -907,11 +941,11 @@ export function QuizArena({
       ? participant.category
       : level;
   const effectiveLanguage: QuestionLanguage =
-    !authUser || !participant
+    !authUser
       ? 'Bangla'
       : isQuizStaff && staffLanguagePreview !== 'auto'
         ? staffLanguagePreview
-        : participant.questionLanguage;
+        : participant?.questionLanguage ?? 'Bangla';
 
   useEffect(() => {
     if (isUnlocked) {
@@ -1089,6 +1123,17 @@ export function QuizArena({
   const selectedOption = activeQuestion
     ? answeredIds[activeQuestion.id]
     : undefined;
+  const isActiveWritten = activeQuestion?.questionType === 'written';
+  const submittedWrittenAnswer = activeQuestion
+    ? attemptWrittenMap[activeQuestion.id] ?? ''
+    : '';
+  const activeReviewStatus = activeQuestion
+    ? attemptReviewStatusMap[activeQuestion.id]
+    : undefined;
+  const isActiveWrittenPending =
+    isActiveWritten &&
+    selectedOption !== undefined &&
+    activeReviewStatus !== 'graded';
   const isAnswered = selectedOption !== undefined;
   const isCorrect =
     isAnswered && activeQuestion !== null && isQuestionCorrect(activeQuestion);
@@ -1097,6 +1142,10 @@ export function QuizArena({
     isUnlocked &&
     filteredQuestions.length > 0 &&
     filteredSolvedCount === filteredQuestions.length;
+
+  useEffect(() => {
+    setWrittenDraft('');
+  }, [activeQuestion?.id]);
 
   const handleSelectOption = useCallback(
     async (optionIdx: number) => {
@@ -1202,6 +1251,136 @@ export function QuizArena({
     ],
   );
 
+  const handleSubmitWrittenAnswer = useCallback(async () => {
+    const cleanText = writtenDraft.trim().slice(0, 3000);
+    if (
+      !activeQuestion ||
+      activeQuestion.questionType !== 'written' ||
+      !cleanText ||
+      isAnswered ||
+      isTimeExpired ||
+      isWindowLocked ||
+      !isUnlocked ||
+      !authUser ||
+      !participant ||
+      savingAnswer ||
+      submittingQuestionIdRef.current === activeQuestion.id
+    ) {
+      return;
+    }
+
+    if (!isQuizStaff && activeQuestion.category !== participant.category) {
+      return;
+    }
+
+    submittingQuestionIdRef.current = activeQuestion.id;
+
+    if (mode === 'timed' && !timerRunning) {
+      setTimerRunning(true);
+    }
+
+    const prevAnswered = answeredIds;
+    const prevCorrectMap = attemptCorrectMap;
+    const prevWrittenMap = attemptWrittenMap;
+    const prevReviewMap = attemptReviewStatusMap;
+
+    const nextAnswered = {
+      ...prevAnswered,
+      [activeQuestion.id]: 0,
+    };
+    const nextCorrectMap = {
+      ...prevCorrectMap,
+      [activeQuestion.id]: false,
+    };
+    const nextWrittenMap = {
+      ...prevWrittenMap,
+      [activeQuestion.id]: cleanText,
+    };
+    const nextReviewMap: Record<string, QuizReviewStatus> = {
+      ...prevReviewMap,
+      [activeQuestion.id]: 'pending',
+    };
+
+    const nextAttemptedCount = Object.keys(nextAnswered).length;
+    const nextCorrectCount = Object.entries(nextAnswered).reduce(
+      (acc, [qId, choice]) => {
+        if (nextCorrectMap[qId] !== undefined) {
+          return nextCorrectMap[qId] ? acc + 1 : acc;
+        }
+        const found = allQuestions.find((item) => item.id === qId);
+        return found &&
+          found.questionType !== 'written' &&
+          found.correctIndex === choice
+          ? acc + 1
+          : acc;
+      },
+      0,
+    );
+
+    setSyncError('');
+    setSavingAnswer(true);
+    setAnsweredIds(nextAnswered);
+    setAttemptCorrectMap(nextCorrectMap);
+    setAttemptWrittenMap(nextWrittenMap);
+    setAttemptReviewStatusMap(nextReviewMap);
+
+    try {
+      const telemetry = await captureParticipationTelemetry(750);
+      await recordMyQuizAttempt({
+        uid: authUser.uid,
+        questionId: activeQuestion.id,
+        track: activeQuestion.track,
+        category: activeQuestion.category,
+        selectedIndex: 0,
+        questionType: 'written',
+        writtenAnswer: cleanText,
+        reviewStatus: 'pending',
+        isCorrect: false,
+        nextTotalAttempted: nextAttemptedCount,
+        nextTotalCorrect: nextCorrectCount,
+        telemetry,
+      });
+      setParticipant((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalAttempted: nextAttemptedCount,
+              totalCorrect: nextCorrectCount,
+              updatedAtMs: Date.now(),
+            }
+          : prev,
+      );
+      setWrittenDraft('');
+    } catch {
+      setAnsweredIds(prevAnswered);
+      setAttemptCorrectMap(prevCorrectMap);
+      setAttemptWrittenMap(prevWrittenMap);
+      setAttemptReviewStatusMap(prevReviewMap);
+      setSyncError('Could not save your written answer. Please try again.');
+    } finally {
+      submittingQuestionIdRef.current = null;
+      setSavingAnswer(false);
+    }
+  }, [
+    activeQuestion,
+    allQuestions,
+    answeredIds,
+    attemptCorrectMap,
+    attemptReviewStatusMap,
+    attemptWrittenMap,
+    authUser,
+    isAnswered,
+    isQuizStaff,
+    isTimeExpired,
+    isUnlocked,
+    isWindowLocked,
+    mode,
+    participant,
+    savingAnswer,
+    timerRunning,
+    writtenDraft,
+  ]);
+
   // Keyboard shortcuts: A-D / 1-4 to select, ArrowLeft / ArrowRight to move
   useEffect(() => {
     if (!isUnlocked || modalOpen || adminModalOpen || !activeQuestion) return;
@@ -1229,7 +1408,15 @@ export function QuizArena({
         return;
       }
 
-      if (isAnswered || isTimeExpired || isWindowLocked || savingAnswer) return;
+      if (
+        isAnswered ||
+        isActiveWritten ||
+        isTimeExpired ||
+        isWindowLocked ||
+        savingAnswer
+      ) {
+        return;
+      }
 
       const map: Record<string, number> = {
         a: 0,
@@ -1257,6 +1444,7 @@ export function QuizArena({
     adminModalOpen,
     filteredQuestions.length,
     handleSelectOption,
+    isActiveWritten,
     isAnswered,
     isTimeExpired,
     isUnlocked,
@@ -1277,6 +1465,9 @@ export function QuizArena({
       setAnsweredIds({});
       setAttemptCorrectMap({});
       setAttemptNotesMap({});
+      setAttemptWrittenMap({});
+      setAttemptReviewStatusMap({});
+      setWrittenDraft('');
       setParticipant((prev) =>
         prev
           ? {
@@ -1543,6 +1734,87 @@ export function QuizArena({
             </div>
           </div>
         </div>
+
+        {/* Staff-Only Quick Bar when Admin/Manager/Moderator has no participant profile yet */}
+        {!accountLoading && isQuizStaff && (!isUnlocked || !participant) && (
+          <div className="mt-6 flex flex-col justify-between gap-4 rounded-3xl border border-primary/35 bg-card p-5 shadow-xs lg:flex-row lg:items-center">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1 font-bold uppercase tracking-wider text-primary">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>{staffRoleLabel || 'Staff'} View</span>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>All Categories Unlocked (Primary · Junior · Secondary)</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Browse and review every category&apos;s questions below, toggle the answer key preview, or open the Quiz Manager.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setStaffPreviewAnswers((v) => !v)}
+                className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-[10px] font-bold transition-colors ${
+                  staffPreviewAnswers
+                    ? 'border-primary/45 bg-primary/10 text-primary'
+                    : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {staffPreviewAnswers ? (
+                  <Eye className="h-3.5 w-3.5" />
+                ) : (
+                  <EyeOff className="h-3.5 w-3.5" />
+                )}
+                <span>Answer Key: {staffPreviewAnswers ? 'ON' : 'OFF'}</span>
+              </button>
+              <div
+                className="inline-flex items-center gap-0.5 rounded-xl border border-border bg-background p-0.5"
+                role="group"
+                aria-label="Staff question language preview"
+              >
+                {(['auto', 'Bangla', 'English'] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setStaffLanguagePreview(opt)}
+                    className={`cursor-pointer rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                      staffLanguagePreview === opt
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {opt === 'auto' ? 'Auto' : opt}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminModalTab('questions');
+                  setAdminModalOpen(true);
+                }}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90 whitespace-nowrap"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>Manage Quiz</span>
+              </button>
+              {staffPermissions.isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAdminModalTab('roles');
+                    setAdminModalOpen(true);
+                  }}
+                  className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground hover:border-rose-500/45 whitespace-nowrap"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 text-rose-500" />
+                  <span>Roles</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Participant Identity Dock, Mastery Matrix & Published Results */}
         {!accountLoading && isUnlocked && participant && (
@@ -2161,46 +2433,54 @@ export function QuizArena({
                   </span>
                 </div>
               ) : (
-                <div
-                  className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/70 p-1"
-                  role="group"
-                  aria-label="Filter by category"
-                >
-                  {levels.map((lvl) => {
-                    const count =
-                      lvl === 'All'
-                        ? trackQuestions.length
-                        : trackQuestions.filter((q) => q.category === lvl).length;
-                    const active = level === lvl;
-                    return (
-                      <button
-                        key={lvl}
-                        type="button"
-                        title={
-                          lvl === 'All'
-                            ? 'All 3 Categories'
-                            : `${lvl} (${CATEGORY_SUBTITLE[lvl]})`
-                        }
-                        onClick={() => setLevel(lvl)}
-                        className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                          active
-                            ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
-                            : 'font-medium text-muted-foreground hover:text-foreground'
-                        }`}
-                      >
-                        <span>{lvl === 'All' ? 'All Levels' : lvl}</span>
-                        <span
-                          className={`font-mono text-[10px] tabular-nums ${
+                <div className="flex flex-wrap items-center gap-2">
+                  <div
+                    className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/70 p-1"
+                    role="group"
+                    aria-label="Filter by category"
+                  >
+                    {levels.map((lvl) => {
+                      const count =
+                        lvl === 'All'
+                          ? trackQuestions.length
+                          : trackQuestions.filter((q) => q.category === lvl).length;
+                      const active = level === lvl;
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          title={
+                            lvl === 'All'
+                              ? 'All 3 Categories'
+                              : `${lvl} (${CATEGORY_SUBTITLE[lvl]})`
+                          }
+                          onClick={() => setLevel(lvl)}
+                          className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
                             active
-                              ? 'text-primary-foreground/85'
-                              : 'text-muted-foreground'
+                              ? 'bg-primary font-semibold text-primary-foreground shadow-xs'
+                              : 'font-medium text-muted-foreground hover:text-foreground'
                           }`}
                         >
-                          {count}
-                        </span>
-                      </button>
-                    );
-                  })}
+                          <span>{lvl === 'All' ? 'All Levels' : lvl}</span>
+                          <span
+                            className={`font-mono text-[10px] tabular-nums ${
+                              active
+                                ? 'text-primary-foreground/85'
+                                : 'text-muted-foreground'
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {isQuizStaff && (
+                    <span className="hidden items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-primary xl:inline-flex">
+                      <ShieldCheck className="h-3 w-3" />
+                      <span>{staffRoleLabel || 'Staff'} · All Categories</span>
+                    </span>
+                  )}
                 </div>
               )}
 
@@ -2289,7 +2569,7 @@ export function QuizArena({
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
             <span>Checking your BdJSO Quiz Participant account...</span>
           </div>
-        ) : !authUser || !participant || !hasCompleteProfile ? (
+        ) : !isQuizStaff && (!authUser || !participant || !hasCompleteProfile) ? (
           <>
             <QuizAccountSetupCard
               user={authUser}
@@ -2307,7 +2587,7 @@ export function QuizArena({
                 setAccountLoading(false);
                 setParticipant(savedProfile);
                 if (presetNonce === 0) {
-                  setLevel(savedProfile.category);
+                  setLevel(isQuizStaff ? 'All' : savedProfile.category);
                 }
                 if (targetUid && !participantUnsubRef.current) {
                   participantUnsubRef.current = subscribeMyQuizParticipant(
@@ -2438,8 +2718,21 @@ export function QuizArena({
                         <span aria-hidden="true" className="hidden sm:inline">
                           ·
                         </span>
-                        <span className="hidden font-mono text-[10px] font-semibold text-muted-foreground sm:inline">
-                          Auto-Submit &amp; Shuffled
+                        <span
+                          className={`hidden font-mono text-[10px] font-semibold sm:inline-flex sm:items-center sm:gap-1 ${
+                            isActiveWritten
+                              ? 'rounded-md bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300'
+                              : 'text-muted-foreground'
+                          }`}
+                        >
+                          {isActiveWritten ? (
+                            <>
+                              <PenLine className="h-3 w-3" />
+                              <span>Written · লিখিত</span>
+                            </>
+                          ) : (
+                            <span>Auto-Submit &amp; Shuffled</span>
+                          )}
                         </span>
                       </div>
                       <div className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
@@ -2467,6 +2760,113 @@ export function QuizArena({
 
                           <QuizQuestionDiagram questionId={activeQuestion.id} />
 
+                          {isActiveWritten ? (
+                            <div className="mt-6 space-y-4">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-300">
+                                  <PenLine className="h-3.5 w-3.5" />
+                                  <span>
+                                    {effectiveLanguage === 'Bangla'
+                                      ? 'লিখিত উত্তর (Written Answer)'
+                                      : 'Written Answer Response'}
+                                  </span>
+                                </span>
+                                {!isAnswered && (
+                                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                                    {writtenDraft.length} / 3000
+                                  </span>
+                                )}
+                              </div>
+
+                              {isAnswered ? (
+                                <div className="rounded-2xl border border-primary/35 bg-primary/5 p-4">
+                                  <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                                    <span>
+                                      {effectiveLanguage === 'Bangla'
+                                        ? 'আপনার জমাকৃত উত্তর (Locked)'
+                                        : 'Your Submitted Answer (Locked)'}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                      <Lock className="h-3 w-3" />
+                                      <span>Saved</span>
+                                    </span>
+                                  </div>
+                                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                                    {submittedWrittenAnswer || '—'}
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="space-y-3">
+                                  <textarea
+                                    rows={6}
+                                    maxLength={3000}
+                                    disabled={
+                                      !isUnlocked ||
+                                      isTimeExpired ||
+                                      isWindowLocked ||
+                                      savingAnswer
+                                    }
+                                    value={writtenDraft}
+                                    onChange={(e) =>
+                                      setWrittenDraft(e.target.value)
+                                    }
+                                    placeholder={
+                                      effectiveLanguage === 'Bangla'
+                                        ? 'এখানে তোমার লিখিত উত্তর লিখো (প্রয়োজনে সূত্র ও সমাধানের ধাপসহ)...'
+                                        : 'Type your written answer here (include equations and steps if applicable)...'
+                                    }
+                                    className="w-full rounded-2xl border border-border bg-background/85 px-4 py-3 text-sm leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                  />
+                                  <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <p className="text-[11px] text-muted-foreground">
+                                      {effectiveLanguage === 'Bangla'
+                                        ? 'একবার Submit করলে উত্তর লক হয়ে যাবে এবং Admin/Manager/Moderator যাচাই করে মার্কস দেবেন।'
+                                        : 'Submitting locks your answer for review by Admin, Manager, or Moderator.'}
+                                    </p>
+                                    <button
+                                      type="button"
+                                      disabled={
+                                        !isUnlocked ||
+                                        isTimeExpired ||
+                                        isWindowLocked ||
+                                        savingAnswer ||
+                                        writtenDraft.trim().length === 0
+                                      }
+                                      onClick={() =>
+                                        void handleSubmitWrittenAnswer()
+                                      }
+                                      className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                      {savingAnswer ? (
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                      ) : (
+                                        <Send className="h-3.5 w-3.5" />
+                                      )}
+                                      <span>
+                                        {savingAnswer
+                                          ? 'Saving...'
+                                          : 'Submit Written Answer'}
+                                      </span>
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+
+                              {isQuizStaff &&
+                                staffPreviewAnswers &&
+                                !isAnswered &&
+                                activeQuestion.modelAnswer && (
+                                  <div className="rounded-2xl border border-emerald-500/45 bg-emerald-500/8 p-4 text-xs">
+                                    <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                      Staff Preview · Model Answer
+                                    </div>
+                                    <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                                      {activeQuestion.modelAnswer}
+                                    </p>
+                                  </div>
+                                )}
+                            </div>
+                          ) : (
                           <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
                             {shuffledActiveOptions.map((entry, displayIdx) => {
                               const idx = entry.canonicalIndex;
@@ -2480,6 +2880,9 @@ export function QuizArena({
                                 'border-border bg-background/75 text-foreground hover:-translate-y-0.5 hover:border-primary/55 hover:bg-accent/45 hover:shadow-xs';
                               let keycapClasses =
                                 'border-border bg-card text-muted-foreground group-hover:border-primary/50 group-hover:bg-primary/10 group-hover:text-primary';
+
+                              const showStaffKey =
+                                isQuizStaff && staffPreviewAnswers && !isAnswered;
 
                               if (isAnswered) {
                                 if (canRevealAnswers) {
@@ -2512,12 +2915,18 @@ export function QuizArena({
                                       'border-border/60 bg-muted text-muted-foreground';
                                   }
                                 }
+                              } else if (showStaffKey && isRightOption) {
+                                cardClasses =
+                                  'border-emerald-500/60 bg-emerald-500/10 text-foreground font-semibold ring-1 ring-emerald-500/20';
+                                keycapClasses =
+                                  'border-emerald-600 bg-emerald-600 text-white';
                               }
 
                               const disabledBtn =
                                 isAnswered ||
                                 isTimeExpired ||
                                 isWindowLocked ||
+                                !isUnlocked ||
                                 savingAnswer;
 
                               return (
@@ -2541,12 +2950,13 @@ export function QuizArena({
                                     <span className="pt-0.5 leading-snug">{opt}</span>
                                   </span>
 
-                                  {isAnswered && canRevealAnswers && isRightOption && (
-                                    <Check
-                                      className="mt-1 h-4 w-4 shrink-0 text-primary"
-                                      aria-label="Correct option"
-                                    />
-                                  )}
+                                  {((isAnswered && canRevealAnswers) || showStaffKey) &&
+                                    isRightOption && (
+                                      <Check
+                                        className="mt-1 h-4 w-4 shrink-0 text-primary"
+                                        aria-label="Correct option"
+                                      />
+                                    )}
                                   {isAnswered &&
                                     canRevealAnswers &&
                                     isSelected &&
@@ -2565,6 +2975,7 @@ export function QuizArena({
                               );
                             })}
                           </div>
+                          )}
 
                           {/* Feedback Panel: Hidden Right Answer vs Revealed Explanation */}
                           {isAnswered && (
@@ -2573,7 +2984,7 @@ export function QuizArena({
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ duration: 0.2 }}
                               className={`mt-6 rounded-2xl border p-5 ${
-                                !canRevealAnswers
+                                !canRevealAnswers || isActiveWrittenPending
                                   ? 'border-border bg-muted/40'
                                   : isCorrect
                                     ? 'border-primary/35 bg-primary/8'
@@ -2584,32 +2995,42 @@ export function QuizArena({
                                 <>
                                   <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                                      {isCorrect ? (
+                                      {isActiveWrittenPending ? (
+                                        <>
+                                          <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                                          <span className="text-amber-700 dark:text-amber-300">
+                                            Written Answer Pending Staff Review
+                                          </span>
+                                        </>
+                                      ) : isCorrect ? (
                                         <>
                                           <Check className="h-4 w-4 text-primary" />
                                           <span className="text-primary">
-                                            Correct Answer — Explanation
+                                            {isActiveWritten
+                                              ? 'Marked Correct — Reference Answer'
+                                              : 'Correct Answer — Explanation'}
                                           </span>
                                         </>
                                       ) : (
                                         <>
                                           <X className="h-4 w-4 text-rose-500" />
                                           <span className="text-rose-600 dark:text-rose-400">
-                                            Incorrect — Correct Option:{' '}
-                                            {(() => {
-                                              const rightDisplayIdx =
-                                                shuffledActiveOptions.findIndex(
-                                                  (entry) =>
-                                                    entry.canonicalIndex ===
-                                                    activeQuestion.correctIndex,
-                                                );
-                                              return String.fromCharCode(
-                                                65 +
-                                                  (rightDisplayIdx >= 0
-                                                    ? rightDisplayIdx
-                                                    : activeQuestion.correctIndex),
-                                              );
-                                            })()}
+                                            {isActiveWritten
+                                              ? 'Marked Wrong — Reference Answer'
+                                              : `Incorrect — Correct Option: ${(() => {
+                                                  const rightDisplayIdx =
+                                                    shuffledActiveOptions.findIndex(
+                                                      (entry) =>
+                                                        entry.canonicalIndex ===
+                                                        activeQuestion.correctIndex,
+                                                    );
+                                                  return String.fromCharCode(
+                                                    65 +
+                                                      (rightDisplayIdx >= 0
+                                                        ? rightDisplayIdx
+                                                        : activeQuestion.correctIndex),
+                                                  );
+                                                })()}`}
                                           </span>
                                         </>
                                       )}
@@ -2637,6 +3058,16 @@ export function QuizArena({
                                       </button>
                                     )}
                                   </div>
+                                  {isActiveWritten && activeQuestion.modelAnswer && (
+                                    <div className="mt-3 rounded-xl border border-emerald-500/30 bg-background/80 px-3.5 py-2.5">
+                                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                        Model / Reference Answer
+                                      </div>
+                                      <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+                                        {activeQuestion.modelAnswer}
+                                      </p>
+                                    </div>
+                                  )}
                                   {activeQuestion.explanation && (
                                     <p className="mt-2.5 text-sm leading-relaxed text-foreground/85">
                                       {activeQuestion.explanation}
@@ -2707,7 +3138,9 @@ export function QuizArena({
                         </button>
 
                         <span className="hidden font-mono text-[11px] text-muted-foreground md:inline">
-                          Keys: A–D to select · ← → to move
+                          {isActiveWritten
+                            ? 'Written response · Submit to lock'
+                            : 'Keys: A–D to select · ← → to move'}
                         </span>
 
                         <button
@@ -2770,38 +3203,63 @@ export function QuizArena({
                           const ans = answeredIds[item.id];
                           const isCur = idx === currentIndex;
                           const answered = ans !== undefined;
+                          const itemWritten = item.questionType === 'written';
+                          const itemPending =
+                            itemWritten &&
+                            answered &&
+                            attemptReviewStatusMap[item.id] !== 'graded';
                           const gradedCorrect = isQuestionCorrect(item);
                           const right =
-                            canRevealAnswers && answered && gradedCorrect;
+                            canRevealAnswers &&
+                            answered &&
+                            !itemPending &&
+                            gradedCorrect;
                           const wrong =
-                            canRevealAnswers && answered && !gradedCorrect;
+                            canRevealAnswers &&
+                            answered &&
+                            !itemPending &&
+                            !gradedCorrect;
                           return (
                             <button
                               key={item.id}
                               type="button"
                               onClick={() => setCurrentIndex(idx)}
                               aria-label={`Jump to question ${idx + 1}${
+                                itemWritten ? ' (written)' : ''
+                              }${
                                 right
                                   ? ' (correct)'
                                   : wrong
                                     ? ' (incorrect)'
-                                    : answered
-                                      ? ' (answered)'
-                                      : ''
+                                    : itemPending
+                                      ? ' (pending review)'
+                                      : answered
+                                        ? ' (answered)'
+                                        : ''
                               }`}
-                              className={`inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border font-mono text-xs font-bold tabular-nums transition-all ${
+                              className={`relative inline-flex h-10 cursor-pointer items-center justify-center rounded-xl border font-mono text-xs font-bold tabular-nums transition-all ${
                                 isCur
                                   ? 'border-primary bg-primary text-primary-foreground shadow-xs ring-2 ring-primary/25'
-                                  : right
-                                    ? 'border-primary/45 bg-primary/12 text-primary hover:bg-primary/20'
-                                    : wrong
-                                      ? 'border-rose-500/45 bg-rose-500/12 text-rose-500 hover:bg-rose-500/20'
-                                      : answered
-                                        ? 'border-primary/35 bg-primary/10 text-primary hover:bg-primary/18'
-                                        : 'border-border bg-background text-muted-foreground hover:border-primary/45 hover:text-foreground'
+                                  : itemPending
+                                    ? 'border-amber-500/45 bg-amber-500/12 text-amber-700 hover:bg-amber-500/20 dark:text-amber-300'
+                                    : right
+                                      ? 'border-primary/45 bg-primary/12 text-primary hover:bg-primary/20'
+                                      : wrong
+                                        ? 'border-rose-500/45 bg-rose-500/12 text-rose-500 hover:bg-rose-500/20'
+                                        : answered
+                                          ? 'border-primary/35 bg-primary/10 text-primary hover:bg-primary/18'
+                                          : 'border-border bg-background text-muted-foreground hover:border-primary/45 hover:text-foreground'
                               }`}
                             >
                               {String(idx + 1).padStart(2, '0')}
+                              {itemWritten && (
+                                <span
+                                  aria-hidden="true"
+                                  className={`absolute top-1 right-1 h-1.5 w-1.5 rounded-full ${
+                                    isCur ? 'bg-primary-foreground' : 'bg-amber-500'
+                                  }`}
+                                />
+                              )}
                             </button>
                           );
                         })}
@@ -2942,14 +3400,20 @@ export function QuizArena({
               const nextAns: Record<string, number> = {};
               const nextCor: Record<string, boolean> = {};
               const nextNotes: Record<string, string> = {};
+              const nextWritten: Record<string, string> = {};
+              const nextReview: Record<string, QuizReviewStatus> = {};
               for (const att of attempts) {
                 nextAns[att.questionId] = att.selectedIndex;
                 nextCor[att.questionId] = att.isCorrect;
                 if (att.moderatorNote) nextNotes[att.questionId] = att.moderatorNote;
+                if (att.writtenAnswer) nextWritten[att.questionId] = att.writtenAnswer;
+                if (att.reviewStatus) nextReview[att.questionId] = att.reviewStatus;
               }
               setAnsweredIds(nextAns);
               setAttemptCorrectMap(nextCor);
               setAttemptNotesMap(nextNotes);
+              setAttemptWrittenMap(nextWritten);
+              setAttemptReviewStatusMap(nextReview);
             }
           }}
         />
@@ -2963,6 +3427,7 @@ export function QuizArena({
           permissions={staffPermissions}
           settings={quizSettings}
           customQuestions={customQuestions}
+          builtInQuestions={QUIZ_QUESTIONS}
           builtInQuestionCount={QUIZ_QUESTIONS.length}
           onClose={() => setAdminModalOpen(false)}
           onOpenUsersTab={() => {

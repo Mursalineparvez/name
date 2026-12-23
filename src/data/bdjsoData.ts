@@ -16,6 +16,7 @@ export type PageRoute =
 
 export type QuizTrack = 'weekly' | 'monthly';
 export type QuestionLanguage = 'Bangla' | 'English';
+export type QuizQuestionType = 'mcq' | 'written';
 
 export interface QuizQuestion {
   id: string;
@@ -23,16 +24,20 @@ export interface QuizQuestion {
   discipline: Discipline;
   category: OlympiadCategory;
   yearTag: string;
+  questionType?: QuizQuestionType;
   prompt: string;
   options: [string, string, string, string];
   correctIndex: number;
   explanation: string;
+  modelAnswer?: string;
   promptBn?: string;
   optionsBn?: [string, string, string, string];
   explanationBn?: string;
+  modelAnswerBn?: string;
   promptEn?: string;
   optionsEn?: [string, string, string, string];
   explanationEn?: string;
+  modelAnswerEn?: string;
 }
 
 const BANGLA_CHAR_RE = /[\u0980-\u09FF]/;
@@ -99,11 +104,26 @@ export function getLocalizedQuizQuestion(
       : question.explanationEn ??
         extractBilingualSlash(question.explanation, 'English');
 
+  const modelAnswer = question.modelAnswer
+    ? language === 'Bangla'
+      ? question.modelAnswerBn ??
+        extractBilingualLines(
+          extractBilingualSlash(question.modelAnswer, 'Bangla'),
+          'Bangla',
+        )
+      : question.modelAnswerEn ??
+        extractBilingualLines(
+          extractBilingualSlash(question.modelAnswer, 'English'),
+          'English',
+        )
+    : undefined;
+
   return {
     ...question,
     prompt,
     options,
     explanation,
+    modelAnswer,
   };
 }
 
@@ -2393,6 +2413,54 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 3,
     explanation:
       'স্লিপ ছাড়া অর্ধেক ঘূর্ণনে কেন্দ্র πR দূরত্ব সামনে যায় এবং বিন্দু A সর্বোচ্চ স্থান (2R) থেকে ভূমিতে নেমে আসে; তাই সরণ = √((πR)² + (2R)²) = R√(π² + 4)। / In half a roll without slipping, A advances horizontally by πR and drops by 2R, giving displacement √((πR)² + (2R)²) = R√(π² + 4).',
+  },
+  {
+    id: 'bdjso-written-p1',
+    track: 'weekly',
+    discipline: 'Biology',
+    category: 'Primary',
+    yearTag: 'Written · BdJSO',
+    questionType: 'written',
+    prompt:
+      'উদ্ভিদ খাদ্য তৈরি করতে কেন সূর্যালোক, পানি ও কার্বন ডাইঅক্সাইড ব্যবহার করে? ২–৩ বাক্যে লিখো।\nWhy do plants need sunlight, water, and carbon dioxide to make food? Explain briefly in 2–3 sentences.',
+    options: ['Written', 'Written', 'Written', 'Written'],
+    correctIndex: 0,
+    modelAnswer:
+      'উদ্ভিদ সালোকসংশ্লেষণ প্রক্রিয়ায় সূর্যালোকের শক্তি ব্যবহার করে পানি (H₂O) ও কার্বন ডাইঅক্সাইড (CO₂) থেকে গ্লুকোজ (খাদ্য) তৈরি করে এবং অক্সিজেন (O₂) নির্গত করে। পাতার ক্লোরোফিল সূর্যালোক শোষণ করে এই প্রক্রিয়া সম্পন্ন করে।\nDuring photosynthesis, plants use energy from sunlight absorbed by chlorophyll to combine water (H₂O) and carbon dioxide (CO₂) into glucose (food) and release oxygen (O₂).',
+    explanation:
+      'সালোকসংশ্লেষণের মূল সমীকরণ: 6CO₂ + 6H₂O + সূর্যালোক → C₆H₁₂O₆ + 6O₂। / Photosynthesis equation: 6CO₂ + 6H₂O + sunlight → C₆H₁₂O₆ + 6O₂.',
+  },
+  {
+    id: 'bdjso-written-j1',
+    track: 'weekly',
+    discipline: 'Chemistry',
+    category: 'Junior',
+    yearTag: 'Written · BdJSO 2026',
+    questionType: 'written',
+    prompt:
+      '২০০ mL ০.৫০ M HCl দ্রবণকে সম্পূর্ণ প্রশমিত করতে কত গ্রাম CaCO₃ প্রয়োজন? সমাধানের ধাপসহ লিখো। (Ca = 40, C = 12, O = 16)\nCalculate the mass of CaCO₃ required to completely neutralize 200 mL of 0.50 M HCl solution. Show your steps. (Ca = 40, C = 12, O = 16)',
+    options: ['Written', 'Written', 'Written', 'Written'],
+    correctIndex: 0,
+    modelAnswer:
+      'HCl-এর মোল সংখ্যা = 0.200 L × 0.50 M = 0.10 mol। বিক্রিয়া: CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂। তাই CaCO₃ লাগবে 0.10 / 2 = 0.05 mol। CaCO₃-এর মোলার ভর = 100 g/mol, সুতরাং ভর = 0.05 × 100 = 5.0 g।\nMoles of HCl = 0.200 L × 0.50 M = 0.10 mol. Reaction: CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂. Moles of CaCO₃ = 0.05 mol. Molar mass = 100 g/mol, so mass = 5.0 g.',
+    explanation:
+      'স্টোইকিওমেট্রি অনুপাত CaCO₃ : HCl = 1 : 2 ব্যবহার করে সরাসরি ভর নির্ণয় করা যায়। / Use the 1:2 stoichiometry ratio of CaCO₃ to HCl to compute mass.',
+  },
+  {
+    id: 'bdjso-written-s1',
+    track: 'weekly',
+    discipline: 'Physics',
+    category: 'Secondary',
+    yearTag: 'Written · BdJSO 2026',
+    questionType: 'written',
+    prompt:
+      '২.০ kg ভরের এবং ১.২ m দৈর্ঘ্যের একটি সুষম কাঠের দণ্ড এক প্রান্তে কব্জাবদ্ধ এবং অন্য প্রান্তে উল্লম্ব স্প্রিং দিয়ে অনুভূমিকভাবে ধরে রাখা হয়েছে। সাম্যাবস্থায় স্প্রিংয়ের টান (tension) কত? (g = 9.8 m/s²)\nA uniform wooden rod of mass 2.0 kg and length 1.2 m is hinged at one end and held horizontally by a vertical spring at the other end. Find the tension in the spring at equilibrium. (g = 9.8 m/s²)',
+    options: ['Written', 'Written', 'Written', 'Written'],
+    correctIndex: 0,
+    modelAnswer:
+      'কব্জার সাপেক্ষে টর্ক সাম্য: ওজনের টর্ক = (2.0 × 9.8) × 0.6 = 11.76 N·m। স্প্রিংয়ের টর্ক = T × 1.2। অতএব T = 11.76 / 1.2 = 9.8 N।\nTaking torques about the hinge: τ_weight = (2.0 × 9.8) × (0.6 m) = 11.76 N·m. Balancing with T × 1.2 m gives T = 11.76 / 1.2 = 9.8 N.',
+    explanation:
+      'সুষম দণ্ডের ভরকেন্দ্র মাঝখানে (L/2 = 0.6 m) অবস্থিত বলে স্প্রিংয়ে মোট ওজনের অর্ধেক (mg/2 = 9.8 N) বল লাগে। / Because the center of mass is at L/2, the spring supports half the weight (mg/2 = 9.8 N).',
   },
 ];
 

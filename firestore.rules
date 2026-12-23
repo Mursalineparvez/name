@@ -827,6 +827,14 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
+    function isValidQuizQuestionType(val) {
+      return val is string && val in ['mcq', 'written'];
+    }
+
+    function isValidQuizReviewStatus(val) {
+      return val is string && val in ['auto', 'pending', 'graded'];
+    }
+
     function isValidQuizAttempt(data) {
       return data.keys().hasAll([
         'questionId',
@@ -843,6 +851,9 @@ service cloud.firestore {
         'track',
         'category',
         'selectedIndex',
+        'questionType',
+        'writtenAnswer',
+        'reviewStatus',
         'isCorrect',
         'gradedByUid',
         'moderatorNote',
@@ -853,6 +864,9 @@ service cloud.firestore {
       && isValidQuizTrack(data.track)
       && isValidQuizCategory(data.category)
       && data.selectedIndex is int && data.selectedIndex >= 0 && data.selectedIndex <= 3
+      && (!('questionType' in data) || isValidQuizQuestionType(data.questionType))
+      && (!('writtenAnswer' in data) || (data.writtenAnswer is string && data.writtenAnswer.size() <= 3000))
+      && (!('reviewStatus' in data) || isValidQuizReviewStatus(data.reviewStatus))
       && data.isCorrect is bool
       && (!('gradedByUid' in data) || (data.gradedByUid is string && data.gradedByUid.size() <= 128))
       && (!('moderatorNote' in data) || (data.moderatorNote is string && data.moderatorNote.size() <= 300))
@@ -1075,6 +1089,16 @@ service cloud.firestore {
               isOwner(uid)
               && isActiveQuizParticipant(uid)
               && incoming().category == get(/databases/$(database)/documents/quizParticipants/$(uid)).data.category
+              && (
+                !('questionType' in incoming())
+                || incoming().questionType != 'written'
+                || (
+                  'writtenAnswer' in incoming()
+                  && incoming().writtenAnswer.size() >= 1
+                  && incoming().isCorrect == false
+                  && (!('reviewStatus' in incoming()) || incoming().reviewStatus == 'pending')
+                )
+              )
             )
             || isQuizStaff()
           );
@@ -1207,9 +1231,11 @@ service cloud.firestore {
         'category',
         'discipline',
         'yearTag',
+        'questionType',
         'prompt',
         'options',
         'correctIndex',
+        'modelAnswer',
         'explanation',
         'createdByUid',
         'createdAt',
@@ -1220,6 +1246,7 @@ service cloud.firestore {
       && isValidQuizCategory(data.category)
       && isValidQuizDiscipline(data.discipline)
       && data.yearTag is string && data.yearTag.size() >= 1 && data.yearTag.size() <= 60
+      && (!('questionType' in data) || isValidQuizQuestionType(data.questionType))
       && data.prompt is string && data.prompt.size() >= 5 && data.prompt.size() <= 1000
       && data.options is list
       && data.options.size() == 4
@@ -1228,6 +1255,7 @@ service cloud.firestore {
       && isValidQuizQuestionOption(data.options[2])
       && isValidQuizQuestionOption(data.options[3])
       && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3
+      && (!('modelAnswer' in data) || (data.modelAnswer is string && data.modelAnswer.size() <= 2000))
       && data.explanation is string && data.explanation.size() <= 1500
       && isValidId(data.createdByUid)
       && data.createdAt is timestamp

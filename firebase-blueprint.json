@@ -885,7 +885,23 @@
         },
         "selectedIndex": {
           "type": "integer",
-          "description": "Chosen option index (0-3)."
+          "description": "Chosen option index (0-3) for MCQ or sentinel 0 for written questions."
+        },
+        "questionType": {
+          "type": "string",
+          "enum": ["mcq", "written"],
+          "description": "Question format submitted by participant."
+        },
+        "writtenAnswer": {
+          "type": "string",
+          "description": "Optional descriptive written answer text submitted by participant.",
+          "minLength": 0,
+          "maxLength": 3000
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["auto", "pending", "graded"],
+          "description": "Grading status: auto (MCQ auto-checked), pending (written awaiting staff review), graded (reviewed by staff)."
         },
         "isCorrect": {
           "type": "boolean",
@@ -1192,6 +1208,17 @@
         "correctIndex": {
           "type": "integer",
           "description": "Zero-based index of the correct option (0-3)."
+        },
+        "questionType": {
+          "type": "string",
+          "enum": ["mcq", "written"],
+          "description": "Question format: mcq (multiple choice) or written (descriptive answer)."
+        },
+        "modelAnswer": {
+          "type": "string",
+          "description": "Optional reference or sample answer for written questions shown to staff and after approval.",
+          "minLength": 0,
+          "maxLength": 2000
         },
         "explanation": {
           "type": "string",

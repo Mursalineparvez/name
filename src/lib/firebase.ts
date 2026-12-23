@@ -39,6 +39,7 @@ import type {
   OlympiadCategory,
   QuestionLanguage,
   QuizQuestion,
+  QuizQuestionType,
   QuizTrack,
 } from '../data/bdjsoData';
 import { detectCategoryFromClass } from '../data/bangladeshGeoData';
@@ -1605,12 +1606,17 @@ export function hasCompleteQuizParticipantProfile(
   );
 }
 
+export type QuizReviewStatus = 'auto' | 'pending' | 'graded';
+
 export interface QuizAttemptRecord {
   questionId: string;
   uid: string;
   track: QuizTrack;
   category: OlympiadCategory;
   selectedIndex: number;
+  questionType?: QuizQuestionType;
+  writtenAnswer?: string;
+  reviewStatus?: QuizReviewStatus;
   isCorrect: boolean;
   gradedByUid?: string;
   moderatorNote?: string;
@@ -2030,12 +2036,28 @@ export async function fetchMyQuizAttempts(
       const rawCat = String(d.category ?? 'Junior');
       const category: OlympiadCategory =
         rawCat === 'Primary' || rawCat === 'Secondary' ? rawCat : 'Junior';
+      const rawQType = String(d.questionType ?? 'mcq');
+      const questionType: QuizQuestionType =
+        rawQType === 'written' ? 'written' : 'mcq';
+      const rawReview = String(d.reviewStatus ?? '');
+      const reviewStatus: QuizReviewStatus | undefined =
+        rawReview === 'pending' || rawReview === 'graded' || rawReview === 'auto'
+          ? rawReview
+          : questionType === 'written'
+            ? d.gradedByUid
+              ? 'graded'
+              : 'pending'
+            : undefined;
       return {
         questionId: String(d.questionId ?? docSnap.id),
         uid: String(d.uid ?? uid),
         track,
         category,
         selectedIndex: Math.min(3, Math.max(0, Number(d.selectedIndex ?? 0))),
+        questionType,
+        writtenAnswer:
+          typeof d.writtenAnswer === 'string' ? d.writtenAnswer : undefined,
+        reviewStatus,
         isCorrect: Boolean(d.isCorrect),
         gradedByUid: d.gradedByUid ? String(d.gradedByUid) : undefined,
         moderatorNote: d.moderatorNote ? String(d.moderatorNote) : undefined,
@@ -2101,6 +2123,9 @@ export async function recordMyQuizAttempt(params: {
   track: QuizTrack;
   category: OlympiadCategory;
   selectedIndex: number;
+  questionType?: QuizQuestionType;
+  writtenAnswer?: string;
+  reviewStatus?: QuizReviewStatus;
   isCorrect: boolean;
   nextTotalAttempted: number;
   nextTotalCorrect: number;
@@ -2108,19 +2133,39 @@ export async function recordMyQuizAttempt(params: {
 }): Promise<void> {
   const cleanQId = sanitizeOptionalDocId(params.questionId);
   if (!cleanQId) throw new Error('Invalid quiz question identifier.');
+  const qType: QuizQuestionType =
+    params.questionType === 'written' ? 'written' : 'mcq';
+  const cleanWritten = (params.writtenAnswer ?? '').trim().slice(0, 3000);
+  if (qType === 'written' && cleanWritten.length < 1) {
+    throw new Error('Please write your answer before submitting.');
+  }
+
+  const attemptPayload: Record<string, unknown> = {
+    questionId: cleanQId,
+    uid: params.uid,
+    track: params.track,
+    category: params.category,
+    selectedIndex:
+      qType === 'written'
+        ? 0
+        : Math.min(3, Math.max(0, Math.round(params.selectedIndex))),
+    questionType: qType,
+    isCorrect: qType === 'written' ? false : Boolean(params.isCorrect),
+    reviewStatus:
+      qType === 'written' ? 'pending' : (params.reviewStatus ?? 'auto'),
+    answeredAt: serverTimestamp(),
+  };
+  if (qType === 'written') {
+    attemptPayload.writtenAnswer = cleanWritten;
+  }
 
   const path = `quizParticipants/${params.uid}/attempts/${cleanQId}`;
   try {
     const batch = writeBatch(db);
-    batch.set(doc(db, 'quizParticipants', params.uid, 'attempts', cleanQId), {
-      questionId: cleanQId,
-      uid: params.uid,
-      track: params.track,
-      category: params.category,
-      selectedIndex: Math.min(3, Math.max(0, Math.round(params.selectedIndex))),
-      isCorrect: Boolean(params.isCorrect),
-      answeredAt: serverTimestamp(),
-    });
+    batch.set(
+      doc(db, 'quizParticipants', params.uid, 'attempts', cleanQId),
+      attemptPayload,
+    );
     batch.update(doc(db, 'quizParticipants', params.uid), {
       totalAttempted: Math.max(0, Math.round(params.nextTotalAttempted)),
       totalCorrect: Math.min(
@@ -2482,6 +2527,7 @@ export async function markQuizAttemptByStaff(params: {
       batch.update(attemptRef, {
         selectedIndex: Math.min(3, Math.max(0, Math.round(params.selectedIndex))),
         isCorrect: Boolean(params.isCorrect),
+        reviewStatus: 'graded',
         gradedByUid: params.staffUser.uid,
         moderatorNote: cleanNote,
         answeredAt: serverTimestamp(),
@@ -2494,6 +2540,7 @@ export async function markQuizAttemptByStaff(params: {
         category: params.category,
         selectedIndex: Math.min(3, Math.max(0, Math.round(params.selectedIndex))),
         isCorrect: Boolean(params.isCorrect),
+        reviewStatus: 'graded',
         gradedByUid: params.staffUser.uid,
         moderatorNote: cleanNote,
         answeredAt: serverTimestamp(),
@@ -2754,9 +2801,11 @@ export interface SaveQuizQuestionInput {
   category: OlympiadCategory;
   discipline: Discipline;
   yearTag: string;
+  questionType?: QuizQuestionType;
   prompt: string;
   options: [string, string, string, string];
   correctIndex: number;
+  modelAnswer?: string;
   explanation: string;
 }
 
@@ -2776,6 +2825,8 @@ function mapQuizQuestionDoc(
     rawDiscipline === 'Chemistry' || rawDiscipline === 'Biology'
       ? rawDiscipline
       : 'Physics';
+  const questionType: QuizQuestionType =
+    data.questionType === 'written' ? 'written' : 'mcq';
   const rawOptions = Array.isArray(data.options) ? data.options : [];
   const options: [string, string, string, string] = [
     String(rawOptions[0] ?? 'Option A'),
@@ -2787,6 +2838,10 @@ function mapQuizQuestionDoc(
   const correctIndex = Number.isFinite(rawCorrect)
     ? Math.min(3, Math.max(0, Math.round(rawCorrect)))
     : 0;
+  const modelAnswer =
+    typeof data.modelAnswer === 'string' && data.modelAnswer.trim()
+      ? data.modelAnswer
+      : undefined;
 
   return {
     id: String(data.questionId ?? docId),
@@ -2794,9 +2849,11 @@ function mapQuizQuestionDoc(
     category,
     discipline,
     yearTag: String(data.yearTag ?? 'Admin Question'),
+    questionType,
     prompt: String(data.prompt ?? ''),
     options,
     correctIndex,
+    modelAnswer,
     explanation: String(data.explanation ?? ''),
     createdByUid: String(data.createdByUid ?? ''),
     createdAtMs: toTimestampMs(data.createdAt),
@@ -2835,21 +2892,30 @@ export async function saveCustomQuizQuestion(
     throw new Error('Staff session required to manage quiz questions.');
   }
 
+  const questionType: QuizQuestionType =
+    input.questionType === 'written' ? 'written' : 'mcq';
   const prompt = input.prompt.trim().slice(0, 1000);
   if (prompt.length < 5) {
     throw new Error('Question prompt must be at least 5 characters.');
   }
-  const yearTag = (input.yearTag.trim() || 'Admin Quiz').slice(0, 60);
-  const options: [string, string, string, string] = [
-    input.options[0].trim().slice(0, 300),
-    input.options[1].trim().slice(0, 300),
-    input.options[2].trim().slice(0, 300),
-    input.options[3].trim().slice(0, 300),
-  ];
-  if (options.some((opt) => opt.length < 1)) {
-    throw new Error('All 4 answer options are required.');
+  const yearTag = (input.yearTag.trim() || (questionType === 'written' ? 'Written Quiz' : 'Admin Quiz')).slice(0, 60);
+  const options: [string, string, string, string] =
+    questionType === 'written'
+      ? ['Written', 'Written', 'Written', 'Written']
+      : [
+          input.options[0].trim().slice(0, 300),
+          input.options[1].trim().slice(0, 300),
+          input.options[2].trim().slice(0, 300),
+          input.options[3].trim().slice(0, 300),
+        ];
+  if (questionType === 'mcq' && options.some((opt) => opt.length < 1)) {
+    throw new Error('All 4 answer options are required for MCQ questions.');
   }
-  const correctIndex = Math.min(3, Math.max(0, Math.round(input.correctIndex)));
+  const correctIndex =
+    questionType === 'written'
+      ? 0
+      : Math.min(3, Math.max(0, Math.round(input.correctIndex)));
+  const modelAnswer = (input.modelAnswer ?? '').trim().slice(0, 2000);
   const explanation = input.explanation.trim().slice(0, 1500);
   const track: QuizTrack = input.track === 'monthly' ? 'monthly' : 'weekly';
   const category: OlympiadCategory =
@@ -2875,9 +2941,11 @@ export async function saveCustomQuizQuestion(
         category,
         discipline,
         yearTag,
+        questionType,
         prompt,
         options,
         correctIndex,
+        modelAnswer,
         explanation,
         updatedAt: serverTimestamp(),
       });
@@ -2888,9 +2956,11 @@ export async function saveCustomQuizQuestion(
         category,
         discipline,
         yearTag,
+        questionType,
         prompt,
         options,
         correctIndex,
+        modelAnswer,
         explanation,
         createdByUid: adminUser.uid,
         createdAt: serverTimestamp(),
@@ -2903,9 +2973,11 @@ export async function saveCustomQuizQuestion(
       category,
       discipline,
       yearTag,
+      questionType,
       prompt,
       options,
       correctIndex,
+      modelAnswer: modelAnswer || undefined,
       explanation,
       createdByUid: adminUser.uid,
       createdAtMs: Date.now(),

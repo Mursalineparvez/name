@@ -33,6 +33,7 @@ import {
   MapPin,
   MessageSquareText,
   Monitor,
+  PenLine,
   Save,
   Search,
   Send,
@@ -2332,6 +2333,7 @@ export function QuizAccountModal({
         ? {
             ...a,
             isCorrect: markCorrect,
+            reviewStatus: 'graded' as const,
             gradedByUid: user.uid,
             moderatorNote: cleanNote,
           }
@@ -3363,6 +3365,13 @@ export function QuizAccountModal({
                             {attemptsWithQuestions.map(({ attempt, question }) => {
                               const isGrading =
                                 gradingQuestionId === attempt.questionId;
+                              const isWrittenAttempt =
+                                attempt.questionType === 'written' ||
+                                question?.questionType === 'written' ||
+                                Boolean(attempt.writtenAnswer);
+                              const isPendingWritten =
+                                isWrittenAttempt &&
+                                attempt.reviewStatus !== 'graded';
                               const chosenLetter = String.fromCharCode(
                                 65 + attempt.selectedIndex,
                               );
@@ -3389,28 +3398,60 @@ export function QuizAccountModal({
                                         </span>
                                         <span aria-hidden="true">·</span>
                                         <span>{attempt.category}</span>
+                                        {isWrittenAttempt && (
+                                          <>
+                                            <span aria-hidden="true">·</span>
+                                            <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">
+                                              <PenLine className="h-3 w-3" />
+                                              <span>Written</span>
+                                            </span>
+                                          </>
+                                        )}
                                         <span aria-hidden="true">·</span>
                                         <span>{attempt.questionId}</span>
                                       </div>
-                                      <p className="mt-1 text-xs font-semibold text-foreground sm:text-sm">
+                                      <p className="mt-1 whitespace-pre-line text-xs font-semibold text-foreground sm:text-sm">
                                         {question
                                           ? question.prompt
                                           : `Question ID: ${attempt.questionId}`}
                                       </p>
-                                      <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
-                                        <span className="text-foreground">
-                                          Selected:{' '}
-                                          <strong>
-                                            {chosenLetter}
-                                            {chosenText ? ` — ${chosenText}` : ''}
-                                          </strong>
-                                        </span>
-                                        {question && (
-                                          <span className="text-muted-foreground">
-                                            Answer Key: {keyRightLetter}
+                                      {isWrittenAttempt ? (
+                                        <div className="mt-2 space-y-2">
+                                          <div className="rounded-xl border border-border bg-background p-3 text-xs">
+                                            <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                                              Participant Written Answer
+                                            </div>
+                                            <p className="mt-1 whitespace-pre-wrap leading-relaxed text-foreground">
+                                              {attempt.writtenAnswer || '—'}
+                                            </p>
+                                          </div>
+                                          {question?.modelAnswer && (
+                                            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/6 p-3 text-xs">
+                                              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                                Model / Reference Answer
+                                              </div>
+                                              <p className="mt-1 whitespace-pre-wrap leading-relaxed text-foreground/90">
+                                                {question.modelAnswer}
+                                              </p>
+                                            </div>
+                                          )}
+                                        </div>
+                                      ) : (
+                                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                                          <span className="text-foreground">
+                                            Selected:{' '}
+                                            <strong>
+                                              {chosenLetter}
+                                              {chosenText ? ` — ${chosenText}` : ''}
+                                            </strong>
                                           </span>
-                                        )}
-                                      </div>
+                                          {question && (
+                                            <span className="text-muted-foreground">
+                                              Answer Key: {keyRightLetter}
+                                            </span>
+                                          )}
+                                        </div>
+                                      )}
                                       {qTelemetry && (
                                         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
                                           <span className="inline-flex items-center gap-1">
@@ -3430,18 +3471,26 @@ export function QuizAccountModal({
 
                                     <span
                                       className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-white ${
-                                        attempt.isCorrect
-                                          ? 'bg-emerald-600'
-                                          : 'bg-rose-600'
+                                        isPendingWritten
+                                          ? 'bg-amber-600'
+                                          : attempt.isCorrect
+                                            ? 'bg-emerald-600'
+                                            : 'bg-rose-600'
                                       }`}
                                     >
-                                      {attempt.isCorrect ? (
+                                      {isPendingWritten ? (
+                                        <PenLine className="h-3 w-3" />
+                                      ) : attempt.isCorrect ? (
                                         <Check className="h-3 w-3" />
                                       ) : (
                                         <X className="h-3 w-3" />
                                       )}
                                       <span>
-                                        {attempt.isCorrect ? 'Marked Correct' : 'Marked Wrong'}
+                                        {isPendingWritten
+                                          ? 'Pending Review'
+                                          : attempt.isCorrect
+                                            ? 'Marked Correct'
+                                            : 'Marked Wrong'}
                                       </span>
                                     </span>
                                   </div>

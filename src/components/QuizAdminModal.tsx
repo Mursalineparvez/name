@@ -20,6 +20,8 @@ import {
 import type {
   Discipline,
   OlympiadCategory,
+  QuizQuestion,
+  QuizQuestionType,
   QuizTrack,
 } from '../data/bdjsoData';
 import {
@@ -115,6 +117,7 @@ export function QuizAdminModal({
   permissions,
   settings,
   customQuestions,
+  builtInQuestions = [],
   builtInQuestionCount,
   onClose,
   onOpenUsersTab,
@@ -126,6 +129,7 @@ export function QuizAdminModal({
   permissions: StaffPermissions;
   settings: QuizSettingsRecord;
   customQuestions: CustomQuizQuestionRecord[];
+  builtInQuestions?: QuizQuestion[];
   builtInQuestionCount: number;
   onClose: () => void;
   onOpenUsersTab: () => void;
@@ -153,6 +157,7 @@ export function QuizAdminModal({
   const [qCategory, setQCategory] = useState<OlympiadCategory>('Junior');
   const [qDiscipline, setQDiscipline] = useState<Discipline>('Physics');
   const [qYearTag, setQYearTag] = useState('Staff · BdJSO 2026');
+  const [qType, setQType] = useState<QuizQuestionType>('mcq');
   const [qPrompt, setQPrompt] = useState('');
   const [qOptions, setQOptions] = useState<[string, string, string, string]>([
     '',
@@ -161,12 +166,17 @@ export function QuizAdminModal({
     '',
   ]);
   const [qCorrectIndex, setQCorrectIndex] = useState(0);
+  const [qModelAnswer, setQModelAnswer] = useState('');
   const [qExplanation, setQExplanation] = useState('');
   const [savingQuestion, setSavingQuestion] = useState(false);
   const [questionSuccess, setQuestionSuccess] = useState('');
   const [questionError, setQuestionError] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [filterCategory, setFilterCategory] = useState<'All' | OlympiadCategory>('All');
+  const [filterTrack, setFilterTrack] = useState<'All' | QuizTrack>('All');
+  const [filterSource, setFilterSource] = useState<'all' | 'custom' | 'builtin'>('all');
+  const [filterType, setFilterType] = useState<'all' | QuizQuestionType>('all');
 
   // Roles management state (Admin Only)
   const [staffMembers, setStaffMembers] = useState<StaffMemberRecord[]>([]);
@@ -248,9 +258,11 @@ export function QuizAdminModal({
     setQCategory('Junior');
     setQDiscipline('Physics');
     setQYearTag('Staff · BdJSO 2026');
+    setQType('mcq');
     setQPrompt('');
     setQOptions(['', '', '', '']);
     setQCorrectIndex(0);
+    setQModelAnswer('');
     setQExplanation('');
   }
 
@@ -260,9 +272,11 @@ export function QuizAdminModal({
     setQCategory(q.category);
     setQDiscipline(q.discipline);
     setQYearTag(q.yearTag);
+    setQType(q.questionType === 'written' ? 'written' : 'mcq');
     setQPrompt(q.prompt);
     setQOptions([q.options[0], q.options[1], q.options[2], q.options[3]]);
     setQCorrectIndex(q.correctIndex);
+    setQModelAnswer(q.modelAnswer ?? '');
     setQExplanation(q.explanation);
     setQuestionError('');
     setQuestionSuccess('');
@@ -319,9 +333,11 @@ export function QuizAdminModal({
         category: qCategory,
         discipline: qDiscipline,
         yearTag: qYearTag,
+        questionType: qType,
         prompt: qPrompt,
         options: qOptions,
         correctIndex: qCorrectIndex,
+        modelAnswer: qType === 'written' ? qModelAnswer : undefined,
         explanation: qExplanation,
       });
       setQuestionSuccess(
@@ -950,6 +966,37 @@ export function QuizAdminModal({
                   </div>
                 </div>
 
+                {/* Question Format Toggle (MCQ vs Written) */}
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-semibold text-foreground">
+                    Question Type / প্রশ্নের ধরন
+                  </div>
+                  <div className="inline-flex rounded-xl border border-border bg-background p-1">
+                    <button
+                      type="button"
+                      onClick={() => setQType('mcq')}
+                      className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        qType === 'mcq'
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      MCQ (Multiple Choice)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQType('written')}
+                      className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        qType === 'written'
+                          ? 'bg-amber-600 text-white'
+                          : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      Written (লিখিত প্রশ্ন)
+                    </button>
+                  </div>
+                </div>
+
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-foreground">
                     Question Prompt <span className="text-rose-500">*</span>
@@ -965,59 +1012,81 @@ export function QuizAdminModal({
                     className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
                   />
                   <p className="mt-1 text-[11px] text-muted-foreground">
-                    Tip: Separate Bangla &amp; English lines in the prompt, and use{' '}
-                    <code className="font-mono text-foreground">Bangla / English</code>{' '}
-                    in options &amp; explanations so participants see their chosen registration language automatically.
+                    Tip: Separate Bangla &amp; English lines so participants automatically see their chosen registration language.
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="text-[11px] font-semibold text-foreground">
-                    Answer Options (Select the radio button for the right answer)
+                {qType === 'mcq' ? (
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-semibold text-foreground">
+                      Answer Options (Select the radio button for the right answer)
+                    </div>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {[0, 1, 2, 3].map((idx) => (
+                        <div
+                          key={idx}
+                          className={`flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${
+                            qCorrectIndex === idx
+                              ? 'border-emerald-500/60 bg-emerald-500/8'
+                              : 'border-border bg-background'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="adminCorrectOption"
+                            checked={qCorrectIndex === idx}
+                            onChange={() => setQCorrectIndex(idx)}
+                            aria-label={`Mark option ${String.fromCharCode(65 + idx)} as correct`}
+                            className="h-4 w-4 cursor-pointer accent-emerald-600"
+                          />
+                          <span className="font-mono text-xs font-bold text-muted-foreground">
+                            {String.fromCharCode(65 + idx)}
+                          </span>
+                          <input
+                            type="text"
+                            required
+                            maxLength={300}
+                            value={qOptions[idx]}
+                            onChange={(e) => {
+                              const next: [string, string, string, string] = [
+                                qOptions[0],
+                                qOptions[1],
+                                qOptions[2],
+                                qOptions[3],
+                              ];
+                              next[idx] = e.target.value;
+                              setQOptions(next);
+                            }}
+                            placeholder={`Option ${String.fromCharCode(65 + idx)}`}
+                            className="w-full bg-transparent text-xs text-foreground focus:outline-none sm:text-sm"
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {[0, 1, 2, 3].map((idx) => (
-                      <div
-                        key={idx}
-                        className={`flex items-center gap-2 rounded-xl border px-3 py-2 transition-colors ${
-                          qCorrectIndex === idx
-                            ? 'border-emerald-500/60 bg-emerald-500/8'
-                            : 'border-border bg-background'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="adminCorrectOption"
-                          checked={qCorrectIndex === idx}
-                          onChange={() => setQCorrectIndex(idx)}
-                          aria-label={`Mark option ${String.fromCharCode(65 + idx)} as correct`}
-                          className="h-4 w-4 cursor-pointer accent-emerald-600"
-                        />
-                        <span className="font-mono text-xs font-bold text-muted-foreground">
-                          {String.fromCharCode(65 + idx)}
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          maxLength={300}
-                          value={qOptions[idx]}
-                          onChange={(e) => {
-                            const next: [string, string, string, string] = [
-                              qOptions[0],
-                              qOptions[1],
-                              qOptions[2],
-                              qOptions[3],
-                            ];
-                            next[idx] = e.target.value;
-                            setQOptions(next);
-                          }}
-                          placeholder={`Option ${String.fromCharCode(65 + idx)}`}
-                          className="w-full bg-transparent text-xs text-foreground focus:outline-none sm:text-sm"
-                        />
-                      </div>
-                    ))}
+                ) : (
+                  <div className="space-y-2 rounded-2xl border border-amber-500/35 bg-amber-500/6 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-[11px] font-semibold text-foreground">
+                        Reference / Model Answer (নমুনা উত্তর — Staff grading &amp; post-approval view)
+                      </label>
+                      <span className="font-mono text-[10px] text-muted-foreground">
+                        {qModelAnswer.length}/2000
+                      </span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      maxLength={2000}
+                      value={qModelAnswer}
+                      onChange={(e) => setQModelAnswer(e.target.value)}
+                      placeholder="Write the expected/model written answer (separate Bangla & English lines if bilingual). Participants won't see this until results are approved."
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-amber-500 focus:outline-none sm:text-sm"
+                    />
+                    <p className="text-[11px] text-muted-foreground">
+                      Participants will type and submit a written answer (up to 3,000 characters), which stays Pending until Admin, Manager, or Moderator grades it.
+                    </p>
                   </div>
-                </div>
+                )}
 
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-foreground">
@@ -1051,93 +1120,223 @@ export function QuizAdminModal({
                 </div>
               </form>
 
-              {/* Custom Questions List */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-display text-sm font-bold text-foreground">
-                    Staff-Added Questions ({customQuestions.length})
-                  </h4>
-                </div>
+              {/* Full Category Question Bank Browser (Custom + Built-in) */}
+              {(() => {
+                const customIdSet = new Set(customQuestions.map((q) => q.id));
+                const combinedQuestions: (QuizQuestion & { isCustom: boolean })[] = [
+                  ...customQuestions.map((q) => ({ ...q, isCustom: true })),
+                  ...builtInQuestions
+                    .filter((q) => !customIdSet.has(q.id))
+                    .map((q) => ({ ...q, isCustom: false })),
+                ];
+                const filteredBank = combinedQuestions.filter((q) => {
+                  const matchCat =
+                    filterCategory === 'All' || q.category === filterCategory;
+                  const matchTrack =
+                    filterTrack === 'All' || q.track === filterTrack;
+                  const matchSource =
+                    filterSource === 'all' ||
+                    (filterSource === 'custom' && q.isCustom) ||
+                    (filterSource === 'builtin' && !q.isCustom);
+                  const qIsWritten = q.questionType === 'written';
+                  const matchType =
+                    filterType === 'all' ||
+                    (filterType === 'written' && qIsWritten) ||
+                    (filterType === 'mcq' && !qIsWritten);
+                  return matchCat && matchTrack && matchSource && matchType;
+                });
 
-                {customQuestions.length === 0 ? (
-                  <div className="rounded-2xl border border-border bg-card p-6 text-center text-xs text-muted-foreground">
-                    No custom questions added yet. Use the form above to add new
-                    Weekly or Monthly questions.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {customQuestions.map((q) => (
-                      <div
-                        key={q.id}
-                        className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-start"
-                      >
-                        <div className="min-w-0 flex-1 space-y-1.5">
-                          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                            <span className="text-primary">{q.track}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{q.category}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{q.discipline}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{q.yearTag}</span>
-                          </div>
-                          <p className="text-xs font-semibold leading-snug text-foreground sm:text-sm">
-                            {q.prompt}
-                          </p>
-                          <p className="text-[11px] text-emerald-700 dark:text-emerald-400">
-                            Correct: {String.fromCharCode(65 + q.correctIndex)} —{' '}
-                            {q.options[q.correctIndex]}
-                          </p>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => startEditQuestion(q)}
-                            className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-3 py-1 text-[11px] font-semibold text-foreground hover:border-primary/40"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                            <span>Edit</span>
-                          </button>
-
-                          {confirmDeleteId === q.id ? (
-                            <div className="flex items-center gap-1.5">
+                return (
+                  <div className="space-y-3">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <h4 className="font-display text-sm font-bold text-foreground">
+                        All Category Questions ({filteredBank.length} / {combinedQuestions.length})
+                      </h4>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <div
+                          className="flex flex-wrap items-center gap-0.5 rounded-lg bg-muted/70 p-0.5"
+                          role="group"
+                          aria-label="Filter questions by category"
+                        >
+                          {(['All', 'Primary', 'Junior', 'Secondary'] as const).map(
+                            (cat) => (
                               <button
+                                key={cat}
                                 type="button"
-                                disabled={deletingId === q.id}
-                                onClick={() => void handleDeleteQuestion(q.id)}
-                                className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white disabled:opacity-50"
+                                onClick={() => setFilterCategory(cat)}
+                                className={`cursor-pointer rounded-md px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                                  filterCategory === cat
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
                               >
-                                {deletingId === q.id ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  'Delete'
-                                )}
+                                {cat}
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground"
-                              >
-                                No
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(q.id)}
-                              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-400"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              <span>Remove</span>
-                            </button>
+                            ),
                           )}
                         </div>
+                        <select
+                          aria-label="Filter questions by track"
+                          value={filterTrack}
+                          onChange={(e) =>
+                            setFilterTrack(e.target.value as 'All' | QuizTrack)
+                          }
+                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-semibold text-foreground focus:border-primary focus:outline-none"
+                        >
+                          <option value="All">All Tracks</option>
+                          <option value="weekly">Weekly</option>
+                          <option value="monthly">Monthly</option>
+                        </select>
+                        <select
+                          aria-label="Filter questions by source"
+                          value={filterSource}
+                          onChange={(e) =>
+                            setFilterSource(
+                              e.target.value as 'all' | 'custom' | 'builtin',
+                            )
+                          }
+                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-semibold text-foreground focus:border-primary focus:outline-none"
+                        >
+                          <option value="all">Custom + Built-in</option>
+                          <option value="custom">Staff-Added ({customQuestions.length})</option>
+                          <option value="builtin">Built-in ({builtInQuestions.length})</option>
+                        </select>
+                        <select
+                          aria-label="Filter questions by type"
+                          value={filterType}
+                          onChange={(e) =>
+                            setFilterType(
+                              e.target.value as 'all' | QuizQuestionType,
+                            )
+                          }
+                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-semibold text-foreground focus:border-primary focus:outline-none"
+                        >
+                          <option value="all">MCQ + Written</option>
+                          <option value="mcq">MCQ Only</option>
+                          <option value="written">Written Only</option>
+                        </select>
                       </div>
-                    ))}
+                    </div>
+
+                    {filteredBank.length === 0 ? (
+                      <div className="rounded-2xl border border-border bg-card p-6 text-center text-xs text-muted-foreground">
+                        No questions match the selected category and track filters.
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {filteredBank.map((q) => {
+                          const customRef = q.isCustom
+                            ? customQuestions.find((c) => c.id === q.id)
+                            : undefined;
+                          return (
+                            <div
+                              key={q.id}
+                              className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-start"
+                            >
+                              <div className="min-w-0 flex-1 space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                  <span className="text-primary">{q.track}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="text-foreground">{q.category}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{q.discipline}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span
+                                    className={
+                                      q.questionType === 'written'
+                                        ? 'rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300'
+                                        : 'rounded bg-muted px-1.5 py-0.5 text-muted-foreground'
+                                    }
+                                  >
+                                    {q.questionType === 'written' ? 'Written' : 'MCQ'}
+                                  </span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>{q.yearTag}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span
+                                    className={
+                                      q.isCustom
+                                        ? 'text-indigo-600 dark:text-indigo-400'
+                                        : 'text-muted-foreground'
+                                    }
+                                  >
+                                    {q.isCustom ? 'Staff-Added' : 'Built-in'}
+                                  </span>
+                                </div>
+                                <p className="whitespace-pre-line text-xs font-semibold leading-snug text-foreground sm:text-sm">
+                                  {q.prompt}
+                                </p>
+                                {q.questionType === 'written' ? (
+                                  <p className="whitespace-pre-line text-[11px] text-amber-700 dark:text-amber-300">
+                                    Model Answer:{' '}
+                                    {q.modelAnswer
+                                      ? q.modelAnswer.slice(0, 220) +
+                                        (q.modelAnswer.length > 220 ? '…' : '')
+                                      : 'Manual staff grading (no model answer set)'}
+                                  </p>
+                                ) : (
+                                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                                    Correct: {String.fromCharCode(65 + q.correctIndex)} —{' '}
+                                    {q.options[q.correctIndex]}
+                                  </p>
+                                )}
+                              </div>
+
+                              {customRef && (
+                                <div className="flex shrink-0 items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => startEditQuestion(customRef)}
+                                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-3 py-1 text-[11px] font-semibold text-foreground hover:border-primary/40"
+                                  >
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                    <span>Edit</span>
+                                  </button>
+
+                                  {confirmDeleteId === customRef.id ? (
+                                    <div className="flex items-center gap-1.5">
+                                      <button
+                                        type="button"
+                                        disabled={deletingId === customRef.id}
+                                        onClick={() =>
+                                          void handleDeleteQuestion(customRef.id)
+                                        }
+                                        className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white disabled:opacity-50"
+                                      >
+                                        {deletingId === customRef.id ? (
+                                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                        ) : (
+                                          'Delete'
+                                        )}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteId(null)}
+                                        className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                                      >
+                                        No
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteId(customRef.id)}
+                                      className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-400"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                      <span>Remove</span>
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                );
+              })()}
             </div>
           )}
 
