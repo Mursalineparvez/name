@@ -717,6 +717,18 @@ export function QuizArena({
   const participantUnsubRef = useRef<(() => void) | null>(null);
   const lastAttemptSyncUpdatedAtRef = useRef(0);
   const submittingQuestionIdRef = useRef<string | null>(null);
+  const autoAdvanceTimerRef = useRef<number | null>(null);
+
+  const cancelAutoAdvance = useCallback(() => {
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => cancelAutoAdvance();
+  }, [cancelAutoAdvance]);
 
   useEffect(() => {
     const unsubSettings = subscribeQuizSettings((next) => {
@@ -946,6 +958,10 @@ export function QuizArena({
       : isQuizStaff && staffLanguagePreview !== 'auto'
         ? staffLanguagePreview
         : participant?.questionLanguage ?? 'Bangla';
+
+  useEffect(() => {
+    cancelAutoAdvance();
+  }, [currentIndex, track, subject, effectiveLevel, cancelAutoAdvance]);
 
   useEffect(() => {
     if (isUnlocked) {
@@ -1224,6 +1240,25 @@ export function QuizArena({
               }
             : prev,
         );
+
+        let nextIdx = -1;
+        for (let i = currentIndex + 1; i < filteredQuestions.length; i += 1) {
+          if (nextAnswered[filteredQuestions[i].id] === undefined) {
+            nextIdx = i;
+            break;
+          }
+        }
+        if (nextIdx === -1 && currentIndex < filteredQuestions.length - 1) {
+          nextIdx = currentIndex + 1;
+        }
+        if (nextIdx !== -1) {
+          cancelAutoAdvance();
+          const advanceDelay = canRevealAnswers ? 900 : 450;
+          autoAdvanceTimerRef.current = window.setTimeout(() => {
+            autoAdvanceTimerRef.current = null;
+            setCurrentIndex(nextIdx);
+          }, advanceDelay);
+        }
       } catch {
         setAnsweredIds(prevAnswered);
         setAttemptCorrectMap(prevCorrectMap);
@@ -1239,6 +1274,10 @@ export function QuizArena({
       answeredIds,
       attemptCorrectMap,
       authUser,
+      canRevealAnswers,
+      cancelAutoAdvance,
+      currentIndex,
+      filteredQuestions,
       isAnswered,
       isQuizStaff,
       isTimeExpired,
@@ -1351,6 +1390,25 @@ export function QuizArena({
           : prev,
       );
       setWrittenDraft('');
+
+      let nextIdx = -1;
+      for (let i = currentIndex + 1; i < filteredQuestions.length; i += 1) {
+        if (nextAnswered[filteredQuestions[i].id] === undefined) {
+          nextIdx = i;
+          break;
+        }
+      }
+      if (nextIdx === -1 && currentIndex < filteredQuestions.length - 1) {
+        nextIdx = currentIndex + 1;
+      }
+      if (nextIdx !== -1) {
+        cancelAutoAdvance();
+        const advanceDelay = canRevealAnswers ? 900 : 450;
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          autoAdvanceTimerRef.current = null;
+          setCurrentIndex(nextIdx);
+        }, advanceDelay);
+      }
     } catch {
       setAnsweredIds(prevAnswered);
       setAttemptCorrectMap(prevCorrectMap);
@@ -1369,6 +1427,10 @@ export function QuizArena({
     attemptReviewStatusMap,
     attemptWrittenMap,
     authUser,
+    canRevealAnswers,
+    cancelAutoAdvance,
+    currentIndex,
+    filteredQuestions,
     isAnswered,
     isQuizStaff,
     isTimeExpired,
