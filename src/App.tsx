@@ -40,7 +40,6 @@ import {
 } from './components/ResultsAndIjsoSections';
 import { SearchPaletteModal } from './components/SearchPaletteModal';
 import { SponsorsSection } from './components/SponsorsSection';
-import { UserPortalSection } from './components/UserPortalSection';
 import type { PageRoute } from './data/bdjsoData';
 import {
   DEFAULT_HERO_BANNER_CONFIG,
@@ -65,7 +64,6 @@ const VALID_ROUTES: PageRoute[] = [
   'events',
   'preparation',
   'quiz-arena',
-  'portal',
   'blog',
   'executives',
   'result',
@@ -75,7 +73,15 @@ const VALID_ROUTES: PageRoute[] = [
   'contact',
 ];
 
+function isPortalHash(): boolean {
+  const raw = window.location.hash.replace('#', '');
+  return raw === 'portal' || raw.startsWith('portal/');
+}
+
 function readRouteFromHash(): PageRoute {
+  if (isPortalHash()) {
+    return 'quiz-arena';
+  }
   const raw = window.location.hash.replace('#', '');
   const base = raw.split('/')[0] as PageRoute;
   return VALID_ROUTES.includes(base) ? base : 'home';
@@ -84,6 +90,9 @@ function readRouteFromHash(): PageRoute {
 export default function App() {
   const [activeRoute, setActiveRoute] = useState<PageRoute>(() =>
     readRouteFromHash(),
+  );
+  const [quizPortalNonce, setQuizPortalNonce] = useState<number>(() =>
+    isPortalHash() ? 1 : 0,
   );
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => {
@@ -225,6 +234,12 @@ export default function App() {
 
   useEffect(() => {
     function handleHashChange() {
+      if (isPortalHash()) {
+        setActiveRoute('quiz-arena');
+        setQuizPortalNonce((n) => n + 1);
+        window.history.replaceState(null, '', '#quiz-arena');
+        return;
+      }
       setActiveRoute(readRouteFromHash());
     }
     window.addEventListener('hashchange', handleHashChange);
@@ -243,17 +258,17 @@ export default function App() {
   }, []);
 
   function navigateTo(route: PageRoute, sectionId?: string) {
+    if (route === 'portal') {
+      setActiveRoute('quiz-arena');
+      setActiveSection(null);
+      setQuizPortalNonce((n) => n + 1);
+      window.location.hash = 'quiz-arena';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setActiveRoute(route);
     setActiveSection(sectionId ?? null);
-    if (
-      route === 'portal' &&
-      quizParticipant &&
-      hasCompleteQuizParticipantProfile(quizParticipant)
-    ) {
-      window.location.hash = `portal/${quizParticipant.username}`;
-    } else {
-      window.location.hash = route;
-    }
+    window.location.hash = route;
 
     if (sectionId) {
       setTimeout(() => {
@@ -418,24 +433,8 @@ export default function App() {
               )}
 
               {activeRoute === 'quiz-arena' && (
-                <QuizArena onOpenPortal={() => navigateTo('portal')} />
-              )}
-
-              {activeRoute === 'portal' && (
-                <UserPortalSection
-                  authUser={authUser}
-                  participant={quizParticipant}
-                  accountLoading={quizAccountLoading}
-                  staffPermissions={staffPermissions}
-                  onAuthUserChanged={setAuthUser}
-                  onParticipantUpdated={(saved, signed) => {
-                    if (signed) {
-                      setAuthUser(signed);
-                    }
-                    setQuizAccountLoading(false);
-                    setQuizParticipant(saved);
-                    handleSaveRecord(quizParticipantToRegistrationRecord(saved));
-                  }}
+                <QuizArena
+                  openPortalNonce={quizPortalNonce}
                   onNavigate={navigateTo}
                 />
               )}
@@ -522,7 +521,8 @@ export default function App() {
             handleSaveRecord(quizParticipantToRegistrationRecord(saved));
             if (!wasComplete) {
               setRegisterOpen(false);
-              navigateTo('portal');
+              setQuizPortalNonce((n) => n + 1);
+              navigateTo('quiz-arena');
             }
           }}
           onOpenQuizArena={() => {
@@ -531,7 +531,8 @@ export default function App() {
           }}
           onOpenPortal={() => {
             setRegisterOpen(false);
-            navigateTo('portal');
+            setQuizPortalNonce((n) => n + 1);
+            navigateTo('quiz-arena');
           }}
           onOpenPayment={() => {
             setRegisterOpen(false);

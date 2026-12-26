@@ -16,10 +16,11 @@ export function FadeInUp({
 }: FadeInSectionProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.5, delay, ease: EASE_OUT_EXPO }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: 0.45, delay, ease: EASE_OUT_EXPO }}
+      style={{ willChange: 'transform, opacity' }}
       className={className}
     >
       {children}
@@ -38,7 +39,7 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 'some' }}
       variants={{
         hidden: {},
         visible: {
@@ -111,12 +112,12 @@ export function WordRotateHeading({
   className?: string;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const inView = useInView(ref, { once: true, amount: 'some' });
 
   return (
     <h2
       ref={ref}
-      style={{ perspective: '800px' }}
+      style={{ perspective: '800px', WebkitPerspective: '800px' }}
       className={`font-display text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.25rem] ${className}`}
     >
       {words.map((word, idx) => {
@@ -125,16 +126,21 @@ export function WordRotateHeading({
         return (
           <motion.span
             key={`${word}-${idx}`}
-            initial={{ opacity: 0, y: 24, rotateX: -60 }}
+            initial={{ opacity: 0, y: 20, rotateX: -50 }}
             animate={
               inView
                 ? { opacity: 1, y: 0, rotateX: 0 }
-                : { opacity: 0, y: 24, rotateX: -60 }
+                : { opacity: 0, y: 20, rotateX: -50 }
             }
             transition={{
-              duration: 0.55,
-              delay: idx * 0.08,
+              duration: 0.5,
+              delay: idx * 0.07,
               ease: EASE_OUT_EXPO,
+            }}
+            style={{
+              WebkitBackfaceVisibility: 'hidden',
+              backfaceVisibility: 'hidden',
+              transformStyle: 'preserve-3d',
             }}
             className={`mr-[0.26em] inline-block origin-bottom ${
               isGradient ? 'text-gradient' : ''
@@ -158,7 +164,7 @@ export function OdometerValue({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.5 });
+  const inView = useInView(ref, { once: true, amount: 'some' });
 
   return (
     <span
@@ -185,10 +191,11 @@ export function OdometerValue({
               initial={{ y: '0%' }}
               animate={inView ? { y: `-${digit * 10}%` } : { y: '0%' }}
               transition={{
-                duration: 0.9,
-                delay: i * 0.06,
+                duration: 0.85,
+                delay: i * 0.055,
                 ease: EASE_OUT_EXPO,
               }}
+              style={{ willChange: 'transform' }}
               className="flex flex-col items-center"
             >
               {DIGITS.map((d) => (

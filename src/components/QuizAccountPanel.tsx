@@ -1962,7 +1962,7 @@ export function QuizAccountModal({
   open: boolean;
   initialTab: AccountModalTab;
   user: User;
-  participant: QuizParticipantRecord;
+  participant: QuizParticipantRecord | null;
   isAdmin?: boolean;
   staffPermissions?: StaffPermissions;
   allQuestions?: QuizQuestion[];
@@ -2029,21 +2029,23 @@ export function QuizAccountModal({
   const [sendingMail, setSendingMail] = useState(false);
   const [mailStatus, setMailStatus] = useState('');
   const [mailError, setMailError] = useState('');
+  const [confirmRowDeleteUid, setConfirmRowDeleteUid] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
-      setTab(initialTab);
+      setTab(!participant && canUseStaffTab ? 'admin' : initialTab);
       setSelectedAdminUser(null);
       setStaffDetailView('overview');
       setBulkMailOpen(false);
       setAdminError('');
       setAdminNotice('');
       setConfirmSendMail(false);
+      setConfirmRowDeleteUid(null);
       setMailStatus('');
       setMailError('');
       setGmailToken(getCachedGmailAccessToken());
     }
-  }, [open, initialTab]);
+  }, [open, initialTab, participant, canUseStaffTab]);
 
   useEffect(() => {
     if (!open || !canUseStaffTab || tab !== 'admin') return;
@@ -2368,7 +2370,7 @@ export function QuizAccountModal({
     );
     setScoreAttemptedDraft(String(updated.totalAttempted));
     setScoreCorrectDraft(String(updated.totalCorrect));
-    if (updated.uid === participant.uid) {
+    if (participant && updated.uid === participant.uid) {
       onParticipantUpdated(updated);
     }
   }
@@ -2400,6 +2402,8 @@ export function QuizAccountModal({
       await deleteQuizParticipantByAdmin(target.uid);
       setAdminUsers((prev) => prev.filter((item) => item.uid !== target.uid));
       setSelectedAdminUser(null);
+      setConfirmRowDeleteUid(null);
+      setAdminNotice(`Removed ${target.name} (#${target.username}) from the participants database.`);
     } catch (err) {
       setAdminError(extractReadableError(err));
     } finally {
@@ -2712,8 +2716,10 @@ export function QuizAccountModal({
                   : tab === 'admin' && bulkMailOpen
                     ? 'Email Filtered Participants'
                     : tab === 'admin'
-                      ? 'Quiz Participants Directory'
-                      : `${participant.name} | ${participant.username}`}
+                      ? 'All Participants & Registrations'
+                      : participant
+                        ? `${participant.name} | ${participant.username}`
+                        : 'Admin Directory'}
               </h3>
               <span className="text-xs font-medium text-muted-foreground">
                 {tab === 'edit'
@@ -2728,39 +2734,43 @@ export function QuizAccountModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedAdminUser(null);
-                setBulkMailOpen(false);
-                setTab('profile');
-              }}
-              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                tab === 'profile'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'border border-border bg-background text-foreground hover:border-primary/40'
-              }`}
-            >
-              <UserIcon className="h-3.5 w-3.5" />
-              <span>Profile</span>
-            </button>
+            {participant && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedAdminUser(null);
+                    setBulkMailOpen(false);
+                    setTab('profile');
+                  }}
+                  className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    tab === 'profile'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'border border-border bg-background text-foreground hover:border-primary/40'
+                  }`}
+                >
+                  <UserIcon className="h-3.5 w-3.5" />
+                  <span>Profile</span>
+                </button>
 
-            <button
-              type="button"
-              disabled={participant.status === 'blocked'}
-              onClick={() => {
-                setBulkMailOpen(false);
-                setTab('edit');
-              }}
-              className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                tab === 'edit'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'border border-border bg-background text-foreground hover:border-primary/40'
-              }`}
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              <span>Edit</span>
-            </button>
+                <button
+                  type="button"
+                  disabled={participant.status === 'blocked'}
+                  onClick={() => {
+                    setBulkMailOpen(false);
+                    setTab('edit');
+                  }}
+                  className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                    tab === 'edit'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'border border-border bg-background text-foreground hover:border-primary/40'
+                  }`}
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                  <span>Edit</span>
+                </button>
+              </>
+            )}
 
             {canUseStaffTab && (
               <button
@@ -2807,7 +2817,7 @@ export function QuizAccountModal({
 
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6">
-          {tab === 'profile' && (
+          {tab === 'profile' && participant && (
             <div className="space-y-4">
               {participant.status === 'blocked' && (
                 <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-600 dark:text-rose-400">
@@ -2869,7 +2879,7 @@ export function QuizAccountModal({
             </div>
           )}
 
-          {tab === 'edit' && (
+          {tab === 'edit' && participant && (
             <ParticipantProfileForm
               user={user}
               initialRecord={participant}
@@ -3726,7 +3736,7 @@ export function QuizAccountModal({
                             className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
                           >
                             <Download className="h-3.5 w-3.5" />
-                            <span>Export Full CSV</span>
+                            <span>Download All List (CSV)</span>
                           </button>
                         )}
                         {canManageInfoAndMail && filteredUsers.length > 0 && (
@@ -3991,37 +4001,80 @@ export function QuizAccountModal({
                                 </td>
                                 <td className="px-4 py-3 text-right whitespace-nowrap">
                                   <div className="flex flex-col items-end gap-1.5">
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setStaffDetailView('overview');
-                                        setSelectedAdminUser(item);
-                                      }}
-                                      className="cursor-pointer rounded-lg bg-primary px-3 py-1.5 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
-                                    >
-                                      Full Details
-                                    </button>
-                                    {canManageInfoAndMail && (
-                                      <div className="flex items-center gap-1">
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            setSelectedAdminUser(item);
-                                            setStaffDetailView('edit-info');
-                                          }}
-                                          className="cursor-pointer rounded border border-border px-2 py-0.5 text-[10px] font-semibold text-foreground hover:border-primary/40"
-                                        >
-                                          Fix
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() => openSingleMailComposer(item)}
-                                          className="cursor-pointer rounded border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 hover:bg-indigo-500/10 dark:text-indigo-400"
-                                        >
-                                          Mail
-                                        </button>
-                                      </div>
-                                    )}
+                                    <div className="flex items-center gap-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setStaffDetailView('overview');
+                                          setSelectedAdminUser(item);
+                                        }}
+                                        className="cursor-pointer rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
+                                      >
+                                        View
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedAdminUser(item);
+                                          setStaffDetailView('grading');
+                                        }}
+                                        className="cursor-pointer rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
+                                      >
+                                        Mark
+                                      </button>
+                                    </div>
+                                    <div className="flex flex-wrap items-center justify-end gap-1">
+                                      {canManageInfoAndMail && (
+                                        <>
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setSelectedAdminUser(item);
+                                              setStaffDetailView('edit-info');
+                                            }}
+                                            className="cursor-pointer rounded border border-border px-2 py-0.5 text-[10px] font-semibold text-foreground hover:border-primary/40"
+                                          >
+                                            Edit
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => openSingleMailComposer(item)}
+                                            className="cursor-pointer rounded border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 hover:bg-indigo-500/10 dark:text-indigo-400"
+                                          >
+                                            Mail
+                                          </button>
+                                        </>
+                                      )}
+                                      {canDeleteUsers &&
+                                        (confirmRowDeleteUid === item.uid ? (
+                                          <span className="inline-flex items-center gap-1 rounded border border-rose-500/45 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                                            <span>Remove?</span>
+                                            <button
+                                              type="button"
+                                              disabled={busyUid === item.uid}
+                                              onClick={() => void handleAdminDelete(item)}
+                                              className="cursor-pointer font-bold underline disabled:opacity-50"
+                                            >
+                                              {busyUid === item.uid ? '...' : 'Yes'}
+                                            </button>
+                                            <button
+                                              type="button"
+                                              onClick={() => setConfirmRowDeleteUid(null)}
+                                              className="cursor-pointer text-muted-foreground hover:text-foreground"
+                                            >
+                                              No
+                                            </button>
+                                          </span>
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            onClick={() => setConfirmRowDeleteUid(item.uid)}
+                                            className="cursor-pointer rounded border border-rose-500/35 px-2 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
+                                          >
+                                            Remove
+                                          </button>
+                                        ))}
+                                    </div>
                                   </div>
                                 </td>
                               </tr>

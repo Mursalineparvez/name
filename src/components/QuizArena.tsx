@@ -43,6 +43,7 @@ import {
   QUIZ_QUESTIONS,
   type Discipline,
   type OlympiadCategory,
+  type PageRoute,
   type QuestionLanguage,
   type QuizQuestion,
   type QuizTrack,
@@ -81,6 +82,7 @@ import {
   type AccountModalTab,
 } from './QuizAccountPanel';
 import { QuizAdminModal, type QuizAdminTab } from './QuizAdminModal';
+import { UserPortalSection } from './UserPortalSection';
 
 type SubjectFilter = 'All' | Discipline;
 type LevelFilter = 'All' | OlympiadCategory;
@@ -743,13 +745,18 @@ export function QuizArena({
   presetTrack = 'weekly',
   presetCategory = 'All',
   presetNonce = 0,
+  openPortalNonce = 0,
   onOpenPortal,
+  onNavigate,
 }: {
   presetTrack?: QuizTrack;
   presetCategory?: LevelFilter;
   presetNonce?: number;
+  openPortalNonce?: number;
   onOpenPortal?: () => void;
+  onNavigate?: (route: PageRoute, sectionId?: string) => void;
 }) {
+  const [arenaTab, setArenaTab] = useState<'quiz' | 'portal'>('quiz');
   const [track, setTrack] = useState<QuizTrack>(presetTrack);
   const [subject, setSubject] = useState<SubjectFilter>('All');
   const [level, setLevel] = useState<LevelFilter>(presetCategory);
@@ -882,6 +889,7 @@ export function QuizArena({
 
       setAuthUser(user);
       if (!user) {
+        setArenaTab('quiz');
         setParticipant(null);
         setStaffPermissions(getPermissionsForRole(null));
         setLevel('All');
@@ -1042,8 +1050,15 @@ export function QuizArena({
       setLevel(presetCategory);
       setSubject('All');
       setCurrentIndex(0);
+      setArenaTab('quiz');
     }
   }, [presetNonce, presetTrack, presetCategory]);
+
+  useEffect(() => {
+    if (openPortalNonce > 0) {
+      setArenaTab('portal');
+    }
+  }, [openPortalNonce]);
 
   const isQuizStaff = staffPermissions.isQuizStaff;
   const staffRoleLabel =
@@ -1947,6 +1962,78 @@ export function QuizArena({
           </div>
         </div>
 
+        {/* Internal Quiz / Portal Switcher (keeps Personal Portal inside the Quiz page) */}
+        {!accountLoading && isUnlocked && participant && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-2 shadow-xs">
+            <div className="flex items-center gap-1" role="tablist" aria-label="Quiz page view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={arenaTab === 'quiz'}
+                onClick={() => setArenaTab('quiz')}
+                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  arenaTab === 'quiz'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                }`}
+              >
+                <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Quiz Arena</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={arenaTab === 'portal'}
+                onClick={() => setArenaTab('portal')}
+                className={`inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  arenaTab === 'portal'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                }`}
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>My Portal &amp; Profile</span>
+              </button>
+            </div>
+            <div className="hidden items-center gap-2 px-3 font-mono text-[11px] text-muted-foreground sm:flex">
+              <span className="font-bold text-primary">#{participant.username}</span>
+              <span aria-hidden="true">·</span>
+              <span>{participant.category}</span>
+              <span aria-hidden="true">·</span>
+              <span>{participant.questionLanguage}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Embedded Personal Portal View inside Quiz Page */}
+        {!accountLoading && isUnlocked && participant && arenaTab === 'portal' ? (
+          <UserPortalSection
+            embedded
+            authUser={authUser}
+            participant={participant}
+            accountLoading={accountLoading}
+            staffPermissions={staffPermissions}
+            onBackToQuiz={() => setArenaTab('quiz')}
+            onAuthUserChanged={(signed) => setAuthUser(signed)}
+            onParticipantUpdated={(saved, signed) => {
+              if (signed) {
+                setAuthUser(signed);
+              }
+              setParticipant(saved);
+              if (presetNonce === 0) {
+                setLevel(isQuizStaff ? 'All' : saved.category);
+              }
+            }}
+            onNavigate={(route, sectionId) => {
+              if (route === 'quiz-arena') {
+                setArenaTab('quiz');
+                return;
+              }
+              onNavigate?.(route, sectionId);
+            }}
+          />
+        ) : (
+        <>
         {/* Staff-Only Quick Bar when Admin/Manager/Moderator has no participant profile yet */}
         {!accountLoading && isQuizStaff && (!isUnlocked || !participant) && (
           <div className="mt-6 flex flex-col justify-between gap-4 rounded-3xl border border-primary/35 bg-card p-5 shadow-xs lg:flex-row lg:items-center">
@@ -2000,6 +2087,17 @@ export function QuizArena({
                   </button>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalTab('admin');
+                  setModalOpen(true);
+                }}
+                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 whitespace-nowrap"
+              >
+                <Users className="h-3.5 w-3.5" />
+                <span>All Participants</span>
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -2106,16 +2204,17 @@ export function QuizArena({
 
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    {onOpenPortal && (
-                      <button
-                        type="button"
-                        onClick={onOpenPortal}
-                        className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground whitespace-nowrap"
-                      >
-                        <LayoutDashboard className="h-3.5 w-3.5" />
-                        <span>My Portal</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setArenaTab('portal');
+                        onOpenPortal?.();
+                      }}
+                      className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground whitespace-nowrap"
+                    >
+                      <LayoutDashboard className="h-3.5 w-3.5" />
+                      <span>My Portal</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -2148,7 +2247,7 @@ export function QuizArena({
                           className="inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 whitespace-nowrap"
                         >
                           <Users className="h-3.5 w-3.5" />
-                          <span>Users</span>
+                          <span>All Participants</span>
                         </button>
                         {staffPermissions.isAdmin && (
                           <button
@@ -3570,9 +3669,11 @@ export function QuizArena({
             </div>
           </div>
         )}
+        </>
+        )}
       </div>
 
-      {authUser && participant && (
+      {authUser && (participant || isQuizStaff) && (
         <QuizAccountModal
           open={modalOpen}
           initialTab={modalTab}
@@ -3684,12 +3785,8 @@ export function QuizArena({
                 justRegisteredRef.current = !wasComplete;
                 setAuthPromptOpen(false);
                 if (!wasComplete) {
-                  if (onOpenPortal) {
-                    onOpenPortal();
-                  } else {
-                    setModalTab('profile');
-                    setModalOpen(true);
-                  }
+                  setArenaTab('portal');
+                  onOpenPortal?.();
                 }
                 window.setTimeout(() => {
                   justRegisteredRef.current = false;

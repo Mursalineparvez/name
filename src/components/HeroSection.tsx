@@ -174,20 +174,20 @@ export function HeroSection({
 
         <div
           aria-hidden="true"
-          className="day-only animate-aurora absolute -left-24 top-1/4 h-[28rem] w-[28rem] rounded-full bg-primary/12 blur-[120px]"
+          className="day-only animate-aurora absolute -left-24 top-1/4 h-[20rem] w-[20rem] rounded-full bg-primary/12 blur-[56px] md:h-[28rem] md:w-[28rem] md:blur-[120px]"
         />
         <div
           aria-hidden="true"
-          className="day-only animate-aurora absolute bottom-0 right-1/4 h-[24rem] w-[24rem] rounded-full bg-secondary/14 blur-[110px]"
+          className="day-only animate-aurora absolute bottom-0 right-1/4 h-[18rem] w-[18rem] rounded-full bg-secondary/14 blur-[52px] md:h-[24rem] md:w-[24rem] md:blur-[110px]"
         />
 
         <div
           aria-hidden="true"
-          className="night-only animate-aurora absolute -left-24 top-1/4 h-[30rem] w-[30rem] rounded-full bg-primary/20 blur-[130px]"
+          className="night-only animate-aurora absolute -left-24 top-1/4 h-[22rem] w-[22rem] rounded-full bg-primary/20 blur-[60px] md:h-[30rem] md:w-[30rem] md:blur-[130px]"
         />
         <div
           aria-hidden="true"
-          className="night-only animate-aurora absolute bottom-0 right-1/4 h-[24rem] w-[24rem] rounded-full bg-secondary/16 blur-[130px]"
+          className="night-only animate-aurora absolute bottom-0 right-1/4 h-[18rem] w-[18rem] rounded-full bg-secondary/16 blur-[56px] md:h-[24rem] md:w-[24rem] md:blur-[130px]"
         />
         <span
           aria-hidden="true"

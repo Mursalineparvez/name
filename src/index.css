@@ -109,10 +109,18 @@
 }
 
 .glass {
-  background-color: hsl(var(--card) / 0.84);
+  background-color: hsl(var(--card) / 0.86);
   border: 1px solid hsl(var(--foreground) / 0.09);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
   backdrop-filter: blur(18px) saturate(145%);
+}
+
+@media (max-width: 767px) {
+  .glass {
+    background-color: hsl(var(--card) / 0.9);
+    -webkit-backdrop-filter: blur(10px) saturate(125%);
+    backdrop-filter: blur(10px) saturate(125%);
+  }
 }
 
 .glow-border {
@@ -208,106 +216,107 @@
 
 @keyframes kenburns {
   0% {
-    transform: scale(1.12);
+    transform: translate3d(0, 0, 0) scale(1.12);
   }
   100% {
-    transform: scale(1.02);
+    transform: translate3d(0, 0, 0) scale(1.02);
   }
 }
 
 @keyframes rise {
   0% {
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(28px);
+    transform: translate3d(0, 22px, 0);
   }
   100% {
     opacity: 1;
-    filter: none;
-    transform: none;
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes aurora-drift {
   0%, 100% {
-    transform: translate(0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   33% {
-    transform: translate(4%, -6%) scale(1.08);
+    transform: translate3d(4%, -6%, 0) scale(1.08);
   }
   66% {
-    transform: translate(-5%, 4%) scale(0.95);
+    transform: translate3d(-5%, 4%, 0) scale(0.95);
   }
 }
 
 @keyframes twinkle {
   0%, 100% {
     opacity: 0.25;
-    transform: scale(0.8);
+    transform: scale3d(0.8, 0.8, 1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.15);
+    transform: scale3d(1.15, 1.15, 1);
   }
 }
 
 @keyframes scan-sweep {
   0%, 70% {
     opacity: 0;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
   75% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translateY(400%);
+    transform: translate3d(0, 400%, 0);
   }
 }
 
 @keyframes shimmer-sweep {
   0% {
-    transform: translateX(-100%);
+    transform: translate3d(-100%, 0, 0);
   }
   100% {
-    transform: translateX(100%);
+    transform: translate3d(100%, 0, 0);
   }
 }
 
 @keyframes shooting-star {
   0% {
     opacity: 0;
-    transform: translate(0) rotate(-35deg) scaleX(0.2);
+    transform: translate3d(0, 0, 0) rotate(-35deg) scaleX(0.2);
   }
   10% {
     opacity: 1;
-    transform: translate(-120px, 84px) rotate(-35deg) scaleX(1);
+    transform: translate3d(-120px, 84px, 0) rotate(-35deg) scaleX(1);
   }
   25%, 100% {
     opacity: 0;
-    transform: translate(-480px, 336px) rotate(-35deg) scaleX(0.2);
+    transform: translate3d(-480px, 336px, 0) rotate(-35deg) scaleX(0.2);
   }
 }
 
 @keyframes marquee-move {
   from {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
   to {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .animate-kenburns {
   animation: kenburns 14s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
 }
 
 .animate-rise {
-  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .animate-aurora {
   animation: aurora-drift 18s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-twinkle {
@@ -320,10 +329,12 @@
 
 .animate-shimmer {
   animation: shimmer-sweep 1.5s infinite linear;
+  will-change: transform;
 }
 
 .animate-marquee {
   animation: marquee-move 180s linear infinite;
+  will-change: transform;
 }
 
 .animate-marquee:hover {

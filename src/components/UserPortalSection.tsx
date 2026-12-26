@@ -102,6 +102,8 @@ export function UserPortalSection({
   participant,
   accountLoading = false,
   staffPermissions,
+  embedded = false,
+  onBackToQuiz,
   onAuthUserChanged,
   onParticipantUpdated,
   onNavigate,
@@ -110,6 +112,8 @@ export function UserPortalSection({
   participant: QuizParticipantRecord | null;
   accountLoading?: boolean;
   staffPermissions: StaffPermissions;
+  embedded?: boolean;
+  onBackToQuiz?: () => void;
   onAuthUserChanged: (user: User | null) => void;
   onParticipantUpdated: (
     saved: QuizParticipantRecord,
@@ -139,9 +143,9 @@ export function UserPortalSection({
     };
   }, []);
 
-  // Give every signed-in registered user their own individual #portal/<id> URL
+  // Give every signed-in registered user their own individual #portal/<id> URL only when standalone
   useEffect(() => {
-    if (!authUser || !participant || !isComplete) return;
+    if (embedded || !authUser || !participant || !isComplete) return;
     const expectedHash = `#portal/${participant.username}`;
     if (
       window.location.hash.startsWith('#portal') &&
@@ -149,7 +153,7 @@ export function UserPortalSection({
     ) {
       window.history.replaceState(null, '', expectedHash);
     }
-  }, [authUser, participant, isComplete]);
+  }, [embedded, authUser, participant, isComplete]);
 
   useEffect(() => {
     if (!authUser || !participant || !isComplete) {
@@ -321,15 +325,25 @@ export function UserPortalSection({
           ? 'Moderator'
           : 'Participant';
 
-  return (
-    <section
-      id="user-portal"
-      className="relative border-b border-border bg-background py-8 sm:py-12 lg:py-14"
-    >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <SectionEyebrow number="PORTAL" label="Personal Dashboard" />
+  const innerContent = (
+    <>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <SectionEyebrow number="PORTAL" label="Personal Dashboard" />
+          {embedded ? (
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {authUser && participant && isComplete ? (
+                <>
+                  {participant.name}&rsquo;s{' '}
+                  <span className="text-gradient">Personal Portal</span>
+                </>
+              ) : (
+                <>
+                  Participant <span className="text-gradient">Portal</span>
+                </>
+              )}
+            </h2>
+          ) : (
             <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
               {authUser && participant && isComplete ? (
                 <>
@@ -342,24 +356,27 @@ export function UserPortalSection({
                 </>
               )}
             </h1>
-          </div>
-
-          {authUser && participant && isComplete && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary/35 bg-primary/8 px-3 py-1.5 font-mono text-xs font-bold text-primary">
-                <span>#portal/{participant.username}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => onNavigate('quiz-arena')}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Go to Quiz Arena</span>
-              </button>
-            </div>
           )}
         </div>
+
+        {authUser && participant && isComplete && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary/35 bg-primary/8 px-3 py-1.5 font-mono text-xs font-bold text-primary">
+              <span>#{participant.username}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                onBackToQuiz ? onBackToQuiz() : onNavigate('quiz-arena')
+              }
+              className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{embedded ? 'Back to Quiz' : 'Go to Quiz Arena'}</span>
+            </button>
+          </div>
+        )}
+      </div>
 
         {accountLoading ? (
           <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-3xl border border-border bg-card p-10 text-sm text-muted-foreground">
@@ -461,7 +478,7 @@ export function UserPortalSection({
                       className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95"
                     >
                       <Users className="h-3.5 w-3.5" />
-                      <span>Staff Directory</span>
+                      <span>All Participants</span>
                     </button>
                   )}
                   <button
@@ -888,22 +905,43 @@ export function UserPortalSection({
             )}
           </div>
         )}
-      </div>
+    </>
+  );
 
-      {authUser && participant && staffPermissions.isQuizStaff && (
-        <QuizAccountModal
-          open={staffDirectoryOpen}
-          initialTab="admin"
-          user={authUser}
-          participant={participant}
-          staffPermissions={staffPermissions}
-          allQuestions={allQuestions}
-          resultsPublished={quizSettings.resultsPublished}
-          adminGlobalComment={quizSettings.adminComment}
-          onClose={() => setStaffDirectoryOpen(false)}
-          onParticipantUpdated={(next) => onParticipantUpdated(next)}
-        />
-      )}
+  const staffModal =
+    authUser && participant && staffPermissions.isQuizStaff ? (
+      <QuizAccountModal
+        open={staffDirectoryOpen}
+        initialTab="admin"
+        user={authUser}
+        participant={participant}
+        staffPermissions={staffPermissions}
+        allQuestions={allQuestions}
+        resultsPublished={quizSettings.resultsPublished}
+        adminGlobalComment={quizSettings.adminComment}
+        onClose={() => setStaffDirectoryOpen(false)}
+        onParticipantUpdated={(next) => onParticipantUpdated(next)}
+      />
+    ) : null;
+
+  if (embedded) {
+    return (
+      <div id="user-portal" className="mt-6">
+        {innerContent}
+        {staffModal}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      id="user-portal"
+      className="relative border-b border-border bg-background py-8 sm:py-12 lg:py-14"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {innerContent}
+      </div>
+      {staffModal}
     </section>
   );
 }

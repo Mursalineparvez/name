@@ -52,9 +52,23 @@ const StageContext = createContext<EnqueueTask | null>(null);
 function prefersReducedMotion(): boolean {
   return (
     typeof window !== 'undefined' &&
-    (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      window.matchMedia('(max-width: 767px), (pointer: coarse)').matches)
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
+}
+
+function isMobileOrTouch(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
+  );
+}
+
+const MOBILE_ACCENT_COLORS = ['#34d399', '#a3e635', '#4ade80', '#2dd4bf'];
+let mobileAccentCursor = 0;
+function nextMobileAccent(): string {
+  const color = MOBILE_ACCENT_COLORS[mobileAccentCursor % MOBILE_ACCENT_COLORS.length];
+  mobileAccentCursor += 1;
+  return color;
 }
 
 function waitMs(ms: number) {
@@ -381,7 +395,7 @@ export function WriteText({
     const caretEl = caretRef.current;
     const rootEl = rootRef.current;
 
-    if (!enqueue || !typedEl || !ghostEl || !caretEl || !rootEl || prefersReducedMotion()) {
+    if (!typedEl || !ghostEl || !caretEl || !rootEl || prefersReducedMotion()) {
       return;
     }
 
@@ -389,6 +403,94 @@ export function WriteText({
       typedEl.textContent = text;
       ghostEl.textContent = '';
     };
+
+    const mobileMode = isMobileOrTouch() || !enqueue;
+    if (mobileMode) {
+      typedEl.textContent = '';
+      ghostEl.textContent = text;
+
+      let alive = true;
+      let startedRun = false;
+      let rafId = 0;
+      let fallbackTimer: number | undefined;
+
+      const runMobileType = () => {
+        if (!alive || startedRun) return;
+        startedRun = true;
+        if (fallbackTimer !== undefined) {
+          window.clearTimeout(fallbackTimer);
+          fallbackTimer = undefined;
+        }
+        const totalDuration = immediate
+          ? Math.min(700, Math.max(260, 8 * text.length))
+          : Math.min(1200, Math.max(480, text.length * Math.min(msPerChar, 18)));
+        const started = performance.now();
+        const tick = (now: number) => {
+          if (!alive) return;
+          const progress = Math.min(1, (now - started) / totalDuration);
+          const count = Math.ceil(text.length * progress);
+          typedEl.textContent = text.slice(0, count);
+          ghostEl.textContent = text.slice(count);
+          if (progress < 1) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            restore();
+          }
+        };
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const isAlreadyVisible = () => {
+        const rect = rootEl.getBoundingClientRect();
+        return rect.top < window.innerHeight * 0.98 && rect.bottom > 0;
+      };
+
+      if (immediate || isAlreadyVisible()) {
+        runMobileType();
+        return () => {
+          alive = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          restore();
+        };
+      }
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry?.isIntersecting) {
+            observer.disconnect();
+            runMobileType();
+          }
+        },
+        { threshold: 0.01, rootMargin: '0px 0px -2% 0px' },
+      );
+      observer.observe(rootEl);
+
+      // Guarantee text never remains hidden if user jumps past it quickly
+      const onScrollCheck = () => {
+        if (startedRun || !alive) return;
+        const rect = rootEl.getBoundingClientRect();
+        if (rect.top < window.innerHeight) {
+          observer.disconnect();
+          runMobileType();
+        }
+      };
+      window.addEventListener('scroll', onScrollCheck, { passive: true });
+      fallbackTimer = window.setTimeout(() => {
+        if (alive && !startedRun && rootEl.getBoundingClientRect().bottom <= window.innerHeight * 1.15) {
+          observer.disconnect();
+          runMobileType();
+        }
+      }, 1600);
+
+      return () => {
+        alive = false;
+        observer.disconnect();
+        window.removeEventListener('scroll', onScrollCheck);
+        if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+        if (rafId) cancelAnimationFrame(rafId);
+        restore();
+      };
+    }
 
     typedEl.textContent = '';
     ghostEl.textContent = text;
@@ -503,8 +605,108 @@ export function SelectItem({
   useEffect(() => {
     const contentEl = contentRef.current as HTMLElement | null;
     const wrapperEl = wrapperRef.current;
-    if (!enqueue || !contentEl || !wrapperEl || prefersReducedMotion()) {
+    if (!contentEl || !wrapperEl || prefersReducedMotion()) {
       return;
+    }
+
+    const mobileMode = isMobileOrTouch() || !enqueue;
+    if (mobileMode) {
+      let alive = true;
+      let triggered = false;
+      let frameCleanupTimer: number | undefined;
+
+      const clearMobileStyles = () => {
+        contentEl.style.opacity = '';
+        contentEl.style.transform = '';
+        contentEl.style.willChange = '';
+      };
+
+      const box0 = wrapperEl.getBoundingClientRect();
+      const alreadyInView = immediate || (box0.top < window.innerHeight * 0.98 && box0.bottom > 0);
+
+      if (!alreadyInView) {
+        contentEl.style.opacity = '0';
+        contentEl.style.transform = 'translate3d(0, 18px, 0) scale(0.96)';
+        contentEl.style.willChange = 'transform, opacity';
+      }
+
+      const runMobileReveal = async () => {
+        if (!alive || triggered) return;
+        triggered = true;
+        const rect = wrapperEl.getBoundingClientRect();
+        if (rect.bottom < 0) {
+          clearMobileStyles();
+          return;
+        }
+        const accent = nextMobileAccent();
+        const drawDuration = 0.42;
+        setSelectionFrame({
+          duration: drawDuration,
+          color: accent,
+          leaving: false,
+        });
+        try {
+          await animateScope(
+            contentEl,
+            {
+              opacity: [alreadyInView ? 0.35 : 0, 1],
+              y: [alreadyInView ? 10 : 18, 0],
+              scale: [0.96, 1],
+            },
+            { duration: drawDuration, ease: GUCC_EASE },
+          );
+          clearMobileStyles();
+          if (alive) {
+            setSelectionFrame((prev) => prev && { ...prev, leaving: true });
+            frameCleanupTimer = window.setTimeout(
+              () => alive && setSelectionFrame(null),
+              220,
+            );
+          }
+        } catch {
+          clearMobileStyles();
+          if (alive) setSelectionFrame(null);
+        }
+      };
+
+      if (alreadyInView) {
+        runMobileReveal();
+        return () => {
+          alive = false;
+          if (frameCleanupTimer !== undefined) window.clearTimeout(frameCleanupTimer);
+          clearMobileStyles();
+        };
+      }
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry?.isIntersecting) {
+            observer.disconnect();
+            runMobileReveal();
+          }
+        },
+        { threshold: 0.01, rootMargin: '0px 0px -2% 0px' },
+      );
+      observer.observe(wrapperEl);
+
+      // Guarantee tall mobile cards never stay stuck invisible on fast scrolls
+      const onScrollCheck = () => {
+        if (triggered || !alive) return;
+        const rect = wrapperEl.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 1.02) {
+          observer.disconnect();
+          runMobileReveal();
+        }
+      };
+      window.addEventListener('scroll', onScrollCheck, { passive: true });
+
+      return () => {
+        alive = false;
+        observer.disconnect();
+        window.removeEventListener('scroll', onScrollCheck);
+        if (frameCleanupTimer !== undefined) window.clearTimeout(frameCleanupTimer);
+        clearMobileStyles();
+      };
     }
 
     const hiddenClip = 'inset(0% 100% 100% 0%)';
@@ -672,6 +874,15 @@ export function SectionThread({ children }: { children: ReactNode }) {
 
   return (
     <div ref={ref} className="relative">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2.5px] bg-border/25 xl:hidden print:hidden"
+      >
+        <motion.span
+          className="block h-full w-full origin-left bg-gradient-to-r from-primary via-bright to-secondary shadow-[0_0_8px] shadow-bright/50"
+          style={{ scaleX: scrollYProgress }}
+        />
+      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-[19px] top-0 z-10 hidden w-0.5 bg-border/60 xl:block"

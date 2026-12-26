@@ -12,7 +12,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BDJSO_MEDIA, type PageRoute } from '../data/bdjsoData';
 
 interface NavbarProps {
@@ -37,7 +37,6 @@ const MENU_ITEMS: MenuItem[] = [
   { id: 'announcement', label: 'Announcement', route: 'events' },
   { id: 'preparation', label: 'Preparation', route: 'preparation' },
   { id: 'quiz', label: 'Quiz', route: 'quiz-arena' },
-  { id: 'portal', label: 'Portal', route: 'portal' },
   { id: 'executive', label: 'Executive', route: 'executives' },
   { id: 'result', label: 'Result', route: 'result' },
   { id: 'blog', label: 'Blog', route: 'blog' },
@@ -235,48 +234,55 @@ export function Navbar({
       </div>
 
       {/* Floating Glass Mobile Menu */}
-      {mobileMenuOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -8, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.18 }}
-          className="pointer-events-auto glass glow-border mx-auto mt-2 max-h-[75dvh] max-w-7xl overflow-y-auto rounded-2xl p-3 shadow-2xl lg:hidden"
-        >
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {MENU_ITEMS.map((item) => {
-              const active = isItemActive(item);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleMenuClick(item)}
-                  className={`flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors active:scale-[0.98] ${
-                    active
-                      ? 'bg-primary/14 font-semibold text-primary ring-1 ring-primary/30'
-                      : 'bg-card/45 text-foreground/85 hover:bg-muted/70 hover:text-foreground'
-                  }`}
-                >
-                  <span className="truncate">{item.label}</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
-                </button>
-              );
-            })}
-          </div>
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            key="mobile-menu-drawer"
+            initial={{ opacity: 0, y: -10, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto glass glow-border mx-auto mt-2 max-h-[75dvh] max-w-7xl overflow-y-auto rounded-2xl p-3 shadow-2xl lg:hidden"
+          >
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {MENU_ITEMS.map((item, idx) => {
+                const active = isItemActive(item);
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, delay: Math.min(idx * 0.025, 0.18) }}
+                    onClick={() => handleMenuClick(item)}
+                    className={`flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition-colors active:scale-[0.98] ${
+                      active
+                        ? 'bg-primary/14 font-semibold text-primary ring-1 ring-primary/30'
+                        : 'bg-card/45 text-foreground/85 hover:bg-muted/70 hover:text-foreground'
+                    }`}
+                  >
+                    <span className="truncate">{item.label}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                  </motion.button>
+                );
+              })}
+            </div>
 
-          <div className="mt-2.5 border-t border-border/70 pt-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onNavigate('contact');
-              }}
-              className="flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 py-2 text-xs font-semibold text-foreground active:scale-[0.98]"
-            >
-              <span>Contact Desk</span>
-            </button>
-          </div>
-        </motion.div>
-      )}
+            <div className="mt-2.5 border-t border-border/70 pt-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate('contact');
+                }}
+                className="flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-card/70 px-3 py-2 text-xs font-semibold text-foreground active:scale-[0.98]"
+              >
+                <span>Contact Desk</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
 
       {/* Mobile Thumb-Zone Bottom Navigation Bar (<= 15% aggregate sticky budget) */}
@@ -306,9 +312,11 @@ export function Navbar({
                 }`}
               >
                 {active && (
-                  <span
+                  <motion.span
+                    layoutId="mobile-dock-active-indicator"
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                     aria-hidden="true"
-                    className="absolute top-0 h-[2px] w-7 rounded-full bg-primary"
+                    className="absolute top-0 h-[2px] w-7 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary)/0.6)]"
                   />
                 )}
                 <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 1.9} />
