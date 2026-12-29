@@ -377,6 +377,7 @@ export default function App() {
                     heroConfig={heroConfig}
                     isRegistrationActive={isRegistrationActive}
                     onOpenBannerAdmin={() => setBannerAdminOpen(true)}
+                    canManageBanner={canManageBanner}
                   />
                   <JourneyStatsStrip onNavigate={navigateTo} />
                   <SectionThread>

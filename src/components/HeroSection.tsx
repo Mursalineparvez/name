@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   CalendarClock,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  SlidersHorizontal,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BDJSO_MEDIA, type PageRoute } from '../data/bdjsoData';
 import {
   DEFAULT_HERO_BANNER_CONFIG,
@@ -22,6 +23,7 @@ interface HeroSectionProps {
   heroConfig?: HeroBannerConfig;
   isRegistrationActive?: boolean;
   onOpenBannerAdmin?: () => void;
+  canManageBanner?: boolean;
 }
 
 const VALID_PAGE_ROUTES: PageRoute[] = [
@@ -102,12 +104,17 @@ interface HeroSlide {
 }
 
 export function HeroSection({
+  onOpenRegister,
   onNavigate,
+  hasRegistration = false,
   heroConfig = DEFAULT_HERO_BANNER_CONFIG,
   isRegistrationActive = false,
+  onOpenBannerAdmin,
+  canManageBanner = false,
 }: HeroSectionProps) {
   const [slideIdx, setSlideIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const touchStartXRef = useRef<number | null>(null);
 
   const slides: HeroSlide[] = [
     {
@@ -140,15 +147,17 @@ export function HeroSection({
     },
   ];
 
-  const activeSlide = slides[slideIdx % slides.length] ?? slides[0];
+  const totalSlides = slides.length;
+  const activeIndex = slideIdx % totalSlides;
+  const activeSlide = slides[activeIndex] ?? slides[0];
 
   useEffect(() => {
     if (isPaused) return;
     const timer = window.setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % slides.length);
+      setSlideIdx((prev) => (prev + 1) % totalSlides);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [isPaused, slides.length]);
+  }, [isPaused, totalSlides]);
 
   const regDeadlineText = heroConfig.registrationEndsAt
     ? new Date(heroConfig.registrationEndsAt).toLocaleString(undefined, {
@@ -166,8 +175,16 @@ export function HeroSection({
     ? (activeSlide.target as PageRoute)
     : 'ijso';
 
+  function goPrevSlide() {
+    setSlideIdx((prev) => (prev - 1 + totalSlides) % totalSlides);
+  }
+
+  function goNextSlide() {
+    setSlideIdx((prev) => (prev + 1) % totalSlides);
+  }
+
   return (
-    <section className="relative -mt-16 flex items-center overflow-hidden border-b border-border bg-background pt-16 lg:min-h-[72svh]">
+    <section className="relative -mt-16 flex items-center overflow-hidden border-b border-border bg-background pt-16 lg:min-h-[76svh]">
       {/* Architectural Grid & Atmospheric Light */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="bg-grid absolute inset-0 opacity-65" />
@@ -210,80 +227,123 @@ export function HeroSection({
         ))}
       </div>
 
-      {/* Main Content: Mobile/Tablet = Cover Top + Text Below | Desktop (lg+) = Compact Slim Left + Large Enlarged Cover Right */}
-      <div className="relative z-10 mx-auto w-full max-w-[1460px] px-3.5 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
-        <div className="grid items-center gap-5 sm:gap-6 lg:grid-cols-[310px_minmax(0,1fr)] lg:items-stretch lg:gap-7 xl:grid-cols-[345px_minmax(0,1fr)] xl:gap-8">
-          {/* TEXT BLOCK: Below on small screens (order-2), Compact & Slim Left on desktop (lg:order-1) */}
-          <div className="order-2 flex min-w-0 flex-col justify-between lg:order-1 lg:py-0.5">
-            <div className="shrink-0">
-              {/* Single Actionable Notice Banner */}
+      {/* Balanced Editorial Hero Split: Mobile = Banner Top + Crisp Headline/CTAs Below | Desktop (lg+) = 42% Editorial Left + 58% Flagship Banner Right */}
+      <div className="relative z-10 mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
+        <div className="grid items-center gap-6 sm:gap-8 lg:grid-cols-[minmax(360px,42%)_minmax(0,1fr)] lg:gap-9 xl:grid-cols-[minmax(420px,42%)_minmax(0,1fr)] xl:gap-12">
+          {/* EDITORIAL & ACTION COLUMN */}
+          <div className="order-2 flex min-w-0 flex-col justify-center lg:order-1">
+            <div className="animate-rise flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <button
                 type="button"
                 onClick={() => onNavigate('result')}
-                className="animate-rise group inline-flex min-h-[34px] max-w-full cursor-pointer items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-3.5 py-1.5 text-left text-[11.5px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/60 hover:bg-primary/15 sm:text-xs"
+                className="group inline-flex cursor-pointer items-center gap-2 text-left text-xs font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-[13px]"
               >
-                <span className="h-2 w-2 shrink-0 rounded-full bg-primary shadow-[0_0_8px_hsl(var(--primary))]" />
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
                   Result Live
                 </span>
                 <span className="text-border" aria-hidden="true">
                   ·
                 </span>
-                <span className="truncate font-semibold">
+                <span className="underline-offset-4 group-hover:underline">
                   12th BdJSO 2026 Winners
                 </span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
               </button>
+
+              {canManageBanner && onOpenBannerAdmin && (
+                <>
+                  <span className="text-border" aria-hidden="true">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onOpenBannerAdmin}
+                    className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    <SlidersHorizontal className="h-3 w-3" />
+                    <span>Edit Banner</span>
+                  </button>
+                </>
+              )}
             </div>
 
-            <div className="mt-2.5 lg:my-auto lg:py-2">
-              <h1 className="animate-rise whitespace-nowrap font-display text-[clamp(0.84rem,3.8vw,1.9rem)] font-extrabold leading-[1.12] tracking-[-0.03em] text-foreground [animation-delay:0.08s] lg:whitespace-normal lg:text-[2.15rem] lg:leading-[1.06] xl:text-[2.45rem] xl:leading-[1.05]">
-                <span className="inline text-foreground lg:block">
-                  Bangladesh
-                </span>{' '}
-                <span className="text-gradient inline pb-0.5 font-black tracking-[-0.03em] lg:mt-1 lg:block lg:pb-0">
-                  Junior Science
-                </span>{' '}
-                <span className="text-gradient inline pb-0.5 font-black tracking-[-0.03em] lg:mt-0.5 lg:block lg:pb-0">
-                  Olympiad
-                </span>{' '}
-                <span className="inline font-extrabold tracking-[-0.025em] text-foreground/90 lg:mt-1 lg:block lg:text-[0.82em]">
-                  (BdJSO)
-                </span>
-              </h1>
+            <h1 className="animate-rise text-balance mt-3 font-display text-[1.75rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground [animation-delay:0.06s] sm:text-4xl lg:text-[2.5rem] xl:text-[2.9rem]">
+              <span>Bangladesh </span>
+              <span className="text-gradient font-black">
+                Junior Science Olympiad
+              </span>{' '}
+              <span className="font-extrabold text-foreground/90">(BdJSO)</span>
+            </h1>
 
-              <p className="animate-rise mt-3 w-full max-w-none border-l-[3px] border-primary/65 pl-3.5 text-[13.5px] leading-[1.64] text-muted-foreground [animation-delay:0.16s] sm:mt-3.5 sm:pl-4 sm:text-[14px] lg:text-[13px] lg:leading-[1.6] xl:text-[13.5px] xl:leading-[1.62] lg:text-pretty">
-                Bangladesh’s premier junior science competition since 2015 —
-                jointly organized by{' '}
-                <strong className="font-semibold text-foreground">
-                  Society for the Popularization of Science, Bangladesh (SPSB)
-                </strong>{' '}
-                and{' '}
-                <strong className="font-semibold text-foreground">
-                  Bangladesh Freedom Foundation (BFF)
-                </strong>
-                . Open free across all 64 districts, it prepares young minds in
-                Physics, Chemistry, and Biology for the{' '}
-                <strong className="font-semibold text-foreground">
-                  International Junior Science Olympiad (IJSO)
-                </strong>
-                , winning 48 medals so far.
-              </p>
+            <p className="animate-rise mt-3.5 max-w-[54ch] text-[14px] leading-[1.65] text-muted-foreground [animation-delay:0.12s] sm:mt-4 sm:text-[15px]">
+              Bangladesh&apos;s premier junior science competition since 2015 —
+              jointly organized by{' '}
+              <strong className="font-semibold text-foreground">
+                Society for the Popularization of Science, Bangladesh (SPSB)
+              </strong>{' '}
+              and{' '}
+              <strong className="font-semibold text-foreground">
+                Bangladesh Freedom Foundation (BFF)
+              </strong>
+              . Open free across all 64 districts in Physics, Chemistry, and
+              Biology toward the{' '}
+              <strong className="font-semibold text-foreground">
+                International Junior Science Olympiad (IJSO)
+              </strong>
+              , winning 48 medals so far.
+            </p>
+
+            {/* Primary & Secondary Action Row */}
+            <div className="animate-rise mt-5 flex flex-wrap items-center gap-3 [animation-delay:0.18s] sm:mt-6">
+              {isRegistrationActive && onOpenRegister ? (
+                <button
+                  type="button"
+                  onClick={onOpenRegister}
+                  className="group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                >
+                  <span>
+                    {hasRegistration
+                      ? 'My Registration & Profile'
+                      : heroConfig.registrationButtonLabel}
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                </button>
+              ) : (
+                <FallbackActionButton
+                  label={heroConfig.fallbackButtonLabel}
+                  target={heroConfig.fallbackButtonTarget}
+                  onNavigate={onNavigate}
+                  className="group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:opacity-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                />
+              )}
+
+              <button
+                type="button"
+                onClick={() => onNavigate('quiz-arena')}
+                className="group inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span>Practice Quiz Arena</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+              </button>
             </div>
 
-            {/* Clean Bottom Anchor aligned with Cover Showcase Caption Footer */}
-            <div className="mt-3.5 flex shrink-0 items-center justify-between gap-3 border-t border-border/80 pt-3 lg:mt-0">
-              <div className="flex items-center gap-2 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-[11px]">
+            {/* Clean Editorial Metadata Strip */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/80 pt-3.5 sm:mt-6">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span>64 Districts</span>
                 <span aria-hidden="true" className="text-border">
                   ·
                 </span>
                 <span className="text-primary">Free Entry</span>
+                <span aria-hidden="true" className="text-border">
+                  ·
+                </span>
+                <span>48 IJSO Medals</span>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('preparation')}
-                className="group inline-flex cursor-pointer items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-foreground transition-colors hover:text-primary sm:text-[11px]"
+                className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap font-mono text-[11px] font-bold uppercase tracking-wider text-foreground transition-colors hover:text-primary"
               >
                 <span>Prep Hub</span>
                 <ArrowRight className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5" />
@@ -291,88 +351,124 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* COVER SHOWCASE: Top on small screens (order-1), Large & Wide Right on desktop (lg:order-2) */}
+          {/* FLAGSHIP BANNER SHOWCASE STAGE */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.985, y: 14 }}
+            initial={{ opacity: 0, scale: 0.988, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
+            onTouchStart={(e) => {
+              setIsPaused(true);
+              touchStartXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              const startX = touchStartXRef.current;
+              const endX = e.changedTouches[0]?.clientX;
+              touchStartXRef.current = null;
+              setIsPaused(false);
+              if (startX === null || endX === undefined) return;
+              const delta = endX - startX;
+              if (Math.abs(delta) > 42) {
+                if (delta < 0) goNextSlide();
+                else goPrevSlide();
+              }
+            }}
             className="order-1 min-w-0 lg:order-2"
           >
-            <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_24px_64px_-24px_rgba(16,66,46,0.2)] dark:shadow-[0_24px_64px_-24px_rgba(0,0,0,0.7)] sm:rounded-3xl">
+            <div className="overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_20px_56px_-22px_rgba(16,66,46,0.22)] dark:shadow-[0_24px_64px_-24px_rgba(0,0,0,0.72)] sm:rounded-3xl">
               {/* Showcase Visual Stage */}
-              <div className="relative aspect-[16/8.2] w-full flex-1 overflow-hidden bg-card sm:aspect-[16/7.6] lg:aspect-[16/7.4]">
-                {slideHasExternalLink ? (
-                  <a
-                    href={activeSlide.target}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block h-full w-full"
+              <div
+                className={`relative aspect-[16/8.6] w-full overflow-hidden sm:aspect-[16/8.2] lg:aspect-[16/8.5] ${
+                  activeSlide.fit === 'contain'
+                    ? 'bg-[#fafcf8]'
+                    : 'bg-neutral-950'
+                }`}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeSlide.id}
+                    initial={{ opacity: 0, scale: 1.012 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full w-full"
                   >
-                    <GuccImage
-                      key={activeSlide.id}
-                      src={activeSlide.imageUrl}
-                      fallbackSrc={activeSlide.fallbackImage}
-                      alt={activeSlide.title}
-                      wrapperClassName="h-full w-full"
-                      className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
-                        activeSlide.fit === 'cover'
-                          ? 'object-cover object-center'
-                          : 'object-contain'
-                      }`}
-                    />
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(slideRouteLink)}
-                    className="block h-full w-full cursor-pointer text-left"
-                  >
-                    <GuccImage
-                      key={activeSlide.id}
-                      src={activeSlide.imageUrl}
-                      fallbackSrc={activeSlide.fallbackImage}
-                      alt={activeSlide.title}
-                      wrapperClassName="h-full w-full"
-                      className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
-                        activeSlide.fit === 'cover'
-                          ? 'object-cover object-center'
-                          : 'object-contain'
-                      }`}
-                    />
-                  </button>
+                    {slideHasExternalLink ? (
+                      <a
+                        href={activeSlide.target}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`block h-full w-full ${
+                          activeSlide.fit === 'contain' ? 'p-1.5 sm:p-2.5' : ''
+                        }`}
+                      >
+                        <GuccImage
+                          src={activeSlide.imageUrl}
+                          fallbackSrc={activeSlide.fallbackImage}
+                          alt={activeSlide.title}
+                          wrapperClassName="h-full w-full"
+                          className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
+                            activeSlide.fit === 'cover'
+                              ? 'object-cover object-center'
+                              : 'object-contain'
+                          }`}
+                        />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate(slideRouteLink)}
+                        className={`block h-full w-full cursor-pointer text-left ${
+                          activeSlide.fit === 'contain' ? 'p-1.5 sm:p-2.5' : ''
+                        }`}
+                      >
+                        <GuccImage
+                          src={activeSlide.imageUrl}
+                          fallbackSrc={activeSlide.fallbackImage}
+                          alt={activeSlide.title}
+                          wrapperClassName="h-full w-full"
+                          className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
+                            activeSlide.fit === 'cover'
+                              ? 'object-cover object-center'
+                              : 'object-contain'
+                          }`}
+                        />
+                      </button>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+
+                {activeSlide.fit === 'cover' && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/40 via-black/15 to-transparent"
+                  />
                 )}
 
-                {/* Subtle Edge-to-Edge Controls */}
+                {/* Crisp Edge Slide Controls */}
                 <button
                   type="button"
-                  onClick={() =>
-                    setSlideIdx(
-                      (prev) => (prev - 1 + slides.length) % slides.length,
-                    )
-                  }
+                  onClick={goPrevSlide}
                   aria-label="Previous showcase slide"
-                  className="absolute left-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-background/85 text-foreground shadow-sm backdrop-blur-md transition-colors hover:border-primary hover:text-primary"
+                  className="absolute left-2.5 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border/90 bg-background/90 text-foreground shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-primary hover:text-primary active:scale-95 sm:left-3"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    setSlideIdx((prev) => (prev + 1) % slides.length)
-                  }
+                  onClick={goNextSlide}
                   aria-label="Next showcase slide"
-                  className="absolute right-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border/80 bg-background/85 text-foreground shadow-sm backdrop-blur-md transition-colors hover:border-primary hover:text-primary"
+                  className="absolute right-2.5 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border/90 bg-background/90 text-foreground shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-primary hover:text-primary active:scale-95 sm:right-3"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Integrated Single Editorial Caption Footer */}
-              <div className="flex flex-col justify-between gap-2 border-t border-border/80 bg-card px-3.5 py-2.5 sm:flex-row sm:items-center sm:px-5 sm:py-3">
+              <div className="flex flex-col justify-between gap-2.5 border-t border-border/80 bg-card px-4 py-3 sm:flex-row sm:items-center sm:px-5 sm:py-3.5">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.15em] text-primary sm:text-[10px]">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
                     <span>{activeSlide.eyebrow}</span>
                     {isRegistrationActive && regDeadlineText && (
                       <>
@@ -386,32 +482,37 @@ export function HeroSection({
                       </>
                     )}
                   </div>
-                  <h2 className="mt-0.5 truncate font-display text-xs font-bold text-foreground sm:text-sm">
+                  <h2 className="mt-0.5 truncate font-display text-[13px] font-bold text-foreground sm:text-[15px]">
                     {activeSlide.title}
                   </h2>
                 </div>
 
-                {/* Minimal Progress Switcher Dots */}
-                <div
-                  className="flex shrink-0 items-center gap-1.5"
-                  aria-label="Showcase slides"
-                >
-                  {slides.map((sl, i) => {
-                    const active = i === slideIdx % slides.length;
-                    return (
-                      <button
-                        key={sl.id}
-                        type="button"
-                        onClick={() => setSlideIdx(i)}
-                        aria-label={`View slide ${i + 1}: ${sl.title}`}
-                        className={`h-2 cursor-pointer rounded-full transition-all ${
-                          active
-                            ? 'w-6 bg-primary'
-                            : 'w-2 bg-border hover:bg-primary/50'
-                        }`}
-                      />
-                    );
-                  })}
+                {/* Slide Counter + Progress Bar Switcher */}
+                <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                  <span className="font-mono text-[11px] font-medium text-muted-foreground tabular-nums">
+                    {activeIndex + 1} / {totalSlides}
+                  </span>
+                  <div
+                    className="flex items-center gap-1.5"
+                    aria-label="Showcase slides"
+                  >
+                    {slides.map((sl, i) => {
+                      const active = i === activeIndex;
+                      return (
+                        <button
+                          key={sl.id}
+                          type="button"
+                          onClick={() => setSlideIdx(i)}
+                          aria-label={`View slide ${i + 1}: ${sl.title}`}
+                          className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
+                            active
+                              ? 'w-7 bg-primary'
+                              : 'w-2 bg-border hover:bg-primary/50'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
