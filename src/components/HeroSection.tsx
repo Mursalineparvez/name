@@ -100,7 +100,7 @@ interface HeroSlide {
   imageUrl: string;
   fallbackImage: string;
   target: string;
-  fit: 'contain' | 'cover';
+  surfaceClass: string;
 }
 
 export function HeroSection({
@@ -125,7 +125,7 @@ export function HeroSection({
       imageUrl: heroConfig.bannerImageUrl,
       fallbackImage: BDJSO_MEDIA.heroMain,
       target: heroConfig.bannerLinkUrl || 'ijso',
-      fit: 'contain',
+      surfaceClass: 'bg-[#fafcf8]',
     },
     {
       id: 'national-iubat',
@@ -134,7 +134,7 @@ export function HeroSection({
       imageUrl: '/assets/bdjso/events/national-iubat-banner.jpg',
       fallbackImage: BDJSO_MEDIA.nationalRound2,
       target: 'result',
-      fit: 'cover',
+      surfaceClass: 'bg-muted/30 dark:bg-neutral-950/60',
     },
     {
       id: 'sochi-sweep',
@@ -143,7 +143,7 @@ export function HeroSection({
       imageUrl: '/assets/bdjso/events/ijso-2025-reception.jpg',
       fallbackImage: BDJSO_MEDIA.teamGroupPhoto,
       target: 'ijso',
-      fit: 'cover',
+      surfaceClass: 'bg-muted/30 dark:bg-neutral-950/60',
     },
   ];
 
@@ -377,92 +377,51 @@ export function HeroSection({
             className="order-1 min-w-0 lg:order-2"
           >
             <div className="overflow-hidden rounded-2xl border border-border/90 bg-card shadow-[0_20px_56px_-22px_rgba(16,66,46,0.22)] dark:shadow-[0_24px_64px_-24px_rgba(0,0,0,0.72)] sm:rounded-3xl">
-              {/* Showcase Visual Stage */}
+              {/* Showcase Visual Stage — Full Uncropped Image */}
               <div
-                className={`relative aspect-[16/8.6] w-full overflow-hidden sm:aspect-[16/8.2] lg:aspect-[16/8.5] ${
-                  activeSlide.fit === 'contain'
-                    ? 'bg-[#fafcf8]'
-                    : 'bg-neutral-950'
-                }`}
+                className={`relative flex w-full items-center justify-center overflow-hidden ${activeSlide.surfaceClass}`}
               >
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeSlide.id}
-                    initial={{ opacity: 0, scale: 1.012 }}
-                    animate={{ opacity: 1, scale: 1 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="h-full w-full"
+                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full"
                   >
                     {slideHasExternalLink ? (
                       <a
                         href={activeSlide.target}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`block h-full w-full ${
-                          activeSlide.fit === 'contain' ? 'p-1.5 sm:p-2.5' : ''
-                        }`}
+                        className="block w-full"
                       >
                         <GuccImage
                           src={activeSlide.imageUrl}
                           fallbackSrc={activeSlide.fallbackImage}
                           alt={activeSlide.title}
-                          wrapperClassName="h-full w-full"
-                          className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
-                            activeSlide.fit === 'cover'
-                              ? 'object-cover object-center'
-                              : 'object-contain'
-                          }`}
+                          wrapperClassName="w-full"
+                          className="mx-auto block h-auto max-h-[340px] w-full object-contain sm:max-h-[420px] lg:max-h-[490px]"
                         />
                       </a>
                     ) : (
                       <button
                         type="button"
                         onClick={() => onNavigate(slideRouteLink)}
-                        className={`block h-full w-full cursor-pointer text-left ${
-                          activeSlide.fit === 'contain' ? 'p-1.5 sm:p-2.5' : ''
-                        }`}
+                        className="block w-full cursor-pointer text-left"
                       >
                         <GuccImage
                           src={activeSlide.imageUrl}
                           fallbackSrc={activeSlide.fallbackImage}
                           alt={activeSlide.title}
-                          wrapperClassName="h-full w-full"
-                          className={`h-full w-full transition-transform duration-700 hover:scale-[1.015] ${
-                            activeSlide.fit === 'cover'
-                              ? 'object-cover object-center'
-                              : 'object-contain'
-                          }`}
+                          wrapperClassName="w-full"
+                          className="mx-auto block h-auto max-h-[340px] w-full object-contain sm:max-h-[420px] lg:max-h-[490px]"
                         />
                       </button>
                     )}
                   </motion.div>
                 </AnimatePresence>
-
-                {activeSlide.fit === 'cover' && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/40 via-black/15 to-transparent"
-                  />
-                )}
-
-                {/* Crisp Edge Slide Controls */}
-                <button
-                  type="button"
-                  onClick={goPrevSlide}
-                  aria-label="Previous showcase slide"
-                  className="absolute left-2.5 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border/90 bg-background/90 text-foreground shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-primary hover:text-primary active:scale-95 sm:left-3"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={goNextSlide}
-                  aria-label="Next showcase slide"
-                  className="absolute right-2.5 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border/90 bg-background/90 text-foreground shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-primary hover:text-primary active:scale-95 sm:right-3"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
               </div>
 
               {/* Integrated Single Editorial Caption Footer */}
@@ -487,7 +446,7 @@ export function HeroSection({
                   </h2>
                 </div>
 
-                {/* Slide Counter + Progress Bar Switcher */}
+                {/* Slide Counter + Arrows + Progress Bar Switcher (kept off photo so full cover pic stays unobstructed) */}
                 <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
                   <span className="font-mono text-[11px] font-medium text-muted-foreground tabular-nums">
                     {activeIndex + 1} / {totalSlides}
@@ -512,6 +471,24 @@ export function HeroSection({
                         />
                       );
                     })}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={goPrevSlide}
+                      aria-label="Previous showcase slide"
+                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary active:scale-95 sm:h-8 sm:w-8"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goNextSlide}
+                      aria-label="Next showcase slide"
+                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary active:scale-95 sm:h-8 sm:w-8"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               </div>
