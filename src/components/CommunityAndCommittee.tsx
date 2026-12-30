@@ -4,6 +4,8 @@ import {
   Award,
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Compass,
   Crown,
@@ -979,9 +981,9 @@ export function CommunityAndCommittee({
             </p>
           </div>
 
-          {/* Large Full-Width Rotating Official Cover Banner */}
+          {/* Large Full-Width Rotating Official Cover Banner — Full Uncropped Picture */}
           <div className="animate-rise mt-8 [animation-delay:0.25s]">
-            <div className="glass glow-border relative overflow-hidden rounded-2xl p-2 shadow-2xl sm:rounded-3xl sm:p-2.5">
+            <div className="glass glow-border overflow-hidden rounded-2xl shadow-2xl sm:rounded-3xl">
               <div
                 role="button"
                 tabIndex={0}
@@ -993,41 +995,69 @@ export function CommunityAndCommittee({
                   }
                 }}
                 aria-label="Open full-size Team SPSB & BdJSO group photo"
-                className="group relative aspect-[16/10] w-full cursor-zoom-in overflow-hidden rounded-xl bg-muted sm:aspect-[16/9] lg:h-[520px] lg:aspect-auto sm:rounded-2xl"
+                className="flex w-full cursor-zoom-in items-center justify-center overflow-hidden bg-muted/30 dark:bg-neutral-950/60"
               >
                 <GuccImage
                   src={EXEC_COVER_PHOTOS[coverIdx]}
                   alt={`Team BdJSO & SPSB Group Photo ${coverIdx + 1}`}
-                  wrapperClassName="h-full w-full"
-                  className="h-full w-full object-cover object-[50%_35%] transition-transform duration-700 group-hover:scale-[1.02]"
+                  wrapperClassName="w-full"
+                  className="mx-auto block h-auto max-h-[380px] w-full object-contain sm:max-h-[480px] lg:max-h-[580px]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 text-white sm:bottom-5 sm:left-6 sm:right-6">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-sm font-semibold tracking-tight text-white sm:text-base">
-                      Team SPSB &amp; BdJSO
-                    </span>
-                    <span className="hidden font-mono text-xs text-white/70 sm:inline">
-                      ({coverIdx + 1}/{EXEC_COVER_PHOTOS.length})
-                    </span>
-                  </div>
-                  <div
-                    className="flex items-center gap-1.5"
-                    onClick={(e) => e.stopPropagation()}
-                  >
+              </div>
+
+              <div className="flex flex-col justify-between gap-2.5 border-t border-border/80 bg-card/90 px-4 py-3 sm:flex-row sm:items-center sm:px-6 sm:py-3.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
+                    Team SPSB &amp; BdJSO
+                  </span>
+                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                    ({coverIdx + 1} / {EXEC_COVER_PHOTOS.length})
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
+                  <div className="flex items-center gap-1.5">
                     {EXEC_COVER_PHOTOS.map((url, idx) => (
                       <button
                         key={url}
                         type="button"
                         onClick={() => setCoverIdx(idx)}
                         aria-label={`Show cover photo ${idx + 1}`}
-                        className={`h-2 cursor-pointer rounded-full transition-all ${
+                        className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
                           idx === coverIdx
-                            ? 'w-6 bg-white'
-                            : 'w-2 bg-white/45 hover:bg-white/80'
+                            ? 'w-7 bg-primary'
+                            : 'w-2 bg-border hover:bg-primary/50'
                         }`}
                       />
                     ))}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCoverIdx(
+                          (prev) =>
+                            (prev - 1 + EXEC_COVER_PHOTOS.length) %
+                            EXEC_COVER_PHOTOS.length,
+                        )
+                      }
+                      aria-label="Previous team cover photo"
+                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary active:scale-95 sm:h-8 sm:w-8"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCoverIdx(
+                          (prev) => (prev + 1) % EXEC_COVER_PHOTOS.length,
+                        )
+                      }
+                      aria-label="Next team cover photo"
+                      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:border-primary hover:text-primary active:scale-95 sm:h-8 sm:w-8"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
               </div>
