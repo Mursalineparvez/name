@@ -16,10 +16,10 @@ export function FadeInUp({
 }: FadeInSectionProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.45, delay, ease: EASE_OUT_EXPO }}
+      transition={{ duration: 0.28, delay, ease: EASE_OUT_EXPO }}
       style={{ willChange: 'transform, opacity' }}
       className={className}
     >
@@ -44,7 +44,7 @@ export function StaggerContainer({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: 0.08,
+            staggerChildren: 0.04,
           },
         },
       }}
@@ -65,11 +65,11 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 18 },
+        hidden: { opacity: 0, y: 12 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.45, ease: EASE_OUT_EXPO },
+          transition: { duration: 0.26, ease: EASE_OUT_EXPO },
         },
       }}
       className={className}
@@ -133,8 +133,8 @@ export function WordRotateHeading({
                 : { opacity: 0, y: 20, rotateX: -50 }
             }
             transition={{
-              duration: 0.5,
-              delay: idx * 0.07,
+              duration: 0.3,
+              delay: idx * 0.035,
               ease: EASE_OUT_EXPO,
             }}
             style={{
@@ -191,8 +191,8 @@ export function OdometerValue({
               initial={{ y: '0%' }}
               animate={inView ? { y: `-${digit * 10}%` } : { y: '0%' }}
               transition={{
-                duration: 0.85,
-                delay: i * 0.055,
+                duration: 0.5,
+                delay: i * 0.03,
                 ease: EASE_OUT_EXPO,
               }}
               style={{ willChange: 'transform' }}

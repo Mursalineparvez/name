@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { ArrowLeft } from 'lucide-react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { BlogSection } from './components/BlogSection';
 import {
   CommunityAndCommittee,
@@ -9,7 +9,6 @@ import {
   LeadershipAndMentorsSection,
   MomentsGallerySection,
 } from './components/CommunityAndCommittee';
-import { ContactSection } from './components/ContactSection';
 import { EventsSection } from './components/EventsSection';
 import { Footer } from './components/Footer';
 import {
@@ -17,29 +16,63 @@ import {
   SectionThread,
   SelectionStage,
 } from './components/GuccStage';
-import { HeroBannerAdminModal } from './components/HeroBannerAdminModal';
 import { HeroSection } from './components/HeroSection';
 import { JourneyStatsStrip } from './components/JourneyStatsStrip';
 import { Navbar } from './components/Navbar';
 import { OlympiadPathway } from './components/OlympiadPathway';
-import { PastPapersSection } from './components/PastPapersSection';
-import {
-  PaymentGatewayModal,
-  PaymentSection,
-  type PaymentReceiptRecord,
-} from './components/PaymentGatewaySection';
-import { QuizArena } from './components/QuizArena';
+import type { PaymentReceiptRecord } from './components/PaymentGatewaySection';
 import {
   quizParticipantToRegistrationRecord,
-  RegistrationModal,
   type RegistrationRecord,
 } from './components/RegistrationModal';
-import {
-  IjsoPageSection,
-  ResultPageSection,
-} from './components/ResultsAndIjsoSections';
-import { SearchPaletteModal } from './components/SearchPaletteModal';
 import { SponsorsSection } from './components/SponsorsSection';
+
+const ContactSection = lazy(() =>
+  import('./components/ContactSection').then((m) => ({ default: m.ContactSection })),
+);
+const HeroBannerAdminModal = lazy(() =>
+  import('./components/HeroBannerAdminModal').then((m) => ({
+    default: m.HeroBannerAdminModal,
+  })),
+);
+const PastPapersSection = lazy(() =>
+  import('./components/PastPapersSection').then((m) => ({
+    default: m.PastPapersSection,
+  })),
+);
+const PaymentGatewayModal = lazy(() =>
+  import('./components/PaymentGatewaySection').then((m) => ({
+    default: m.PaymentGatewayModal,
+  })),
+);
+const PaymentSection = lazy(() =>
+  import('./components/PaymentGatewaySection').then((m) => ({
+    default: m.PaymentSection,
+  })),
+);
+const QuizArena = lazy(() =>
+  import('./components/QuizArena').then((m) => ({ default: m.QuizArena })),
+);
+const RegistrationModal = lazy(() =>
+  import('./components/RegistrationModal').then((m) => ({
+    default: m.RegistrationModal,
+  })),
+);
+const IjsoPageSection = lazy(() =>
+  import('./components/ResultsAndIjsoSections').then((m) => ({
+    default: m.IjsoPageSection,
+  })),
+);
+const ResultPageSection = lazy(() =>
+  import('./components/ResultsAndIjsoSections').then((m) => ({
+    default: m.ResultPageSection,
+  })),
+);
+const SearchPaletteModal = lazy(() =>
+  import('./components/SearchPaletteModal').then((m) => ({
+    default: m.SearchPaletteModal,
+  })),
+);
 import type { PageRoute } from './data/bdjsoData';
 import {
   DEFAULT_HERO_BANNER_CONFIG,
@@ -357,13 +390,18 @@ export default function App() {
             </div>
           )}
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeRoute}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          <motion.div
+            key={activeRoute}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Suspense
+              fallback={
+                <div className="mx-auto flex min-h-[45vh] max-w-7xl items-center justify-center px-4 py-16">
+                  <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                </div>
+              }
             >
               {activeRoute === 'home' && (
                 <>
@@ -480,8 +518,8 @@ export default function App() {
               )}
 
               {activeRoute === 'contact' && <ContactSection />}
-            </motion.div>
-          </AnimatePresence>
+            </Suspense>
+          </motion.div>
         </SelectionStage>
 
         <Footer
@@ -496,65 +534,75 @@ export default function App() {
           }
         />
 
-        <SearchPaletteModal
-          open={searchOpen}
-          onClose={() => setSearchOpen(false)}
-          onNavigate={navigateTo}
-          onOpenRegister={() => setRegisterOpen(true)}
-          onOpenPayment={() => openPaymentModal()}
-          isRegistrationActive={isRegistrationActive}
-        />
+        <Suspense fallback={null}>
+          {searchOpen && (
+            <SearchPaletteModal
+              open={searchOpen}
+              onClose={() => setSearchOpen(false)}
+              onNavigate={navigateTo}
+              onOpenRegister={() => setRegisterOpen(true)}
+              onOpenPayment={() => openPaymentModal()}
+              isRegistrationActive={isRegistrationActive}
+            />
+          )}
 
-        <RegistrationModal
-          open={registerOpen}
-          onClose={() => setRegisterOpen(false)}
-          authUser={authUser}
-          quizParticipant={quizParticipant}
-          accountLoading={quizAccountLoading}
-          onAuthUserChanged={setAuthUser}
-          onQuizParticipantSaved={(saved, signed) => {
-            const wasComplete = hasCompleteQuizParticipantProfile(quizParticipant);
-            if (signed) {
-              setAuthUser(signed);
-            }
-            setQuizAccountLoading(false);
-            setQuizParticipant(saved);
-            handleSaveRecord(quizParticipantToRegistrationRecord(saved));
-            if (!wasComplete) {
-              setRegisterOpen(false);
-              setQuizPortalNonce((n) => n + 1);
-              navigateTo('quiz-arena');
-            }
-          }}
-          onOpenQuizArena={() => {
-            setRegisterOpen(false);
-            navigateTo('quiz-arena');
-          }}
-          onOpenPortal={() => {
-            setRegisterOpen(false);
-            setQuizPortalNonce((n) => n + 1);
-            navigateTo('quiz-arena');
-          }}
-          onOpenPayment={() => {
-            setRegisterOpen(false);
-            openPaymentModal('books-bundle');
-          }}
-        />
+          {registerOpen && (
+            <RegistrationModal
+              open={registerOpen}
+              onClose={() => setRegisterOpen(false)}
+              authUser={authUser}
+              quizParticipant={quizParticipant}
+              accountLoading={quizAccountLoading}
+              onAuthUserChanged={setAuthUser}
+              onQuizParticipantSaved={(saved, signed) => {
+                const wasComplete = hasCompleteQuizParticipantProfile(quizParticipant);
+                if (signed) {
+                  setAuthUser(signed);
+                }
+                setQuizAccountLoading(false);
+                setQuizParticipant(saved);
+                handleSaveRecord(quizParticipantToRegistrationRecord(saved));
+                if (!wasComplete) {
+                  setRegisterOpen(false);
+                  setQuizPortalNonce((n) => n + 1);
+                  navigateTo('quiz-arena');
+                }
+              }}
+              onOpenQuizArena={() => {
+                setRegisterOpen(false);
+                navigateTo('quiz-arena');
+              }}
+              onOpenPortal={() => {
+                setRegisterOpen(false);
+                setQuizPortalNonce((n) => n + 1);
+                navigateTo('quiz-arena');
+              }}
+              onOpenPayment={() => {
+                setRegisterOpen(false);
+                openPaymentModal('books-bundle');
+              }}
+            />
+          )}
 
-        <PaymentGatewayModal
-          open={paymentOpen}
-          onClose={() => setPaymentOpen(false)}
-          receipts={paymentReceipts}
-          onSaveReceipt={handleSaveReceipt}
-          onClearReceipts={handleClearReceipts}
-          initialPurposeId={paymentPurposeId}
-        />
+          {paymentOpen && (
+            <PaymentGatewayModal
+              open={paymentOpen}
+              onClose={() => setPaymentOpen(false)}
+              receipts={paymentReceipts}
+              onSaveReceipt={handleSaveReceipt}
+              onClearReceipts={handleClearReceipts}
+              initialPurposeId={paymentPurposeId}
+            />
+          )}
 
-        <HeroBannerAdminModal
-          open={bannerAdminOpen}
-          onClose={() => setBannerAdminOpen(false)}
-          currentConfig={heroConfig}
-        />
+          {bannerAdminOpen && (
+            <HeroBannerAdminModal
+              open={bannerAdminOpen}
+              onClose={() => setBannerAdminOpen(false)}
+              currentConfig={heroConfig}
+            />
+          )}
+        </Suspense>
       </div>
     </MotionConfig>
   );

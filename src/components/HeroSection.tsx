@@ -353,9 +353,9 @@ export function HeroSection({
 
           {/* FLAGSHIP BANNER SHOWCASE STAGE */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.988, y: 12 }}
+            initial={{ opacity: 0, scale: 0.992, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={(e) => {
@@ -387,7 +387,7 @@ export function HeroSection({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     className="w-full"
                   >
                     {slideHasExternalLink ? (
@@ -401,6 +401,7 @@ export function HeroSection({
                           src={activeSlide.imageUrl}
                           fallbackSrc={activeSlide.fallbackImage}
                           alt={activeSlide.title}
+                          fetchPriority="high"
                           wrapperClassName="w-full"
                           className="mx-auto block h-auto max-h-[340px] w-full object-contain sm:max-h-[420px] lg:max-h-[490px]"
                         />
@@ -415,6 +416,7 @@ export function HeroSection({
                           src={activeSlide.imageUrl}
                           fallbackSrc={activeSlide.fallbackImage}
                           alt={activeSlide.title}
+                          fetchPriority="high"
                           wrapperClassName="w-full"
                           className="mx-auto block h-auto max-h-[340px] w-full object-contain sm:max-h-[420px] lg:max-h-[490px]"
                         />

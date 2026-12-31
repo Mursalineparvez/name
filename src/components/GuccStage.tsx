@@ -27,10 +27,10 @@ interface CursorAgentSpec {
 }
 
 const CURSOR_AGENTS: CursorAgentSpec[] = [
-  { label: 'designer', color: '#a3e635', pace: 1.0 },
-  { label: 'frontend', color: '#34d399', pace: 0.8 },
-  { label: 'backend', color: '#4ade80', pace: 1.2 },
-  { label: 'editor', color: '#2dd4bf', pace: 1.05 },
+  { label: 'designer', color: '#a3e635', pace: 0.55 },
+  { label: 'frontend', color: '#34d399', pace: 0.48 },
+  { label: 'backend', color: '#4ade80', pace: 0.62 },
+  { label: 'editor', color: '#2dd4bf', pace: 0.58 },
 ];
 
 interface StageRunnerApi {
@@ -149,12 +149,12 @@ function createTextWriter(container: HTMLElement) {
       };
 
       const startPos = getCursorPos(segments[0]);
-      await api.glide(startPos.x, startPos.y, 0.28 * api.pace);
+      await api.glide(startPos.x, startPos.y, 0.14 * api.pace);
 
       const duration =
-        Math.min(2000, Math.max(550, 14 * totalChars)) *
+        Math.min(720, Math.max(220, 6 * totalChars)) *
         api.pace *
-        (api.fast ? 0.5 : 1);
+        (api.fast ? 0.55 : 1);
 
       await new Promise<void>((resolve) => {
         const startTime = performance.now();
@@ -283,7 +283,7 @@ export function SelectionStage({
         },
       };
 
-      waitMs(task.first ? 0 : Math.random() * (fast ? 160 : 380))
+      waitMs(task.first ? 0 : Math.random() * (fast ? 45 : 95))
         .then(() => (task.alive() ? task.run(api) : undefined))
         .finally(() => {
           freeIndicesRef.current.push(agentIdx);
@@ -376,7 +376,7 @@ export function WriteText({
   text,
   className = '',
   immediate = false,
-  msPerChar = 26,
+  msPerChar = 12,
 }: {
   text: string;
   className?: string;
@@ -422,8 +422,8 @@ export function WriteText({
           fallbackTimer = undefined;
         }
         const totalDuration = immediate
-          ? Math.min(700, Math.max(260, 8 * text.length))
-          : Math.min(1200, Math.max(480, text.length * Math.min(msPerChar, 18)));
+          ? Math.min(360, Math.max(150, 4 * text.length))
+          : Math.min(580, Math.max(220, text.length * Math.min(msPerChar, 9)));
         const started = performance.now();
         const tick = (now: number) => {
           if (!alive) return;
@@ -515,11 +515,11 @@ export function WriteText({
           };
 
           const start = getAnchor();
-          await api.glide(start.x, start.y, immediate ? 0.16 : 0.42 * api.pace);
+          await api.glide(start.x, start.y, immediate ? 0.1 : 0.22 * api.pace);
 
           const totalDuration = immediate
-            ? Math.min(950, 7 * text.length)
-            : Math.min(2200, Math.max(1000, text.length * msPerChar)) *
+            ? Math.min(480, 4 * text.length)
+            : Math.min(920, Math.max(380, text.length * msPerChar)) *
               api.pace *
               (api.fast ? 0.6 : 1);
 
@@ -639,7 +639,7 @@ export function SelectItem({
           return;
         }
         const accent = nextMobileAccent();
-        const drawDuration = 0.42;
+        const drawDuration = 0.22;
         setSelectionFrame({
           duration: drawDuration,
           color: accent,
@@ -736,10 +736,10 @@ export function SelectItem({
           const left = box.left - stageRect.left;
           const top = box.top - stageRect.top;
 
-          await api.glide(left, top, (api.fast ? 0.22 : 0.45) * api.pace);
+          await api.glide(left, top, (api.fast ? 0.12 : 0.22) * api.pace);
           if (!alive) return;
 
-          const drawDuration = (api.fast ? 0.45 : 0.78) * api.pace;
+          const drawDuration = (api.fast ? 0.22 : 0.36) * api.pace;
           box = wrapperEl.getBoundingClientRect();
 
           setSelectionFrame({
@@ -755,18 +755,17 @@ export function SelectItem({
                 contentEl,
                 {
                   clipPath: [hiddenClip, 'inset(0% 0% 0% 0%)'],
-                  scale: [0.93, 1],
+                  scale: [0.96, 1],
                 },
                 { duration: drawDuration, ease: GUCC_EASE },
               ),
             ]);
 
-            await waitMs(150);
             clearStyles();
 
             if (alive) {
               setSelectionFrame((prev) => prev && { ...prev, leaving: true });
-              setTimeout(() => alive && setSelectionFrame(null), 260);
+              setTimeout(() => alive && setSelectionFrame(null), 160);
               await writer.write(api, () => alive);
               writer.restore();
             }
@@ -921,7 +920,7 @@ export function SectionStop({ children }: { children: ReactNode }) {
         className="absolute left-[14px] top-24 z-20 hidden xl:block"
       >
         <span
-          className={`block h-3 w-3 rounded-full border-2 transition-all duration-700 ${
+          className={`block h-3 w-3 rounded-full border-2 transition-all duration-300 ${
             lit
               ? 'border-bright bg-bright shadow-[0_0_14px_3px] shadow-bright/60'
               : 'border-border bg-background'
@@ -980,6 +979,7 @@ export function GuccImage({
         ref={imgRef}
         src={currentSrc}
         alt={alt}
+        decoding="async"
         referrerPolicy="no-referrer"
         onLoad={(e) => {
           setLoaded(true);
@@ -993,10 +993,10 @@ export function GuccImage({
           }
           onError?.(e);
         }}
-        className={`transition-[opacity,transform] duration-500 ease-out will-change-transform ${
+        className={`transition-[opacity,transform] duration-200 ease-out will-change-transform ${
           loaded
             ? 'opacity-100 scale-100'
-            : 'opacity-0 scale-[1.03]'
+            : 'opacity-0 scale-[1.015]'
         } ${className}`}
         {...rest}
       />
