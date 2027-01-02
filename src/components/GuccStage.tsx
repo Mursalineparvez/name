@@ -358,7 +358,7 @@ export function SelectionStage({
                 />
               </svg>
               <span
-                className="-ml-0.5 mt-4 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold text-[#04130d] shadow-md"
+                className="-ml-0.5 mt-4 rounded-full px-2 py-0.5 font-mono text-xs font-semibold text-[#04130d] shadow-md"
                 style={{ backgroundColor: agent.color }}
               >
                 {agent.label}

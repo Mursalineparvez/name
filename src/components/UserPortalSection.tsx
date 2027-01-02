@@ -414,7 +414,7 @@ export function UserPortalSection({
                         ID #{participant.username}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 font-mono text-xs font-bold uppercase ${
                           staffPermissions.isQuizStaff
                             ? 'bg-indigo-600 text-white'
                             : 'bg-sky-600 text-white'
@@ -549,7 +549,7 @@ export function UserPortalSection({
                 {/* KPI Overview Strip */}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                   <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-                    <div className="text-[11px] font-medium text-muted-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">
                       Quizzes Participated
                     </div>
                     <div className="mt-1.5 font-mono text-2xl font-bold text-foreground tabular-nums">
@@ -558,13 +558,13 @@ export function UserPortalSection({
                         /{quizTrackOverview.length}
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-muted-foreground">
+                    <div className="mt-1 text-xs text-muted-foreground">
                       Category: {participant.category}
                     </div>
                   </div>
 
                   <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-                    <div className="text-[11px] font-medium text-muted-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">
                       Questions Solved
                     </div>
                     <div className="mt-1.5 font-mono text-2xl font-bold text-foreground tabular-nums">
@@ -573,13 +573,13 @@ export function UserPortalSection({
                         /{scopedQuestions.length}
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-muted-foreground">
+                    <div className="mt-1 text-xs text-muted-foreground">
                       {attemptsLoading ? 'Syncing attempts...' : 'Locked on submit'}
                     </div>
                   </div>
 
                   <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-                    <div className="text-[11px] font-medium text-muted-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">
                       {canRevealAnswers ? 'Approved Score' : 'Result Approval'}
                     </div>
                     {canRevealAnswers ? (
@@ -590,7 +590,7 @@ export function UserPortalSection({
                             /{scopedQuestions.length}
                           </span>
                         </div>
-                        <div className="mt-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                        <div className="mt-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                           Accuracy: {totalAttempted > 0 ? `${accuracy}%` : '—'}
                         </div>
                       </>
@@ -599,7 +599,7 @@ export function UserPortalSection({
                         <div className="mt-2 font-mono text-sm font-bold text-amber-600 dark:text-amber-400">
                           Pending Review
                         </div>
-                        <div className="mt-1 text-[11px] text-muted-foreground">
+                        <div className="mt-1 text-xs text-muted-foreground">
                           Revealed after staff approval
                         </div>
                       </>
@@ -607,7 +607,7 @@ export function UserPortalSection({
                   </div>
 
                   <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-                    <div className="text-[11px] font-medium text-muted-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">
                       Portal Activity
                     </div>
                     <div className="mt-1.5 font-mono text-2xl font-bold text-foreground tabular-nums">
@@ -616,7 +616,7 @@ export function UserPortalSection({
                         logins
                       </span>
                     </div>
-                    <div className="mt-1 text-[11px] text-muted-foreground">
+                    <div className="mt-1 text-xs text-muted-foreground">
                       Joined: {formatPortalDate(participant.createdAtMs)}
                     </div>
                   </div>
@@ -631,12 +631,12 @@ export function UserPortalSection({
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                           <Eye className="h-3.5 w-3.5" />
                           <span>Official Result Approved</span>
                         </span>
                         {participant.resultApprovedByEmail && (
-                          <span className="font-mono text-[11px] text-muted-foreground">
+                          <span className="font-mono text-xs text-muted-foreground">
                             Approved by {participant.resultApprovedByEmail}
                           </span>
                         )}
@@ -657,7 +657,7 @@ export function UserPortalSection({
 
                     {participant.adminRemark && (
                       <div className="rounded-2xl border border-primary/35 bg-primary/8 p-5">
-                        <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+                        <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-primary">
                           <MessageSquareText className="h-3.5 w-3.5" />
                           <span>Personal Staff Note / মন্তব্য</span>
                         </div>
@@ -683,7 +683,7 @@ export function UserPortalSection({
                         </p>
                       </div>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-background px-3 py-1 font-mono text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-background px-3 py-1 font-mono text-xs font-bold uppercase text-amber-700 dark:text-amber-300">
                       <EyeOff className="h-3 w-3" />
                       <span>Pending</span>
                     </span>
@@ -724,7 +724,7 @@ export function UserPortalSection({
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div>
-                                <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-primary">
+                                <div className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-primary">
                                   <TrackIcon className="h-3.5 w-3.5" />
                                   <span>
                                     {qs.track === 'weekly'
@@ -744,7 +744,7 @@ export function UserPortalSection({
                             </div>
 
                             <div className="mt-3">
-                              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                              <div className="flex items-center justify-between text-xs text-muted-foreground">
                                 <span>
                                   {qs.participated
                                     ? `${qs.solved} of ${qs.total} solved`
@@ -809,7 +809,7 @@ export function UserPortalSection({
                         <Award className="h-4 w-4 text-primary" />
                         <span>Active Role: {roleBadgeLabel}</span>
                       </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                         {staffPermissions.isQuizStaff
                           ? 'Your account has staff capabilities enabled on top of your Participant registration.'
                           : 'Your Participant account lets you join quizzes, track your overview, update your profile photo, and explore all BdJSO resources.'}
@@ -839,7 +839,7 @@ export function UserPortalSection({
                             key={attempt.questionId}
                             className="rounded-2xl border border-border bg-muted/20 p-4 text-xs"
                           >
-                            <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase text-primary">
+                            <div className="flex items-center justify-between gap-2 font-mono text-xs font-bold uppercase text-primary">
                               <span>
                                 {attempt.track} · {discipline}
                                 {isWritten ? ' · Written' : ''}

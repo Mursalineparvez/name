@@ -236,9 +236,9 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => onNavigate('result')}
-                className="group inline-flex cursor-pointer items-center gap-2 text-left text-xs font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-[13px]"
+                className="group inline-flex cursor-pointer items-center gap-2 text-left text-xs font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-base"
               >
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                <span className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-primary">
                   Result Live
                 </span>
                 <span className="text-border" aria-hidden="true">
@@ -258,7 +258,7 @@ export function HeroSection({
                   <button
                     type="button"
                     onClick={onOpenBannerAdmin}
-                    className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] font-semibold text-muted-foreground transition-colors hover:text-primary"
+                    className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
                   >
                     <SlidersHorizontal className="h-3 w-3" />
                     <span>Edit Banner</span>
@@ -267,7 +267,7 @@ export function HeroSection({
               )}
             </div>
 
-            <h1 className="animate-rise text-balance mt-3 font-display text-[1.75rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground [animation-delay:0.06s] sm:text-4xl lg:text-[2.5rem] xl:text-[2.9rem]">
+            <h1 className="animate-rise text-balance mt-3 font-display text-2xl font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground [animation-delay:0.06s] sm:text-4xl lg:text-4xl xl:text-4xl">
               <span>Bangladesh </span>
               <span className="text-gradient font-black">
                 Junior Science Olympiad
@@ -275,7 +275,7 @@ export function HeroSection({
               <span className="font-extrabold text-foreground/90">(BdJSO)</span>
             </h1>
 
-            <p className="animate-rise mt-3.5 max-w-[54ch] text-[14px] leading-[1.65] text-muted-foreground [animation-delay:0.12s] sm:mt-4 sm:text-[15px]">
+            <p className="animate-rise mt-3.5 max-w-[54ch] text-base leading-[1.65] text-muted-foreground [animation-delay:0.12s] sm:mt-4 sm:text-base">
               Bangladesh&apos;s premier junior science competition since 2015 —
               jointly organized by{' '}
               <strong className="font-semibold text-foreground">
@@ -329,7 +329,7 @@ export function HeroSection({
 
             {/* Clean Editorial Metadata Strip */}
             <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border/80 pt-3.5 sm:mt-6">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 <span>64 Districts</span>
                 <span aria-hidden="true" className="text-border">
                   ·
@@ -343,7 +343,7 @@ export function HeroSection({
               <button
                 type="button"
                 onClick={() => onNavigate('preparation')}
-                className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap font-mono text-[11px] font-bold uppercase tracking-wider text-foreground transition-colors hover:text-primary"
+                className="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap font-mono text-xs font-bold uppercase tracking-wider text-foreground transition-colors hover:text-primary"
               >
                 <span>Prep Hub</span>
                 <ArrowRight className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5" />
@@ -429,7 +429,7 @@ export function HeroSection({
               {/* Integrated Single Editorial Caption Footer */}
               <div className="flex flex-col justify-between gap-2.5 border-t border-border/80 bg-card px-4 py-3 sm:flex-row sm:items-center sm:px-5 sm:py-3.5">
                 <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-primary">
                     <span>{activeSlide.eyebrow}</span>
                     {isRegistrationActive && regDeadlineText && (
                       <>
@@ -443,14 +443,14 @@ export function HeroSection({
                       </>
                     )}
                   </div>
-                  <h2 className="mt-0.5 truncate font-display text-[13px] font-bold text-foreground sm:text-[15px]">
+                  <h2 className="mt-0.5 truncate font-display text-base font-bold text-foreground sm:text-base">
                     {activeSlide.title}
                   </h2>
                 </div>
 
                 {/* Slide Counter + Arrows + Progress Bar Switcher (kept off photo so full cover pic stays unobstructed) */}
                 <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                  <span className="font-mono text-[11px] font-medium text-muted-foreground tabular-nums">
+                  <span className="font-mono text-xs font-medium text-muted-foreground tabular-nums">
                     {activeIndex + 1} / {totalSlides}
                   </span>
                   <div

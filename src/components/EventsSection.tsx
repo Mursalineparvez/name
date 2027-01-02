@@ -146,7 +146,7 @@ export function EventsSection({
         </div>
 
         {/* Featured 2026 Highlights Cards */}
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-12 sm:gap-6 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {visibleEvents.map((evt, idx) => (
             <SelectItem
               key={`${filter}-${evt.id}`}
@@ -165,7 +165,7 @@ export function EventsSection({
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
                   <div className="absolute left-1.5 top-1.5 sm:left-4 sm:top-4">
                     <span
-                      className={`inline-flex max-w-full items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[6.5px] font-bold uppercase tracking-wide backdrop-blur-md min-[390px]:text-[7px] sm:gap-1.5 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-wider ${
+                      className={`inline-flex max-w-full items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wide backdrop-blur-md min-[390px]:text-xs sm:gap-1.5 sm:px-3 sm:py-1 sm:text-xs sm:tracking-wider ${
                         evt.status === 'Upcoming'
                           ? 'bg-secondary text-secondary-foreground'
                           : 'bg-black/70 text-white'
@@ -187,7 +187,7 @@ export function EventsSection({
 
                 <div className="flex flex-1 flex-col justify-between p-2.5 min-[390px]:p-3 sm:p-6">
                   <div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[8px] text-primary min-[390px]:text-[8.5px] sm:gap-x-4 sm:gap-y-1 sm:text-[11px]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-primary min-[390px]:text-xs sm:gap-x-4 sm:gap-y-1 sm:text-xs">
                       <span className="inline-flex min-w-0 items-center gap-1 sm:gap-1.5">
                         <Calendar className="h-2.5 w-2.5 shrink-0 sm:h-3.5 sm:w-3.5" />
                         <span className="truncate">{evt.date}</span>
@@ -198,10 +198,10 @@ export function EventsSection({
                       </span>
                     </div>
 
-                    <h3 className="mt-1.5 line-clamp-2 font-display text-[11px] font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-3 sm:line-clamp-none sm:text-lg">
+                    <h3 className="mt-1.5 line-clamp-2 font-display text-xs font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-3 sm:line-clamp-none sm:text-lg">
                       {evt.title}
                     </h3>
-                    <p className="mt-1 line-clamp-3 text-[9px] leading-snug text-muted-foreground min-[390px]:text-[9.5px] sm:mt-2.5 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
+                    <p className="mt-1 line-clamp-3 text-xs leading-snug text-muted-foreground min-[390px]:text-xs sm:mt-2.5 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
                       {evt.summary}
                     </p>
                   </div>
@@ -214,7 +214,7 @@ export function EventsSection({
                           prev?.id === evt.id ? null : evt,
                         )
                       }
-                      className="cursor-pointer whitespace-nowrap text-[9px] font-semibold text-primary hover:underline min-[390px]:text-[10px] sm:text-xs"
+                      className="cursor-pointer whitespace-nowrap text-xs font-semibold text-primary hover:underline min-[390px]:text-xs sm:text-xs"
                     >
                       {selectedEvent?.id === evt.id
                         ? 'Hide Highlights'
@@ -224,7 +224,7 @@ export function EventsSection({
                       <button
                         type="button"
                         onClick={onOpenRegister}
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-[9px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
                       >
                         <span>Register</span>
                         <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
@@ -236,7 +236,7 @@ export function EventsSection({
                             label="Results"
                             target={fallbackTarget}
                             onNavigate={onNavigate}
-                            className="group inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full bg-primary/10 px-2 py-1 text-[9px] font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:hidden"
+                            className="group inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:hidden"
                           />
                           <FallbackActionButton
                             label={fallbackLabel}
@@ -250,7 +250,7 @@ export function EventsSection({
                   </div>
 
                   {selectedEvent?.id === evt.id && (
-                    <ul className="mt-2.5 space-y-1 rounded-lg border border-border bg-muted/50 p-2 text-[9px] leading-snug text-foreground sm:mt-4 sm:space-y-2 sm:rounded-2xl sm:p-4 sm:text-xs">
+                    <ul className="mt-2.5 space-y-1 rounded-lg border border-border bg-muted/50 p-2 text-xs leading-snug text-foreground sm:mt-4 sm:space-y-2 sm:rounded-2xl sm:p-4 sm:text-xs">
                       {evt.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-1.5 sm:gap-2">
                           <span className="mt-1 h-1 w-1 shrink-0 rounded-full bg-secondary sm:mt-1.5 sm:h-1.5 sm:w-1.5" />
@@ -303,7 +303,7 @@ export function EventsSection({
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-4">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4">
             {filteredAnnouncements.map((item) => (
               <div
                 key={item.id}
@@ -311,20 +311,20 @@ export function EventsSection({
               >
                 <div>
                   <div className="flex flex-col items-start gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
-                    <span className="max-w-full truncate rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[7px] font-bold uppercase tracking-wide text-primary min-[390px]:text-[7.5px] sm:px-3 sm:text-[10px] sm:tracking-wider">
+                    <span className="max-w-full truncate rounded-full bg-primary/12 px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wide text-primary min-[390px]:text-xs sm:px-3 sm:text-xs sm:tracking-wider">
                       {item.tag}
                     </span>
-                    <span className="font-mono text-[8px] text-muted-foreground min-[390px]:text-[8.5px] sm:text-[11px]">
+                    <span className="font-mono text-xs text-muted-foreground min-[390px]:text-xs sm:text-xs">
                       {item.date}
                     </span>
                   </div>
-                  <h4 className="mt-2 line-clamp-2 font-display text-[11px] font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-3 sm:line-clamp-none sm:text-base">
+                  <h4 className="mt-2 line-clamp-2 font-display text-xs font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-3 sm:line-clamp-none sm:text-base">
                     {item.title}
                   </h4>
-                  <p className="mt-0.5 truncate font-mono text-[8px] text-secondary min-[390px]:text-[8.5px] sm:mt-1 sm:whitespace-normal sm:text-[11px]">
+                  <p className="mt-0.5 truncate font-mono text-xs text-secondary min-[390px]:text-xs sm:mt-1 sm:whitespace-normal sm:text-xs">
                     {item.location}
                   </p>
-                  <p className="mt-1 line-clamp-3 text-[9px] leading-snug text-muted-foreground min-[390px]:text-[9.5px] sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed">
+                  <p className="mt-1 line-clamp-3 text-xs leading-snug text-muted-foreground min-[390px]:text-xs sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed">
                     {item.summary}
                   </p>
                 </div>
@@ -334,7 +334,7 @@ export function EventsSection({
                     <button
                       type="button"
                       onClick={() => onNavigate('result')}
-                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[9px] font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-[9.5px] sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
+                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-xs sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
                     >
                       <span className="sm:hidden">Results</span>
                       <span className="hidden sm:inline">
@@ -348,7 +348,7 @@ export function EventsSection({
                       <button
                         type="button"
                         onClick={onOpenRegister}
-                        className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[9px] font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-[9.5px] sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
+                        className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-xs sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
                       >
                         <span className="sm:hidden">Register</span>
                         <span className="hidden sm:inline">Register Free</span>
@@ -361,7 +361,7 @@ export function EventsSection({
                             label="Results"
                             target={fallbackTarget}
                             onNavigate={onNavigate}
-                            className="group inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[9px] font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-[9.5px] sm:hidden"
+                            className="group inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:opacity-90 min-[390px]:text-xs sm:hidden"
                           />
                           <FallbackActionButton
                             label={fallbackLabel}
@@ -377,7 +377,7 @@ export function EventsSection({
                     <button
                       type="button"
                       onClick={() => onNavigate('events')}
-                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 text-[9px] font-semibold text-foreground hover:border-primary/40 min-[390px]:text-[9.5px] sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
+                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground hover:border-primary/40 min-[390px]:text-xs sm:gap-1.5 sm:px-4 sm:py-1.5 sm:text-xs"
                     >
                       <span className="sm:hidden">Archive</span>
                       <span className="hidden sm:inline">
@@ -432,21 +432,21 @@ export function EventsSection({
               >
                 <div>
                   <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
-                    <h4 className="truncate font-display text-[9.5px] font-bold leading-tight text-foreground min-[390px]:text-[10.5px] sm:text-base">
+                    <h4 className="truncate font-display text-xs font-bold leading-tight text-foreground min-[390px]:text-xs sm:text-base">
                       {hub.division}
                     </h4>
-                    <span className="truncate font-mono text-[6.5px] font-semibold text-primary min-[390px]:text-[7.5px] sm:text-[10px]">
+                    <span className="truncate font-mono text-xs font-semibold text-primary min-[390px]:text-xs sm:text-xs">
                       {hub.divisionBn}
                     </span>
                   </div>
-                  <p className="mt-1 line-clamp-2 text-[7px] font-medium leading-tight text-secondary min-[390px]:text-[7.5px] sm:mt-1.5 sm:line-clamp-none sm:text-[11px] sm:leading-normal">
+                  <p className="mt-1 line-clamp-2 text-xs font-medium leading-tight text-secondary min-[390px]:text-xs sm:mt-1.5 sm:line-clamp-none sm:text-xs sm:leading-normal">
                     {hub.centers}
                   </p>
-                  <p className="mt-1 line-clamp-3 text-[6.5px] leading-snug text-muted-foreground min-[390px]:text-[7.5px] sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed">
+                  <p className="mt-1 line-clamp-3 text-xs leading-snug text-muted-foreground min-[390px]:text-xs sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed">
                     {hub.reachNote}
                   </p>
                 </div>
-                <div className="mt-1.5 line-clamp-2 border-t border-border/60 pt-1 font-mono text-[6px] leading-tight text-muted-foreground min-[390px]:text-[6.5px] sm:mt-3 sm:line-clamp-none sm:pt-2.5 sm:text-[10px]">
+                <div className="mt-1.5 line-clamp-2 border-t border-border/60 pt-1 font-mono text-xs leading-tight text-muted-foreground min-[390px]:text-xs sm:mt-3 sm:line-clamp-none sm:pt-2.5 sm:text-xs">
                   {hub.pastPaperCountNote}
                 </div>
               </div>
@@ -499,7 +499,7 @@ export function EventsSection({
                     setArchiveYear(yr);
                     setArchivePage(1);
                   }}
-                  className={`cursor-pointer rounded-full border px-3.5 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-full border px-3.5 py-1 font-mono text-xs font-semibold transition-colors ${
                     archiveYear === yr
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
@@ -528,7 +528,7 @@ export function EventsSection({
                     setArchiveCategory(cat);
                     setArchivePage(1);
                   }}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                     archiveCategory === cat
                       ? 'border-secondary bg-secondary/15 text-secondary'
                       : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -538,7 +538,7 @@ export function EventsSection({
                 </button>
               ))}
 
-              <span className="ml-auto font-mono text-[11px] text-muted-foreground">
+              <span className="ml-auto font-mono text-xs text-muted-foreground">
                 {filteredArchiveEvents.length} events
               </span>
             </div>
@@ -559,13 +559,13 @@ export function EventsSection({
                       wrapperClassName="h-full w-full"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-0.5 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
+                    <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-0.5 font-mono text-xs font-bold text-white backdrop-blur-sm">
                       {ev.category}
                     </span>
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-4">
                     <div>
-                      <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-primary">
+                      <div className="flex items-center justify-between gap-2 font-mono text-xs text-primary">
                         <span>{ev.date}</span>
                         <span className="truncate text-muted-foreground">
                           {ev.location}
@@ -578,7 +578,7 @@ export function EventsSection({
                         {ev.summary}
                       </p>
                     </div>
-                    <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary group-hover:underline">
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:underline">
                       Read Full Report <ArrowRight className="h-3 w-3" />
                     </span>
                   </div>

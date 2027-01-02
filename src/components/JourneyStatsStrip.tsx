@@ -53,7 +53,7 @@ export function JourneyStatsStrip({
           {JOURNEY_METRICS.map((item) => {
             const content = (
               <>
-                <div className="font-display text-3xl font-extrabold tracking-tight text-primary tabular-nums dark:text-foreground sm:text-4xl lg:text-[2.6rem]">
+                <div className="font-display text-3xl font-extrabold tracking-tight text-primary tabular-nums dark:text-foreground sm:text-4xl lg:text-4xl">
                   {item.value}
                 </div>
                 <div className="mt-1.5 text-xs font-medium text-muted-foreground sm:text-sm">

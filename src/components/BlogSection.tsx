@@ -598,7 +598,7 @@ export function BlogSection({
 
         {compact ? (
           /* Compact Homepage Preview */
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-10 sm:gap-6 md:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6 md:grid-cols-3">
             {visibleCompactArticles.map((post) => (
               <SelectItem key={post.id} className="h-full min-w-0">
                 <div className="group lift flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card sm:rounded-2xl">
@@ -611,7 +611,7 @@ export function BlogSection({
                       className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                    <div className="pointer-events-none absolute bottom-1.5 left-2 right-2 flex items-center justify-between gap-1 font-mono text-[6.5px] font-semibold text-white/95 min-[390px]:text-[7.5px] sm:bottom-3 sm:left-4 sm:right-4 sm:text-[11px]">
+                    <div className="pointer-events-none absolute bottom-1.5 left-2 right-2 flex items-center justify-between gap-1 font-mono text-xs font-semibold text-white/95 min-[390px]:text-xs sm:bottom-3 sm:left-4 sm:right-4 sm:text-xs">
                       <span className="truncate uppercase tracking-wider">
                         {post.topic}
                       </span>
@@ -623,7 +623,7 @@ export function BlogSection({
 
                   <div className="flex flex-1 flex-col justify-between p-2.5 min-[390px]:p-3 sm:p-6">
                     <div>
-                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[7.5px] text-muted-foreground min-[390px]:text-[8.5px] sm:gap-2 sm:text-[11px]">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-xs text-muted-foreground min-[390px]:text-xs sm:gap-2 sm:text-xs">
                         <span className="truncate">{post.author}</span>
                         <span aria-hidden="true" className="hidden sm:inline">
                           ·
@@ -633,22 +633,22 @@ export function BlogSection({
                           {post.readTime}
                         </span>
                       </div>
-                      <h3 className="mt-1.5 line-clamp-2 font-display text-[11px] font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-2.5 sm:line-clamp-none sm:text-lg">
+                      <h3 className="mt-1.5 line-clamp-2 font-display text-xs font-bold leading-snug text-foreground min-[390px]:text-xs sm:mt-2.5 sm:line-clamp-none sm:text-lg">
                         {post.title}
                       </h3>
-                      <p className="mt-1 line-clamp-3 text-[9px] leading-snug text-muted-foreground min-[390px]:text-[9.5px] sm:mt-2 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
+                      <p className="mt-1 line-clamp-3 text-xs leading-snug text-muted-foreground min-[390px]:text-xs sm:mt-2 sm:line-clamp-none sm:text-sm sm:leading-relaxed">
                         {post.excerpt}
                       </p>
                     </div>
 
                     <div className="mt-2.5 flex items-center justify-between gap-1 border-t border-border/70 pt-2 sm:mt-5 sm:pt-3.5">
-                      <span className="truncate text-[8px] text-muted-foreground min-[390px]:text-[8.5px] sm:text-xs">
+                      <span className="truncate text-xs text-muted-foreground min-[390px]:text-xs sm:text-xs">
                         {post.authorRole}
                       </span>
                       <button
                         type="button"
                         onClick={() => setActiveArticle(post)}
-                        className="inline-flex min-h-[26px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap text-[9.5px] font-bold text-primary hover:underline min-[390px]:text-[10px] sm:min-h-[44px] sm:gap-1.5 sm:text-xs"
+                        className="inline-flex min-h-[26px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap text-xs font-bold text-primary hover:underline min-[390px]:text-xs sm:min-h-[44px] sm:gap-1.5 sm:text-xs"
                       >
                         <BookOpen className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />
                         <span>Read</span>
@@ -795,7 +795,7 @@ export function BlogSection({
                   })}
                 </div>
 
-                <div className="flex shrink-0 items-center justify-between gap-3 font-mono text-[11px] tabular-nums text-muted-foreground lg:justify-end">
+                <div className="flex shrink-0 items-center justify-between gap-3 font-mono text-xs tabular-nums text-muted-foreground lg:justify-end">
                   <span>
                     {filteredEditions.length}{' '}
                     {filteredEditions.length === 1 ? 'year' : 'years'} ·{' '}
@@ -887,7 +887,7 @@ export function BlogSection({
                         </div>
 
                         <div className="shrink-0 border-t border-border pt-3 text-left lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 lg:text-right">
-                          <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                          <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                             IJSO Result &amp; Outcome
                           </div>
                           <div className="mt-0.5 font-display text-base font-bold text-foreground">
@@ -898,7 +898,7 @@ export function BlogSection({
 
                       {/* Chronological Key Milestones for This Year */}
                       <div className="mt-6 border-b border-border pb-7">
-                        <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                        <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                           {edition.year} Key Milestones · ধারাবাহিক ঘটনাপঞ্জি
                         </div>
                         <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -908,7 +908,7 @@ export function BlogSection({
                               className="flex flex-col justify-between rounded-xl border border-border/80 bg-background/85 p-4"
                             >
                               <div>
-                                <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-semibold text-primary">
+                                <div className="flex items-center justify-between gap-2 font-mono text-xs font-semibold text-primary">
                                   <span>{ev.date}</span>
                                   <span className="tabular-nums text-muted-foreground">
                                     0{evIdx + 1}
@@ -930,7 +930,7 @@ export function BlogSection({
                       {edition.curatedPosts.length > 0 && (
                         <div className="mt-7 border-b border-border pb-8">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                               <Sparkles className="h-3.5 w-3.5" />
                               <span>
                                 {edition.year} Featured Highlights · সেরা বাছাইকৃত পোস্ট (
@@ -970,13 +970,13 @@ export function BlogSection({
                                         className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                                       />
                                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-                                      <div className="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-[10px] font-semibold text-white/95">
+                                      <div className="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-xs font-semibold text-white/95">
                                         <span className="truncate uppercase tracking-wider">
                                           {SHORT_TOPIC_LABEL[post.topicId] ??
                                             topicMeta?.title ??
                                             'Highlight'}
                                         </span>
-                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] backdrop-blur-xs">
+                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-xs backdrop-blur-xs">
                                           <ZoomIn className="h-2.5 w-2.5" />
                                           <span>Photo</span>
                                         </span>
@@ -986,7 +986,7 @@ export function BlogSection({
 
                                   <div className="flex flex-1 flex-col justify-between p-4">
                                     <div>
-                                      <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 font-mono text-[11px] text-muted-foreground">
+                                      <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 font-mono text-xs text-muted-foreground">
                                         <span className="truncate font-semibold uppercase tracking-wider text-primary">
                                           {SHORT_TOPIC_LABEL[post.topicId] ??
                                             'Curated'}
@@ -1012,7 +1012,7 @@ export function BlogSection({
                                         href={post.postUrl}
                                         target="_blank"
                                         rel="noreferrer"
-                                        className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                        className="inline-flex min-h-[36px] items-center gap-1 font-mono text-xs text-muted-foreground hover:text-primary"
                                       >
                                         <span>Facebook</span>
                                         <ExternalLink className="h-3 w-3" />
@@ -1038,7 +1038,7 @@ export function BlogSection({
                       {/* Section 2 inside Year: Official Olympiad 4-Stage Chronicle */}
                       {edition.stages.length > 0 && (
                         <div className="mt-7">
-                          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          <div className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             {edition.year} Official Olympiad Stages · জাতীয়, আঞ্চলিক,
                             স্কুল ও অ্যাক্টিভেশন ({edition.stages.length})
                           </div>
@@ -1071,11 +1071,11 @@ export function BlogSection({
                                       className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                                     />
                                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
-                                    <div className="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-[10px] font-semibold text-white/95">
+                                    <div className="pointer-events-none absolute bottom-2 left-3 right-3 flex items-center justify-between font-mono text-xs font-semibold text-white/95">
                                       <span className="truncate uppercase tracking-wider">
                                         {dispatch.stage}
                                       </span>
-                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-[10px] backdrop-blur-xs">
+                                      <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-black/55 px-1.5 py-0.5 text-xs backdrop-blur-xs">
                                         <ZoomIn className="h-2.5 w-2.5" />
                                         <span>Photo</span>
                                       </span>
@@ -1085,7 +1085,7 @@ export function BlogSection({
 
                                 <div className="flex flex-1 flex-col justify-between p-4">
                                   <div>
-                                    <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 font-mono text-[11px]">
+                                    <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2 font-mono text-xs">
                                       <span className="truncate font-semibold uppercase tracking-wider text-primary">
                                         {dispatch.stage}
                                       </span>
@@ -1094,7 +1094,7 @@ export function BlogSection({
                                       </span>
                                     </div>
 
-                                    <div className="mt-2 flex items-center gap-1 font-mono text-[11px] text-muted-foreground">
+                                    <div className="mt-2 flex items-center gap-1 font-mono text-xs text-muted-foreground">
                                       <MapPin className="h-3 w-3 shrink-0 text-primary" />
                                       <span className="truncate">
                                         {dispatch.venueOrScope}
@@ -1117,7 +1117,7 @@ export function BlogSection({
                                       href={dispatch.sourceUrl}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                      className="inline-flex min-h-[36px] items-center gap-1 font-mono text-xs text-muted-foreground hover:text-primary"
                                     >
                                       <span>Source</span>
                                       <ExternalLink className="h-3 w-3" />
@@ -1158,7 +1158,7 @@ export function BlogSection({
                         <div className="mt-7 border-t border-border pt-6">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                                 {edition.year} Dated Event Log · তারিখ অনুযায়ী ইভেন্ট সংকলন (
                                 {edition.datedEvents.length})
                               </span>
@@ -1168,7 +1168,7 @@ export function BlogSection({
                               <button
                                 type="button"
                                 onClick={() => toggleDatedExpand(edition.year)}
-                                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-1.5 font-mono text-[11px] font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-1.5 font-mono text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
                               >
                                 {isDatedExpanded ? (
                                   <>
@@ -1215,7 +1215,7 @@ export function BlogSection({
                                       className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                                     />
                                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                                    <div className="pointer-events-none absolute bottom-2 right-2.5 inline-flex items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 font-mono text-[10px] font-semibold text-white/95 backdrop-blur-xs">
+                                    <div className="pointer-events-none absolute bottom-2 right-2.5 inline-flex items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 font-mono text-xs font-semibold text-white/95 backdrop-blur-xs">
                                       <ZoomIn className="h-3 w-3" />
                                       <span>Photo</span>
                                     </div>
@@ -1224,7 +1224,7 @@ export function BlogSection({
 
                                 <div className="flex flex-1 flex-col justify-between p-4">
                                   <div>
-                                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border/60 pb-2 font-mono text-[11px]">
+                                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border/60 pb-2 font-mono text-xs">
                                       <span className="truncate font-semibold uppercase tracking-wider text-primary">
                                         {post.stage}
                                       </span>
@@ -1234,7 +1234,7 @@ export function BlogSection({
                                       </span>
                                     </div>
 
-                                    <p className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
+                                    <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
                                       <MapPin className="h-3 w-3 shrink-0 text-primary" />
                                       <span className="truncate">
                                         {post.venueOrScope}
@@ -1255,7 +1255,7 @@ export function BlogSection({
                                       href={post.sourceUrl}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="inline-flex min-h-[36px] items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-primary"
+                                      className="inline-flex min-h-[36px] items-center gap-1 font-mono text-xs text-muted-foreground hover:text-primary"
                                     >
                                       <span>Facebook</span>
                                       <ExternalLink className="h-3 w-3" />
@@ -1451,7 +1451,7 @@ export function BlogSection({
                 )}
 
                 <div className="mt-5 rounded-2xl border border-border bg-background p-4">
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                     Key Takeaways &amp; Highlights
                   </div>
                   <ul className="mt-2.5 space-y-2">
@@ -1576,7 +1576,7 @@ export function BlogSection({
             )}
 
             <div className="mt-5 rounded-2xl border border-border bg-background p-4">
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                 Key Records &amp; Highlights
               </div>
               <ul className="mt-2.5 space-y-2">
@@ -1636,7 +1636,7 @@ export function BlogSection({
             <div className="flex items-center justify-between gap-4 border-b border-border px-5 py-3.5">
               <div className="min-w-0">
                 {activeMoment.figureCode && (
-                  <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                     {activeMoment.figureCode}
                   </div>
                 )}

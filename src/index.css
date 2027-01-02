@@ -2,9 +2,41 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Strict 2-font system: Plus Jakarta Sans (titles) + DM Sans (everything else) */
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "DM Sans", system-ui, sans-serif;
+
+  /* Strict 4-size typographic scale across the entire site */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
+
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 0.9375rem;
+  --text-lg--line-height: 1.55;
+
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.22;
+  --text-3xl: 1.5rem;
+  --text-3xl--line-height: 1.2;
+
+  --text-4xl: 2.5rem;
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 2.5rem;
+  --text-5xl--line-height: 1.08;
+  --text-6xl: 2.5rem;
+  --text-6xl--line-height: 1.08;
+  --text-7xl: 2.5rem;
+  --text-7xl--line-height: 1.05;
+  --text-8xl: 2.5rem;
+  --text-8xl--line-height: 1.05;
+  --text-9xl: 2.5rem;
+  --text-9xl--line-height: 1.05;
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -91,6 +123,10 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-sans);
   }
 
   button, a, [role="button"] {

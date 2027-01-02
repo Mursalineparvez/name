@@ -490,7 +490,7 @@ export function ParticipantProfileForm({
               <div className="text-xs font-bold text-foreground">
                 Profile Photo (Upload Picture)
               </div>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Upload your photo directly from phone or computer (auto-resized).
               </p>
             </div>
@@ -535,7 +535,7 @@ export function ParticipantProfileForm({
               <button
                 type="button"
                 onClick={() => setShowUrlOption((prev) => !prev)}
-                className="cursor-pointer text-[11px] font-semibold text-primary hover:underline"
+                className="cursor-pointer text-xs font-semibold text-primary hover:underline"
               >
                 {showUrlOption ? 'Hide URL' : 'Or use image URL'}
               </button>
@@ -569,7 +569,7 @@ export function ParticipantProfileForm({
                   {user.email}
                 </span>
               </div>
-              <span className="font-mono text-[10px] font-bold uppercase text-primary">
+              <span className="font-mono text-xs font-bold uppercase text-primary">
                 {initialRecord?.role ?? 'Participant'}
               </span>
             </div>
@@ -682,14 +682,14 @@ export function ParticipantProfileForm({
                 </button>
               </div>
               {passwordsMismatch && (
-                <p className="mt-1 text-[11px] font-medium text-rose-500">
+                <p className="mt-1 text-xs font-medium text-rose-500">
                   Passwords do not match.
                 </p>
               )}
             </div>
           </div>
 
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Every account registers as a{' '}
             <strong className="text-foreground">Participant</strong>. Admins can
             later promote registered Participants to Moderator or Manager.
@@ -701,7 +701,7 @@ export function ParticipantProfileForm({
         <div>
           <label className="mb-1.5 flex items-center justify-between text-xs font-semibold text-foreground">
             <span>Participant ID (8-Digit Auto)</span>
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-primary">
+            <span className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase text-primary">
               <Lock className="h-3 w-3" />
               Auto
             </span>
@@ -713,7 +713,7 @@ export function ParticipantProfileForm({
             <span>{initialRecord ? initialRecord.username : previewId}</span>
             <Lock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {initialRecord
               ? 'Permanent unique ID assigned to this account.'
               : `Next available ${currentPeriod} + 4-digit serial (0001–9999). Final unique ID is locked on registration and never duplicated.`}
@@ -800,7 +800,7 @@ export function ParticipantProfileForm({
               <option key={cls} value={cls} />
             ))}
           </datalist>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {autoDetectedCategory ? (
               <span className="font-semibold text-primary">
                 Detected category: {autoDetectedCategory}
@@ -817,7 +817,7 @@ export function ParticipantProfileForm({
               {isManagerEdit ? 'Quiz Category (Manager Override)' : 'Quiz Category (Auto-selected)'}
             </span>
             {!isManagerEdit && (
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase text-primary">
+              <span className="inline-flex items-center gap-1 font-mono text-xs font-bold uppercase text-primary">
                 <Lock className="h-3 w-3" />
                 Locked
               </span>
@@ -860,7 +860,7 @@ export function ParticipantProfileForm({
               />
             </div>
           )}
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {isManagerEdit
               ? 'Updates automatically when Class changes, or override manually.'
               : 'Automatically set from your Class (cannot be changed manually).'}
@@ -955,7 +955,7 @@ export function ParticipantProfileForm({
                     >
                       {opt.title}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-muted-foreground">
+                    <div className="mt-0.5 text-xs text-muted-foreground">
                       {opt.desc}
                     </div>
                   </div>
@@ -972,7 +972,7 @@ export function ParticipantProfileForm({
               );
             })}
           </div>
-          <p className="mt-1.5 text-[11px] text-muted-foreground">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             The Quiz Arena will automatically deliver questions matching your
             category and selected language.
           </p>
@@ -985,7 +985,7 @@ export function ParticipantProfileForm({
           <div className="text-xs font-bold uppercase tracking-wider text-primary">
             Present Address
           </div>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Select Division to see its Districts, then select a District to see its
             Upazilas and Thanas.
           </p>
@@ -1255,18 +1255,18 @@ export function ParticipantProfileShowTable({
       value:
         resultsPublished || record.resultApproved ? (
           <span className="inline-flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
               <Eye className="h-3 w-3" />
               <span>Approved &amp; Visible</span>
             </span>
             {record.resultApprovedByEmail && (
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="font-mono text-xs text-muted-foreground">
                 by {record.resultApprovedByEmail}
               </span>
             )}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <span className="inline-flex items-center gap-1 rounded-md bg-amber-600 px-2.5 py-0.5 text-xs font-bold text-white">
             <EyeOff className="h-3 w-3" />
             <span>Pending Staff Approval</span>
           </span>
@@ -1288,11 +1288,11 @@ export function ParticipantProfileShowTable({
       label: 'Status',
       value:
         record.status === 'active' ? (
-          <span className="inline-flex items-center rounded-md bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <span className="inline-flex items-center rounded-md bg-indigo-600 px-2.5 py-0.5 text-xs font-bold text-white">
             Status: Active
           </span>
         ) : (
-          <span className="inline-flex items-center rounded-md bg-rose-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <span className="inline-flex items-center rounded-md bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">
             Status: Blocked
           </span>
         ),
@@ -1300,12 +1300,12 @@ export function ParticipantProfileShowTable({
     {
       label: 'Account Status',
       value: record.confirmed ? (
-        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
           <ShieldCheck className="h-3 w-3" />
           Email Verified
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+        <span className="inline-flex items-center gap-1 rounded-md bg-sky-600 px-2.5 py-0.5 text-xs font-bold text-white">
           <CheckCircle2 className="h-3 w-3" />
           Registered Active
         </span>
@@ -1368,7 +1368,7 @@ export function ParticipantProfileShowTable({
               <MessageSquareText className="h-4 w-4 text-primary" />
               <span>Write Staff Remark / মন্তব্য for {record.name}</span>
             </div>
-            <span className="font-mono text-[10px] text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               {remarkDraft.length}/600
             </span>
           </div>
@@ -1385,7 +1385,7 @@ export function ParticipantProfileShowTable({
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`text-[11px] font-medium ${
+              className={`text-xs font-medium ${
                 remarkErrorMsg
                   ? 'text-rose-600 dark:text-rose-400'
                   : 'text-emerald-700 dark:text-emerald-400'
@@ -1469,21 +1469,21 @@ export function ParticipantProfileShowTable({
               </button>
             ) : (
               <div className="flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5">
-                <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
                   Confirm delete?
                 </span>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => onDelete(record)}
-                  className="cursor-pointer rounded bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white"
+                  className="cursor-pointer rounded bg-rose-600 px-2.5 py-1 text-xs font-bold text-white"
                 >
                   Yes, Delete
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="cursor-pointer rounded border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                  className="cursor-pointer rounded border border-border px-2.5 py-1 text-xs font-semibold text-foreground"
                 >
                   Cancel
                 </button>
@@ -1802,7 +1802,7 @@ export function QuizAccountSetupCard({
       {/* Guided Registration / Login Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-border bg-muted/30 px-5 py-5 sm:flex-row sm:items-center sm:px-8">
         <div>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             <span>
               {activeMode === 'login'
                 ? 'Participant & Portal Login'
@@ -1887,26 +1887,26 @@ export function QuizAccountSetupCard({
       {activeMode === 'register' && !user && (
         <div className="grid grid-cols-1 gap-3 border-b border-border bg-muted/15 px-5 py-3.5 sm:grid-cols-3 sm:px-8">
           <div>
-            <div className="font-mono text-[11px] font-bold text-primary">
+            <div className="font-mono text-xs font-bold text-primary">
               01 · Own Email &amp; Password
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">
+            <div className="mt-0.5 text-xs text-muted-foreground">
               Register with your own email, password &amp; photo; reset anytime if forgotten.
             </div>
           </div>
           <div>
-            <div className="font-mono text-[11px] font-bold text-primary">
+            <div className="font-mono text-xs font-bold text-primary">
               02 · Profile Opens Automatically
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">
+            <div className="mt-0.5 text-xs text-muted-foreground">
               Your personal profile (#ID) opens after registration with all details saved.
             </div>
           </div>
           <div>
-            <div className="font-mono text-[11px] font-bold text-primary">
+            <div className="font-mono text-xs font-bold text-primary">
               03 · Participant First Rule
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">
+            <div className="mt-0.5 text-xs text-muted-foreground">
               Everyone registers as Participant first; Admin promotes staff afterwards.
             </div>
           </div>
@@ -2831,11 +2831,11 @@ export function QuizAccountModal({
               {(resultsPublished || participant.resultApproved) ? (
                 <div className="rounded-2xl border border-emerald-500/35 bg-emerald-500/8 p-4 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                       Official Quiz Result Approved &amp; Published
                     </span>
                     {participant.resultApprovedByEmail && (
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-mono text-xs text-muted-foreground">
                         Approved by {participant.resultApprovedByEmail}
                       </span>
                     )}
@@ -2859,7 +2859,7 @@ export function QuizAccountModal({
                 </div>
               ) : participant.totalAttempted > 0 ? (
                 <div className="rounded-2xl border border-amber-500/35 bg-amber-500/8 p-4 text-xs">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                  <div className="font-mono text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                     Answers Saved — Pending Review
                   </div>
                   <div className="mt-1 font-display text-sm font-bold text-foreground">
@@ -3060,7 +3060,7 @@ export function QuizAccountModal({
                                   : 'Result Pending Staff Approval'}
                               </span>
                             </div>
-                            <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                               Admin, Manager, or Moderator can approve this participant’s
                               saved quiz answers with an official note.
                             </p>
@@ -3081,7 +3081,7 @@ export function QuizAccountModal({
                         />
 
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] text-muted-foreground">
+                          <span className="font-mono text-xs text-muted-foreground">
                             {selectedAdminUser.resultApproved &&
                             selectedAdminUser.resultApprovedByEmail
                               ? `Approved by ${selectedAdminUser.resultApprovedByEmail}`
@@ -3145,7 +3145,7 @@ export function QuizAccountModal({
                             <div className="text-xs font-bold text-foreground sm:text-sm">
                               Quizzes Participated &amp; Score Breakdown ({selectedAdminUser.category})
                             </div>
-                            <span className="font-mono text-[11px] font-semibold text-primary">
+                            <span className="font-mono text-xs font-semibold text-primary">
                               Joined {selectedUserJoinedCount} of {selectedUserQuizStats.length} quizzes
                             </span>
                           </div>
@@ -3164,7 +3164,7 @@ export function QuizAccountModal({
                                     {qs.correct}/{qs.total} marks
                                   </span>
                                 </div>
-                                <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
+                                <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
                                   <span>
                                     {qs.participated
                                       ? `${qs.attempted}/${qs.total} solved`
@@ -3189,7 +3189,7 @@ export function QuizAccountModal({
                               Participation Area Location &amp; Device Info
                             </span>
                           </div>
-                          <span className="inline-flex items-center gap-1 rounded-md border border-indigo-500/35 bg-background px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
+                          <span className="inline-flex items-center gap-1 rounded-md border border-indigo-500/35 bg-background px-2 py-0.5 font-mono text-xs font-bold uppercase text-indigo-600 dark:text-indigo-400">
                             <Lock className="h-3 w-3" />
                             <span>Staff Only · Hidden from Participant</span>
                           </span>
@@ -3209,19 +3209,19 @@ export function QuizAccountModal({
                         ) : (
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                             <div className="rounded-xl border border-border bg-background/90 p-3.5">
-                              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                              <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                 <span className="inline-flex items-center gap-1.5 text-foreground">
                                   <MapPin className="h-3.5 w-3.5 text-indigo-500" />
                                   <span>Participation Area</span>
                                 </span>
-                                <span className="font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
+                                <span className="font-mono text-xs text-indigo-600 dark:text-indigo-400">
                                   Source: {latestTelemetry.locationSource.toUpperCase()}
                                 </span>
                               </div>
                               <div className="mt-1.5 text-xs font-bold text-foreground sm:text-sm">
                                 {latestTelemetry.locationLabel || 'Unknown area'}
                               </div>
-                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-muted-foreground">
+                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs text-muted-foreground">
                                 <span>TZ: {latestTelemetry.timezone || '—'}</span>
                                 {(latestTelemetry.latitude !== 0 ||
                                   latestTelemetry.longitude !== 0) && (
@@ -3232,7 +3232,7 @@ export function QuizAccountModal({
                                 )}
                               </div>
                               {distinctTelemetryLocations.length > 1 && (
-                                <div className="mt-2 border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
+                                <div className="mt-2 border-t border-border/70 pt-2 text-xs text-muted-foreground">
                                   All areas ({distinctTelemetryLocations.length}):{' '}
                                   {distinctTelemetryLocations
                                     .map((l) => l.locationLabel)
@@ -3243,7 +3243,7 @@ export function QuizAccountModal({
                             </div>
 
                             <div className="rounded-xl border border-border bg-background/90 p-3.5">
-                              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                              <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                 <span className="inline-flex items-center gap-1.5 text-foreground">
                                   {latestTelemetry.deviceType === 'Mobile' ? (
                                     <Smartphone className="h-3.5 w-3.5 text-indigo-500" />
@@ -3254,7 +3254,7 @@ export function QuizAccountModal({
                                   )}
                                   <span>Device Info</span>
                                 </span>
-                                <span className="font-mono text-[10px] text-muted-foreground">
+                                <span className="font-mono text-xs text-muted-foreground">
                                   {formatDateTime(latestTelemetry.capturedAtMs)}
                                 </span>
                               </div>
@@ -3262,13 +3262,13 @@ export function QuizAccountModal({
                                 {latestTelemetry.deviceSummary ||
                                   `${latestTelemetry.deviceType} · ${latestTelemetry.osName} · ${latestTelemetry.browserName}`}
                               </div>
-                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-muted-foreground">
+                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs text-muted-foreground">
                                 <span>OS: {latestTelemetry.osName || '—'}</span>
                                 <span>Browser: {latestTelemetry.browserName || '—'}</span>
                                 <span>Screen: {latestTelemetry.screenSize || '—'}</span>
                               </div>
                               {distinctTelemetryDevices.length > 1 && (
-                                <div className="mt-2 border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
+                                <div className="mt-2 border-t border-border/70 pt-2 text-xs text-muted-foreground">
                                   All devices ({distinctTelemetryDevices.length}):{' '}
                                   {distinctTelemetryDevices
                                     .map((d) => d.deviceSummary)
@@ -3350,7 +3350,7 @@ export function QuizAccountModal({
                             <h4 className="font-display text-sm font-bold text-foreground">
                               Overall Quiz Mark &amp; Score Control
                             </h4>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               Mark individual submitted answers below, or adjust total
                               attempted and correct marks directly.
                             </p>
@@ -3514,7 +3514,7 @@ export function QuizAccountModal({
                                 >
                                   <div className="flex flex-wrap items-start justify-between gap-2">
                                     <div className="min-w-0 flex-1">
-                                      <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                         <span className="text-primary">
                                           {attempt.track}
                                         </span>
@@ -3540,7 +3540,7 @@ export function QuizAccountModal({
                                       {isWrittenAttempt ? (
                                         <div className="mt-2 space-y-2">
                                           <div className="rounded-xl border border-border bg-background p-3 text-xs">
-                                            <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                                            <div className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
                                               Participant Written Answer
                                             </div>
                                             <p className="mt-1 whitespace-pre-wrap leading-relaxed text-foreground">
@@ -3549,7 +3549,7 @@ export function QuizAccountModal({
                                           </div>
                                           {question?.modelAnswer && (
                                             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/6 p-3 text-xs">
-                                              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                              <div className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                                                 Model / Reference Answer
                                               </div>
                                               <p className="mt-1 whitespace-pre-wrap leading-relaxed text-foreground/90">
@@ -3559,7 +3559,7 @@ export function QuizAccountModal({
                                           )}
                                         </div>
                                       ) : (
-                                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                                        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs">
                                           <span className="text-foreground">
                                             Selected:{' '}
                                             <strong>
@@ -3575,7 +3575,7 @@ export function QuizAccountModal({
                                         </div>
                                       )}
                                       {qTelemetry && (
-                                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-indigo-600 dark:text-indigo-400">
+                                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-indigo-600 dark:text-indigo-400">
                                           <span className="inline-flex items-center gap-1">
                                             <MapPin className="h-3 w-3 shrink-0" />
                                             <span>
@@ -3592,7 +3592,7 @@ export function QuizAccountModal({
                                     </div>
 
                                     <span
-                                      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 font-mono text-[10px] font-bold uppercase text-white ${
+                                      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 font-mono text-xs font-bold uppercase text-white ${
                                         isPendingWritten
                                           ? 'bg-amber-600'
                                           : attempt.isCorrect
@@ -3642,7 +3642,7 @@ export function QuizAccountModal({
                                         onClick={() =>
                                           void handleMarkAttempt(attempt, true)
                                         }
-                                        className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-bold transition-opacity disabled:opacity-50 ${
+                                        className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-opacity disabled:opacity-50 ${
                                           attempt.isCorrect
                                             ? 'bg-emerald-600 text-white'
                                             : 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300'
@@ -3662,7 +3662,7 @@ export function QuizAccountModal({
                                         onClick={() =>
                                           void handleMarkAttempt(attempt, false)
                                         }
-                                        className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-bold transition-opacity disabled:opacity-50 ${
+                                        className={`inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold transition-opacity disabled:opacity-50 ${
                                           !attempt.isCorrect
                                             ? 'bg-rose-600 text-white'
                                             : 'border border-rose-500/40 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-400'
@@ -3754,7 +3754,7 @@ export function QuizAccountModal({
 
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-muted/25 px-3.5 py-2.5 text-xs">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <span className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
                           Category:
                         </span>
                         {(['All', 'Primary', 'Junior', 'Secondary'] as const).map(
@@ -3763,7 +3763,7 @@ export function QuizAccountModal({
                               key={cat}
                               type="button"
                               onClick={() => setCategoryFilter(cat)}
-                              className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                              className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
                                 categoryFilter === cat
                                   ? 'bg-primary text-primary-foreground'
                                   : 'bg-background text-muted-foreground hover:text-foreground'
@@ -3776,7 +3776,7 @@ export function QuizAccountModal({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        <span className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
                           Status:
                         </span>
                         {(['all', 'active', 'blocked'] as const).map((st) => (
@@ -3784,7 +3784,7 @@ export function QuizAccountModal({
                             key={st}
                             type="button"
                             onClick={() => setStatusFilter(st)}
-                            className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-semibold capitalize transition-colors ${
+                            className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold capitalize transition-colors ${
                               statusFilter === st
                                 ? 'bg-indigo-600 text-white'
                                 : 'bg-background text-muted-foreground hover:text-foreground'
@@ -3793,12 +3793,12 @@ export function QuizAccountModal({
                             {st}
                           </button>
                         ))}
-                        <span className="ml-2 font-mono text-[11px] font-semibold text-foreground">
+                        <span className="ml-2 font-mono text-xs font-semibold text-foreground">
                           {filteredUsers.length} record
                           {filteredUsers.length === 1 ? '' : 's'}
                         </span>
                         {telemetryDirLoading && (
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-500">
+                          <span className="inline-flex items-center gap-1 font-mono text-xs text-indigo-500">
                             <Loader2 className="h-3 w-3 animate-spin" />
                             <span>Loading location/device...</span>
                           </span>
@@ -3860,7 +3860,7 @@ export function QuizAccountModal({
                                       <div className="font-semibold text-foreground">
                                         {item.name}
                                       </div>
-                                      <div className="truncate text-[11px] text-muted-foreground">
+                                      <div className="truncate text-xs text-muted-foreground">
                                         {item.email}
                                       </div>
                                     </div>
@@ -3870,7 +3870,7 @@ export function QuizAccountModal({
                                   <div className="font-mono font-bold text-primary">
                                     #{item.username}
                                   </div>
-                                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                  <div className="mt-0.5 text-xs text-muted-foreground">
                                     {item.role} ·{' '}
                                     {item.confirmed ? 'Confirmed' : 'Pending'}
                                   </div>
@@ -3879,24 +3879,24 @@ export function QuizAccountModal({
                                   <div className="font-mono text-foreground">
                                     {item.mobile || '—'}
                                   </div>
-                                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                  <div className="mt-0.5 text-xs text-muted-foreground">
                                     {item.gender} · DOB: {item.dateOfBirth || '—'}
                                   </div>
                                 </td>
                                 <td className="px-3 py-3 min-w-[210px]">
                                   <div className="flex flex-wrap items-center gap-1.5 font-medium text-foreground">
                                     <span>{item.studentClass || '—'}</span>
-                                    <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-primary">
+                                    <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-xs font-bold text-primary">
                                       {item.category}
                                     </span>
-                                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-bold text-foreground">
+                                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs font-bold text-foreground">
                                       {item.questionLanguage}
                                     </span>
                                   </div>
-                                  <div className="mt-0.5 text-[11px] text-foreground/90">
+                                  <div className="mt-0.5 text-xs text-foreground/90">
                                     {item.school || '—'}
                                   </div>
-                                  <div className="mt-0.5 text-[11px] text-muted-foreground">
+                                  <div className="mt-0.5 text-xs text-muted-foreground">
                                     Medium: {item.medium || 'Bangla Medium'}
                                   </div>
                                 </td>
@@ -3904,13 +3904,13 @@ export function QuizAccountModal({
                                   <div className="font-medium text-foreground">
                                     {item.areaName || '—'}
                                   </div>
-                                  <div className="text-[11px]">
+                                  <div className="text-xs">
                                     {[item.thana, item.district, item.division]
                                       .filter(Boolean)
                                       .join(', ') || '—'}
                                   </div>
                                 </td>
-                                <td className="px-3 py-3 max-w-[180px] text-[11px] text-muted-foreground">
+                                <td className="px-3 py-3 max-w-[180px] text-xs text-muted-foreground">
                                   <div className="line-clamp-3">
                                     {item.bio || '—'}
                                   </div>
@@ -3921,7 +3921,7 @@ export function QuizAccountModal({
                                   </div>
                                   <div className="mt-0.5">
                                     {resultsPublished || item.resultApproved ? (
-                                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                                      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                                         <Eye className="h-3 w-3" />
                                         <span>
                                           Approved
@@ -3931,14 +3931,14 @@ export function QuizAccountModal({
                                         </span>
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
                                         <EyeOff className="h-3 w-3" />
                                         <span>Pending Approval</span>
                                       </span>
                                     )}
                                   </div>
                                 </td>
-                                <td className="px-3 py-3 max-w-[180px] text-[11px] text-muted-foreground">
+                                <td className="px-3 py-3 max-w-[180px] text-xs text-muted-foreground">
                                   <div className="line-clamp-3">
                                     {item.adminRemark || '—'}
                                   </div>
@@ -3949,17 +3949,17 @@ export function QuizAccountModal({
                                       <div className="font-medium text-indigo-700 dark:text-indigo-300">
                                         {tel.locationLabel || 'Detected area'}
                                       </div>
-                                      <div className="font-mono text-[10px] text-muted-foreground">
+                                      <div className="font-mono text-xs text-muted-foreground">
                                         {tel.locationSource.toUpperCase()} · {tel.timezone || '—'}
                                       </div>
                                       {(tel.latitude !== 0 || tel.longitude !== 0) && (
-                                        <div className="font-mono text-[10px] text-muted-foreground">
+                                        <div className="font-mono text-xs text-muted-foreground">
                                           {tel.latitude.toFixed(3)}, {tel.longitude.toFixed(3)}
                                         </div>
                                       )}
                                     </div>
                                   ) : (
-                                    <span className="text-[11px] text-muted-foreground">
+                                    <span className="text-xs text-muted-foreground">
                                       Not recorded yet
                                     </span>
                                   )}
@@ -3971,19 +3971,19 @@ export function QuizAccountModal({
                                         {tel.deviceSummary ||
                                           `${tel.deviceType} · ${tel.osName}`}
                                       </div>
-                                      <div className="font-mono text-[10px] text-muted-foreground">
+                                      <div className="font-mono text-xs text-muted-foreground">
                                         {tel.browserName || '—'} · {tel.screenSize || '—'}
                                       </div>
                                     </div>
                                   ) : (
-                                    <span className="text-[11px] text-muted-foreground">
+                                    <span className="text-xs text-muted-foreground">
                                       Not recorded yet
                                     </span>
                                   )}
                                 </td>
                                 <td className="px-3 py-3 whitespace-nowrap">
                                   <span
-                                    className={`inline-flex rounded px-2 py-0.5 text-[10px] font-bold text-white ${
+                                    className={`inline-flex rounded px-2 py-0.5 text-xs font-bold text-white ${
                                       item.status === 'active'
                                         ? 'bg-indigo-600'
                                         : 'bg-rose-600'
@@ -3991,11 +3991,11 @@ export function QuizAccountModal({
                                   >
                                     {item.status === 'active' ? 'Active' : 'Blocked'}
                                   </span>
-                                  <div className="mt-1 font-mono text-[10px] text-muted-foreground">
+                                  <div className="mt-1 font-mono text-xs text-muted-foreground">
                                     Logins: {item.loginCount} · Last:{' '}
                                     {formatDateTime(item.lastLoginAtMs)}
                                   </div>
-                                  <div className="font-mono text-[10px] text-muted-foreground">
+                                  <div className="font-mono text-xs text-muted-foreground">
                                     Reg: {formatDateTime(item.createdAtMs)}
                                   </div>
                                 </td>
@@ -4008,7 +4008,7 @@ export function QuizAccountModal({
                                           setStaffDetailView('overview');
                                           setSelectedAdminUser(item);
                                         }}
-                                        className="cursor-pointer rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
+                                        className="cursor-pointer rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:opacity-90"
                                       >
                                         View
                                       </button>
@@ -4018,7 +4018,7 @@ export function QuizAccountModal({
                                           setSelectedAdminUser(item);
                                           setStaffDetailView('grading');
                                         }}
-                                        className="cursor-pointer rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
+                                        className="cursor-pointer rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
                                       >
                                         Mark
                                       </button>
@@ -4032,14 +4032,14 @@ export function QuizAccountModal({
                                               setSelectedAdminUser(item);
                                               setStaffDetailView('edit-info');
                                             }}
-                                            className="cursor-pointer rounded border border-border px-2 py-0.5 text-[10px] font-semibold text-foreground hover:border-primary/40"
+                                            className="cursor-pointer rounded border border-border px-2 py-0.5 text-xs font-semibold text-foreground hover:border-primary/40"
                                           >
                                             Edit
                                           </button>
                                           <button
                                             type="button"
                                             onClick={() => openSingleMailComposer(item)}
-                                            className="cursor-pointer rounded border border-indigo-500/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 hover:bg-indigo-500/10 dark:text-indigo-400"
+                                            className="cursor-pointer rounded border border-indigo-500/40 px-2 py-0.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-500/10 dark:text-indigo-400"
                                           >
                                             Mail
                                           </button>
@@ -4047,7 +4047,7 @@ export function QuizAccountModal({
                                       )}
                                       {canDeleteUsers &&
                                         (confirmRowDeleteUid === item.uid ? (
-                                          <span className="inline-flex items-center gap-1 rounded border border-rose-500/45 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                                          <span className="inline-flex items-center gap-1 rounded border border-rose-500/45 bg-rose-500/10 px-1.5 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
                                             <span>Remove?</span>
                                             <button
                                               type="button"
@@ -4069,7 +4069,7 @@ export function QuizAccountModal({
                                           <button
                                             type="button"
                                             onClick={() => setConfirmRowDeleteUid(item.uid)}
-                                            className="cursor-pointer rounded border border-rose-500/35 px-2 py-0.5 text-[10px] font-semibold text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
+                                            className="cursor-pointer rounded border border-rose-500/35 px-2 py-0.5 text-xs font-semibold text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
                                           >
                                             Remove
                                           </button>
@@ -4159,7 +4159,7 @@ function GmailComposerCard({
             </span>
           </button>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>Gmail Connected</span>
           </span>

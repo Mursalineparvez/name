@@ -569,7 +569,7 @@ export function QuizAdminModal({
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
               <span>Quiz Staff Console</span>
               <span aria-hidden="true">·</span>
               <span>Role: {activeRoleLabel}</span>
@@ -744,7 +744,7 @@ export function QuizAdminModal({
                       onChange={(e) => setDurationMinutes(e.target.value)}
                       className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 font-mono text-sm text-foreground focus:border-primary focus:outline-none"
                     />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Used by the Sprint Countdown Clock (1–180 min).
                     </p>
                   </div>
@@ -758,7 +758,7 @@ export function QuizAdminModal({
                         <button
                           type="button"
                           onClick={() => setStartsAt('')}
-                          className="cursor-pointer text-[11px] font-medium text-muted-foreground hover:text-rose-500"
+                          className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-rose-500"
                         >
                           Clear
                         </button>
@@ -770,7 +770,7 @@ export function QuizAdminModal({
                       onChange={(e) => setStartsAt(e.target.value)}
                       className="w-full rounded-xl border border-border bg-background px-3 py-2.5 font-mono text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
                     />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Optional — lock quiz until this time.
                     </p>
                   </div>
@@ -784,7 +784,7 @@ export function QuizAdminModal({
                         <button
                           type="button"
                           onClick={() => setEndsAt('')}
-                          className="cursor-pointer text-[11px] font-medium text-muted-foreground hover:text-rose-500"
+                          className="cursor-pointer text-xs font-medium text-muted-foreground hover:text-rose-500"
                         >
                           Clear
                         </button>
@@ -796,7 +796,7 @@ export function QuizAdminModal({
                       onChange={(e) => setEndsAt(e.target.value)}
                       className="w-full rounded-xl border border-border bg-background px-3 py-2.5 font-mono text-xs text-foreground focus:border-primary focus:outline-none sm:text-sm"
                     />
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       Optional — close submissions after this time.
                     </p>
                   </div>
@@ -810,7 +810,7 @@ export function QuizAdminModal({
                     <MessageSquareText className="h-4 w-4 text-primary" />
                     <span>Official Comment / মন্তব্য (Global Result Notice)</span>
                   </div>
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     {adminComment.length}/1000
                   </span>
                 </div>
@@ -822,7 +822,7 @@ export function QuizAdminModal({
                   placeholder="Write an official remark, congratulations message, or feedback shown on every participant's dashboard once results are published..."
                   className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   To grade individual questions, fix user details, or send remarks/emails, click{' '}
                   <strong className="text-foreground">
                     {permissions.isManagerOrAdmin ? 'Users, Mail & Grading' : 'Users & Grading'}
@@ -885,7 +885,7 @@ export function QuizAdminModal({
                     <h4 className="font-display text-sm font-bold text-foreground sm:text-base">
                       {editingId ? 'Edit Custom Quiz Question' : 'Add New Quiz Question'}
                     </h4>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Total question bank: {builtInQuestionCount} built-in +{' '}
                       {customQuestions.length} staff-added questions.
                     </p>
@@ -903,7 +903,7 @@ export function QuizAdminModal({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-foreground">
+                    <label className="mb-1 block text-xs font-semibold text-foreground">
                       Track
                     </label>
                     <select
@@ -917,7 +917,7 @@ export function QuizAdminModal({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-foreground">
+                    <label className="mb-1 block text-xs font-semibold text-foreground">
                       Category
                     </label>
                     <select
@@ -934,7 +934,7 @@ export function QuizAdminModal({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-foreground">
+                    <label className="mb-1 block text-xs font-semibold text-foreground">
                       Subject
                     </label>
                     <select
@@ -951,7 +951,7 @@ export function QuizAdminModal({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-foreground">
+                    <label className="mb-1 block text-xs font-semibold text-foreground">
                       Tag / Round
                     </label>
                     <input
@@ -968,7 +968,7 @@ export function QuizAdminModal({
 
                 {/* Question Format Toggle (MCQ vs Written) */}
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-semibold text-foreground">
+                  <div className="text-xs font-semibold text-foreground">
                     Question Type / প্রশ্নের ধরন
                   </div>
                   <div className="inline-flex rounded-xl border border-border bg-background p-1">
@@ -998,7 +998,7 @@ export function QuizAdminModal({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-foreground">
+                  <label className="mb-1 block text-xs font-semibold text-foreground">
                     Question Prompt <span className="text-rose-500">*</span>
                   </label>
                   <textarea
@@ -1011,14 +1011,14 @@ export function QuizAdminModal({
                     placeholder="Write Bangla on line 1 and English on line 2 (e.g. বাংলা প্রশ্ন\nEnglish question) to auto-deliver by language..."
                     className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none"
                   />
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Tip: Separate Bangla &amp; English lines so participants automatically see their chosen registration language.
                   </p>
                 </div>
 
                 {qType === 'mcq' ? (
                   <div className="space-y-2">
-                    <div className="text-[11px] font-semibold text-foreground">
+                    <div className="text-xs font-semibold text-foreground">
                       Answer Options (Select the radio button for the right answer)
                     </div>
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -1067,10 +1067,10 @@ export function QuizAdminModal({
                 ) : (
                   <div className="space-y-2 rounded-2xl border border-amber-500/35 bg-amber-500/6 p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <label className="text-[11px] font-semibold text-foreground">
+                      <label className="text-xs font-semibold text-foreground">
                         Reference / Model Answer (নমুনা উত্তর — Staff grading &amp; post-approval view)
                       </label>
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-mono text-xs text-muted-foreground">
                         {qModelAnswer.length}/2000
                       </span>
                     </div>
@@ -1082,14 +1082,14 @@ export function QuizAdminModal({
                       placeholder="Write the expected/model written answer (separate Bangla & English lines if bilingual). Participants won't see this until results are approved."
                       className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-xs text-foreground focus:border-amber-500 focus:outline-none sm:text-sm"
                     />
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Participants will type and submit a written answer (up to 3,000 characters), which stays Pending until Admin, Manager, or Moderator grades it.
                     </p>
                   </div>
                 )}
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-foreground">
+                  <label className="mb-1 block text-xs font-semibold text-foreground">
                     Explanation (Revealed once results are published)
                   </label>
                   <textarea
@@ -1164,7 +1164,7 @@ export function QuizAdminModal({
                                 key={cat}
                                 type="button"
                                 onClick={() => setFilterCategory(cat)}
-                                className={`cursor-pointer rounded-md px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                                className={`cursor-pointer rounded-md px-2.5 py-1 font-mono text-xs font-bold transition-colors ${
                                   filterCategory === cat
                                     ? 'bg-primary text-primary-foreground'
                                     : 'text-muted-foreground hover:text-foreground'
@@ -1181,7 +1181,7 @@ export function QuizAdminModal({
                           onChange={(e) =>
                             setFilterTrack(e.target.value as 'All' | QuizTrack)
                           }
-                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-semibold text-foreground focus:border-primary focus:outline-none"
+                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
                         >
                           <option value="All">All Tracks</option>
                           <option value="weekly">Weekly</option>
@@ -1195,7 +1195,7 @@ export function QuizAdminModal({
                               e.target.value as 'all' | 'custom' | 'builtin',
                             )
                           }
-                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-semibold text-foreground focus:border-primary focus:outline-none"
+                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
                         >
                           <option value="all">Custom + Built-in</option>
                           <option value="custom">Staff-Added ({customQuestions.length})</option>
@@ -1209,7 +1209,7 @@ export function QuizAdminModal({
                               e.target.value as 'all' | QuizQuestionType,
                             )
                           }
-                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-[10px] font-semibold text-foreground focus:border-primary focus:outline-none"
+                          className="rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-xs font-semibold text-foreground focus:border-primary focus:outline-none"
                         >
                           <option value="all">MCQ + Written</option>
                           <option value="mcq">MCQ Only</option>
@@ -1234,7 +1234,7 @@ export function QuizAdminModal({
                               className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-start"
                             >
                               <div className="min-w-0 flex-1 space-y-1.5">
-                                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                <div className="flex flex-wrap items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                   <span className="text-primary">{q.track}</span>
                                   <span aria-hidden="true">·</span>
                                   <span className="text-foreground">{q.category}</span>
@@ -1267,7 +1267,7 @@ export function QuizAdminModal({
                                   {q.prompt}
                                 </p>
                                 {q.questionType === 'written' ? (
-                                  <p className="whitespace-pre-line text-[11px] text-amber-700 dark:text-amber-300">
+                                  <p className="whitespace-pre-line text-xs text-amber-700 dark:text-amber-300">
                                     Model Answer:{' '}
                                     {q.modelAnswer
                                       ? q.modelAnswer.slice(0, 220) +
@@ -1275,7 +1275,7 @@ export function QuizAdminModal({
                                       : 'Manual staff grading (no model answer set)'}
                                   </p>
                                 ) : (
-                                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                                  <p className="text-xs text-emerald-700 dark:text-emerald-400">
                                     Correct: {String.fromCharCode(65 + q.correctIndex)} —{' '}
                                     {q.options[q.correctIndex]}
                                   </p>
@@ -1287,7 +1287,7 @@ export function QuizAdminModal({
                                   <button
                                     type="button"
                                     onClick={() => startEditQuestion(customRef)}
-                                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-3 py-1 text-[11px] font-semibold text-foreground hover:border-primary/40"
+                                    className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-3 py-1 text-xs font-semibold text-foreground hover:border-primary/40"
                                   >
                                     <Edit3 className="h-3.5 w-3.5" />
                                     <span>Edit</span>
@@ -1301,7 +1301,7 @@ export function QuizAdminModal({
                                         onClick={() =>
                                           void handleDeleteQuestion(customRef.id)
                                         }
-                                        className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white disabled:opacity-50"
+                                        className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-bold text-white disabled:opacity-50"
                                       >
                                         {deletingId === customRef.id ? (
                                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1312,7 +1312,7 @@ export function QuizAdminModal({
                                       <button
                                         type="button"
                                         onClick={() => setConfirmDeleteId(null)}
-                                        className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                                        className="inline-flex min-h-[34px] cursor-pointer items-center rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-foreground"
                                       >
                                         No
                                       </button>
@@ -1321,7 +1321,7 @@ export function QuizAdminModal({
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteId(customRef.id)}
-                                      className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-400"
+                                      className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 dark:text-rose-400"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
                                       <span>Remove</span>
@@ -1370,11 +1370,11 @@ export function QuizAdminModal({
                     className="rounded-2xl border border-border bg-card p-3.5"
                   >
                     <span
-                      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META[r].badgeClass}`}
+                      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-bold uppercase ${ROLE_META[r].badgeClass}`}
                     >
                       {ROLE_META[r].label}
                     </span>
-                    <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                       {ROLE_META[r].summary}
                     </p>
                   </div>
@@ -1400,7 +1400,7 @@ export function QuizAdminModal({
 
                 {knownParticipants.length > 0 && (
                   <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-muted-foreground">
+                    <label className="mb-1 block text-xs font-semibold text-muted-foreground">
                       Select Registered Participant
                     </label>
                     <select
@@ -1502,12 +1502,12 @@ export function QuizAdminModal({
                             {BOOTSTRAPPED_ADMIN_EMAIL}
                           </span>
                           <span
-                            className={`inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META.admin.badgeClass}`}
+                            className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-bold uppercase ${ROLE_META.admin.badgeClass}`}
                           >
                             Primary Admin
                           </span>
                         </div>
-                        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                        <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                           Root owner account · Locked
                         </p>
                       </div>
@@ -1533,12 +1533,12 @@ export function QuizAdminModal({
                                   {member.email || member.uid}
                                 </span>
                                 <span
-                                  className={`inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META[member.role].badgeClass}`}
+                                  className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-bold uppercase ${ROLE_META[member.role].badgeClass}`}
                                 >
                                   {ROLE_META[member.role].label}
                                 </span>
                               </div>
-                              <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                              <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                                 UID: {member.uid}
                               </p>
                             </div>
@@ -1568,14 +1568,14 @@ export function QuizAdminModal({
                                     type="button"
                                     disabled={busy}
                                     onClick={() => void handleRemoveMemberRole(member)}
-                                    className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50"
+                                    className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-bold text-white disabled:opacity-50"
                                   >
                                     Revert
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setConfirmRemoveKey(null)}
-                                    className="cursor-pointer rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-foreground"
+                                    className="cursor-pointer rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground"
                                   >
                                     No
                                   </button>
@@ -1585,7 +1585,7 @@ export function QuizAdminModal({
                                   type="button"
                                   disabled={busy}
                                   onClick={() => setConfirmRemoveKey(rowKey)}
-                                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-400"
+                                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-400"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                   <span>Remove</span>
@@ -1603,7 +1603,7 @@ export function QuizAdminModal({
                       <h4 className="font-display text-sm font-bold text-foreground">
                         Pending Role Invites ({staffInvites.length})
                       </h4>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         These roles activate automatically the moment the invited user signs in with Google.
                       </p>
                       {staffInvites.map((invite) => {
@@ -1620,12 +1620,12 @@ export function QuizAdminModal({
                                   {invite.email}
                                 </span>
                                 <span
-                                  className={`inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META[invite.role].badgeClass}`}
+                                  className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-bold uppercase ${ROLE_META[invite.role].badgeClass}`}
                                 >
                                   Pending: {ROLE_META[invite.role].label}
                                 </span>
                               </div>
-                              <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                              <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                                 Invited by {invite.addedByEmail || invite.addedBy}
                               </p>
                             </div>
@@ -1634,7 +1634,7 @@ export function QuizAdminModal({
                               type="button"
                               disabled={busy}
                               onClick={() => void handleRevokeInvite(invite)}
-                              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-400"
+                              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-400"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               <span>Revoke</span>
@@ -1652,7 +1652,7 @@ export function QuizAdminModal({
                         <h4 className="font-display text-sm font-bold text-foreground">
                           Registered Participants ({participantOnlyList.length})
                         </h4>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           Standard registered accounts — can register, participate in quizzes, and browse the website only.
                         </p>
                       </div>
@@ -1689,15 +1689,15 @@ export function QuizAdminModal({
                                     {p.name}
                                   </span>
                                   <span
-                                    className={`inline-flex rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${ROLE_META.participant.badgeClass}`}
+                                    className={`inline-flex rounded border px-2 py-0.5 font-mono text-xs font-bold uppercase ${ROLE_META.participant.badgeClass}`}
                                   >
                                     Participant
                                   </span>
-                                  <span className="font-mono text-[11px] text-muted-foreground">
+                                  <span className="font-mono text-xs text-muted-foreground">
                                     #{p.username}
                                   </span>
                                 </div>
-                                <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                                <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
                                   {p.email} · {p.category}
                                 </p>
                               </div>

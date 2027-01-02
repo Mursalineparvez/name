@@ -187,7 +187,7 @@ export function RegistrationModal({
                 <Check className="h-4 w-4 shrink-0" />
                 <span>Full Registration Saved in Cloud Database</span>
               </div>
-              <span className="font-mono text-[11px] font-semibold text-foreground">
+              <span className="font-mono text-xs font-semibold text-foreground">
                 ID #{quizParticipant.username} · {quizParticipant.category}
               </span>
             </div>

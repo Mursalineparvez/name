@@ -716,7 +716,7 @@ export function TeamJoinAndAdminModal({
             )}
           </div>
 
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             Saved in Cloud Database · Category Assigned by Admin Only
           </span>
         </div>
@@ -874,7 +874,7 @@ export function TeamJoinAndAdminModal({
                     >
                       Institution / College / University (Bangladesh List) *
                     </label>
-                    <span className="font-mono text-[10px] text-muted-foreground">
+                    <span className="font-mono text-xs text-muted-foreground">
                       {allInstitutions.length} colleges &amp; universities loaded
                     </span>
                   </div>
@@ -912,7 +912,7 @@ export function TeamJoinAndAdminModal({
                   </div>
 
                   {instAddedNotice && (
-                    <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
                       <Check className="h-3.5 w-3.5 shrink-0" />
                       <span>{instAddedNotice}</span>
                     </p>
@@ -999,12 +999,12 @@ export function TeamJoinAndAdminModal({
                     <span className="font-semibold">
                       {EXEC_GROUP_LABELS.volunteers}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
                       <Lock className="h-2.5 w-2.5" />
                       <span>Admin Only Promotion</span>
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Only BdJSO Admin can assign or promote a member to Organizing
                     Secretary or Secretariat.
                   </p>
@@ -1093,7 +1093,7 @@ export function TeamJoinAndAdminModal({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Phone, Date of Birth, and Permanent Address stay private inside
                   your application for Admin verification only.
                 </p>
@@ -1145,7 +1145,7 @@ export function TeamJoinAndAdminModal({
                         </div>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase ${
+                        className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-mono text-xs font-bold uppercase ${
                           app.status === 'approved'
                             ? 'bg-emerald-500/15 text-emerald-500'
                             : app.status === 'rejected'
@@ -1238,7 +1238,7 @@ export function TeamJoinAndAdminModal({
                     </button>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-2 font-mono text-[11px] font-semibold text-primary">
+                  <span className="inline-flex items-center gap-1.5 px-2 font-mono text-xs font-semibold text-primary">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     <span>
                       {staffRole === 'manager' ? 'Manager' : 'Admin'}: {user.email}
@@ -1313,7 +1313,7 @@ export function TeamJoinAndAdminModal({
                                       {app.name}
                                     </h4>
                                     <span
-                                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                                      className={`rounded-full px-2.5 py-0.5 font-mono text-xs font-bold uppercase ${
                                         app.status === 'approved'
                                           ? 'bg-emerald-500/15 text-emerald-500'
                                           : app.status === 'rejected'
@@ -1329,11 +1329,11 @@ export function TeamJoinAndAdminModal({
                                     {app.department ? ` · ${app.department}` : ''}
                                     {app.location ? ` · ${app.location}` : ''}
                                   </p>
-                                  <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                                  <p className="mt-1 font-mono text-xs text-muted-foreground">
                                     {app.email} · {app.phone}
                                   </p>
                                   {(app.dateOfBirth || app.permanentAddress) && (
-                                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-foreground/85">
+                                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground/85">
                                       {app.dateOfBirth && (
                                         <span className="inline-flex items-center gap-1">
                                           <Calendar className="h-3 w-3 text-primary" />
@@ -1367,7 +1367,7 @@ export function TeamJoinAndAdminModal({
                               {/* Admin Category Assignment Controls */}
                               <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-12 sm:items-end">
                                 <div className="sm:col-span-4">
-                                  <label className="flex items-center gap-1 text-[11px] font-semibold text-foreground">
+                                  <label className="flex items-center gap-1 text-xs font-semibold text-foreground">
                                     <FolderKanban className="h-3 w-3 text-primary" />
                                     <span>Assign Category (Admin Only)</span>
                                   </label>
@@ -1395,7 +1395,7 @@ export function TeamJoinAndAdminModal({
                                 </div>
 
                                 <div className="sm:col-span-4">
-                                  <label className="block text-[11px] font-semibold text-foreground">
+                                  <label className="block text-xs font-semibold text-foreground">
                                     Role Title
                                   </label>
                                   <input
@@ -1413,7 +1413,7 @@ export function TeamJoinAndAdminModal({
                                 </div>
 
                                 <div className="sm:col-span-2">
-                                  <label className="block text-[11px] font-semibold text-foreground">
+                                  <label className="block text-xs font-semibold text-foreground">
                                     Year
                                   </label>
                                   <select
@@ -1568,17 +1568,17 @@ export function TeamJoinAndAdminModal({
                                       <span className="font-display text-sm font-bold text-foreground">
                                         {person.name}
                                       </span>
-                                      <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-[10px] font-semibold text-foreground">
+                                      <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs font-semibold text-foreground">
                                         Current: {EXEC_GROUP_LABELS[group]} · {role}
                                       </span>
                                       {hasOverride && isStaticMember && (
-                                        <span className="rounded-full bg-primary/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-primary">
+                                        <span className="rounded-full bg-primary/15 px-2.5 py-0.5 font-mono text-xs font-bold text-primary">
                                           Admin Promoted
                                         </span>
                                       )}
                                     </div>
                                     {person.institution && (
-                                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                                      <p className="mt-0.5 text-xs text-muted-foreground">
                                         {person.institution}
                                         {person.department
                                           ? ` · ${person.department}`
@@ -1588,7 +1588,7 @@ export function TeamJoinAndAdminModal({
                                   </div>
 
                                   {rosterSavedId === person.id && (
-                                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-emerald-500">
+                                    <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-emerald-500">
                                       <CheckCircle2 className="h-3.5 w-3.5" />
                                       <span>Saved to {EXEC_GROUP_LABELS[group]}</span>
                                     </span>
@@ -1597,7 +1597,7 @@ export function TeamJoinAndAdminModal({
 
                                 <div className="grid grid-cols-1 gap-2.5 border-t border-border/70 pt-3 sm:grid-cols-12 sm:items-end">
                                   <div className="sm:col-span-5">
-                                    <label className="block text-[11px] font-semibold text-foreground">
+                                    <label className="block text-xs font-semibold text-foreground">
                                       New Category (Only Admin)
                                     </label>
                                     <select
@@ -1625,7 +1625,7 @@ export function TeamJoinAndAdminModal({
                                   </div>
 
                                   <div className="sm:col-span-4">
-                                    <label className="block text-[11px] font-semibold text-foreground">
+                                    <label className="block text-xs font-semibold text-foreground">
                                       Role Title
                                     </label>
                                     <input

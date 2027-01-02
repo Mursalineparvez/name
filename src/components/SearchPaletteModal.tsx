@@ -410,7 +410,7 @@ export function SearchPaletteModal({
                     className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-3.5 py-2.5 text-left transition-colors hover:bg-muted/70"
                   >
                     <div className="min-w-0">
-                      <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+                      <div className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                         {item.group}
                       </div>
                       <div className="truncate text-sm font-semibold text-foreground">

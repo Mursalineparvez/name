@@ -79,7 +79,7 @@ export function Footer({
         {/* Floating Call-to-Action Card */}
         <div className="glass glow-border mb-6 flex flex-col items-start justify-between gap-3.5 rounded-xl p-4 sm:mb-14 sm:gap-6 sm:rounded-3xl sm:p-8 lg:flex-row lg:items-center lg:p-10">
           <div className="max-w-2xl">
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-primary sm:gap-x-2 sm:text-xs">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-primary sm:gap-x-2 sm:text-xs">
               <span>12th BdJSO 2026</span>
               <span aria-hidden="true" className="text-border">
                 ·
@@ -90,7 +90,7 @@ export function Footer({
               Ready to represent{' '}
               <span className="text-gradient">Bangladesh?</span>
             </h2>
-            <p className="mt-1 max-w-xl text-xs leading-snug text-muted-foreground sm:mt-2.5 sm:text-[15px] sm:leading-relaxed">
+            <p className="mt-1 max-w-xl text-xs leading-snug text-muted-foreground sm:mt-2.5 sm:text-base sm:leading-relaxed">
               Join 11,000+ students across 64 districts in Physics, Chemistry,
               and Biology—from Online Preliminary rounds to the 23rd IJSO in
               Sofia, Bulgaria.
@@ -156,7 +156,7 @@ export function Footer({
                   <div className="font-display text-base font-bold leading-tight tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-lg">
                     BdJSO
                   </div>
-                  <div className="text-[11px] font-medium text-primary sm:mt-0.5 sm:text-xs">
+                  <div className="text-xs font-medium text-primary sm:mt-0.5 sm:text-xs">
                     Bangladesh Junior Science Olympiad
                   </div>
                 </div>
@@ -172,11 +172,11 @@ export function Footer({
 
           {/* Column 2: Official Resources */}
           <div className="min-w-0">
-            <h3 className="truncate border-b border-border/70 pb-1.5 font-display text-[11px] font-semibold tracking-tight text-foreground sm:pb-2.5 sm:text-sm">
+            <h3 className="truncate border-b border-border/70 pb-1.5 font-display text-xs font-semibold tracking-tight text-foreground sm:pb-2.5 sm:text-sm">
               <span className="sm:hidden">Resources</span>
               <span className="hidden sm:inline">Official Resources</span>
             </h3>
-            <ul className="mt-1 space-y-0.5 text-[11px] sm:mt-1 sm:space-y-0 sm:divide-y sm:divide-border/50 sm:text-sm">
+            <ul className="mt-1 space-y-0.5 text-xs sm:mt-1 sm:space-y-0 sm:divide-y sm:divide-border/50 sm:text-sm">
               <li>
                 {isRegistrationActive ? (
                   <button
@@ -259,7 +259,7 @@ export function Footer({
                     <Wallet className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
                     <span className="truncate">Pay / Support</span>
                   </span>
-                  <span className="hidden shrink-0 text-[11px] font-normal text-muted-foreground lg:inline">
+                  <span className="hidden shrink-0 text-xs font-normal text-muted-foreground lg:inline">
                     bKash · Card · Bank
                   </span>
                 </button>
@@ -269,10 +269,10 @@ export function Footer({
 
           {/* Column 3: Quick Links */}
           <div className="min-w-0">
-            <h3 className="truncate border-b border-border/70 pb-1.5 font-display text-[11px] font-semibold tracking-tight text-foreground sm:pb-2.5 sm:text-sm">
+            <h3 className="truncate border-b border-border/70 pb-1.5 font-display text-xs font-semibold tracking-tight text-foreground sm:pb-2.5 sm:text-sm">
               Quick Links
             </h3>
-            <ul className="mt-1 grid grid-cols-1 gap-x-4 gap-y-0 text-[11px] sm:mt-2 sm:grid-cols-2 sm:gap-y-0.5 sm:text-sm">
+            <ul className="mt-1 grid grid-cols-1 gap-x-4 gap-y-0 text-xs sm:mt-2 sm:grid-cols-2 sm:gap-y-0.5 sm:text-sm">
               {QUICK_LINKS.map((item) => (
                 <li key={item.route} className="min-w-0">
                   <button
@@ -282,7 +282,7 @@ export function Footer({
                   >
                     <span className="truncate">{item.label}</span>
                     {item.count && (
-                      <span className="shrink-0 font-mono text-[9.5px] tabular-nums text-muted-foreground/70 sm:text-[11px]">
+                      <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground/70 sm:text-xs">
                         {item.count}
                       </span>
                     )}
@@ -294,13 +294,13 @@ export function Footer({
 
           {/* Column 4: Official Portals & Channels */}
           <div className="min-w-0">
-            <h3 className="truncate border-b border-border/70 pb-1.5 font-display text-[11px] font-semibold tracking-tight text-foreground sm:pb-2.5 sm:text-sm">
+            <h3 className="truncate border-b border-border/70 pb-1.5 font-display text-xs font-semibold tracking-tight text-foreground sm:pb-2.5 sm:text-sm">
               <span className="sm:hidden">Portals</span>
               <span className="hidden sm:inline">
                 Official Portals &amp; Channels
               </span>
             </h3>
-            <ul className="mt-1 space-y-0.5 text-[11px] sm:mt-1 sm:space-y-0 sm:divide-y sm:divide-border/50 sm:text-sm">
+            <ul className="mt-1 space-y-0.5 text-xs sm:mt-1 sm:space-y-0 sm:divide-y sm:divide-border/50 sm:text-sm">
               {CONNECTED_PORTALS.map((portal) => (
                 <li key={portal.href}>
                   <a
@@ -326,7 +326,7 @@ export function Footer({
         {/* Single-Line Secretariat Contact Strip */}
         <div
           aria-label="Secretariat Contact"
-          className="flex items-center justify-between gap-2 overflow-hidden border-t border-border/70 py-2.5 text-[10px] text-muted-foreground sm:justify-start sm:gap-x-6 sm:py-3.5 sm:text-xs"
+          className="flex items-center justify-between gap-2 overflow-hidden border-t border-border/70 py-2.5 text-xs text-muted-foreground sm:justify-start sm:gap-x-6 sm:py-3.5 sm:text-xs"
         >
           <span
             title="Level 12, Green City Center, 758 Satmasjid Road, Dhaka-1209"
@@ -366,7 +366,7 @@ export function Footer({
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="flex flex-col items-start justify-between gap-2 border-t border-border/70 pt-3.5 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:gap-3 sm:pt-6 sm:text-xs">
+        <div className="flex flex-col items-start justify-between gap-2 border-t border-border/70 pt-3.5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:gap-3 sm:pt-6 sm:text-xs">
           <p className="leading-snug sm:leading-relaxed">
             © {new Date().getFullYear()} Bangladesh Junior Science Olympiad
             (BdJSO) · SPSB &amp; BFF. All rights reserved.
@@ -379,7 +379,7 @@ export function Footer({
               <button
                 type="button"
                 onClick={onOpenBannerAdmin}
-                className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-border bg-card/80 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:min-h-0 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
+                className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-border bg-card/80 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:min-h-0 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-xs"
               >
                 <Settings2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>Banner &amp; Reg Admin</span>

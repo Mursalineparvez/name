@@ -118,7 +118,7 @@ export function WordRotateHeading({
     <h2
       ref={ref}
       style={{ perspective: '800px', WebkitPerspective: '800px' }}
-      className={`font-display text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.25rem] ${className}`}
+      className={`font-display text-4xl font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-4xl ${className}`}
     >
       {words.map((word, idx) => {
         const isGradient =

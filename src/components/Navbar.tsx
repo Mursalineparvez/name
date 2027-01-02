@@ -159,7 +159,7 @@ export function Navbar({
                 type="button"
                 onClick={() => handleMenuClick(item)}
                 onMouseEnter={() => setHoveredId(item.id)}
-                className={`relative cursor-pointer rounded-lg px-2 py-1.5 text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-colors xl:px-2.5 xl:text-[13px] ${
+                className={`relative cursor-pointer rounded-lg px-2 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors xl:px-2.5 ${
                   active
                     ? 'font-semibold text-primary'
                     : 'text-foreground/80 hover:text-foreground'
@@ -320,7 +320,7 @@ export function Navbar({
                   />
                 )}
                 <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 1.9} />
-                <span className="font-mono text-[10px] font-semibold tracking-tight">
+                <span className="font-mono text-xs font-semibold tracking-tight">
                   {item.label}
                 </span>
               </button>

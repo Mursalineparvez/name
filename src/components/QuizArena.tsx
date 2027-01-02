@@ -202,7 +202,7 @@ function CircularProgressRing({
         <span className="font-mono text-base font-bold leading-none text-foreground tabular-nums">
           {label}
         </span>
-        <span className="mt-1 text-[10px] font-medium text-muted-foreground">
+        <span className="mt-1 text-xs font-medium text-muted-foreground">
           {sublabel}
         </span>
       </div>
@@ -270,7 +270,7 @@ function DiagramPlateFrame({
   const meta = DIAGRAM_PLATES[questionId];
   return (
     <figure className="mt-5 max-w-lg overflow-hidden rounded-2xl border border-border bg-background/95 shadow-xs">
-      <div className="flex items-center justify-between border-b border-border/80 bg-muted/45 px-3.5 py-2 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground">
+      <div className="flex items-center justify-between border-b border-border/80 bg-muted/45 px-3.5 py-2 font-mono text-xs font-semibold tracking-wider text-muted-foreground">
         <span className="text-primary">{meta?.fig ?? 'FIG.'}</span>
         <span className="truncate">{meta?.title ?? 'Scientific Reference Plate'}</span>
       </div>
@@ -298,12 +298,12 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <circle cx="94" cy="95" r="4.5" fill="#dc2626" />
             {/* Labels & leader lines */}
             <line x1="178" y1="88" x2="255" y2="28" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1" />
-            <text x="260" y="30" className="fill-foreground text-[12px] font-semibold">Proton</text>
+            <text x="260" y="30" className="fill-foreground text-xs font-semibold">Proton</text>
             <line x1="176" y1="103" x2="255" y2="162" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1" />
-            <text x="260" y="166" className="fill-foreground text-[12px] font-semibold">Neutron</text>
+            <text x="260" y="166" className="fill-foreground text-xs font-semibold">Neutron</text>
             <line x1="94" y1="95" x2="55" y2="62" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1" />
-            <text x="14" y="56" className="fill-foreground text-[12px] font-semibold">Electron</text>
-            <text x="12" y="138" className="fill-muted-foreground text-[12px] font-bold">Nucleus</text>
+            <text x="14" y="56" className="fill-foreground text-xs font-semibold">Electron</text>
+            <text x="12" y="138" className="fill-muted-foreground text-xs font-bold">Nucleus</text>
           </svg>
         </DiagramPlateFrame>
       );
@@ -319,13 +319,13 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <path d="M 60 32 Q 130 78 215 86 L 315 86" fill="none" stroke="#0284c7" strokeWidth="2.2" />
             <path d="M 56 144 Q 130 96 215 86" fill="none" stroke="#16a34a" strokeWidth="2.2" />
             <circle cx="215" cy="86" r="3.5" fill="#dc2626" />
-            <text x="98" y="50" className="fill-foreground text-[12px] font-bold">A</text>
-            <text x="118" y="126" className="fill-foreground text-[12px] font-bold">B</text>
-            <text x="211" y="76" className="fill-rose-600 text-[12px] font-bold">C</text>
-            <text x="255" y="76" className="fill-foreground text-[12px] font-bold">D</text>
-            <text x="295" y="76" className="fill-foreground text-[12px] font-bold">E</text>
-            <text x="175" y="168" className="fill-muted-foreground text-[11px] font-medium">Time</text>
-            <text x="16" y="135" transform="rotate(-90 16 135)" className="fill-muted-foreground text-[11px] font-medium">Rate of reaction</text>
+            <text x="98" y="50" className="fill-foreground text-xs font-bold">A</text>
+            <text x="118" y="126" className="fill-foreground text-xs font-bold">B</text>
+            <text x="211" y="76" className="fill-rose-600 text-xs font-bold">C</text>
+            <text x="255" y="76" className="fill-foreground text-xs font-bold">D</text>
+            <text x="295" y="76" className="fill-foreground text-xs font-bold">E</text>
+            <text x="175" y="168" className="fill-muted-foreground text-xs font-medium">Time</text>
+            <text x="16" y="135" transform="rotate(-90 16 135)" className="fill-muted-foreground text-xs font-medium">Rate of reaction</text>
           </svg>
         </DiagramPlateFrame>
       );
@@ -334,7 +334,7 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
       return (
         <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 205" className="w-full h-auto" role="img" aria-label="P-V diagram showing isobaric expansion from A to B at 10 Pa and expansion to C">
-            <text x="160" y="18" className="fill-foreground text-[12px] font-bold">P-V Diagram</text>
+            <text x="160" y="18" className="fill-foreground text-xs font-bold">P-V Diagram</text>
             <line x1="60" y1="28" x2="60" y2="165" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.4" />
             <line x1="60" y1="165" x2="330" y2="165" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.4" />
             <line x1="60" y1="52" x2="325" y2="52" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="3 3" />
@@ -346,17 +346,17 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <circle cx="95" cy="52" r="4" fill="#16a34a" />
             <circle cx="205" cy="52" r="4" fill="#16a34a" />
             <circle cx="285" cy="118" r="4" fill="#16a34a" />
-            <text x="90" y="42" className="fill-foreground text-[12px] font-bold">A</text>
-            <text x="200" y="42" className="fill-foreground text-[12px] font-bold">B</text>
-            <text x="292" y="114" className="fill-foreground text-[12px] font-bold">C</text>
-            <text x="36" y="56" className="fill-muted-foreground text-[11px]">10</text>
-            <text x="42" y="122" className="fill-muted-foreground text-[11px]">4</text>
-            <text x="42" y="168" className="fill-muted-foreground text-[11px]">0</text>
-            <text x="91" y="180" className="fill-muted-foreground text-[11px]">2</text>
-            <text x="201" y="180" className="fill-muted-foreground text-[11px]">8</text>
-            <text x="278" y="180" className="fill-muted-foreground text-[11px]">12</text>
-            <text x="165" y="196" className="fill-muted-foreground text-[11px] font-medium">Volume (m³)</text>
-            <text x="20" y="125" transform="rotate(-90 20 125)" className="fill-muted-foreground text-[11px] font-medium">Pressure (Pa)</text>
+            <text x="90" y="42" className="fill-foreground text-xs font-bold">A</text>
+            <text x="200" y="42" className="fill-foreground text-xs font-bold">B</text>
+            <text x="292" y="114" className="fill-foreground text-xs font-bold">C</text>
+            <text x="36" y="56" className="fill-muted-foreground text-xs">10</text>
+            <text x="42" y="122" className="fill-muted-foreground text-xs">4</text>
+            <text x="42" y="168" className="fill-muted-foreground text-xs">0</text>
+            <text x="91" y="180" className="fill-muted-foreground text-xs">2</text>
+            <text x="201" y="180" className="fill-muted-foreground text-xs">8</text>
+            <text x="278" y="180" className="fill-muted-foreground text-xs">12</text>
+            <text x="165" y="196" className="fill-muted-foreground text-xs font-medium">Volume (m³)</text>
+            <text x="20" y="125" transform="rotate(-90 20 125)" className="fill-muted-foreground text-xs font-medium">Pressure (Pa)</text>
           </svg>
         </DiagramPlateFrame>
       );
@@ -365,25 +365,25 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
       return (
         <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 360 165" className="w-full h-auto" role="img" aria-label="Genetic cross diagram showing Mother Tt and Father Tt separating into T and t gametes">
-            <text x="64" y="22" className="fill-foreground text-[12px] font-bold">Mother</text>
+            <text x="64" y="22" className="fill-foreground text-xs font-bold">Mother</text>
             <rect x="46" y="30" width="76" height="32" rx="8" fill="#fbcfe8" stroke="#db2777" strokeWidth="1.6" />
-            <text x="74" y="50" className="fill-slate-900 text-[13px] font-bold">T t</text>
+            <text x="74" y="50" className="fill-slate-900 text-base font-bold">T t</text>
             <line x1="70" y1="68" x2="48" y2="105" stroke="currentColor" strokeWidth="1.8" />
             <line x1="98" y1="68" x2="120" y2="105" stroke="currentColor" strokeWidth="1.8" />
             <ellipse cx="44" cy="128" rx="22" ry="15" fill="#f9a8d4" stroke="#db2777" strokeWidth="1.4" />
-            <text x="39" y="133" className="fill-slate-900 text-[13px] font-bold">T</text>
+            <text x="39" y="133" className="fill-slate-900 text-base font-bold">T</text>
             <ellipse cx="124" cy="128" rx="22" ry="15" fill="#f9a8d4" stroke="#db2777" strokeWidth="1.4" />
-            <text x="120" y="133" className="fill-slate-900 text-[13px] font-bold">t</text>
+            <text x="120" y="133" className="fill-slate-900 text-base font-bold">t</text>
 
-            <text x="250" y="22" className="fill-foreground text-[12px] font-bold">Father</text>
+            <text x="250" y="22" className="fill-foreground text-xs font-bold">Father</text>
             <rect x="232" y="30" width="76" height="32" rx="8" fill="#bae6fd" stroke="#0284c7" strokeWidth="1.6" />
-            <text x="260" y="50" className="fill-slate-900 text-[13px] font-bold">T t</text>
+            <text x="260" y="50" className="fill-slate-900 text-base font-bold">T t</text>
             <line x1="256" y1="68" x2="234" y2="105" stroke="currentColor" strokeWidth="1.8" />
             <line x1="284" y1="68" x2="306" y2="105" stroke="currentColor" strokeWidth="1.8" />
             <ellipse cx="230" cy="128" rx="22" ry="15" fill="#7dd3fc" stroke="#0284c7" strokeWidth="1.4" />
-            <text x="225" y="133" className="fill-slate-900 text-[13px] font-bold">T</text>
+            <text x="225" y="133" className="fill-slate-900 text-base font-bold">T</text>
             <ellipse cx="310" cy="128" rx="22" ry="15" fill="#7dd3fc" stroke="#0284c7" strokeWidth="1.4" />
-            <text x="306" y="133" className="fill-slate-900 text-[13px] font-bold">t</text>
+            <text x="306" y="133" className="fill-slate-900 text-base font-bold">t</text>
           </svg>
         </DiagramPlateFrame>
       );
@@ -392,7 +392,7 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
       return (
         <DiagramPlateFrame questionId={questionId}>
           <svg viewBox="0 0 420 175" className="w-full h-auto" role="img" aria-label="Comparison diagram of a Eukaryotic cell with nucleus and mitochondria alongside a Prokaryotic cell with nucleoid, ribosomes, and flagellum">
-            <text x="58" y="18" className="fill-foreground text-[11px] font-bold">Eukaryotic Cell</text>
+            <text x="58" y="18" className="fill-foreground text-xs font-bold">Eukaryotic Cell</text>
             <circle cx="96" cy="95" r="56" fill="#e0f2fe" stroke="#0284c7" strokeWidth="2.5" />
             <circle cx="90" cy="96" r="24" fill="#c7d2fe" stroke="#4f46e5" strokeWidth="1.6" />
             <circle cx="88" cy="96" r="9" fill="#4338ca" />
@@ -400,20 +400,20 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <circle cx="124" cy="122" r="2.2" fill="#0f766e" />
             <circle cx="64" cy="64" r="2.2" fill="#0f766e" />
             <circle cx="56" cy="118" r="2.2" fill="#0f766e" />
-            <text x="12" y="42" className="fill-muted-foreground text-[10px] font-medium">Nucleus</text>
-            <text x="115" y="42" className="fill-muted-foreground text-[10px] font-medium">Mitochondria</text>
-            <text x="112" y="164" className="fill-muted-foreground text-[10px] font-medium">Ribosomes</text>
+            <text x="12" y="42" className="fill-muted-foreground text-xs font-medium">Nucleus</text>
+            <text x="115" y="42" className="fill-muted-foreground text-xs font-medium">Mitochondria</text>
+            <text x="112" y="164" className="fill-muted-foreground text-xs font-medium">Ribosomes</text>
 
-            <text x="242" y="18" className="fill-foreground text-[11px] font-bold">Prokaryotic Cell</text>
+            <text x="242" y="18" className="fill-foreground text-xs font-bold">Prokaryotic Cell</text>
             <rect x="215" y="64" width="112" height="58" rx="28" fill="#dcfce7" stroke="#16a34a" strokeWidth="3" />
             <path d="M 245 92 Q 260 80 272 95 T 296 90" fill="none" stroke="#1d4ed8" strokeWidth="2.2" />
             <path d="M 327 92 C 345 78 360 108 380 86 C 392 75 402 92 412 85" fill="none" stroke="#334155" strokeWidth="2" />
             <circle cx="236" cy="82" r="2.2" fill="#0f766e" />
             <circle cx="304" cy="108" r="2.2" fill="#0f766e" />
             <circle cx="268" cy="110" r="2.2" fill="#0f766e" />
-            <text x="220" y="52" className="fill-muted-foreground text-[10px] font-medium">Nucleoid</text>
-            <text x="292" y="52" className="fill-muted-foreground text-[10px] font-medium">Capsule / Wall</text>
-            <text x="348" y="118" className="fill-muted-foreground text-[10px] font-medium">Flagellum</text>
+            <text x="220" y="52" className="fill-muted-foreground text-xs font-medium">Nucleoid</text>
+            <text x="292" y="52" className="fill-muted-foreground text-xs font-medium">Capsule / Wall</text>
+            <text x="348" y="118" className="fill-muted-foreground text-xs font-medium">Flagellum</text>
           </svg>
         </DiagramPlateFrame>
       );
@@ -427,13 +427,13 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <polyline points="270,96 270,145 80,145 80,126" fill="none" stroke="currentColor" strokeWidth="2" />
             <rect x="64" y="72" width="32" height="54" rx="4" fill="#e2e8f0" stroke="#475569" strokeWidth="1.8" />
             <rect x="74" y="66" width="12" height="6" rx="1" fill="#475569" />
-            <text x="102" y="84" className="fill-foreground text-[12px] font-bold">+</text>
-            <text x="102" y="122" className="fill-foreground text-[12px] font-bold">−</text>
-            <text x="104" y="104" className="fill-muted-foreground text-[11px] font-medium">Battery</text>
+            <text x="102" y="84" className="fill-foreground text-xs font-bold">+</text>
+            <text x="102" y="122" className="fill-foreground text-xs font-bold">−</text>
+            <text x="104" y="104" className="fill-muted-foreground text-xs font-medium">Battery</text>
             <circle cx="145" cy="45" r="3.5" fill="#d97706" />
             <circle cx="195" cy="45" r="3.5" fill="#d97706" />
             <line x1="145" y1="45" x2="190" y2="26" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
-            <text x="148" y="20" className="fill-muted-foreground text-[11px] font-semibold">Switch (Off)</text>
+            <text x="148" y="20" className="fill-muted-foreground text-xs font-semibold">Switch (Off)</text>
             <circle cx="270" cy="64" r="18" fill="#fef3c7" stroke="#d97706" strokeWidth="1.8" />
             <path d="M 264 68 Q 270 54 276 68" fill="none" stroke="#92400e" strokeWidth="1.6" />
             <rect x="262" y="81" width="16" height="14" rx="2" fill="#94a3b8" stroke="#475569" strokeWidth="1.4" />
@@ -452,17 +452,17 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <line x1="150" y1="76" x2="142" y2="86" stroke="currentColor" strokeOpacity="0.4" />
             <line x1="220" y1="76" x2="212" y2="86" stroke="currentColor" strokeOpacity="0.4" />
             <rect x="44" y="46" width="44" height="30" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
-            <text x="61" y="66" className="fill-slate-900 text-[12px] font-bold">P</text>
+            <text x="61" y="66" className="fill-slate-900 text-xs font-bold">P</text>
             <rect x="148" y="46" width="44" height="30" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
-            <text x="165" y="66" className="fill-slate-900 text-[12px] font-bold">Q</text>
+            <text x="165" y="66" className="fill-slate-900 text-xs font-bold">Q</text>
             <line x1="88" y1="61" x2="148" y2="61" stroke="currentColor" strokeWidth="1.6" />
-            <text x="113" y="54" className="fill-muted-foreground text-[11px] font-semibold">A</text>
+            <text x="113" y="54" className="fill-muted-foreground text-xs font-semibold">A</text>
             <line x1="192" y1="61" x2="275" y2="61" stroke="currentColor" strokeWidth="1.6" />
-            <text x="225" y="54" className="fill-muted-foreground text-[11px] font-semibold">B</text>
+            <text x="225" y="54" className="fill-muted-foreground text-xs font-semibold">B</text>
             <circle cx="275" cy="74" r="14" fill="none" stroke="currentColor" strokeWidth="1.8" />
             <line x1="289" y1="74" x2="289" y2="122" stroke="currentColor" strokeWidth="1.6" />
             <rect x="268" y="122" width="42" height="32" fill="#e2e8f0" stroke="currentColor" strokeWidth="1.6" />
-            <text x="284" y="142" className="fill-slate-900 text-[12px] font-bold">R</text>
+            <text x="284" y="142" className="fill-slate-900 text-xs font-bold">R</text>
           </svg>
         </DiagramPlateFrame>
       );
@@ -477,11 +477,11 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <polyline points="304,142 311,146 304,150" fill="none" stroke="currentColor" strokeWidth="1.6" />
             <line x1="64" y1="146" x2="255" y2="38" stroke="#0284c7" strokeWidth="2.2" />
             <line x1="64" y1="146" x2="265" y2="106" stroke="#16a34a" strokeWidth="2.2" />
-            <text x="48" y="28" className="fill-foreground text-[12px] italic font-bold">x</text>
-            <text x="314" y="150" className="fill-foreground text-[12px] italic font-bold">t</text>
-            <text x="46" y="160" className="fill-muted-foreground text-[12px] font-bold">O</text>
-            <text x="262" y="42" className="fill-foreground text-[13px] font-bold">Q</text>
-            <text x="272" y="110" className="fill-foreground text-[13px] font-bold">P</text>
+            <text x="48" y="28" className="fill-foreground text-xs italic font-bold">x</text>
+            <text x="314" y="150" className="fill-foreground text-xs italic font-bold">t</text>
+            <text x="46" y="160" className="fill-muted-foreground text-xs font-bold">O</text>
+            <text x="262" y="42" className="fill-foreground text-base font-bold">Q</text>
+            <text x="272" y="110" className="fill-foreground text-base font-bold">P</text>
           </svg>
         </DiagramPlateFrame>
       );
@@ -494,9 +494,9 @@ function QuizQuestionDiagram({ questionId }: { questionId: string }) {
             <circle cx="180" cy="88" r="54" fill="none" stroke="currentColor" strokeWidth="1.8" />
             <circle cx="180" cy="88" r="3.5" fill="currentColor" />
             <line x1="180" y1="88" x2="128" y2="103" stroke="currentColor" strokeWidth="1.2" />
-            <text x="148" y="115" className="fill-foreground text-[12px] italic font-bold">R</text>
+            <text x="148" y="115" className="fill-foreground text-xs italic font-bold">R</text>
             <circle cx="180" cy="34" r="4" fill="#dc2626" />
-            <text x="176" y="24" className="fill-foreground text-[13px] italic font-bold">A</text>
+            <text x="176" y="24" className="fill-foreground text-base italic font-bold">A</text>
             <circle cx="180" cy="142" r="3.5" fill="currentColor" />
             <path d="M 148 28 Q 118 42 110 74" fill="none" stroke="#0284c7" strokeWidth="1.6" />
             <polyline points="106,68 110,75 116,69" fill="none" stroke="#0284c7" strokeWidth="1.6" />
@@ -597,7 +597,7 @@ function CategoryLockedGuestNotice({
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {item.classRange}
                   </span>
                 </div>
@@ -611,7 +611,7 @@ function CategoryLockedGuestNotice({
                 {/* Physics, Chemistry & Biology Breakdown */}
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   <div className="rounded-xl border border-sky-500/20 bg-sky-500/[0.05] px-2 py-2 text-center">
-                    <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-sky-600 dark:text-sky-400">
+                    <div className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400">
                       <Atom className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span>Phy</span>
                     </div>
@@ -620,7 +620,7 @@ function CategoryLockedGuestNotice({
                     </div>
                   </div>
                   <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] px-2 py-2 text-center">
-                    <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                    <div className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
                       <FlaskConical
                         className="h-3 w-3 shrink-0"
                         aria-hidden="true"
@@ -632,7 +632,7 @@ function CategoryLockedGuestNotice({
                     </div>
                   </div>
                   <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] px-2 py-2 text-center">
-                    <div className="inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    <div className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                       <Dna className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span>Bio</span>
                     </div>
@@ -643,7 +643,7 @@ function CategoryLockedGuestNotice({
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3 font-mono text-[11px] text-muted-foreground">
+              <div className="mt-5 flex items-center justify-between border-t border-border/80 pt-3 font-mono text-xs text-muted-foreground">
                 <span>
                   {catQuestions.length} Total Qs · BN / EN
                 </span>
@@ -663,7 +663,7 @@ function CategoryLockedGuestNotice({
       <div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
         <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.14em] text-primary">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Olympiad Examination Protocol</span>
             </div>
@@ -1745,12 +1745,12 @@ export function QuizArena({
                     : 'Quiz Submission Window Has Ended'}
               </span>
               {isQuizStaff && windowState.status !== 'open' && (
-                <span className="font-mono text-[10px] font-bold uppercase text-primary">
+                <span className="font-mono text-xs font-bold uppercase text-primary">
                   ({staffRoleLabel || 'Staff'} Bypass Active)
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
               {windowState.startsAtMs !== null && (
                 <span>
                   Starts: {new Date(windowState.startsAtMs).toLocaleString()}
@@ -1817,7 +1817,7 @@ export function QuizArena({
                       }
                     />
                     <div>
-                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <div className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         {quizSettings.durationMinutes}-Min Sprint
                       </div>
                       <div className="mt-0.5 text-xs font-semibold text-foreground">
@@ -1849,7 +1849,7 @@ export function QuizArena({
                       <Compass className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div>
-                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <div className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
                         Active Track
                       </div>
                       <div className="text-sm font-bold text-foreground">
@@ -1864,7 +1864,7 @@ export function QuizArena({
             {/* Clean Unboxed Telemetry Strip */}
             <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border/80 pt-5 sm:flex sm:flex-wrap sm:items-center sm:gap-8">
               <div>
-                <div className="text-[11px] font-medium text-muted-foreground">
+                <div className="text-xs font-medium text-muted-foreground">
                   {isParticipantLockedToCategory && participant
                     ? `${participant.category} Bank`
                     : 'Question Bank'}
@@ -1882,7 +1882,7 @@ export function QuizArena({
               <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
 
               <div>
-                <div className="text-[11px] font-medium text-muted-foreground">
+                <div className="text-xs font-medium text-muted-foreground">
                   Submitted
                 </div>
                 <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
@@ -1898,7 +1898,7 @@ export function QuizArena({
               {canRevealAnswers ? (
                 <>
                   <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">
                       Correct Answers
                     </div>
                     <div className="mt-0.5 font-mono text-lg font-bold text-primary tabular-nums sm:text-xl">
@@ -1909,7 +1909,7 @@ export function QuizArena({
                   <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
 
                   <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">
                       Accuracy
                     </div>
                     <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
@@ -1920,7 +1920,7 @@ export function QuizArena({
               ) : (
                 <>
                   <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">
                       Results
                     </div>
                     <div className="mt-0.5 font-mono text-sm font-bold text-amber-600 dark:text-amber-400 sm:text-base">
@@ -1931,7 +1931,7 @@ export function QuizArena({
                   <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
 
                   <div>
-                    <div className="text-[11px] font-medium text-muted-foreground">
+                    <div className="text-xs font-medium text-muted-foreground">
                       Sprint Timer
                     </div>
                     <div className="mt-0.5 font-mono text-lg font-bold text-foreground tabular-nums sm:text-xl">
@@ -1947,7 +1947,7 @@ export function QuizArena({
               <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
 
               <div>
-                <div className="text-[11px] font-medium text-muted-foreground">
+                <div className="text-xs font-medium text-muted-foreground">
                   Disciplines
                 </div>
                 <div className="mt-0.5 flex items-center gap-2 font-mono text-xs font-semibold text-foreground">
@@ -1995,7 +1995,7 @@ export function QuizArena({
                 <span>My Portal &amp; Profile</span>
               </button>
             </div>
-            <div className="hidden items-center gap-2 px-3 font-mono text-[11px] text-muted-foreground sm:flex">
+            <div className="hidden items-center gap-2 px-3 font-mono text-xs text-muted-foreground sm:flex">
               <span className="font-bold text-primary">#{participant.username}</span>
               <span aria-hidden="true">·</span>
               <span>{participant.category}</span>
@@ -2038,7 +2038,7 @@ export function QuizArena({
         {!accountLoading && isQuizStaff && (!isUnlocked || !participant) && (
           <div className="mt-6 flex flex-col justify-between gap-4 rounded-3xl border border-primary/35 bg-card p-5 shadow-xs lg:flex-row lg:items-center">
             <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1 font-bold uppercase tracking-wider text-primary">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   <span>{staffRoleLabel || 'Staff'} View</span>
@@ -2054,7 +2054,7 @@ export function QuizArena({
               <button
                 type="button"
                 onClick={() => setStaffPreviewAnswers((v) => !v)}
-                className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-[10px] font-bold transition-colors ${
+                className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-xs font-bold transition-colors ${
                   staffPreviewAnswers
                     ? 'border-primary/45 bg-primary/10 text-primary'
                     : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -2077,7 +2077,7 @@ export function QuizArena({
                     key={opt}
                     type="button"
                     onClick={() => setStaffLanguagePreview(opt)}
-                    className={`cursor-pointer rounded-lg px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                    className={`cursor-pointer rounded-lg px-2.5 py-1 font-mono text-xs font-bold transition-colors ${
                       staffLanguagePreview === opt
                         ? 'bg-primary text-primary-foreground'
                         : 'text-muted-foreground hover:text-foreground'
@@ -2170,7 +2170,7 @@ export function QuizArena({
                   {/* Quick Metrics Strip */}
                   <div className="mt-4 grid grid-cols-2 gap-3 border-y border-border py-3">
                     <div>
-                      <div className="text-[11px] font-medium text-muted-foreground">
+                      <div className="text-xs font-medium text-muted-foreground">
                         Quizzes Joined
                       </div>
                       <div className="mt-0.5 font-mono text-base font-bold text-foreground tabular-nums">
@@ -2181,7 +2181,7 @@ export function QuizArena({
                       </div>
                     </div>
                     <div>
-                      <div className="text-[11px] font-medium text-muted-foreground">
+                      <div className="text-xs font-medium text-muted-foreground">
                         {canRevealAnswers ? 'Total Score' : 'Result Status'}
                       </div>
                       <div className="mt-0.5 font-mono text-base font-bold text-primary tabular-nums">
@@ -2272,28 +2272,28 @@ export function QuizArena({
                         type="button"
                         disabled={savingAnswer || totalAttempted === 0}
                         onClick={() => setConfirmReset(true)}
-                        className="inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-background/70 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-rose-500/40 hover:text-rose-500 disabled:cursor-not-allowed disabled:opacity-45"
+                        className="inline-flex min-h-[34px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-background/70 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-rose-500/40 hover:text-rose-500 disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         <RotateCcw className="h-3 w-3" />
                         <span>Reset Staff Test Progress</span>
                       </button>
                     ) : (
                       <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 px-3 py-1.5">
-                        <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                        <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">
                           Clear test answers?
                         </span>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => void handleResetProgress()}
-                            className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
+                            className="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white hover:opacity-90"
                           >
                             Yes
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmReset(false)}
-                            className="cursor-pointer rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground"
+                            className="cursor-pointer rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground"
                           >
                             No
                           </button>
@@ -2307,7 +2307,7 @@ export function QuizArena({
               <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs lg:col-span-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
                       <span className="font-semibold uppercase tracking-wider text-primary">
                         Quiz Overview
                       </span>
@@ -2347,7 +2347,7 @@ export function QuizArena({
                         <button
                           type="button"
                           onClick={() => setStaffPreviewAnswers((v) => !v)}
-                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-bold transition-colors ${
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-bold transition-colors ${
                             staffPreviewAnswers
                               ? 'border-primary/45 bg-primary/10 text-primary'
                               : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -2373,7 +2373,7 @@ export function QuizArena({
                               key={opt}
                               type="button"
                               onClick={() => setStaffLanguagePreview(opt)}
-                              className={`cursor-pointer rounded-md px-2 py-0.5 font-mono text-[10px] font-bold transition-colors ${
+                              className={`cursor-pointer rounded-md px-2 py-0.5 font-mono text-xs font-bold transition-colors ${
                                 staffLanguagePreview === opt
                                   ? 'bg-primary text-primary-foreground'
                                   : 'text-muted-foreground hover:text-foreground'
@@ -2430,7 +2430,7 @@ export function QuizArena({
                         }`}
                       >
                         <div>
-                          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          <div className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                             {item.track === 'weekly' ? 'Weekly' : 'Monthly'}
                           </div>
                           <div className="mt-0.5 text-xs font-bold text-foreground">
@@ -2451,7 +2451,7 @@ export function QuizArena({
                                 ? `${item.correct}/${item.total}`
                                 : `${item.attempted}/${item.total}`}
                             </span>
-                            <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                            <span className="font-mono text-xs text-muted-foreground tabular-nums">
                               {item.participated
                                 ? canRevealAnswers
                                   ? `${item.scorePct}%`
@@ -2459,7 +2459,7 @@ export function QuizArena({
                                 : '—'}
                             </span>
                           </div>
-                          <div className="mt-1 text-[10px] text-muted-foreground">
+                          <div className="mt-1 text-xs text-muted-foreground">
                             {item.participated
                               ? canRevealAnswers
                                 ? `${item.attempted}/${item.total} solved`
@@ -2500,12 +2500,12 @@ export function QuizArena({
                           isActiveSub ? 'bg-muted/70' : 'hover:bg-muted/40'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                        <div className="flex items-center justify-between gap-1 text-xs sm:text-xs">
                           <span className="inline-flex min-w-0 items-center gap-1.5 font-medium text-foreground">
                             <Icon className={`h-3.5 w-3.5 shrink-0 ${meta.color}`} />
                             <span className="truncate">{item.discipline}</span>
                           </span>
-                          <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums sm:text-[11px]">
+                          <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums sm:text-xs">
                             {canRevealAnswers
                               ? `${item.correct}/${item.total}`
                               : `${item.solved}/${item.total}`}
@@ -2533,7 +2533,7 @@ export function QuizArena({
                   }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                    <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                       <Eye className="h-3.5 w-3.5" />
                       <span>
                         {participant.resultApproved
@@ -2542,7 +2542,7 @@ export function QuizArena({
                       </span>
                     </div>
                     {(participant.resultApprovedAt || quizSettings.publishedAt) && (
-                      <span className="font-mono text-[11px] text-muted-foreground">
+                      <span className="font-mono text-xs text-muted-foreground">
                         {new Date(
                           participant.resultApprovedAt || quizSettings.publishedAt,
                         ).toLocaleString()}
@@ -2579,7 +2579,7 @@ export function QuizArena({
 
                 {participant.adminRemark && (
                   <div className="rounded-2xl border border-primary/35 bg-primary/8 p-4 sm:p-5">
-                    <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+                    <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-primary">
                       <MessageSquareText className="h-3.5 w-3.5" />
                       <span>Staff Approval Note (মন্তব্য)</span>
                     </div>
@@ -2605,7 +2605,7 @@ export function QuizArena({
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <span className="shrink-0 font-mono text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
                   Pending Review
                 </span>
               </div>
@@ -2683,7 +2683,7 @@ export function QuizArena({
                       <TrackIcon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
                         <span className={active ? 'font-bold text-primary' : ''}>
                           {meta.schedule}
                         </span>
@@ -2708,11 +2708,11 @@ export function QuizArena({
                       {`${subset.length} Qs`}
                     </div>
                     {isUnlocked ? (
-                      <div className="mt-0.5 font-mono text-[11px] font-semibold text-primary tabular-nums">
+                      <div className="mt-0.5 font-mono text-xs font-semibold text-primary tabular-nums">
                         {solvedCount} done
                       </div>
                     ) : (
-                      <div className="mt-0.5 font-mono text-[10px] font-semibold text-primary">
+                      <div className="mt-0.5 font-mono text-xs font-semibold text-primary">
                         Click to join
                       </div>
                     )}
@@ -2728,7 +2728,7 @@ export function QuizArena({
                       style={{ width: `${isUnlocked ? pct : 0}%` }}
                     />
                   </div>
-                  <span className="font-mono text-[10px] font-semibold text-primary tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-primary tabular-nums">
                     {isUnlocked ? `${pct}%` : 'Participate →'}
                   </span>
                 </div>
@@ -2749,7 +2749,7 @@ export function QuizArena({
                     {participant.category}
                   </span>
                   <span className="text-muted-foreground">·</span>
-                  <span className="font-mono text-[11px] font-semibold text-primary">
+                  <span className="font-mono text-xs font-semibold text-primary">
                     {participant.questionLanguage}
                   </span>
                 </div>
@@ -2784,7 +2784,7 @@ export function QuizArena({
                         >
                           <span>{lvl === 'All' ? 'All Levels' : lvl}</span>
                           <span
-                            className={`font-mono text-[10px] tabular-nums ${
+                            className={`font-mono text-xs tabular-nums ${
                               active
                                 ? 'text-primary-foreground/85'
                                 : 'text-muted-foreground'
@@ -2797,7 +2797,7 @@ export function QuizArena({
                     })}
                   </div>
                   {isQuizStaff && (
-                    <span className="hidden items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-primary xl:inline-flex">
+                    <span className="hidden items-center gap-1 font-mono text-xs font-bold uppercase tracking-wider text-primary xl:inline-flex">
                       <ShieldCheck className="h-3 w-3" />
                       <span>{staffRoleLabel || 'Staff'} · All Categories</span>
                     </span>
@@ -2937,7 +2937,7 @@ export function QuizArena({
                     <Award className="h-6 w-6" />
                   </div>
                   <div>
-                    <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                    <div className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-primary">
                       {isTimeExpired ? 'Sprint Finished' : 'Set Completed'}
                     </div>
                     <h3 className="mt-0.5 font-display text-lg font-bold text-foreground">
@@ -3006,14 +3006,14 @@ export function QuizArena({
                         <span aria-hidden="true">·</span>
                         <span>{activeQuestion.yearTag}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono text-[11px] font-semibold text-primary">
+                        <span className="font-mono text-xs font-semibold text-primary">
                           {effectiveLanguage}
                         </span>
                         <span aria-hidden="true" className="hidden sm:inline">
                           ·
                         </span>
                         <span
-                          className={`hidden font-mono text-[10px] font-semibold sm:inline-flex sm:items-center sm:gap-1 ${
+                          className={`hidden font-mono text-xs font-semibold sm:inline-flex sm:items-center sm:gap-1 ${
                             isActiveWritten
                               ? 'rounded-md bg-amber-500/15 px-1.5 py-0.5 text-amber-700 dark:text-amber-300'
                               : 'text-muted-foreground'
@@ -3048,7 +3048,7 @@ export function QuizArena({
                           exit={{ opacity: 0, y: -6 }}
                           transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         >
-                          <h2 className="max-w-3xl whitespace-pre-line font-display text-lg font-bold leading-snug text-foreground text-balance sm:text-[1.42rem] sm:leading-[1.42]">
+                          <h2 className="max-w-3xl whitespace-pre-line font-display text-lg font-bold leading-snug text-foreground text-balance sm:text-2xl sm:leading-[1.42]">
                             {activeQuestion.prompt}
                           </h2>
 
@@ -3066,7 +3066,7 @@ export function QuizArena({
                                   </span>
                                 </span>
                                 {!isAnswered && (
-                                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
                                     {writtenDraft.length} / 3000
                                   </span>
                                 )}
@@ -3074,7 +3074,7 @@ export function QuizArena({
 
                               {isAnswered ? (
                                 <div className="rounded-2xl border border-primary/35 bg-primary/5 p-4">
-                                  <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                                  <div className="mb-1.5 flex items-center justify-between gap-2 font-mono text-xs font-bold uppercase tracking-wider text-primary">
                                     <span>
                                       {effectiveLanguage === 'Bangla'
                                         ? 'আপনার জমাকৃত উত্তর (Locked)'
@@ -3112,7 +3112,7 @@ export function QuizArena({
                                     className="w-full rounded-2xl border border-border bg-background/85 px-4 py-3 text-sm leading-relaxed text-foreground transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                                   />
                                   <div className="flex flex-wrap items-center justify-between gap-3">
-                                    <p className="text-[11px] text-muted-foreground">
+                                    <p className="text-xs text-muted-foreground">
                                       {effectiveLanguage === 'Bangla'
                                         ? 'একবার Submit করলে উত্তর লক হয়ে যাবে এবং Admin/Manager/Moderator যাচাই করে মার্কস দেবেন।'
                                         : 'Submitting locks your answer for review by Admin, Manager, or Moderator.'}
@@ -3151,7 +3151,7 @@ export function QuizArena({
                                 !isAnswered &&
                                 activeQuestion.modelAnswer && (
                                   <div className="rounded-2xl border border-emerald-500/45 bg-emerald-500/8 p-4 text-xs">
-                                    <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                    <div className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                                       Staff Preview · Model Answer
                                     </div>
                                     <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
@@ -3261,7 +3261,7 @@ export function QuizArena({
                                       />
                                     )}
                                   {isAnswered && !canRevealAnswers && isSelected && (
-                                    <span className="mt-1 shrink-0 font-mono text-[10px] font-semibold uppercase text-primary">
+                                    <span className="mt-1 shrink-0 font-mono text-xs font-semibold uppercase text-primary">
                                       Saved
                                     </span>
                                   )}
@@ -3329,7 +3329,7 @@ export function QuizArena({
                                         </>
                                       )}
                                       {isQuizStaff && !quizSettings.resultsPublished && (
-                                        <span className="font-mono text-[10px] font-semibold uppercase text-amber-600 dark:text-amber-400">
+                                        <span className="font-mono text-xs font-semibold uppercase text-amber-600 dark:text-amber-400">
                                           ({staffRoleLabel || 'Staff'} Preview Only)
                                         </span>
                                       )}
@@ -3354,7 +3354,7 @@ export function QuizArena({
                                   </div>
                                   {isActiveWritten && activeQuestion.modelAnswer && (
                                     <div className="mt-3 rounded-xl border border-emerald-500/30 bg-background/80 px-3.5 py-2.5">
-                                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                                      <div className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                                         Model / Reference Answer
                                       </div>
                                       <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-foreground">
@@ -3431,7 +3431,7 @@ export function QuizArena({
                           <span>Previous</span>
                         </button>
 
-                        <span className="hidden font-mono text-[11px] text-muted-foreground md:inline">
+                        <span className="hidden font-mono text-xs text-muted-foreground md:inline">
                           {isActiveWritten
                             ? 'Written response · Submit to lock'
                             : 'Keys: A–D to select · ← → to move'}
@@ -3560,7 +3560,7 @@ export function QuizArena({
                       </div>
 
                       {/* Map Legend */}
-                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/80 pt-3.5 text-[11px] text-muted-foreground">
+                      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border/80 pt-3.5 text-xs text-muted-foreground">
                         {canRevealAnswers ? (
                           <>
                             <span className="inline-flex items-center gap-1">
@@ -3607,7 +3607,7 @@ export function QuizArena({
                             }
                           />
                           <div>
-                            <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                            <div className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
                               Sprint Clock
                             </div>
                             <div className="mt-0.5 text-xs font-semibold text-foreground">
@@ -3649,7 +3649,7 @@ export function QuizArena({
                             <div className="text-xs font-bold text-foreground">
                               Try {quizSettings.durationMinutes}-Min Sprint
                             </div>
-                            <div className="text-[11px] text-muted-foreground">
+                            <div className="text-xs text-muted-foreground">
                               Simulate Olympiad time pressure
                             </div>
                           </div>

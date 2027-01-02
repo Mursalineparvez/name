@@ -411,7 +411,7 @@ export function ResultPageSection({
                     key={cat}
                     type="button"
                     onClick={() => handleCategoryChange(cat)}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${
                       categoryFilter === cat
                         ? 'border-primary bg-primary/15 text-primary'
                         : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -427,7 +427,7 @@ export function ResultPageSection({
                   aria-label="Filter by district"
                   value={districtFilter}
                   onChange={(e) => handleDistrictChange(e.target.value)}
-                  className="h-8 rounded-full border border-input bg-background px-3 font-mono text-[11px] text-foreground focus:border-primary focus:outline-none"
+                  className="h-8 rounded-full border border-input bg-background px-3 font-mono text-xs text-foreground focus:border-primary focus:outline-none"
                 >
                   {availableDistricts.map((dist) => (
                     <option key={dist} value={dist}>
@@ -442,7 +442,7 @@ export function ResultPageSection({
                   aria-label="Filter 2025 by region"
                   value={regionFilter2025}
                   onChange={(e) => handleRegion2025Change(e.target.value)}
-                  className="h-8 rounded-full border border-input bg-background px-3 font-mono text-[11px] text-foreground focus:border-primary focus:outline-none"
+                  className="h-8 rounded-full border border-input bg-background px-3 font-mono text-xs text-foreground focus:border-primary focus:outline-none"
                 >
                   {availableRegions2025.map((reg) => (
                     <option key={reg} value={reg}>
@@ -452,7 +452,7 @@ export function ResultPageSection({
                 </select>
               )}
 
-              <span className="ml-1 font-mono text-[11px] text-muted-foreground">
+              <span className="ml-1 font-mono text-xs text-muted-foreground">
                 {totalMatches} {totalMatches === 1 ? 'record' : 'records'}
               </span>
             </div>
@@ -497,7 +497,7 @@ export function ResultPageSection({
                             <span className="font-mono text-xs font-bold text-primary">
                               {row.username}
                             </span>
-                            <span className="font-mono text-[11px] font-semibold text-foreground/80">
+                            <span className="font-mono text-xs font-semibold text-foreground/80">
                               {row.category} · Class {row.className}
                             </span>
                           </div>
@@ -522,7 +522,7 @@ export function ResultPageSection({
                             <span className="font-mono text-xs font-bold text-primary">
                               {row.username}
                             </span>
-                            <span className="font-mono text-[11px] font-semibold text-secondary">
+                            <span className="font-mono text-xs font-semibold text-secondary">
                               {row.status || 'Selected'}
                             </span>
                           </div>
@@ -532,7 +532,7 @@ export function ResultPageSection({
                           <div className="mt-0.5 text-xs text-muted-foreground">
                             {row.institute}
                           </div>
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2 font-mono text-[11px] text-muted-foreground">
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2 font-mono text-xs text-muted-foreground">
                             <span>
                               {row.category} · {row.className}
                             </span>
@@ -566,7 +566,7 @@ export function ResultPageSection({
                           <div className="mt-0.5 text-xs text-muted-foreground">
                             {row.institute}
                           </div>
-                          <div className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                          <div className="mt-1.5 font-mono text-xs text-muted-foreground">
                             {row.category} · Class {row.className}
                           </div>
                         </div>
@@ -584,7 +584,7 @@ export function ResultPageSection({
                             <span className="font-mono text-xs font-bold text-primary">
                               {row.userId}
                             </span>
-                            <span className="font-mono text-[11px] font-semibold text-secondary">
+                            <span className="font-mono text-xs font-semibold text-secondary">
                               {row.region}
                             </span>
                           </div>
@@ -594,7 +594,7 @@ export function ResultPageSection({
                           <div className="mt-0.5 text-xs text-muted-foreground">
                             {row.institute}
                           </div>
-                          <div className="mt-1.5 font-mono text-[11px] text-muted-foreground">
+                          <div className="mt-1.5 font-mono text-xs text-muted-foreground">
                             {row.category} · Class {row.className}
                           </div>
                         </div>
@@ -632,7 +632,7 @@ export function ResultPageSection({
                           {row.institute}
                         </td>
                         <td className="py-3 pr-3">
-                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-primary">
                             {row.category}
                           </span>
                         </td>
@@ -668,7 +668,7 @@ export function ResultPageSection({
                         </td>
                         <td className="py-3 pr-3 font-semibold text-foreground">
                           {row.name}
-                          <span className="block font-mono text-[10px] font-normal text-muted-foreground">
+                          <span className="block font-mono text-xs font-normal text-muted-foreground">
                             {row.className}
                           </span>
                         </td>
@@ -676,20 +676,20 @@ export function ResultPageSection({
                           {row.institute}
                         </td>
                         <td className="py-3 pr-3">
-                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-primary">
                             {row.category}
                           </span>
                         </td>
                         <td className="py-3 pr-3 text-xs text-foreground">
                           {row.district}
                           {row.upazila ? (
-                            <span className="block text-[11px] text-muted-foreground">
+                            <span className="block text-xs text-muted-foreground">
                               {row.upazila}
                             </span>
                           ) : null}
                         </td>
                         <td className="py-3">
-                          <span className="rounded-full bg-secondary/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-secondary">
+                          <span className="rounded-full bg-secondary/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-secondary">
                             {row.status || 'Selected'}
                           </span>
                         </td>
@@ -727,7 +727,7 @@ export function ResultPageSection({
                           {row.institute}
                         </td>
                         <td className="py-3 pr-3">
-                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-primary">
                             {row.category}
                           </span>
                         </td>
@@ -774,7 +774,7 @@ export function ResultPageSection({
                           {row.institute}
                         </td>
                         <td className="py-3 pr-3">
-                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-primary">
+                          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-primary">
                             {row.category}
                           </span>
                         </td>
@@ -888,7 +888,7 @@ export function ResultPageSection({
                   key={y}
                   type="button"
                   onClick={() => setYearFilter(y)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-xs font-semibold transition-colors ${
                     yearFilter === y
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-muted/50 text-muted-foreground hover:text-foreground'
@@ -1071,7 +1071,7 @@ export function IjsoPageSection({
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 text-white">
-                    <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-secondary">
+                    <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-secondary">
                       <Globe className="h-3.5 w-3.5" />
                       <span>
                         {IJSO_2026_DELEGATION.dates} ·{' '}
@@ -1092,7 +1092,7 @@ export function IjsoPageSection({
         {/* All-Time Performance Strip */}
         <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <div className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Total IJSO Medals
             </div>
             <div className="mt-1.5 font-display text-3xl font-extrabold text-primary tabular-nums sm:text-4xl">
@@ -1103,7 +1103,7 @@ export function IjsoPageSection({
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <div className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               6-for-6 Sweeps
             </div>
             <div className="mt-1.5 font-display text-3xl font-extrabold text-secondary tabular-nums sm:text-4xl">
@@ -1114,7 +1114,7 @@ export function IjsoPageSection({
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <div className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Highest Silver Haul
             </div>
             <div className="mt-1.5 font-display text-3xl font-extrabold text-foreground tabular-nums sm:text-4xl">
@@ -1125,7 +1125,7 @@ export function IjsoPageSection({
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <div className="font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Chronicle Span
             </div>
             <div className="mt-1.5 font-display text-3xl font-extrabold text-foreground tabular-nums sm:text-4xl">
@@ -1212,7 +1212,7 @@ export function IjsoPageSection({
                   <div className="flex items-center gap-2 font-mono text-xs font-bold tabular-nums">
                     <span>{ed.year}</span>
                     <span
-                      className={`text-[10px] font-medium ${
+                      className={`text-xs font-medium ${
                         isSelected
                           ? 'text-primary-foreground/85'
                           : 'text-muted-foreground'
@@ -1222,7 +1222,7 @@ export function IjsoPageSection({
                     </span>
                   </div>
                   <div
-                    className={`mt-0.5 font-mono text-[10px] font-semibold ${
+                    className={`mt-0.5 font-mono text-xs font-semibold ${
                       isSelected
                         ? 'text-primary-foreground/95'
                         : 'text-primary'
@@ -1241,10 +1241,10 @@ export function IjsoPageSection({
             <div className="flex flex-col justify-between rounded-2xl border border-border bg-card p-5 sm:p-6 lg:col-span-5">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-primary/12 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+                  <span className="rounded-full bg-primary/12 px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-primary">
                     {activeEdition.edition} · {activeEdition.year}
                   </span>
-                  <span className="font-mono text-[11px] font-semibold text-secondary">
+                  <span className="font-mono text-xs font-semibold text-secondary">
                     {activeEdition.statusTag}
                   </span>
                 </div>
@@ -1269,7 +1269,7 @@ export function IjsoPageSection({
                 {/* Medal Counters */}
                 <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-border bg-muted/35 p-3 text-center">
                   <div>
-                    <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                    <div className="font-mono text-xs uppercase text-muted-foreground">
                       Silver
                     </div>
                     <div className="font-display text-xl font-extrabold text-foreground tabular-nums">
@@ -1277,7 +1277,7 @@ export function IjsoPageSection({
                     </div>
                   </div>
                   <div className="border-x border-border/70">
-                    <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                    <div className="font-mono text-xs uppercase text-muted-foreground">
                       Bronze
                     </div>
                     <div className="font-display text-xl font-extrabold text-secondary tabular-nums">
@@ -1285,7 +1285,7 @@ export function IjsoPageSection({
                     </div>
                   </div>
                   <div>
-                    <div className="font-mono text-[10px] uppercase text-muted-foreground">
+                    <div className="font-mono text-xs uppercase text-muted-foreground">
                       Total
                     </div>
                     <div className="font-display text-xl font-extrabold text-primary tabular-nums">
@@ -1314,7 +1314,7 @@ export function IjsoPageSection({
                 </ul>
 
                 <div className="mt-4 rounded-xl border border-border/70 bg-muted/25 p-3">
-                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+                  <div className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
                     Delegation Leadership &amp; Organizers
                   </div>
                   <ul className="mt-1.5 space-y-1 text-xs text-muted-foreground">
@@ -1336,7 +1336,7 @@ export function IjsoPageSection({
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>{prevEdition ? prevEdition.year : 'Latest'}</span>
                 </button>
-                <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   Edition {activeIndexInAll + 1} / {orderedChronicle.length}
                 </span>
                 <button
@@ -1356,7 +1356,7 @@ export function IjsoPageSection({
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
                   <div>
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
                       Student Contingent &amp; Medalists
                     </span>
                     <h4 className="mt-0.5 font-display text-lg font-bold text-foreground">
@@ -1380,11 +1380,11 @@ export function IjsoPageSection({
                       >
                         <div>
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] font-bold text-muted-foreground tabular-nums">
+                            <span className="font-mono text-xs font-bold text-muted-foreground tabular-nums">
                               0{idx + 1}
                             </span>
                             <span
-                              className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${medalBadgeClasses(person.medal)}`}
+                              className={`rounded-full border px-2.5 py-0.5 font-mono text-xs font-bold uppercase tracking-wider ${medalBadgeClasses(person.medal)}`}
                             >
                               {person.medal === 'Silver' ||
                               person.medal === 'Bronze'
@@ -1400,7 +1400,7 @@ export function IjsoPageSection({
                           </p>
                         </div>
                         {person.note && (
-                          <p className="mt-2.5 border-t border-border/60 pt-2 font-mono text-[10.5px] text-primary">
+                          <p className="mt-2.5 border-t border-border/60 pt-2 font-mono text-xs text-primary">
                             {person.note}
                           </p>
                         )}
@@ -1425,7 +1425,7 @@ export function IjsoPageSection({
 
               {/* Official Verified Source Links */}
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground">
                   Official Updates &amp; Archives:
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -1435,7 +1435,7 @@ export function IjsoPageSection({
                       href={link.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 font-mono text-[11px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 font-mono text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
                     >
                       <span>{link.handle}</span>
                       <ExternalLink className="h-3 w-3" />
@@ -1465,11 +1465,11 @@ export function IjsoPageSection({
             </div>
 
             <div className="rounded-2xl border border-primary/25 bg-primary/10 px-4 py-2.5 text-xs text-foreground">
-              <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-primary">
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase text-primary">
                 <FlaskConical className="h-3.5 w-3.5" />
                 <span>MassLab Wet-Lab Prep</span>
               </div>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {IJSO_2026_DELEGATION.practicalLabNote}
               </p>
             </div>
@@ -1485,7 +1485,7 @@ export function IjsoPageSection({
                         DELEGATE 0{idx + 1}
                       </span>
                       {member.highlight && (
-                        <span className="rounded-full bg-secondary/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-secondary">
+                        <span className="rounded-full bg-secondary/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-secondary">
                           {member.highlight}
                         </span>
                       )}
@@ -1680,7 +1680,7 @@ export function IjsoPageSection({
               </div>
             </div>
 
-            <div className="flex items-center gap-4 font-mono text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-4 font-mono text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Silver
               </span>
@@ -1709,7 +1709,7 @@ export function IjsoPageSection({
                   }`}
                 >
                   <span
-                    className={`font-mono text-[10px] font-bold tabular-nums ${
+                    className={`font-mono text-xs font-bold tabular-nums ${
                       row.pending ? 'text-primary' : 'text-foreground'
                     }`}
                   >
@@ -1750,7 +1750,7 @@ export function IjsoPageSection({
                       )}
                     </svg>
                   )}
-                  <span className="mt-1.5 font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
+                  <span className="mt-1.5 font-mono text-xs font-semibold text-muted-foreground tabular-nums">
                     {row.year}
                   </span>
                 </button>
@@ -1782,7 +1782,7 @@ export function IjsoPageSection({
                 </div>
                 <div className="shrink-0 text-right font-mono text-xs font-bold tabular-nums">
                   {row.pending ? (
-                    <div className="rounded-md bg-primary/12 px-2 py-0.5 text-[10px] uppercase tracking-wider text-primary">
+                    <div className="rounded-md bg-primary/12 px-2 py-0.5 text-xs uppercase tracking-wider text-primary">
                       Active
                     </div>
                   ) : (

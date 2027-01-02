@@ -241,7 +241,7 @@ export function HeroBannerAdminModal({
                   {user.email}
                 </span>
                 {staffRole && (
-                  <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-primary">
+                  <span className="rounded bg-primary/15 px-1.5 py-0.5 font-mono text-xs font-bold uppercase text-primary">
                     {staffRole}
                   </span>
                 )}
@@ -367,7 +367,7 @@ export function HeroBannerAdminModal({
                         bannerBadge: preset.badge,
                       }))
                     }
-                    className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                       form.bannerImageUrl === preset.url
                         ? 'border-primary bg-primary/15 text-primary'
                         : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -563,7 +563,7 @@ export function HeroBannerAdminModal({
                   </span>
                 </div>
 
-                <div className="inline-flex rounded-lg bg-muted p-0.5 text-[11px]">
+                <div className="inline-flex rounded-lg bg-muted p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => {

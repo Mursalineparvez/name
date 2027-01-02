@@ -177,13 +177,13 @@ export function LeadershipAndMentorsSection({
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
                       <div className="absolute bottom-2 left-2 right-2 text-white sm:bottom-5 sm:left-5 sm:right-5">
-                        <span className="inline-block max-w-full truncate rounded-full bg-primary/90 px-1.5 py-0.5 font-mono text-[6px] font-semibold uppercase tracking-wide text-primary-foreground sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-wider">
+                        <span className="inline-block max-w-full truncate rounded-full bg-primary/90 px-1.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wide text-primary-foreground sm:px-3 sm:py-1 sm:text-xs sm:tracking-wider">
                           IJSO Country Coordinator
                         </span>
-                        <h3 className="mt-1 font-display text-[10px] font-bold leading-tight min-[390px]:text-[11px] sm:mt-2 sm:text-xl">
+                        <h3 className="mt-1 font-display text-xs font-bold leading-tight min-[390px]:text-xs sm:mt-2 sm:text-xl">
                           {LEADERSHIP_SPOTLIGHT.name}
                         </h3>
-                        <p className="mt-0.5 line-clamp-2 text-[7px] leading-tight text-white/80 min-[390px]:text-[7.5px] sm:line-clamp-none sm:text-xs">
+                        <p className="mt-0.5 line-clamp-2 text-xs leading-tight text-white/80 min-[390px]:text-xs sm:line-clamp-none sm:text-xs">
                           {LEADERSHIP_SPOTLIGHT.role}
                         </p>
                       </div>
@@ -193,7 +193,7 @@ export function LeadershipAndMentorsSection({
 
                 {/* Floating Glass Overlay Pill */}
                 <div className="glass glow-border absolute -bottom-5 -right-2 hidden rounded-2xl px-4 py-3 md:block">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-primary">
+                  <div className="font-mono text-xs uppercase tracking-wider text-primary">
                     Global Track Record
                   </div>
                   <div className="font-display text-sm font-bold text-foreground">
@@ -211,16 +211,16 @@ export function LeadershipAndMentorsSection({
               >
                 “
               </div>
-              <blockquote className="-mt-1.5 font-display text-[10px] font-bold leading-snug tracking-tight text-foreground min-[390px]:text-[11px] sm:-mt-4 sm:text-2xl lg:text-3xl">
+              <blockquote className="-mt-1.5 font-display text-xs font-bold leading-snug tracking-tight text-foreground min-[390px]:text-xs sm:-mt-4 sm:text-2xl lg:text-3xl">
                 <WriteText text={LEADERSHIP_SPOTLIGHT.quote} msPerChar={16} />
               </blockquote>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 sm:mt-8 sm:gap-4 sm:pt-6">
                 <div className="min-w-0">
-                  <div className="font-display text-[10px] font-bold leading-tight text-foreground min-[390px]:text-[11px] sm:text-lg">
+                  <div className="font-display text-xs font-bold leading-tight text-foreground min-[390px]:text-xs sm:text-lg">
                     {LEADERSHIP_SPOTLIGHT.name}
                   </div>
-                  <div className="mt-0.5 text-[7.5px] leading-tight text-muted-foreground min-[390px]:text-[8px] sm:text-sm">
+                  <div className="mt-0.5 text-xs leading-tight text-muted-foreground min-[390px]:text-xs sm:text-sm">
                     {LEADERSHIP_SPOTLIGHT.role} ·{' '}
                     {LEADERSHIP_SPOTLIGHT.organization}
                   </div>
@@ -228,7 +228,7 @@ export function LeadershipAndMentorsSection({
                 <button
                   type="button"
                   onClick={() => onNavigate('executives')}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[8.5px] font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:gap-2 sm:px-5 sm:py-2.5 sm:text-xs"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:gap-2 sm:px-5 sm:py-2.5 sm:text-xs"
                 >
                   <span className="sm:hidden">Committee</span>
                   <span className="hidden sm:inline">
@@ -253,7 +253,7 @@ export function LeadershipAndMentorsSection({
                 <span className="text-gradient">SPSB leadership</span>
               </h2>
             </div>
-            <p className="max-w-md text-[11px] leading-snug text-muted-foreground sm:text-sm sm:leading-relaxed">
+            <p className="max-w-md text-xs leading-snug text-muted-foreground sm:text-sm sm:leading-relaxed">
               <WriteText
                 text="Meet the educators, scientists, and organizers steering the Bangladesh Junior Science Olympiad across Bangladesh."
                 msPerChar={20}
@@ -285,13 +285,13 @@ export function LeadershipAndMentorsSection({
                   >
                     <div className="min-w-0">
                       <div
-                        className={`truncate font-display text-[9px] font-bold leading-tight min-[390px]:text-[10px] sm:text-sm lg:text-base ${
+                        className={`truncate font-display text-xs font-bold leading-tight min-[390px]:text-xs sm:text-sm lg:text-base ${
                           active ? 'text-primary' : 'text-foreground'
                         }`}
                       >
                         {mentor.name}
                       </div>
-                      <div className="mt-0.5 truncate text-[7px] leading-tight text-muted-foreground min-[390px]:text-[7.5px] sm:text-[11px] lg:text-xs">
+                      <div className="mt-0.5 truncate text-xs leading-tight text-muted-foreground min-[390px]:text-xs sm:text-xs lg:text-xs">
                         {mentor.role}
                       </div>
                     </div>
@@ -309,8 +309,8 @@ export function LeadershipAndMentorsSection({
 
             {/* Active Secretariat Spotlight Panel */}
             <SelectItem key={activeMentor.id} immediate className="min-w-0">
-              <div className="glass glow-border grid grid-cols-12 items-center gap-2 rounded-2xl p-2 min-[390px]:gap-2.5 min-[390px]:p-2.5 sm:gap-5 sm:rounded-3xl sm:p-5 lg:gap-7 lg:rounded-[2rem] lg:p-8">
-                <div className="col-span-5 overflow-hidden rounded-lg border border-border bg-muted/20 sm:rounded-2xl">
+              <div className="glass glow-border grid grid-cols-1 items-center gap-4 rounded-2xl p-4 sm:grid-cols-12 sm:gap-5 sm:rounded-3xl sm:p-5 lg:gap-7 lg:rounded-[2rem] lg:p-8">
+                <div className="overflow-hidden rounded-xl border border-border bg-muted/20 sm:col-span-5 sm:rounded-2xl">
                   <GuccImage
                     src={mentorPhotoSrc}
                     fallbackSrc={mentorFallbackSrc}
@@ -320,18 +320,18 @@ export function LeadershipAndMentorsSection({
                   />
                 </div>
 
-                <div className="col-span-7 min-w-0">
-                  <span className="block font-mono text-[6px] font-semibold uppercase leading-tight tracking-wider text-primary min-[390px]:text-[6.5px] sm:text-[9.5px] sm:tracking-[0.14em] lg:text-[11px] lg:tracking-[0.16em]">
+                <div className="min-w-0 sm:col-span-7">
+                  <span className="block font-mono text-xs font-semibold uppercase leading-tight tracking-wider text-primary min-[390px]:text-xs sm:text-xs sm:tracking-[0.14em] lg:text-xs lg:tracking-[0.16em]">
                     {activeMentor.affiliation}
                   </span>
-                  <h3 className="mt-1 font-display text-[11px] font-bold leading-tight text-foreground min-[390px]:text-xs sm:mt-2 sm:text-xl lg:text-3xl">
+                  <h3 className="mt-1 font-display text-xs font-bold leading-tight text-foreground min-[390px]:text-xs sm:mt-2 sm:text-xl lg:text-3xl">
                     {activeMentor.name}
                   </h3>
-                  <p className="mt-0.5 text-[7.5px] font-medium leading-tight text-secondary min-[390px]:text-[8px] sm:mt-1 sm:text-xs lg:text-sm">
+                  <p className="mt-0.5 text-xs font-medium leading-tight text-secondary min-[390px]:text-xs sm:mt-1 sm:text-xs lg:text-sm">
                     {activeMentor.role}
                   </p>
 
-                  <blockquote className="mt-1.5 border-t border-border/70 pt-1.5 text-[7.5px] leading-snug text-muted-foreground min-[390px]:text-[8px] sm:mt-3.5 sm:pt-3 sm:text-xs sm:leading-relaxed lg:mt-5 lg:pt-4 lg:text-base">
+                  <blockquote className="mt-1.5 border-t border-border/70 pt-1.5 text-xs leading-snug text-muted-foreground min-[390px]:text-xs sm:mt-3.5 sm:pt-3 sm:text-xs sm:leading-relaxed lg:mt-5 lg:pt-4 lg:text-base">
                     “{activeMentor.message}”
                   </blockquote>
 
@@ -339,7 +339,7 @@ export function LeadershipAndMentorsSection({
                     {execMatch && (
                       <a
                         href={getExecutiveProfileHash(execMatch)}
-                        className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2 py-1 text-[7.5px] font-semibold text-primary-foreground transition-colors hover:opacity-90 min-[390px]:text-[8px] sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[11px] lg:gap-2 lg:px-5 lg:py-2.5 lg:text-xs"
+                        className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground transition-colors hover:opacity-90 min-[390px]:text-xs sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs lg:gap-2 lg:px-5 lg:py-2.5 lg:text-xs"
                       >
                         <Link2 className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3 lg:h-3.5 lg:w-3.5" />
                         <span className="sm:hidden">Profile</span>
@@ -351,7 +351,7 @@ export function LeadershipAndMentorsSection({
                     <button
                       type="button"
                       onClick={() => onNavigate('executives')}
-                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-border bg-card px-2 py-1 text-[7.5px] font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary min-[390px]:text-[8px] sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[11px] lg:gap-2 lg:px-5 lg:py-2.5 lg:text-xs"
+                      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-border bg-card px-2 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary min-[390px]:text-xs sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-xs lg:gap-2 lg:px-5 lg:py-2.5 lg:text-xs"
                     >
                       <Users className="h-2.5 w-2.5 shrink-0 sm:h-3 sm:w-3 lg:h-3.5 lg:w-3.5" />
                       <span className="sm:hidden">Directory</span>
@@ -487,7 +487,7 @@ export function FaqSection({
                   key={lang.id}
                   type="button"
                   onClick={() => setFaqLang(lang.id)}
-                  className={`min-h-[34px] cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                  className={`min-h-[34px] cursor-pointer rounded-full px-3 py-1 font-mono text-xs font-semibold transition-colors ${
                     faqLang === lang.id
                       ? 'bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:text-foreground'
@@ -500,7 +500,7 @@ export function FaqSection({
 
             {/* Official bdjso.org / online.bdjso.org Portal Quick Actions */}
             <div className="mt-6 rounded-2xl border border-border bg-card p-4">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+              <div className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
                 Official Portal Quick Access
               </div>
               <div className="mt-2.5 grid gap-2">
@@ -516,7 +516,7 @@ export function FaqSection({
                       <div className="truncate font-semibold text-foreground">
                         {lnk.label}
                       </div>
-                      <div className="truncate text-[11px] text-muted-foreground">
+                      <div className="truncate text-xs text-muted-foreground">
                         {lnk.note}
                       </div>
                     </div>
@@ -547,9 +547,9 @@ export function FaqSection({
                   key={faq.id}
                   className="group glass lift rounded-2xl border border-border p-4 transition-colors open:border-primary/40 open:bg-card sm:p-5"
                 >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[15px] font-bold text-foreground sm:text-base [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-bold text-foreground sm:text-base [&::-webkit-details-marker]:hidden">
                     <div className="space-y-1">
-                      <span className="inline-block font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+                      <span className="inline-block font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                         {faq.categoryEn}
                       </span>
                       {showEn && <div className="leading-snug">{faq.questionEn}</div>}
@@ -872,7 +872,7 @@ export function CommunityAndCommittee({
             <div className="relative flex min-w-0 w-full flex-1 items-center justify-between gap-3 px-3.5 sm:gap-4 sm:px-5">
               {/* Left Text Block */}
               <div className="relative z-10 min-w-0 flex-1">
-                <div className="flex items-start gap-2 text-[15px] font-semibold leading-snug text-foreground sm:items-center sm:text-lg">
+                <div className="flex items-start gap-2 text-base font-semibold leading-snug text-foreground sm:items-center sm:text-lg">
                   <span className="mt-0.5 shrink-0 sm:mt-0">
                     {getExecutiveRoleIcon(entry.role)}
                   </span>
@@ -887,12 +887,12 @@ export function CommunityAndCommittee({
                   {entry.role}
                 </p>
                 {person.institution && (
-                  <p className="mt-1 line-clamp-2 break-words text-[11.5px] leading-snug text-muted-foreground/75 sm:truncate sm:text-xs">
+                  <p className="mt-1 line-clamp-2 break-words text-xs leading-snug text-muted-foreground/75 sm:truncate sm:text-xs">
                     {person.institution}
                   </p>
                 )}
                 <div className="mt-2 flex items-center gap-2 lg:hidden">
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                     View Profile <ArrowRight className="h-2.5 w-2.5" />
                   </span>
                 </div>
@@ -934,7 +934,7 @@ export function CommunityAndCommittee({
                   openExecutiveProfile(person, entry);
                 }
               }}
-              className="cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
+              className="cursor-pointer rounded-full px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-primary transition-colors hover:bg-primary/10"
             >
               Profile
             </a>
@@ -1399,7 +1399,7 @@ export function CommunityAndCommittee({
                     <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5">
                       <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                       <div className="min-w-0">
-                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <dt className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                           {person.isOrganization ? 'Organization' : 'Institution'}
                         </dt>
                         <dd className="break-words font-medium text-foreground">
@@ -1413,7 +1413,7 @@ export function CommunityAndCommittee({
                     <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5">
                       <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
                       <div className="min-w-0">
-                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <dt className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                           Phone
                         </dt>
                         <dd className="font-mono font-medium text-foreground tabular-nums">
@@ -1427,7 +1427,7 @@ export function CommunityAndCommittee({
                     <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5">
                       <Mail className="mt-0.5 h-4 w-4 shrink-0 text-violet-500" />
                       <div className="min-w-0">
-                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <dt className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                           Email
                         </dt>
                         <dd className="break-all">
@@ -1449,7 +1449,7 @@ export function CommunityAndCommittee({
                     <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-background/60 px-3.5 py-2.5">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
                       <div className="min-w-0">
-                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <dt className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                           Location
                         </dt>
                         <dd className="break-words font-medium text-foreground">
@@ -1494,7 +1494,7 @@ export function CommunityAndCommittee({
                           <span aria-hidden="true" className="text-muted-foreground">
                             ·
                           </span>
-                          <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                          <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                             {EXEC_GROUP_LABELS[h.group]}
                           </span>
                         </div>

@@ -184,7 +184,7 @@ function CardNetworkBadgeSvg({ network }: { network: string }) {
           <circle cx="13" cy="11" r="9" fill="#EB001B" />
           <circle cx="23" cy="11" r="9" fill="#F79E1B" fillOpacity="0.88" />
         </svg>
-        <span className="font-mono text-[11px] font-bold text-white/90">
+        <span className="font-mono text-xs font-bold text-white/90">
           Mastercard
         </span>
       </div>
@@ -206,13 +206,13 @@ function CardNetworkBadgeSvg({ network }: { network: string }) {
   }
   if (network === 'NexusPay / Q-Cash') {
     return (
-      <span className="rounded bg-lime-400/20 px-2 py-0.5 font-mono text-[11px] font-bold text-lime-200 ring-1 ring-lime-300/40">
+      <span className="rounded bg-lime-400/20 px-2 py-0.5 font-mono text-xs font-bold text-lime-200 ring-1 ring-lime-300/40">
         NEXUSPAY
       </span>
     );
   }
   return (
-    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+    <span className="font-mono text-xs font-bold uppercase tracking-wider text-emerald-200">
       ATM · DEBIT · CREDIT
     </span>
   );
@@ -720,7 +720,7 @@ function PaymentCheckoutFlow({
                 <span className="font-display text-base font-bold text-foreground sm:text-lg">
                   BdJSO Verified BDT Checkout
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-primary">
+                <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   <span>SPSB · BFF</span>
                 </span>
@@ -739,7 +739,7 @@ function PaymentCheckoutFlow({
             <BankBrandMark className="h-6 w-6 rounded-md shadow-xs" />
             <CardBrandMark className="h-6 w-6 rounded-md shadow-xs" />
             <div className="ml-2 border-l border-border pl-3 text-right">
-              <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                 Total Payable
               </div>
               <div className="font-mono text-lg font-extrabold text-primary tabular-nums">
@@ -759,7 +759,7 @@ function PaymentCheckoutFlow({
                     <CheckCircle2 className="h-6 w-6" />
                   </div>
                   <div>
-                    <div className="font-mono text-[11px] font-bold uppercase tracking-widest text-primary">
+                    <div className="font-mono text-xs font-bold uppercase tracking-widest text-primary">
                       Official Payment Voucher · Confirmed
                     </div>
                     <h3 className="font-display text-xl font-bold text-foreground sm:text-2xl">
@@ -768,7 +768,7 @@ function PaymentCheckoutFlow({
                   </div>
                 </div>
                 <div className="text-left sm:text-right">
-                  <div className="font-mono text-[11px] uppercase text-muted-foreground">
+                  <div className="font-mono text-xs uppercase text-muted-foreground">
                     Transaction ID
                   </div>
                   <div className="font-mono text-base font-extrabold text-primary tabular-nums sm:text-lg">
@@ -864,7 +864,7 @@ function PaymentCheckoutFlow({
                   <span className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
                     01 · Order / Contribution
                   </span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="font-mono text-xs text-muted-foreground">
                     BDT (৳)
                   </span>
                 </div>
@@ -903,7 +903,7 @@ function PaymentCheckoutFlow({
                                 : `৳${item.amount.toLocaleString()}`}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
                             {item.desc}
                           </p>
                         </div>
@@ -1033,7 +1033,7 @@ function PaymentCheckoutFlow({
                       bKash, Nagad, Rocket, Bank Account or ATM Card
                     </h3>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-muted-foreground">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-muted-foreground">
                     <Lock className="h-3.5 w-3.5 text-primary" />
                     <span>Masked Credentials</span>
                   </span>
@@ -1072,7 +1072,7 @@ function PaymentCheckoutFlow({
                           <div className="text-xs font-bold leading-tight whitespace-nowrap text-foreground">
                             {ch.shortName}
                           </div>
-                          <div className="text-[10px] opacity-80">{ch.nameBn}</div>
+                          <div className="text-xs opacity-80">{ch.nameBn}</div>
                         </div>
                       </button>
                     );
@@ -1102,13 +1102,13 @@ function PaymentCheckoutFlow({
                             ({activeChannelMeta.nameBn})
                           </span>
                         </div>
-                        <div className="font-mono text-[11px] text-muted-foreground">
+                        <div className="font-mono text-xs text-muted-foreground">
                           {activeChannelMeta.tagline}
                         </div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                         Amount Due
                       </div>
                       <div className="font-mono text-base font-extrabold text-foreground tabular-nums">
@@ -1131,7 +1131,7 @@ function PaymentCheckoutFlow({
                               : 'text-primary'
                           }`}
                         >
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 font-mono text-[11px] font-bold text-primary">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary/15 font-mono text-xs font-bold text-primary">
                             {mfsStep === 'otp' ? '✓' : '1'}
                           </span>
                           <span>Account Number</span>
@@ -1145,7 +1145,7 @@ function PaymentCheckoutFlow({
                           }`}
                         >
                           <span
-                            className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] font-bold ${
+                            className={`flex h-5 w-5 items-center justify-center rounded-full font-mono text-xs font-bold ${
                               mfsStep === 'otp'
                                 ? 'bg-primary text-primary-foreground'
                                 : 'bg-muted text-muted-foreground'
@@ -1167,7 +1167,7 @@ function PaymentCheckoutFlow({
                         <button
                           type="button"
                           onClick={() => handleCopy('merchant', '01730716522')}
-                          className="inline-flex cursor-pointer items-center gap-1 font-mono text-[11px] font-semibold text-primary hover:underline"
+                          className="inline-flex cursor-pointer items-center gap-1 font-mono text-xs font-semibold text-primary hover:underline"
                         >
                           <Copy className="h-3 w-3" />
                           <span>
@@ -1237,7 +1237,7 @@ function PaymentCheckoutFlow({
                             placeholder="••••••"
                             className="min-h-[46px] w-full rounded-xl border border-input bg-background px-4 py-2 text-center font-mono text-lg tracking-[0.45em] text-foreground tabular-nums focus:border-primary focus:outline-none"
                           />
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-xs text-muted-foreground">
                             PIN &amp; OTP codes are verified in session memory only
                             and never written to browser storage.
                           </p>
@@ -1263,7 +1263,7 @@ function PaymentCheckoutFlow({
                               key={b.id}
                               type="button"
                               onClick={() => setSelectedBankId(b.id)}
-                              className={`min-h-[36px] cursor-pointer rounded-xl border px-2 py-1.5 font-mono text-[11px] font-bold transition-colors ${
+                              className={`min-h-[36px] cursor-pointer rounded-xl border px-2 py-1.5 font-mono text-xs font-bold transition-colors ${
                                 selectedBankId === b.id
                                   ? 'border-primary bg-primary text-primary-foreground'
                                   : 'border-border bg-muted/30 text-muted-foreground hover:text-foreground'
@@ -1358,7 +1358,7 @@ function PaymentCheckoutFlow({
                               <div className="font-mono text-xs font-bold">
                                 {mode.id}
                               </div>
-                              <div className="text-[10px] opacity-80">
+                              <div className="text-xs opacity-80">
                                 {mode.note}
                               </div>
                             </button>
@@ -1436,7 +1436,7 @@ function PaymentCheckoutFlow({
 
                               <div className="flex items-end justify-between text-xs">
                                 <div>
-                                  <div className="font-mono text-[9px] uppercase tracking-wider text-white/55">
+                                  <div className="font-mono text-xs uppercase tracking-wider text-white/55">
                                     Cardholder Name
                                   </div>
                                   <div className="mt-0.5 font-mono text-xs font-bold uppercase tracking-wide text-white">
@@ -1444,7 +1444,7 @@ function PaymentCheckoutFlow({
                                   </div>
                                 </div>
                                 <div className="text-right">
-                                  <div className="font-mono text-[9px] uppercase tracking-wider text-white/55">
+                                  <div className="font-mono text-xs uppercase tracking-wider text-white/55">
                                     Valid Thru
                                   </div>
                                   <div className="mt-0.5 font-mono text-xs font-bold tabular-nums text-white">
@@ -1466,7 +1466,7 @@ function PaymentCheckoutFlow({
                                     : '•••'}
                                 </div>
                               </div>
-                              <div className="flex items-center justify-between text-[10px] text-white/65">
+                              <div className="flex items-center justify-between text-xs text-white/65">
                                 <span className="font-mono uppercase">
                                   BdJSO 3D-Secure Protected
                                 </span>
@@ -1479,7 +1479,7 @@ function PaymentCheckoutFlow({
                         <button
                           type="button"
                           onClick={() => setCardBackView((v) => !v)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-[11px] font-semibold text-muted-foreground hover:text-primary"
+                          className="inline-flex cursor-pointer items-center gap-1.5 font-mono text-xs font-semibold text-muted-foreground hover:text-primary"
                         >
                           <RefreshCw className="h-3 w-3" />
                           <span>
@@ -1498,7 +1498,7 @@ function PaymentCheckoutFlow({
                           >
                             ATM / Debit / Credit Card Number
                           </label>
-                          <span className="font-mono text-[11px] font-semibold text-primary">
+                          <span className="font-mono text-xs font-semibold text-primary">
                             {cardNetwork}
                           </span>
                         </div>
@@ -1618,7 +1618,7 @@ function PaymentCheckoutFlow({
                         </div>
                       </div>
 
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         Card number, expiry, CVV, and PIN are validated in memory
                         and immediately discarded—only the last 4 digits are kept
                         on your receipt.

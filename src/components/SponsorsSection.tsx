@@ -77,10 +77,10 @@ export function SponsorsSection({
                   />
                 </div>
                 <div className="mt-1.5 flex w-full min-w-0 flex-col items-center sm:mt-3">
-                  <div className="line-clamp-2 text-[8.5px] font-bold leading-tight text-foreground transition-colors group-hover:text-primary min-[390px]:text-[9.5px] sm:text-xs sm:leading-snug">
+                  <div className="line-clamp-2 text-xs font-bold leading-tight text-foreground transition-colors group-hover:text-primary min-[390px]:text-xs sm:text-xs sm:leading-snug">
                     {partner.name}
                   </div>
-                  <div className="mt-0.5 inline-flex max-w-full items-center gap-0.5 font-mono text-[6.5px] uppercase tracking-wide text-muted-foreground transition-colors group-hover:text-primary min-[390px]:text-[7px] sm:mt-1.5 sm:gap-1 sm:text-[10px] sm:tracking-wider">
+                  <div className="mt-0.5 inline-flex max-w-full items-center gap-0.5 font-mono text-xs uppercase tracking-wide text-muted-foreground transition-colors group-hover:text-primary min-[390px]:text-xs sm:mt-1.5 sm:gap-1 sm:text-xs sm:tracking-wider">
                     <span className="truncate">{partner.role}</span>
                     <ExternalLink className="h-2 w-2 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 sm:h-2.5 sm:w-2.5" />
                   </div>

@@ -131,7 +131,7 @@ export function RoadToOlympiadSection({
                     {st.step}
                   </span>
                   <span
-                    className={`mt-2 line-clamp-2 text-[10.5px] font-semibold leading-tight transition-colors ${
+                    className={`mt-2 line-clamp-2 text-xs font-semibold leading-tight transition-colors ${
                       active
                         ? 'text-foreground'
                         : 'text-muted-foreground group-hover:text-foreground'
@@ -143,7 +143,7 @@ export function RoadToOlympiadSection({
                       .replace('Combined Online & Remote School Olympiads', 'Online & School')
                       .replace('International Junior Science Olympiad (IJSO)', 'IJSO Global')}
                   </span>
-                  <span className="mt-0.5 font-mono text-[10px] text-muted-foreground/80">
+                  <span className="mt-0.5 font-mono text-xs text-muted-foreground/80">
                     {PHASE_LABEL_BN[st.phase]}
                   </span>
                 </button>
@@ -198,13 +198,13 @@ export function RoadToOlympiadSection({
               </span>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
               {current.description}
             </p>
 
             <dl className="mt-5 grid grid-cols-1 gap-3 border-y border-border/70 py-4 sm:grid-cols-2">
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <dt className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                   Exam &amp; Stage Format
                 </dt>
                 <dd className="mt-0.5 text-xs font-semibold text-foreground">
@@ -212,7 +212,7 @@ export function RoadToOlympiadSection({
                 </dd>
               </div>
               <div>
-                <dt className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <dt className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                   Eligible Categories
                 </dt>
                 <dd className="mt-0.5 text-xs font-semibold text-foreground">
@@ -301,7 +301,7 @@ export function RoadToOlympiadSection({
               <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                 Selection Funnel · Annual Pathway
               </span>
-              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
                 ৳0 Free Entry
               </span>
             </div>
@@ -350,7 +350,7 @@ export function RoadToOlympiadSection({
 
           {/* IJSO International Exam Split */}
           <div className="mt-7 border-t border-border pt-5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Official IJSO Scoring Breakdown
             </div>
             <div className="mt-3 grid grid-cols-3 gap-3 text-center">
@@ -358,7 +358,7 @@ export function RoadToOlympiadSection({
                 <div className="font-display text-lg font-extrabold tabular-nums text-foreground">
                   30%
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                <div className="mt-0.5 text-xs font-medium text-muted-foreground">
                   MCQ Round
                 </div>
               </div>
@@ -366,7 +366,7 @@ export function RoadToOlympiadSection({
                 <div className="font-display text-lg font-extrabold tabular-nums text-foreground">
                   30%
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                <div className="mt-0.5 text-xs font-medium text-muted-foreground">
                   Theory Exam
                 </div>
               </div>
@@ -374,7 +374,7 @@ export function RoadToOlympiadSection({
                 <div className="font-display text-lg font-extrabold tabular-nums text-primary">
                   40%
                 </div>
-                <div className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                <div className="mt-0.5 text-xs font-medium text-muted-foreground">
                   Wet-Lab Exp.
                 </div>
               </div>

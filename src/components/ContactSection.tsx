@@ -99,7 +99,7 @@ export function ContactSection() {
               </div>
 
               <div className="border-t border-border pt-4">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                <div className="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   Official Portals
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">

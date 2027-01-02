@@ -1076,7 +1076,7 @@ export function BlogDriveManagerModal({
         {/* Modal Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-4 sm:px-7">
           <div>
-            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-primary">
               <FolderOpen className="h-3.5 w-3.5" />
               <span>BdJSO Blog Archive &amp; Google Drive Manager</span>
             </div>
@@ -1158,7 +1158,7 @@ export function BlogDriveManagerModal({
                   <FolderOpen className="h-6 w-6" />
                 </div>
                 <div>
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
                     Google Drive &amp; Blog Publishing
                   </span>
                   <h4 className="mt-1 font-display text-xl font-bold text-foreground">
@@ -1262,7 +1262,7 @@ export function BlogDriveManagerModal({
                     href={`https://drive.google.com/drive/folders/${activeFolderId}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 font-mono text-[11px] font-semibold text-primary hover:border-primary/50"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 font-mono text-xs font-semibold text-primary hover:border-primary/50"
                   >
                     <span>Drive</span>
                     <ExternalLink className="h-3 w-3" />
@@ -1330,7 +1330,7 @@ export function BlogDriveManagerModal({
                         })
                       }
                       disabled={isMutatingDrive || isUploadingToDrive}
-                      className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-[11px] font-bold text-primary transition hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {batchSyncStatus ? (
                         <>
@@ -1367,7 +1367,7 @@ export function BlogDriveManagerModal({
                       <button
                         type="button"
                         onClick={handleConnectGoogleDrive}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-red-700"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-700"
                       >
                         Reconnect Google Drive
                       </button>
@@ -1392,7 +1392,7 @@ export function BlogDriveManagerModal({
                       <p className="mt-2.5 text-xs font-semibold text-foreground">
                         No photos in this Drive folder yet
                       </p>
-                      <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                         Click &ldquo;Upload Best Photo to Drive Folder&rdquo; above to
                         store an event photo and link it directly to your post.
                       </p>
@@ -1421,7 +1421,7 @@ export function BlogDriveManagerModal({
                                 className="h-full w-full object-cover"
                               />
                               <span
-                                className={`absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                                className={`absolute right-1.5 top-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-xs font-semibold ${
                                   file.shared
                                     ? 'bg-emerald-600/90 text-white'
                                     : 'bg-black/70 text-white/90'
@@ -1443,7 +1443,7 @@ export function BlogDriveManagerModal({
 
                             <div className="flex flex-1 flex-col justify-between p-2.5">
                               <p
-                                className="truncate text-[11px] font-semibold text-foreground"
+                                className="truncate text-xs font-semibold text-foreground"
                                 title={file.name}
                               >
                                 {file.name}
@@ -1453,7 +1453,7 @@ export function BlogDriveManagerModal({
                                 <button
                                   type="button"
                                   onClick={() => handleSelectDrivePhoto(file)}
-                                  className={`min-h-[30px] flex-1 cursor-pointer rounded-lg px-2 text-[11px] font-bold transition ${
+                                  className={`min-h-[30px] flex-1 cursor-pointer rounded-lg px-2 text-xs font-bold transition ${
                                     isSelected
                                       ? 'bg-primary text-primary-foreground'
                                       : 'border border-border bg-background text-foreground hover:border-primary'
@@ -1594,7 +1594,7 @@ export function BlogDriveManagerModal({
                 {/* Date, Year, Edition, Stage */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="block space-y-1">
-                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold uppercase text-muted-foreground">
                       <Calendar className="h-3 w-3 text-primary" />
                       Event Date *
                     </span>
@@ -1608,7 +1608,7 @@ export function BlogDriveManagerModal({
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Year *
                     </span>
                     <input
@@ -1625,7 +1625,7 @@ export function BlogDriveManagerModal({
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Display Date *
                     </span>
                     <input
@@ -1646,7 +1646,7 @@ export function BlogDriveManagerModal({
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Stage *
                     </span>
                     <select
@@ -1671,7 +1671,7 @@ export function BlogDriveManagerModal({
                 {/* Titles & Edition */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <label className="block space-y-1 sm:col-span-2">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Event Headline (English) *
                     </span>
                     <input
@@ -1688,7 +1688,7 @@ export function BlogDriveManagerModal({
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Edition *
                     </span>
                     <input
@@ -1707,7 +1707,7 @@ export function BlogDriveManagerModal({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       শিরোনাম (বাংলা — Optional)
                     </span>
                     <input
@@ -1723,7 +1723,7 @@ export function BlogDriveManagerModal({
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Venue / District / Scope *
                     </span>
                     <input
@@ -1746,7 +1746,7 @@ export function BlogDriveManagerModal({
                 {/* Facebook Post Link & Drive Photo URL */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Facebook Post URL
                     </span>
                     <input
@@ -1765,7 +1765,7 @@ export function BlogDriveManagerModal({
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Best Photo URL (Auto-filled from Drive)
                     </span>
                     <input
@@ -1791,7 +1791,7 @@ export function BlogDriveManagerModal({
                       <p className="text-xs font-semibold text-foreground">
                         Linked Event Cover Preview
                       </p>
-                      <p className="truncate font-mono text-[10px] text-muted-foreground">
+                      <p className="truncate font-mono text-xs text-muted-foreground">
                         {form.imageUrl}
                       </p>
                     </div>
@@ -1804,7 +1804,7 @@ export function BlogDriveManagerModal({
                           driveFileId: '',
                         }))
                       }
-                      className="cursor-pointer rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+                      className="cursor-pointer rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
                     >
                       Clear
                     </button>
@@ -1813,7 +1813,7 @@ export function BlogDriveManagerModal({
 
                 {/* Facebook Post Text */}
                 <label className="block space-y-1">
-                  <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                  <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                     Facebook Post Content / Full Story *
                   </span>
                   <textarea
@@ -1833,7 +1833,7 @@ export function BlogDriveManagerModal({
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Card Excerpt (Optional — auto-derived)
                     </span>
                     <textarea
@@ -1849,7 +1849,7 @@ export function BlogDriveManagerModal({
                   </label>
 
                   <label className="block space-y-1">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                    <span className="font-mono text-xs font-semibold uppercase text-muted-foreground">
                       Key Highlights (One per line, max 8)
                     </span>
                     <textarea

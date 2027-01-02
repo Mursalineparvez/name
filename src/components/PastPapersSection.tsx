@@ -274,7 +274,7 @@ export function PastPapersSection({
                   Interactive Subject Topic Explorer
                 </h3>
               </div>
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="font-mono text-xs text-muted-foreground">
                 Baku Framework · Updated 2026
               </span>
             </div>
@@ -323,7 +323,7 @@ export function PastPapersSection({
                 <span className="font-display text-base font-bold text-foreground">
                   {activeSyllabusModule.label} ({activeSyllabusModule.labelBn})
                 </span>
-                <span className="font-mono text-[11px] font-semibold text-primary">
+                <span className="font-mono text-xs font-semibold text-primary">
                   {activeSyllabusModule.weightLabel}
                 </span>
               </div>
@@ -353,7 +353,7 @@ export function PastPapersSection({
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 text-xs">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-secondary">
+                <span className="font-mono text-xs font-bold uppercase tracking-wider text-secondary">
                   Mapped Texts:
                 </span>
                 <span className="text-muted-foreground">
@@ -379,7 +379,7 @@ export function PastPapersSection({
                   <span className="font-semibold text-foreground">
                     IJSO International Scoring Split
                   </span>
-                  <span className="font-mono text-[11px] text-primary tabular-nums">
+                  <span className="font-mono text-xs text-primary tabular-nums">
                     100% Total
                   </span>
                 </div>
@@ -400,7 +400,7 @@ export function PastPapersSection({
                     title="Team Experimental Lab: 40%"
                   />
                 </div>
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-muted-foreground tabular-nums">
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted-foreground tabular-nums">
                   <span>MCQ: 30%</span>
                   <span aria-hidden="true">·</span>
                   <span>Theory: 30%</span>
@@ -475,7 +475,7 @@ export function PastPapersSection({
                 {guide.syllabusFocus}
               </p>
               <div className="rounded-2xl border border-border bg-card/80 p-4">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-secondary">
+                <div className="font-mono text-xs uppercase tracking-wider text-secondary">
                   Recommended Starting Path
                 </div>
                 <ul className="mt-2.5 space-y-1.5 text-xs text-foreground">
@@ -555,7 +555,7 @@ export function PastPapersSection({
                               {book.title}
                             </h5>
                             {book.publisher && (
-                              <span className="rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                              <span className="rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                                 {book.publisher}
                               </span>
                             )}
@@ -564,7 +564,7 @@ export function PastPapersSection({
                             {book.author}
                           </p>
                           {book.chapters && (
-                            <p className="mt-2 rounded-lg bg-primary/10 px-2.5 py-1.5 font-mono text-[10px] font-semibold text-primary">
+                            <p className="mt-2 rounded-lg bg-primary/10 px-2.5 py-1.5 font-mono text-xs font-semibold text-primary">
                               {book.chapters}
                             </p>
                           )}
@@ -622,7 +622,7 @@ export function PastPapersSection({
               <SelectItem key={paper.id}>
                 <div className="lift flex h-full flex-col justify-between rounded-2xl border border-border bg-muted/30 p-5">
                   <div>
-                    <div className="flex items-center justify-between font-mono text-[11px] text-primary">
+                    <div className="flex items-center justify-between font-mono text-xs text-primary">
                       <span>
                         {paper.year} · {paper.round}
                       </span>
@@ -641,7 +641,7 @@ export function PastPapersSection({
                       {paper.topics.map((t) => (
                         <span
                           key={t}
-                          className="rounded-full border border-border bg-card px-2.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                          className="rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
                         >
                           {t}
                         </span>
@@ -700,7 +700,7 @@ export function PastPapersSection({
                     setArchiveYearFilter(yr);
                     setShowAllLinks(false);
                   }}
-                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-xs font-semibold transition-colors ${
                     archiveYearFilter === yr
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
@@ -727,7 +727,7 @@ export function PastPapersSection({
                     setArchiveRoundFilter(rnd);
                     setShowAllLinks(false);
                   }}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                     archiveRoundFilter === rnd
                       ? 'border-secondary bg-secondary/15 text-secondary'
                       : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -757,7 +757,7 @@ export function PastPapersSection({
                     setArchiveFilter(tag);
                     setShowAllLinks(false);
                   }}
-                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-colors ${
+                  className={`cursor-pointer rounded-full border px-3 py-1 font-mono text-xs font-semibold transition-colors ${
                     archiveFilter === tag
                       ? 'border-primary bg-primary/15 text-primary'
                       : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
@@ -766,7 +766,7 @@ export function PastPapersSection({
                   {tag === 'Bangla' ? 'Bangla / বাংলা' : tag}
                 </button>
               ))}
-              <span className="ml-auto self-center font-mono text-[11px] text-muted-foreground">
+              <span className="ml-auto self-center font-mono text-xs text-muted-foreground">
                 {filteredLinks.length} matching papers
               </span>
             </div>
@@ -781,7 +781,7 @@ export function PastPapersSection({
                   className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/25 px-3.5 py-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
                 >
                   <div className="min-w-0">
-                    <span className="block font-mono text-[10px] font-semibold text-primary">
+                    <span className="block font-mono text-xs font-semibold text-primary">
                       {item.year} · {item.round}
                     </span>
                     <span className="block truncate">{item.label}</span>
